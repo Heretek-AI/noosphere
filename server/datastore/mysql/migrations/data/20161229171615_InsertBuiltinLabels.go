@@ -21,7 +21,7 @@ func Up_20161229171615(tx *sql.Tx) error {
 		) VALUES (?, ?, ?, ?, ?)
 `
 
-	for _, label := range appstate.Labels() {
+	for _, label := range appstate.Labels1() {
 		_, err := tx.Exec(sql, label.Name, label.Description, label.Query, label.Platform, label.LabelType)
 		if err != nil {
 			return err
@@ -34,11 +34,11 @@ func Up_20161229171615(tx *sql.Tx) error {
 func Down_20161229171615(tx *sql.Tx) error {
 	sql := `
 		DELETE FROM labels
-		WHERE name = ? AND label_type = ?
+		WHERE name = ? AND label_type = ? AND query = ?
 `
 
-	for _, label := range appstate.Labels() {
-		_, err := tx.Exec(sql, label.Name, label.LabelType)
+	for _, label := range appstate.Labels1() {
+		_, err := tx.Exec(sql, label.Name, label.LabelType, label.Query)
 		if err != nil {
 			return err
 		}
