@@ -9,9 +9,9 @@ foreach ($key in $uninstallKeys) {
     if ($key.DisplayName -like "*$softwareName*") {
         # Get the uninstall command
         $uninstallCommand = if ($key.QuietUninstallString) { $key.QuietUninstallString } else { $key.UninstallString }
-        
+
         # Run the uninstall command with arguments using the call operator &
         & $uninstallCommand
-        break  # Exit the loop once the software is found and uninstalled
+        break # Exit the loop once the software is found and uninstalled
     }
 }
