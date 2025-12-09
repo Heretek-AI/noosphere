@@ -325551,7 +325551,6 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('mdns-browser', '0.24.0', 'programs', '', 'github', '', '', '', '', NULL, NULL),
   ('mdsilo', '0.5.9', 'programs', '', 'mdSilo Team', '', '', '', '', NULL, NULL),
   ('mdview 3.1.1', '3.1.1', 'programs', '', 'Christian Dreier', '', '', '', '', NULL, NULL),
-  ('meddream.assuta.co.il/?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJiYmNhMTFlNC0zMDkyLTRkNTYtOWFiYi1hNTY4N2UzOTc1MzAiLCJuYmYiOjE3MzgwNjA2NTcsImV4cCI6MTczODA2MTI1NywiaWF0IjoxNzM4MDYwNjU3fQ.M_iYflxltDP15VJtWoa30JGmiWttAk68XylgC6-eJW4', '1.0.0.1', 'programs', '', 'meddream.assuta.co.il', '', '', '', '', NULL, NULL),
   ('medini analyze 2025 R2', '25.2.0', 'programs', '', 'ANSYS, Inc.', '', '', '', '', NULL, NULL),
   ('medini analyze QKit 2025 R2', '25.2.0', 'programs', '', 'ANSYS, Inc.', '', '', '', '', NULL, NULL),
   ('mendelson opensource as2 b65', 'b65', 'programs', '', 'mendelson-e-commerce GmbH', '', '', '', '', NULL, NULL),
