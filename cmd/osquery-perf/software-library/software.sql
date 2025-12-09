@@ -72453,7 +72453,6 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Inbox When Ready for Gmail™', '2.5.4', 'chrome_extensions', '', '', '', '', 'cdedhgmbfjhobfnphaoihdfmnjidcpim', 'chrome', NULL, NULL),
   ('Inbox by Gmail', '1.0.2', 'chrome_extensions', '', '', '', '', 'pkclgpgponpjmpfokoepglboejdobkpl', 'chrome', NULL, NULL),
   ('Inbox by Gmail', '1.0.0.1929', 'chrome_extensions', '', '', '', '', 'gkljgfmjocfalijkgoogmfffkhmkbgol', 'chrome', NULL, NULL),
-  ('Inbox – preston.chui@gmail.com', '2017.10.10.64494', 'chrome_extensions', '', '', '', '', 'edmijkelpnflahpdblkkobimcplcgmgj', 'chrome', NULL, NULL),
   ('Incident Map & Police, Fire Scanner', '1.0.1.4', 'chrome_extensions', '', '', '', '', 'ajbhihklbjcpiddeeeoafmlhlbacfinn', 'chrome', NULL, NULL),
   ('Incognito Bear: Remove NSFW Websites', '2024.6.27.4', 'chrome_extensions', '', '', '', '', 'dlaaokddhijpjafgiihacafcljkenefe', 'chrome', NULL, NULL),
   ('Incognito Blocker', '1.1', 'chrome_extensions', '', '', '', '', 'adegbkmimffpmlcdkjbadjjeiaacflap', 'chrome', NULL, NULL),
