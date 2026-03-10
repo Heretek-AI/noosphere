@@ -1,5 +1,5 @@
 -- Software Library SQL Dump
--- Generated: 2026-01-02 14:58:38 UTC
+-- Generated: 2026-03-08 16:33:30 UTC
 --
 -- This file can be used to recreate the software database:
 --   sqlite3 software.db < software.sql
@@ -55946,6 +55946,7 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('[Game Name Here]', '1.0.0.1', 'apps', 'com.gog.GOGLauncher', '', '', '', '', '', NULL, NULL),
   ('_DTVP30', '3.0.1.6', 'apps', 'com.yourcompany._DTVP30', '', '', '', '', '', NULL, NULL),
   ('_IronKey', '4.0.0.3', 'apps', 'com.yourcompany._CUSTOMER', '', '', '', '', '', NULL, NULL),
+  ('_OR_ (FTS5 keyword test)', '1.0.0', 'apps', 'com.test.or', 'Test Vendor', '', '', '', '', NULL, NULL),
   ('_______', '1.1.1', 'apps', 'queengooborg.oneshot-game.osx-journal', '', '', '', '', '', NULL, NULL),
   ('aDrive', '4.9.13', 'apps', 'com.alicloud.smartdrive', '', '', '', '', '', NULL, NULL),
   ('aDrive', '4.5.0', 'apps', 'com.alicloud.smartdrive', '', '', '', '', '', NULL, NULL),
@@ -56093,9 +56094,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('andisplaylauncher', '1.6.0', 'apps', 'com.bozee.andisplaylauncher', '', '', '', '', '', NULL, NULL),
   ('aof4', '1.0', 'apps', 'com.aof4517161340.wineskin', '', '', '', '', '', NULL, NULL),
   ('aomhost', '6.4.6 (53970)', 'apps', 'us.zoom.aomhost', '', '', '', '', '', NULL, NULL),
-  ('aomhost', '6.4.12 (56699)', 'apps', 'us.zoom.aomhost', '', '', '', '', '', NULL, NULL),
-  ('aomhost', '6.5.6 (60177)', 'apps', 'us.zoom.aomhost', '', '', '', '', '', NULL, NULL);
+  ('aomhost', '6.4.12 (56699)', 'apps', 'us.zoom.aomhost', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('aomhost', '6.5.6 (60177)', 'apps', 'us.zoom.aomhost', '', '', '', '', '', NULL, NULL),
   ('aomhost', '6.5.7 (60598)', 'apps', 'us.zoom.aomhost', '', '', '', '', '', NULL, NULL),
   ('aomhost', '6.5.9 (61929)', 'apps', 'us.zoom.aomhost', '', '', '', '', '', NULL, NULL),
   ('aomhost', '6.5.10 (62715)', 'apps', 'us.zoom.aomhost', '', '', '', '', '', NULL, NULL),
@@ -57094,9 +57095,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('draw.io Helper (Renderer)', '21.2.8', 'apps', 'com.jgraph.drawio.desktop.helper.Renderer', '', '', '', '', '', NULL, NULL),
   ('draw.io Helper (Renderer)', '20.8.10', 'apps', 'com.jgraph.drawio.desktop.helper.Renderer', '', '', '', '', '', NULL, NULL),
   ('draw.io Helper (Renderer)', '24.4.13', 'apps', 'com.jgraph.drawio.desktop.helper.Renderer', '', '', '', '', '', NULL, NULL),
-  ('draw.io Helper (Renderer)', '26.1.1', 'apps', 'com.jgraph.drawio.desktop.helper.Renderer', '', '', '', '', '', NULL, NULL),
-  ('draw.io Helper (Renderer)', '26.2.2', 'apps', 'com.jgraph.drawio.desktop.helper.Renderer', '', '', '', '', '', NULL, NULL);
+  ('draw.io Helper (Renderer)', '26.1.1', 'apps', 'com.jgraph.drawio.desktop.helper.Renderer', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('draw.io Helper (Renderer)', '26.2.2', 'apps', 'com.jgraph.drawio.desktop.helper.Renderer', '', '', '', '', '', NULL, NULL),
   ('draw.io Helper (Renderer)', '22.0.3', 'apps', 'com.jgraph.drawio.desktop.helper.Renderer', '', '', '', '', '', NULL, NULL),
   ('draw.io Helper (Renderer)', '17.4.2', 'apps', 'com.jgraph.drawio.desktop.helper.Renderer', '', '', '', '', '', NULL, NULL),
   ('draw.io Helper (Renderer)', '26.2.15', 'apps', 'com.jgraph.drawio.desktop.helper.Renderer', '', '', '', '', '', NULL, NULL),
@@ -58095,9 +58096,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('iTerm2', '3.4.22', 'apps', 'com.googlecode.iterm2', '', '', '', '', '', NULL, NULL),
   ('iTerm2', '3.4.17', 'apps', 'com.googlecode.iterm2', '', '', '', '', '', NULL, NULL),
   ('iTerm2', '3.5.6', 'apps', 'com.googlecode.iterm2', '', '', '', '', '', NULL, NULL),
-  ('iTerm2', '3.5.11beta1', 'apps', 'com.googlecode.iterm2', '', '', '', '', '', NULL, NULL),
-  ('iTerm2', '3.2.7', 'apps', 'com.googlecode.iterm2', '', '', '', '', '', NULL, NULL);
+  ('iTerm2', '3.5.11beta1', 'apps', 'com.googlecode.iterm2', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('iTerm2', '3.2.7', 'apps', 'com.googlecode.iterm2', '', '', '', '', '', NULL, NULL),
   ('iTerm2', '3.5.0beta10', 'apps', 'com.googlecode.iterm2', '', '', '', '', '', NULL, NULL),
   ('iTerm2', '3.3.6', 'apps', 'com.googlecode.iterm2', '', '', '', '', '', NULL, NULL),
   ('iTerm2', '3.4.14', 'apps', 'com.googlecode.iterm2', '', '', '', '', '', NULL, NULL),
@@ -59096,9 +59097,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('nwjs', '98.0.4758.82', 'apps', 'io.nwjs.nwjs', '', '', '', '', '', NULL, NULL),
   ('nwjs', '132.0.6834.84', 'apps', 'io.nwjs.nwjs', '', '', '', '', '', NULL, NULL),
   ('nwjs', '8.0.7', 'apps', 'com.iflytek.easytrans.macos.translate.assistant', '', '', '', '', '', NULL, NULL),
-  ('nwjs', '120.0.6099.129', 'apps', 'io.nwjs.nwjs', '', '', '', '', '', NULL, NULL),
-  ('nwjs', '97.0.4692.71', 'apps', 'io.nwjs.nwjs', '', '', '', '', '', NULL, NULL);
+  ('nwjs', '120.0.6099.129', 'apps', 'io.nwjs.nwjs', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('nwjs', '97.0.4692.71', 'apps', 'io.nwjs.nwjs', '', '', '', '', '', NULL, NULL),
   ('nwjs', '107.0.5304.68', 'apps', 'io.nwjs.nwjs', '', '', '', '', '', NULL, NULL),
   ('nwjs', '109.0.5414.87', 'apps', 'io.nwjs.nwjs', '', '', '', '', '', NULL, NULL),
   ('nwjs Helper', '114.0.5735.91', 'apps', 'io.nwjs.nwjs.helper', '', '', '', '', '', NULL, NULL),
@@ -60097,9 +60098,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('uninstall', '1.7.1.1', 'apps', 'com.shure.motivmix.uninstall', '', '', '', '', '', NULL, NULL),
   ('uninstall', '13.0.35783', 'apps', 'com.think-cell.uninstall', '', '', '', '', '', NULL, NULL),
   ('uninstall', '3.4.17', 'apps', 'com.installbuilder.appinstaller.uninstall', '', '', '', '', '', NULL, NULL),
-  ('uninstall', '3.0', 'apps', 'com.autodesk.identity.appinstaller.uninstall', '', '', '', '', '', NULL, NULL),
-  ('uninstall', '5.2.2.3715', 'apps', 'com.installbuilder.appinstaller.uninstall', '', '', '', '', '', NULL, NULL);
+  ('uninstall', '3.0', 'apps', 'com.autodesk.identity.appinstaller.uninstall', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('uninstall', '5.2.2.3715', 'apps', 'com.installbuilder.appinstaller.uninstall', '', '', '', '', '', NULL, NULL),
   ('uninstall-postgis', '3.4.3-1', 'apps', 'com.installbuilder.appinstaller.uninstall', '', '', '', '', '', NULL, NULL),
   ('uninstall-postgresql', '16', 'apps', 'com.installbuilder.appinstaller.uninstall', '', '', '', '', '', NULL, NULL),
   ('uninstall-postgresql', '17', 'apps', 'com.installbuilder.appinstaller.uninstall', '', '', '', '', '', NULL, NULL),
@@ -61098,9 +61099,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('哔哩哔哩 Helper (Renderer)', '1.16.3.4150', 'apps', 'com.bilibili.bilibiliPC.helper.Renderer', '', '', '', '', '', NULL, NULL),
   ('哔哩哔哩 Helper (Renderer)', '1.17.0.4381', 'apps', 'com.bilibili.bilibiliPC.helper.Renderer', '', '', '', '', '', NULL, NULL),
   ('哔哩哔哩 Helper (Renderer)', '1.17.1.4440', 'apps', 'com.bilibili.bilibiliPC.helper.Renderer', '', '', '', '', '', NULL, NULL),
-  ('哔哩哔哩 Helper (Renderer)', '1.17.2.4466', 'apps', 'com.bilibili.bilibiliPC.helper.Renderer', '', '', '', '', '', NULL, NULL),
-  ('哔哩哔哩 Helper (Renderer)', '1.17.2.4478', 'apps', 'com.bilibili.bilibiliPC.helper.Renderer', '', '', '', '', '', NULL, NULL);
+  ('哔哩哔哩 Helper (Renderer)', '1.17.2.4466', 'apps', 'com.bilibili.bilibiliPC.helper.Renderer', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('哔哩哔哩 Helper (Renderer)', '1.17.2.4478', 'apps', 'com.bilibili.bilibiliPC.helper.Renderer', '', '', '', '', '', NULL, NULL),
   ('哔哩哔哩 Helper (Renderer)', '1.17.3.4497', 'apps', 'com.bilibili.bilibiliPC.helper.Renderer', '', '', '', '', '', NULL, NULL),
   ('喜马拉雅', '4.0.6', 'apps', 'com.gemd.iting', '', '', '', '', '', NULL, NULL),
   ('喜马拉雅', '3.3.7', 'apps', 'com.gemd.iting', '', '', '', '', '', NULL, NULL),
@@ -62099,9 +62100,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('1Password – Password Manager', '2.24.2', 'chrome_extensions', '', '', '', '', 'aeblfdkhhhdcdjpifhhbdiojplfjncoa', 'chrome', NULL, NULL),
   ('1Password – Password Manager', '2.25.1', 'chrome_extensions', '', '', '', '', 'aeblfdkhhhdcdjpifhhbdiojplfjncoa', 'chrome', NULL, NULL),
   ('1Password – Password Manager', '8.10.44.34', 'chrome_extensions', '', '', '', '', 'aeblfdkhhhdcdjpifhhbdiojplfjncoa', 'chrome', NULL, NULL),
-  ('1Password – Password Manager', '8.10.46.26', 'chrome_extensions', '', '', '', '', 'aeblfdkhhhdcdjpifhhbdiojplfjncoa', 'chrome', NULL, NULL),
-  ('1Password – Password Manager', '8.10.56.28', 'chrome_extensions', '', '', '', '', 'aeblfdkhhhdcdjpifhhbdiojplfjncoa', 'chrome', NULL, NULL);
+  ('1Password – Password Manager', '8.10.46.26', 'chrome_extensions', '', '', '', '', 'aeblfdkhhhdcdjpifhhbdiojplfjncoa', 'chrome', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('1Password – Password Manager', '8.10.56.28', 'chrome_extensions', '', '', '', '', 'aeblfdkhhhdcdjpifhhbdiojplfjncoa', 'chrome', NULL, NULL),
   ('1Password – Password Manager', '2.21.0', 'chrome_extensions', '', '', '', '', 'aeblfdkhhhdcdjpifhhbdiojplfjncoa', 'arc', NULL, NULL),
   ('1Password – Password Manager', '2.22.1', 'chrome_extensions', '', '', '', '', 'aeblfdkhhhdcdjpifhhbdiojplfjncoa', 'arc', NULL, NULL),
   ('1Password – Password Manager', '8.10.58.41', 'chrome_extensions', '', '', '', '', 'aeblfdkhhhdcdjpifhhbdiojplfjncoa', 'chrome', NULL, NULL),
@@ -63100,9 +63101,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Adobe Acrobat: PDF edit, convert, sign tools', '23.12.1.0', 'chrome_extensions', '', '', '', '', 'efaidnbmnnnibpcajpcglclefindmkaj', 'chrome', NULL, NULL),
   ('Adobe Acrobat: PDF edit, convert, sign tools', '15.1.3.51', 'chrome_extensions', '', '', '', '', 'efaidnbmnnnibpcajpcglclefindmkaj', 'chrome', NULL, NULL),
   ('Adobe Acrobat: PDF edit, convert, sign tools', '24.6.1.2', 'chrome_extensions', '', '', '', '', 'efaidnbmnnnibpcajpcglclefindmkaj', 'chrome', NULL, NULL),
-  ('Adobe Acrobat: PDF edit, convert, sign tools', '15.1.3.33', 'chrome_extensions', '', '', '', '', 'efaidnbmnnnibpcajpcglclefindmkaj', 'chrome', NULL, NULL),
-  ('Adobe Acrobat: PDF edit, convert, sign tools', '24.5.1.5', 'chrome_extensions', '', '', '', '', 'efaidnbmnnnibpcajpcglclefindmkaj', 'chrome', NULL, NULL);
+  ('Adobe Acrobat: PDF edit, convert, sign tools', '15.1.3.33', 'chrome_extensions', '', '', '', '', 'efaidnbmnnnibpcajpcglclefindmkaj', 'chrome', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Adobe Acrobat: PDF edit, convert, sign tools', '24.5.1.5', 'chrome_extensions', '', '', '', '', 'efaidnbmnnnibpcajpcglclefindmkaj', 'chrome', NULL, NULL),
   ('Adobe Acrobat: PDF edit, convert, sign tools', '24.2.1.0', 'chrome_extensions', '', '', '', '', 'efaidnbmnnnibpcajpcglclefindmkaj', 'chrome', NULL, NULL),
   ('Adobe Acrobat: PDF edit, convert, sign tools', '24.8.1.3', 'chrome_extensions', '', '', '', '', 'efaidnbmnnnibpcajpcglclefindmkaj', 'chrome', NULL, NULL),
   ('Adobe Acrobat: PDF edit, convert, sign tools', '23.8.1.0', 'chrome_extensions', '', '', '', '', 'efaidnbmnnnibpcajpcglclefindmkaj', 'chrome', NULL, NULL),
@@ -64101,9 +64102,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Automatic Checker', '2.1', 'chrome_extensions', '', '', '', '', 'kjecklanpieakgjkkkamhnikkfljfcfg', 'chrome', NULL, NULL),
   ('Automatic Slack ™ Translator', '2.4.21', 'chrome_extensions', '', '', '', '', 'kbaiobkleiodoadlnpnfllkmcaaekhbl', 'chrome', NULL, NULL),
   ('Automatic Slack ™ Translator', '2.4.22', 'chrome_extensions', '', '', '', '', 'kbaiobkleiodoadlnpnfllkmcaaekhbl', 'chrome', NULL, NULL),
-  ('Automatic Tab Opener', '0.1.5', 'chrome_extensions', '', '', '', '', 'hkjobkeceflhccchhjkfofhbcaaaccag', 'chrome', NULL, NULL),
-  ('Automatic Twitch: Drops, Moments and Points', '1.6.2', 'chrome_extensions', '', '', '', '', 'kfhgpagdjjoieckminnmigmpeclkdmjm', 'chrome', NULL, NULL);
+  ('Automatic Tab Opener', '0.1.5', 'chrome_extensions', '', '', '', '', 'hkjobkeceflhccchhjkfofhbcaaaccag', 'chrome', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Automatic Twitch: Drops, Moments and Points', '1.6.2', 'chrome_extensions', '', '', '', '', 'kfhgpagdjjoieckminnmigmpeclkdmjm', 'chrome', NULL, NULL),
   ('Automatic Twitch: Drops, Moments and Points', '1.6.3', 'chrome_extensions', '', '', '', '', 'kfhgpagdjjoieckminnmigmpeclkdmjm', 'chrome', NULL, NULL),
   ('Automatically Skip Hulu Ads', '1.4', 'chrome_extensions', '', '', '', '', 'plabahifjnfhbllgppohefkgpcfbillk', 'chrome', NULL, NULL),
   ('Automatio - Web Automation & Scraping', '3.15.4', 'chrome_extensions', '', '', '', '', 'lpnjnnghkhakmcaoldkhejcflcicocda', 'chrome', NULL, NULL),
@@ -65102,9 +65103,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Bulletchat for YouTube', '1.4.0', 'chrome_extensions', '', '', '', '', 'ldlogbmoofpmjhkccjhajjkkkjojenip', 'edge', NULL, NULL),
   ('Bumblebee Transformers', '2', 'chrome_extensions', '', '', '', '', 'ablploimnfndjhngijoeekcoillceikj', 'chrome', NULL, NULL),
   ('Bungalow', '1', 'chrome_extensions', '', '', '', '', 'ogkdmggpdfpodahejeckklcncacambmo', 'chrome', NULL, NULL),
-  ('Burner Emails: Easy, Fast, Disposable Emails', '0.1.42', 'chrome_extensions', '', '', '', '', 'dnnmaoecogobjdiieopljefemjdkkaja', 'chrome', NULL, NULL),
-  ('Burning Vocabulary - Learn words from reading', '3.11.185', 'chrome_extensions', '', '', '', '', 'ljfjnlcnpmabfcgcmffkmgainghokdpl', 'chrome', NULL, NULL);
+  ('Burner Emails: Easy, Fast, Disposable Emails', '0.1.42', 'chrome_extensions', '', '', '', '', 'dnnmaoecogobjdiieopljefemjdkkaja', 'chrome', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Burning Vocabulary - Learn words from reading', '3.11.185', 'chrome_extensions', '', '', '', '', 'ljfjnlcnpmabfcgcmffkmgainghokdpl', 'chrome', NULL, NULL),
   ('Burning Vocabulary - Learn words from reading', '3.11.183', 'chrome_extensions', '', '', '', '', 'coeblijomkcjgiiddlghlnjegkapimjh', 'edge', NULL, NULL),
   ('Burp Suite Navigation Recorder', '2.0.13', 'chrome_extensions', '', '', '', '', 'anpapjclbjicacakeoggghfldppbkepg', 'chrome', NULL, NULL),
   ('Burst', '1', 'chrome_extensions', '', '', '', '', 'njgjapcnnhhnppnaicofamipdgfligge', 'chrome', NULL, NULL),
@@ -66103,9 +66104,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Chrome Media Router', '8520.615.0.5', 'chrome_extensions', '', '', '', '', 'pkedcjkdefgpdelpbcmbmeomcjbeemfm', 'chrome', NULL, NULL),
   ('Chrome Media Router', '9221.427.0.1', 'chrome_extensions', '', '', '', '', 'pkedcjkdefgpdelpbcmbmeomcjbeemfm', 'chrome', NULL, NULL),
   ('Chrome Media Router', '7118.1015.0.0', 'chrome_extensions', '', '', '', '', 'pkedcjkdefgpdelpbcmbmeomcjbeemfm', 'chrome', NULL, NULL),
-  ('Chrome Media Router', '7519.422.0.3', 'chrome_extensions', '', '', '', '', 'pkedcjkdefgpdelpbcmbmeomcjbeemfm', 'chrome', NULL, NULL),
-  ('Chrome Media Router', '8019.1111.0.0', 'chrome_extensions', '', '', '', '', 'pkedcjkdefgpdelpbcmbmeomcjbeemfm', 'chrome', NULL, NULL);
+  ('Chrome Media Router', '7519.422.0.3', 'chrome_extensions', '', '', '', '', 'pkedcjkdefgpdelpbcmbmeomcjbeemfm', 'chrome', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Chrome Media Router', '8019.1111.0.0', 'chrome_extensions', '', '', '', '', 'pkedcjkdefgpdelpbcmbmeomcjbeemfm', 'chrome', NULL, NULL),
   ('Chrome Media Router', '7319.128.0.1', 'chrome_extensions', '', '', '', '', 'pkedcjkdefgpdelpbcmbmeomcjbeemfm', 'chrome', NULL, NULL),
   ('Chrome Media Router', '6818.528.0.0', 'chrome_extensions', '', '', '', '', 'pkedcjkdefgpdelpbcmbmeomcjbeemfm', 'chrome', NULL, NULL),
   ('Chrome Media Router', '8620.824.0.0', 'chrome_extensions', '', '', '', '', 'pkedcjkdefgpdelpbcmbmeomcjbeemfm', 'chrome', NULL, NULL),
@@ -67104,9 +67105,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Coupert - Automatic Coupon Finder & Cashback', '6.14.89', 'chrome_extensions', '', '', '', '', 'mfidniedemcgceagapgdekdbmanojomk', 'chrome', NULL, NULL),
   ('Coupert - Automatic Coupon Finder & Cashback', '6.14.90', 'chrome_extensions', '', '', '', '', 'mfidniedemcgceagapgdekdbmanojomk', 'chrome', NULL, NULL),
   ('Coupert - Automatic Coupon Finder & Cashback', '6.14.98', 'chrome_extensions', '', '', '', '', 'pefhciejnkgdgoahgfeklebcbpmhnhhd', 'edge', NULL, NULL),
-  ('Coupert - Automatic Coupon Finder & Cashback', '6.15.9', 'chrome_extensions', '', '', '', '', 'mfidniedemcgceagapgdekdbmanojomk', 'chrome', NULL, NULL),
-  ('Coupert - Automatic Coupon Finder & Cashback', '6.15.12', 'chrome_extensions', '', '', '', '', 'pefhciejnkgdgoahgfeklebcbpmhnhhd', 'edge', NULL, NULL);
+  ('Coupert - Automatic Coupon Finder & Cashback', '6.15.9', 'chrome_extensions', '', '', '', '', 'mfidniedemcgceagapgdekdbmanojomk', 'chrome', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Coupert - Automatic Coupon Finder & Cashback', '6.15.12', 'chrome_extensions', '', '', '', '', 'pefhciejnkgdgoahgfeklebcbpmhnhhd', 'edge', NULL, NULL),
   ('Coupert - Automatic Coupon Finder & Cashback', '6.15.19', 'chrome_extensions', '', '', '', '', 'mfidniedemcgceagapgdekdbmanojomk', 'chrome', NULL, NULL),
   ('Coupert - Automatic Coupon Finder & Cashback', '6.13.89', 'chrome_extensions', '', '', '', '', 'mfidniedemcgceagapgdekdbmanojomk', 'chrome', NULL, NULL),
   ('Coupert - Automatic Coupon Finder & Cashback', '6.15.22', 'chrome_extensions', '', '', '', '', 'pefhciejnkgdgoahgfeklebcbpmhnhhd', 'edge', NULL, NULL),
@@ -68105,9 +68106,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Douban Book+', '1.5.0', 'chrome_extensions', '', '', '', '', 'lkmnoeojcpmcpjlbhbjbilpmccfljdoj', 'chrome', NULL, NULL),
   ('Double Click Closes Tab', '1.0.9', 'chrome_extensions', '', '', '', '', 'megplcpdkmjjoondippkedoaidkeikcm', 'chrome', NULL, NULL),
   ('Double Click Image Downloader', '3.0', 'chrome_extensions', '', '', '', '', 'piheafhalbmhiaffagiaehdlnhgphcpd', 'chrome', NULL, NULL),
-  ('Double Shot Search: Query side-by-side', '3.0.5', 'chrome_extensions', '', '', '', '', 'aidcknnibepoankkpjhehdmbbkgojmma', 'edge', NULL, NULL),
-  ('Double Subtitles for Prime by MovieLingo', '1.0.5', 'chrome_extensions', '', '', '', '', 'cbgpccnhhadkjclgabiacdkfcibedmai', 'chrome', NULL, NULL);
+  ('Double Shot Search: Query side-by-side', '3.0.5', 'chrome_extensions', '', '', '', '', 'aidcknnibepoankkpjhehdmbbkgojmma', 'edge', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Double Subtitles for Prime by MovieLingo', '1.0.5', 'chrome_extensions', '', '', '', '', 'cbgpccnhhadkjclgabiacdkfcibedmai', 'chrome', NULL, NULL),
   ('DoubleClicker', '2', 'chrome_extensions', '', '', '', '', 'kdfhgamfoobfingdhklhmjpbgflibeng', 'chrome', NULL, NULL),
   ('Douga Getter', '3.2.1', 'chrome_extensions', '', '', '', '', 'hhbcihapcmaemjinlbgafnjjihbdmjnf', 'chrome', NULL, NULL),
   ('Down Redirect', '1.1', 'chrome_extensions', '', '', '', '', 'ghfnbceefacfamdjbkddabkmdapjhlem', 'chrome', NULL, NULL),
@@ -69106,9 +69107,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('F.B.(FluffBusting)Purity', '38.0.3.0', 'chrome_extensions', '', '', '', '', 'bbadpifemeclpdmgelgehgclmeohdoge', 'edge', NULL, NULL),
   ('F.B.(FluffBusting)Purity', '38.1.2.0', 'chrome_extensions', '', '', '', '', 'bbadpifemeclpdmgelgehgclmeohdoge', 'edge', NULL, NULL),
   ('F.B.(FluffBusting)Purity', '38.1.3.0', 'chrome_extensions', '', '', '', '', 'bbadpifemeclpdmgelgehgclmeohdoge', 'edge', NULL, NULL),
-  ('F.B.(FluffBusting)Purity', '38.1.4.0', 'chrome_extensions', '', '', '', '', 'bbadpifemeclpdmgelgehgclmeohdoge', 'edge', NULL, NULL),
-  ('F.B.(FluffBusting)Purity', '38.2.0.0', 'chrome_extensions', '', '', '', '', 'bbadpifemeclpdmgelgehgclmeohdoge', 'edge', NULL, NULL);
+  ('F.B.(FluffBusting)Purity', '38.1.4.0', 'chrome_extensions', '', '', '', '', 'bbadpifemeclpdmgelgehgclmeohdoge', 'edge', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('F.B.(FluffBusting)Purity', '38.2.0.0', 'chrome_extensions', '', '', '', '', 'bbadpifemeclpdmgelgehgclmeohdoge', 'edge', NULL, NULL),
   ('F.Block Sponsored', '4.4.10', 'chrome_extensions', '', '', '', '', 'njcnnfelhkehnacoabhefefkbmloakkf', 'chrome', NULL, NULL),
   ('F.Block Sponsored', '4.4.22', 'chrome_extensions', '', '', '', '', 'njcnnfelhkehnacoabhefefkbmloakkf', 'chrome', NULL, NULL),
   ('F.Block Sponsored', '4.4.27', 'chrome_extensions', '', '', '', '', 'njcnnfelhkehnacoabhefefkbmloakkf', 'chrome', NULL, NULL),
@@ -70107,9 +70108,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Ghost Inspector - Web Test Recorder', '7.0.3', 'chrome_extensions', '', '', '', '', 'aicdiabnghjnejfempeinmnphllefehc', 'edge', NULL, NULL),
   ('Ghost Pokémon', '1', 'chrome_extensions', '', '', '', '', 'bdkgalfoibaipchlgkjnidihenihkklb', 'chrome', NULL, NULL),
   ('GhostText', '24.8.11', 'chrome_extensions', '', '', '', '', 'godiecgffnchndlihlpaajjcplehddca', 'chrome', NULL, NULL),
-  ('Ghostery Private Search for Chrome', '2.0.2', 'chrome_extensions', '', '', '', '', 'nomidcdbhopffbhbpfnnlgnfimhgdman', 'chrome', NULL, NULL),
-  ('Ghostery Tracker & Ad Blocker - Privacy AdBlock', '10.5.18', 'chrome_extensions', '', '', '', '', 'mlomiejdfkolichcflejclcbmpeaniij', 'chrome', NULL, NULL);
+  ('Ghostery Private Search for Chrome', '2.0.2', 'chrome_extensions', '', '', '', '', 'nomidcdbhopffbhbpfnnlgnfimhgdman', 'chrome', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Ghostery Tracker & Ad Blocker - Privacy AdBlock', '10.5.18', 'chrome_extensions', '', '', '', '', 'mlomiejdfkolichcflejclcbmpeaniij', 'chrome', NULL, NULL),
   ('Ghostery Tracker & Ad Blocker - Privacy AdBlock', '10.4.21', 'chrome_extensions', '', '', '', '', 'fclbdkbhjlgkbpfldjodgjncejkkjcme', 'edge', NULL, NULL),
   ('Ghostery Tracker & Ad Blocker - Privacy AdBlock', '10.4.19', 'chrome_extensions', '', '', '', '', 'fclbdkbhjlgkbpfldjodgjncejkkjcme', 'edge', NULL, NULL),
   ('Ghostery Tracker & Ad Blocker - Privacy AdBlock', '10.4.20', 'chrome_extensions', '', '', '', '', 'fclbdkbhjlgkbpfldjodgjncejkkjcme', 'edge', NULL, NULL),
@@ -71108,9 +71109,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Grammarly: AI Writing and Grammar Checker App', '14.1197.0', 'chrome_extensions', '', '', '', '', 'kbfnbcaeplbcioakkpcpgfkobkghlhen', 'chrome', NULL, NULL),
   ('Grammarly: AI Writing and Grammar Checker App', '14.1167.0', 'chrome_extensions', '', '', '', '', 'kbfnbcaeplbcioakkpcpgfkobkghlhen', 'chrome', NULL, NULL),
   ('Grammarly: AI Writing and Grammar Checker App', '14.1172.0', 'chrome_extensions', '', '', '', '', 'kbfnbcaeplbcioakkpcpgfkobkghlhen', 'chrome', NULL, NULL),
-  ('Grammarly: AI Writing and Grammar Checker App', '14.1162.0', 'chrome_extensions', '', '', '', '', 'kbfnbcaeplbcioakkpcpgfkobkghlhen', 'chrome', NULL, NULL),
-  ('Grammarly: AI Writing and Grammar Checker App', '14.1062.0', 'chrome_extensions', '', '', '', '', 'cnlefmmeadmemmdciolhbnfeacpdfbkd', 'edge', NULL, NULL);
+  ('Grammarly: AI Writing and Grammar Checker App', '14.1162.0', 'chrome_extensions', '', '', '', '', 'kbfnbcaeplbcioakkpcpgfkobkghlhen', 'chrome', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Grammarly: AI Writing and Grammar Checker App', '14.1062.0', 'chrome_extensions', '', '', '', '', 'cnlefmmeadmemmdciolhbnfeacpdfbkd', 'edge', NULL, NULL),
   ('Grammarly: AI Writing and Grammar Checker App', '14.1075.0', 'chrome_extensions', '', '', '', '', 'cnlefmmeadmemmdciolhbnfeacpdfbkd', 'edge', NULL, NULL),
   ('Grammarly: AI Writing and Grammar Checker App', '14.1171.0', 'chrome_extensions', '', '', '', '', 'kbfnbcaeplbcioakkpcpgfkobkghlhen', 'chrome', NULL, NULL),
   ('Grammarly: AI Writing and Grammar Checker App', '14.1194.0', 'chrome_extensions', '', '', '', '', 'kbfnbcaeplbcioakkpcpgfkobkghlhen', 'chrome', NULL, NULL),
@@ -72109,9 +72110,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('IG Downloader', '4.8.5', 'chrome_extensions', '', '', '', '', 'cpgaheeihidjmolbakklolchdplenjai', 'arc', NULL, NULL),
   ('IG Follower Export Tool - IG Tools', '1.4.20', 'chrome_extensions', '', '', '', '', 'kicgclkbiilobmccmmidfghnijgfamdb', 'chrome', NULL, NULL),
   ('IG Follower Export Tool - IG Tools', '1.5.4', 'chrome_extensions', '', '', '', '', 'kicgclkbiilobmccmmidfghnijgfamdb', 'edge', NULL, NULL),
-  ('IG Saver - Downloader for Instagram', '3.0.0', 'chrome_extensions', '', '', '', '', 'dhcpbpkpegonhdffjglfpifopcbbkpaj', 'edge', NULL, NULL),
-  ('IGFollow - Follower Export Tool', '3.2.9', 'chrome_extensions', '', '', '', '', 'pkafmmmfdgphkffldekomeaofhgickcg', 'chrome', NULL, NULL);
+  ('IG Saver - Downloader for Instagram', '3.0.0', 'chrome_extensions', '', '', '', '', 'dhcpbpkpegonhdffjglfpifopcbbkpaj', 'edge', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('IGFollow - Follower Export Tool', '3.2.9', 'chrome_extensions', '', '', '', '', 'pkafmmmfdgphkffldekomeaofhgickcg', 'chrome', NULL, NULL),
   ('IGLikes-Export - Export Instagram Likes', '1.1.6', 'chrome_extensions', '', '', '', '', 'lapdfglplibpbbjphbmmchdcbgapokcf', 'chrome', NULL, NULL),
   ('IGPDF - Convert IG photos into PDF', '1.0.1', 'chrome_extensions', '', '', '', '', 'bnagiklllhnejgpkgapeneajakkgoege', 'chrome', NULL, NULL),
   ('IGRAAL : Cashback & codes promo', '9.3.14', 'chrome_extensions', '', '', '', '', 'hgfjoaookbahbhinopgfoiajfijfcdhm', 'edge', NULL, NULL),
@@ -73110,9 +73111,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Kiwi IRC', '0.5.4', 'chrome_extensions', '', '', '', '', 'malkpgopfalejggcogglkiemcknbiphe', 'chrome', NULL, NULL),
   ('Kiwix JS Browser Extension', '4.2.0', 'chrome_extensions', '', '', '', '', 'donaljnlmapmngakoipdmehbfcioahhk', 'chrome', NULL, NULL),
   ('Kixie PowerCall', '2.49.0', 'chrome_extensions', '', '', '', '', 'bmdpeakaalmaaflnkckhjcojpemlkjig', 'chrome', NULL, NULL),
-  ('Klarna | Shop now, Pay Later', '6.24.29.292', 'chrome_extensions', '', '', '', '', 'hfapbcheiepjppjbnkphkmegjlipojba', 'chrome', NULL, NULL),
-  ('Klarna | Shop now, Pay Later', '6.25.6.226', 'chrome_extensions', '', '', '', '', 'hfapbcheiepjppjbnkphkmegjlipojba', 'chrome', NULL, NULL);
+  ('Klarna | Shop now, Pay Later', '6.24.29.292', 'chrome_extensions', '', '', '', '', 'hfapbcheiepjppjbnkphkmegjlipojba', 'chrome', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Klarna | Shop now, Pay Later', '6.25.6.226', 'chrome_extensions', '', '', '', '', 'hfapbcheiepjppjbnkphkmegjlipojba', 'chrome', NULL, NULL),
   ('Klarna | Shop now, Pay Later', '6.24.13.372', 'chrome_extensions', '', '', '', '', 'hfapbcheiepjppjbnkphkmegjlipojba', 'chrome', NULL, NULL),
   ('Klarna | Shop now, Pay Later', '6.25.11.233', 'chrome_extensions', '', '', '', '', 'hfapbcheiepjppjbnkphkmegjlipojba', 'chrome', NULL, NULL),
   ('Klarna | Shop now, Pay Later', '6.25.16.287', 'chrome_extensions', '', '', '', '', 'hfapbcheiepjppjbnkphkmegjlipojba', 'chrome', NULL, NULL),
@@ -74111,9 +74112,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Magnifying Glass', '1.0.2', 'chrome_extensions', '', '', '', '', 'elhdjgjjmodgmhkokebhegekjooiaofm', 'chrome', NULL, NULL),
   ('Magnifying Glass (Hover Zoom)', '0.1.6', 'chrome_extensions', '', '', '', '', 'gfcbebjdigncefnokoncehghgfndjcgn', 'chrome_beta', NULL, NULL),
   ('Magnifying Glass (Hover Zoom)', '0.1.7', 'chrome_extensions', '', '', '', '', 'gfcbebjdigncefnokoncehghgfndjcgn', 'chrome', NULL, NULL),
-  ('Magoosh Vocabulary', '2.1.3', 'chrome_extensions', '', '', '', '', 'oooelhhaglnggehlocjjmgngfknfclak', 'chrome', NULL, NULL),
-  ('Magoosh Vocabulary', '2.1.4', 'chrome_extensions', '', '', '', '', 'oooelhhaglnggehlocjjmgngfknfclak', 'chrome', NULL, NULL);
+  ('Magoosh Vocabulary', '2.1.3', 'chrome_extensions', '', '', '', '', 'oooelhhaglnggehlocjjmgngfknfclak', 'chrome', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Magoosh Vocabulary', '2.1.4', 'chrome_extensions', '', '', '', '', 'oooelhhaglnggehlocjjmgngfknfclak', 'chrome', NULL, NULL),
   ('Mahjong Solitaire', '1.0.1.0', 'chrome_extensions', '', '', '', '', 'neojceinbonpjjcokpokpeobkhcpiloc', 'chrome', NULL, NULL),
   ('Mahjong Words', '1.0.0.2', 'chrome_extensions', '', '', '', '', 'hmefkohhpkdnaieghlijadogfapogebe', 'chrome', NULL, NULL),
   ('MahjongSoul Review Supporter', '1.3.1', 'chrome_extensions', '', '', '', '', 'kdmfnkdgpialmejpgflfllkjakolamcc', 'edge', NULL, NULL),
@@ -75112,9 +75113,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Momentum', '2.24.8', 'chrome_extensions', '', '', '', '', 'jdoanlopeanabgejgmdncljhkdplcfed', 'edge', NULL, NULL),
   ('Momentum', '2.25.1', 'chrome_extensions', '', '', '', '', 'jdoanlopeanabgejgmdncljhkdplcfed', 'edge', NULL, NULL),
   ('MomoNote', '2.1', 'chrome_extensions', '', '', '', '', 'keopbahlldeedfhgiajhndlkjdiekfpl', 'chrome', NULL, NULL),
-  ('Monarch Money | Retail purchase sync', '1.0.21', 'chrome_extensions', '', '', '', '', 'imfcckkmcklambpijbgcebggegggkgla', 'chrome', NULL, NULL),
-  ('Monarch Money | Retail purchase sync', '1.0.9', 'chrome_extensions', '', '', '', '', 'imfcckkmcklambpijbgcebggegggkgla', 'chrome', NULL, NULL);
+  ('Monarch Money | Retail purchase sync', '1.0.21', 'chrome_extensions', '', '', '', '', 'imfcckkmcklambpijbgcebggegggkgla', 'chrome', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Monarch Money | Retail purchase sync', '1.0.9', 'chrome_extensions', '', '', '', '', 'imfcckkmcklambpijbgcebggegggkgla', 'chrome', NULL, NULL),
   ('Monarch Money | Retail purchase sync', '1.0.10', 'chrome_extensions', '', '', '', '', 'imfcckkmcklambpijbgcebggegggkgla', 'chrome', NULL, NULL),
   ('Monarch Money | Retail purchase sync', '1.0.11', 'chrome_extensions', '', '', '', '', 'imfcckkmcklambpijbgcebggegggkgla', 'chrome', NULL, NULL),
   ('Monarch Money | Retail purchase sync', '1.0.12', 'chrome_extensions', '', '', '', '', 'imfcckkmcklambpijbgcebggegggkgla', 'chrome', NULL, NULL),
@@ -76113,9 +76114,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('ON24 Screensharing Extension', '0.0.2', 'chrome_extensions', '', '', '', '', 'mlmmijadaojkfpbgkojpoagilbemdmnd', 'chrome', NULL, NULL),
   ('ONE ZERO קאשבק', '10.04', 'chrome_extensions', '', '', '', '', 'jfihbnghfbkkdgphepbiconepdcfeofo', 'chrome', NULL, NULL),
   ('OP Auto Clicker', '0.1.4', 'chrome_extensions', '', '', '', '', 'kpmbpdpbjjadabknommjfphilmecebab', 'chrome', NULL, NULL),
-  ('OP.GG Extension', '1.1.8', 'chrome_extensions', '', '', '', '', 'gbipjohhadjcagjjjhcooalfnkdlnfim', 'chrome', NULL, NULL),
-  ('OPSWAT File Security for Browser', '4.5.0', 'chrome_extensions', '', '', '', '', 'fjampemfhdfmangifafmianhokmpjbcj', 'chrome', NULL, NULL);
+  ('OP.GG Extension', '1.1.8', 'chrome_extensions', '', '', '', '', 'gbipjohhadjcagjjjhcooalfnkdlnfim', 'chrome', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('OPSWAT File Security for Browser', '4.5.0', 'chrome_extensions', '', '', '', '', 'fjampemfhdfmangifafmianhokmpjbcj', 'chrome', NULL, NULL),
   ('ORDERQC.COM - ĐẶT HÀNG TRÊN TAOBAO 1688 TMALL', '10.2.10', 'chrome_extensions', '', '', '', '', 'inkakhlnhbkdffpnlfpmbinhmodpjdin', 'chrome', NULL, NULL),
   ('ORGanizer for Salesforce', '10000.0.9.56', 'chrome_extensions', '', '', '', '', 'lojdmgdchjcfnmkmodggbaafecagllnh', 'chrome', NULL, NULL),
   ('ORGanizer for Salesforce', '10000.0.10.1', 'chrome_extensions', '', '', '', '', 'lojdmgdchjcfnmkmodggbaafecagllnh', 'chrome', NULL, NULL),
@@ -77114,9 +77115,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('PhotoSolve - Scan & Solve Any Question', '4.3.0', 'chrome_extensions', '', '', '', '', 'aeldeepjdhhldhbgfodleiodmeegnacm', 'chrome', NULL, NULL),
   ('Photobucket Hotlink Fix', '1.4', 'chrome_extensions', '', '', '', '', 'kegnjbncdcliihbemealioapbifiaedg', 'chrome', NULL, NULL),
   ('Photopea', '3.1.1', 'chrome_extensions', '', '', '', '', 'fmophgdjdipcbfjiopifpngdjmemonko', 'chrome', NULL, NULL),
-  ('Photos Direct Link', '3.0', 'chrome_extensions', '', '', '', '', 'dgnaaplaoheafdckphgmpiaodckbcafg', 'chrome', NULL, NULL),
-  ('Photovisi - Photo Collage Maker', '1.2', 'chrome_extensions', '', '', '', '', 'emkkfkcbnpdnhgeolpbggbdogfngiadf', 'chrome', NULL, NULL);
+  ('Photos Direct Link', '3.0', 'chrome_extensions', '', '', '', '', 'dgnaaplaoheafdckphgmpiaodckbcafg', 'chrome', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Photovisi - Photo Collage Maker', '1.2', 'chrome_extensions', '', '', '', '', 'emkkfkcbnpdnhgeolpbggbdogfngiadf', 'chrome', NULL, NULL),
   ('Phrasely - ChatGPT Writing Tool', '0.0.6', 'chrome_extensions', '', '', '', '', 'adococdejjckhckfebefppmpefghoilg', 'chrome', NULL, NULL),
   ('PiHole Browser Extension', '3.0.2', 'chrome_extensions', '', '', '', '', 'ngoafjpapneaopfkpboebcahajopcifi', 'chrome', NULL, NULL),
   ('PiHole Browser Extension', '4.0.3', 'chrome_extensions', '', '', '', '', 'ngoafjpapneaopfkpboebcahajopcifi', 'chrome', NULL, NULL),
@@ -78115,9 +78116,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Quick Maps Search', '5.11', 'chrome_extensions', '', '', '', '', 'nflgdimnpiclhaoabginjlkfbogibnap', 'chrome', NULL, NULL),
   ('Quick Note', '1.7.4', 'chrome_extensions', '', '', '', '', 'eeoamaomfacmjfahcafjbflffklcfihk', 'chrome', NULL, NULL),
   ('Quick Picture-in-Picture Video', '0.5', 'chrome_extensions', '', '', '', '', 'apggmllaadgembaggiohjbkpifeakiik', 'edge', NULL, NULL),
-  ('Quick Pocket', '1.8.3', 'chrome_extensions', '', '', '', '', 'gccdebcpenpmmnaedfmkdhpbnihcdedh', 'chrome', NULL, NULL),
-  ('Quick Pocket', '1.8', 'chrome_extensions', '', '', '', '', 'dmhjpaiejdcofhafnlnhlpnccngaeimg', 'edge', NULL, NULL);
+  ('Quick Pocket', '1.8.3', 'chrome_extensions', '', '', '', '', 'gccdebcpenpmmnaedfmkdhpbnihcdedh', 'chrome', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Quick Pocket', '1.8', 'chrome_extensions', '', '', '', '', 'dmhjpaiejdcofhafnlnhlpnccngaeimg', 'edge', NULL, NULL),
   ('Quick Quotes', '1.0', 'chrome_extensions', '', '', '', '', 'ffbpeppefgiiadaogddjejkgfhlpnbni', 'chrome', NULL, NULL),
   ('Quick Recipes', '1.21.219.1732', 'chrome_extensions', '', '', '', '', 'ankdghfaanppinilbedkbcipgmdpgcmn', 'chrome', NULL, NULL),
   ('Quick Search Tool', '1.3', 'chrome_extensions', '', '', '', '', 'keadechokmcohlcampccppbjjeabghcd', 'chrome', NULL, NULL),
@@ -79116,9 +79117,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Ruffle - Flash Emulator', '0.1.0.1603', 'chrome_extensions', '', '', '', '', 'donbcfbmhbcapadipfkeojnmajbakjdc', 'chrome', NULL, NULL),
   ('Ruffle - Flash Emulator', '0.1.0.1604', 'chrome_extensions', '', '', '', '', 'donbcfbmhbcapadipfkeojnmajbakjdc', 'chrome', NULL, NULL),
   ('Ruffle - Flash Emulator', '0.2.0.25175', 'chrome_extensions', '', '', '', '', 'donbcfbmhbcapadipfkeojnmajbakjdc', 'chrome', NULL, NULL),
-  ('Ruffle - Flash Emulator', '0.2.0.25191', 'chrome_extensions', '', '', '', '', 'donbcfbmhbcapadipfkeojnmajbakjdc', 'edge', NULL, NULL),
-  ('Ruffle - Flash Emulator', '0.2.0.25233', 'chrome_extensions', '', '', '', '', 'donbcfbmhbcapadipfkeojnmajbakjdc', 'chrome', NULL, NULL);
+  ('Ruffle - Flash Emulator', '0.2.0.25191', 'chrome_extensions', '', '', '', '', 'donbcfbmhbcapadipfkeojnmajbakjdc', 'edge', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Ruffle - Flash Emulator', '0.2.0.25233', 'chrome_extensions', '', '', '', '', 'donbcfbmhbcapadipfkeojnmajbakjdc', 'chrome', NULL, NULL),
   ('Ruffle - Flash Emulator', '0.2.0.25240', 'chrome_extensions', '', '', '', '', 'donbcfbmhbcapadipfkeojnmajbakjdc', 'chrome', NULL, NULL),
   ('Ruffle - Flash Emulator', '0.2.0.25241', 'chrome_extensions', '', '', '', '', 'donbcfbmhbcapadipfkeojnmajbakjdc', 'chrome', NULL, NULL),
   ('Ruffle - Flash Emulator', '0.2.0.25244', 'chrome_extensions', '', '', '', '', 'donbcfbmhbcapadipfkeojnmajbakjdc', 'chrome', NULL, NULL),
@@ -80117,9 +80118,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Securly for Chromebooks', '3.0.18', 'chrome_extensions', '', '', '', '', 'ckecmkbnoanpgplccmnoikfmpcdladkc', 'chrome', NULL, NULL),
   ('Securly for Chromebooks', '3.0.1', 'chrome_extensions', '', '', '', '', 'iheobagjkfklnlikgihanlhcddjoihkg', 'chrome', NULL, NULL),
   ('Securly for Chromebooks', '3.0.20', 'chrome_extensions', '', '', '', '', 'ckecmkbnoanpgplccmnoikfmpcdladkc', 'chrome', NULL, NULL),
-  ('Securly for Chromebooks', '3.0.21', 'chrome_extensions', '', '', '', '', 'ckecmkbnoanpgplccmnoikfmpcdladkc', 'chrome', NULL, NULL),
-  ('Securly for Chromebooks', '3.0.22', 'chrome_extensions', '', '', '', '', 'ckecmkbnoanpgplccmnoikfmpcdladkc', 'chrome', NULL, NULL);
+  ('Securly for Chromebooks', '3.0.21', 'chrome_extensions', '', '', '', '', 'ckecmkbnoanpgplccmnoikfmpcdladkc', 'chrome', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Securly for Chromebooks', '3.0.22', 'chrome_extensions', '', '', '', '', 'ckecmkbnoanpgplccmnoikfmpcdladkc', 'chrome', NULL, NULL),
   ('Securly for Chromebooks', '3.0.23', 'chrome_extensions', '', '', '', '', 'ckecmkbnoanpgplccmnoikfmpcdladkc', 'chrome', NULL, NULL),
   ('SecuryBrowse for Chrome™', '1.4.1.13621', 'chrome_extensions', '', '', '', '', 'ojlhcbolfcndnojcjhhjgmdblnojgefm', 'chrome', NULL, NULL),
   ('SecurySearch for Chrome', '1.3.1721', 'chrome_extensions', '', '', '', '', 'lkbfbidpkbeicafnnhlaockggaknjolf', 'chrome', NULL, NULL),
@@ -81118,9 +81119,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Speechify — Text to Speech', '11.37.0', 'chrome_extensions', '', '', '', '', 'ljflmlehinmoeknoonhibbjpldiijjmm', 'chrome', NULL, NULL),
   ('Speechify — Text to Speech', '11.38.0', 'chrome_extensions', '', '', '', '', 'ljflmlehinmoeknoonhibbjpldiijjmm', 'chrome', NULL, NULL),
   ('Speechify — Text to Speech', '11.39.0', 'chrome_extensions', '', '', '', '', 'ljflmlehinmoeknoonhibbjpldiijjmm', 'edge', NULL, NULL),
-  ('Speechify — Text to Speech', '11.40.0', 'chrome_extensions', '', '', '', '', 'ljflmlehinmoeknoonhibbjpldiijjmm', 'chrome', NULL, NULL),
-  ('Speechify — Text to Speech', '11.42.0', 'chrome_extensions', '', '', '', '', 'ljflmlehinmoeknoonhibbjpldiijjmm', 'chrome', NULL, NULL);
+  ('Speechify — Text to Speech', '11.40.0', 'chrome_extensions', '', '', '', '', 'ljflmlehinmoeknoonhibbjpldiijjmm', 'chrome', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Speechify — Text to Speech', '11.42.0', 'chrome_extensions', '', '', '', '', 'ljflmlehinmoeknoonhibbjpldiijjmm', 'chrome', NULL, NULL),
   ('Speechify — Text to Speech', '11.43.0', 'chrome_extensions', '', '', '', '', 'ljflmlehinmoeknoonhibbjpldiijjmm', 'chrome', NULL, NULL),
   ('Speechify — Text to Speech', '11.44.0', 'chrome_extensions', '', '', '', '', 'ljflmlehinmoeknoonhibbjpldiijjmm', 'chrome', NULL, NULL),
   ('Speechify — Text to Speech', '11.45.0', 'chrome_extensions', '', '', '', '', 'ljflmlehinmoeknoonhibbjpldiijjmm', 'chrome', NULL, NULL),
@@ -82119,9 +82120,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Tab Renamer', '1.1.4', 'chrome_extensions', '', '', '', '', 'mncaahedchkhclokjmfjbennhbeceecl', 'chrome', NULL, NULL),
   ('Tab Resize & Split Screen Layout', '2.3.5', 'chrome_extensions', '', '', '', '', 'dccdgeogmfolganejcaibfllofemfdbi', 'edge', NULL, NULL),
   ('Tab Resize - split screen layouts', '3.0.1', 'chrome_extensions', '', '', '', '', 'bkpenclhmiealbebdopglffmfdiilejc', 'chrome', NULL, NULL),
-  ('Tab Resize - split screen layouts', '2.3.5', 'chrome_extensions', '', '', '', '', 'bkpenclhmiealbebdopglffmfdiilejc', 'edge', NULL, NULL),
-  ('Tab SLIDEs', '0.1.0', 'chrome_extensions', '', '', '', '', '', 'chromium', NULL, NULL);
+  ('Tab Resize - split screen layouts', '2.3.5', 'chrome_extensions', '', '', '', '', 'bkpenclhmiealbebdopglffmfdiilejc', 'edge', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Tab SLIDEs', '0.1.0', 'chrome_extensions', '', '', '', '', '', 'chromium', NULL, NULL),
   ('Tab Save', '1.4.0.2', 'chrome_extensions', '', '', '', '', 'lkngoeaeclaebmpkgapchgjdbaekacki', 'chrome', NULL, NULL),
   ('Tab Scroller - Guitar Tab Auto Scroll', '2.0.0', 'chrome_extensions', '', '', '', '', 'niepofkdkfigkcabifpgagjlhecpjdcm', 'chrome', NULL, NULL),
   ('Tab Search', '0.3', 'chrome_extensions', '', '', '', '', 'mgfejaiakfkkipbelelkcfbimnfjhebn', 'chrome', NULL, NULL),
@@ -83120,9 +83121,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('TraitSniper', '1.3.23', 'chrome_extensions', '', '', '', '', 'acaonckckmmakfgjfkgbfeepdhmajkeg', 'chrome', NULL, NULL),
   ('Trancend AI', '0.92.7.7', 'chrome_extensions', '', '', '', '', 'oebpbonbncbnoijfbolcgigldndebnle', 'chrome', NULL, NULL),
   ('Trancy - Immersive Translate & Language Learning', '7.4.6', 'chrome_extensions', '', '', '', '', 'aepdhbcjfkpncgbmlllcaloniioihlma', 'edge', NULL, NULL),
-  ('TransOver', '1.74', 'chrome_extensions', '', '', '', '', 'aggiiclaiamajehmlfpkjmlbadmkledi', 'chrome', NULL, NULL),
-  ('TransSloth for Google Translate', '1.0.3.7', 'chrome_extensions', '', '', '', '', 'dlbkllkgjclkchifejeicjkhmjjcmbld', 'edge', NULL, NULL);
+  ('TransOver', '1.74', 'chrome_extensions', '', '', '', '', 'aggiiclaiamajehmlfpkjmlbadmkledi', 'chrome', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('TransSloth for Google Translate', '1.0.3.7', 'chrome_extensions', '', '', '', '', 'dlbkllkgjclkchifejeicjkhmjjcmbld', 'edge', NULL, NULL),
   ('Transcribe YouTube Videos - YTScribe', '0.81', 'chrome_extensions', '', '', '', '', 'ciomcelfjhlmkhooaifopphccnalmnpk', 'chrome', NULL, NULL),
   ('Transcribe: transcribe audio/interviews fast!', '4.1', 'chrome_extensions', '', '', '', '', 'ogokenmicnjdfhmhocanoemnddmpcjjm', 'chrome', NULL, NULL),
   ('Transcript Extractor for Microsoft Stream', '1.1', 'chrome_extensions', '', '', '', '', '', 'edge', NULL, NULL),
@@ -84121,9 +84122,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Video Speed Control', '0.1.5', 'chrome_extensions', '', '', '', '', 'aejbmaihhlajphnlcdbojkjbdckkfdki', 'chrome', NULL, NULL),
   ('Video Speed Controller', '0.7.4', 'chrome_extensions', '', '', '', '', 'nffaoalbilbmmfgbnbgppjihopabppdk', 'chrome', NULL, NULL),
   ('Video Speed Controller', '1.1', 'chrome_extensions', '', '', '', '', 'gmbmliclljegcljoncmaoccifcfmkaem', 'chrome', NULL, NULL),
-  ('Video Speed Controller', '0.7.3', 'chrome_extensions', '', '', '', '', 'nffaoalbilbmmfgbnbgppjihopabppdk', 'chrome', NULL, NULL),
-  ('Video Speed Controller', '0.7.1', 'chrome_extensions', '', '', '', '', 'nffaoalbilbmmfgbnbgppjihopabppdk', 'chrome', NULL, NULL);
+  ('Video Speed Controller', '0.7.3', 'chrome_extensions', '', '', '', '', 'nffaoalbilbmmfgbnbgppjihopabppdk', 'chrome', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Video Speed Controller', '0.7.1', 'chrome_extensions', '', '', '', '', 'nffaoalbilbmmfgbnbgppjihopabppdk', 'chrome', NULL, NULL),
   ('Video Speed Controller', '3.8.20.618', 'chrome_extensions', '', '', '', '', 'nkajomkdmekhjcjhaaidcinjkmhkkmeo', 'edge', NULL, NULL),
   ('Video Speed Controller', '1.0.2', 'chrome_extensions', '', '', '', '', 'ohohfdnookdcdddlkponhlbeeknjbpik', 'chrome', NULL, NULL),
   ('Video Speed Controller', '3.2.7', 'chrome_extensions', '', '', '', '', 'gioehmkjkeamcinbdelehlpnpdcdjpdp', 'chrome', NULL, NULL),
@@ -85122,9 +85123,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Wizmage Image Hider', '3.2.2', 'chrome_extensions', '', '', '', '', 'ifoggbfaoakkojipahnplnbfnhhhnmlp', 'chrome', NULL, NULL),
   ('WoT RS - World of Tanks Рейтинги и статистика', '0.77.5.1', 'chrome_extensions', '', '', '', '', 'khkabldchpaiepiikheccnjhapoifngd', 'chrome', NULL, NULL),
   ('Wolf Theme', '1', 'chrome_extensions', '', '', '', '', 'pnncgdlhhlohgiokcchmaodpmbpcopai', 'chrome', NULL, NULL),
-  ('Wolf and the Ice Planet', '1', 'chrome_extensions', '', '', '', '', 'gffkhmkbijdmbncaoclaclldnbndflck', 'chrome', NULL, NULL),
-  ('Wolfram|Alpha (Official)', '2.0', 'chrome_extensions', '', '', '', '', 'icncamkooinmbehmkeilcccmoljfkdhp', 'chrome', NULL, NULL);
+  ('Wolf and the Ice Planet', '1', 'chrome_extensions', '', '', '', '', 'gffkhmkbijdmbncaoclaclldnbndflck', 'chrome', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Wolfram|Alpha (Official)', '2.0', 'chrome_extensions', '', '', '', '', 'icncamkooinmbehmkeilcccmoljfkdhp', 'chrome', NULL, NULL),
   ('Wolfram|Alpha (Official)', '3.0.0', 'chrome_extensions', '', '', '', '', 'icncamkooinmbehmkeilcccmoljfkdhp', 'chrome', NULL, NULL),
   ('Wolfram|Alpha (Official)', '1.0', 'chrome_extensions', '', '', '', '', 'gnehniboaligpegecmikojohlpngkobh', 'edge', NULL, NULL),
   ('Wolverine', '1.0', 'chrome_extensions', '', '', '', '', 'nkdhgfoolofphkohccekdkoeocleaiin', 'chrome', NULL, NULL),
@@ -86123,9 +86124,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('eyeCare - Protect your vision', '0.0.1.94', 'chrome_extensions', '', '', '', '', 'pgmnenagoehciiknchfbobbcjdmnmhab', 'edge', NULL, NULL),
   ('eyeCare - Protect your vision', '0.0.1.99', 'chrome_extensions', '', '', '', '', 'eeeningnfkaonkonalpcicgemnnijjhn', 'chrome', NULL, NULL),
   ('f*ck overlays', '1.1.2', 'chrome_extensions', '', '', '', '', 'ppedokobpbdajgiejhnjfbdjlgobcpkp', 'chrome', NULL, NULL),
-  ('fantia-dl-tool', '4.0.0', 'chrome_extensions', '', '', '', '', 'poaolllddjlbbomnohpahbpdlcklkffi', 'chrome', NULL, NULL),
-  ('favtab.com', '1.0.3.4', 'chrome_extensions', '', '', '', '', 'doafncknhegkkmdibjpkdnlknejmkkja', 'edge', NULL, NULL);
+  ('fantia-dl-tool', '4.0.0', 'chrome_extensions', '', '', '', '', 'poaolllddjlbbomnohpahbpdlcklkffi', 'chrome', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('favtab.com', '1.0.3.4', 'chrome_extensions', '', '', '', '', 'doafncknhegkkmdibjpkdnlknejmkkja', 'edge', NULL, NULL),
   ('feedly', '35', 'chrome_extensions', '', '', '', '', 'hipbfijinpcgfogaopmgehiegacbhmob', 'chrome', NULL, NULL),
   ('find+ | Regex Find-in-Page Tool', '2.2.2', 'chrome_extensions', '', '', '', '', 'fddffkdncgkkdjobemgbpojjeffmmofb', 'chrome', NULL, NULL),
   ('flip-time', '1.4.0', 'chrome_extensions', '', '', '', '', 'apbapccfgemhlnbckbjjdbkpbkllbbib', 'chrome', NULL, NULL),
@@ -87124,9 +87125,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('夸克网盘-网页嗅探', '1.2.4', 'chrome_extensions', '', '', '', '', 'golbdgciocipijcnkhfjbljaepchclbc', 'chrome', NULL, NULL),
   ('夸克网盘-网页嗅探', '1.1.9', 'chrome_extensions', '', '', '', '', 'golbdgciocipijcnkhfjbljaepchclbc', 'chrome', NULL, NULL),
   ('夸克，浏览器 AI 助手', '1.0.14', 'chrome_extensions', '', '', '', '', 'enjndociabbicklhimdbcckdibpckfnm', 'edge', NULL, NULL),
-  ('如流超级助理', '2.3.16', 'chrome_extensions', '', '', '', '', 'jlbekaiccfcdehkgmpidbnflkbmfkgba', 'chrome', NULL, NULL),
-  ('字幕精灵 - 实时语音识别、AI字幕翻译', '1.8.5.1', 'chrome_extensions', '', '', '', '', 'hodednmbnoemidigafhfpbfcafhjlkki', 'edge', NULL, NULL);
+  ('如流超级助理', '2.3.16', 'chrome_extensions', '', '', '', '', 'jlbekaiccfcdehkgmpidbnflkbmfkgba', 'chrome', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('字幕精灵 - 实时语音识别、AI字幕翻译', '1.8.5.1', 'chrome_extensions', '', '', '', '', 'hodednmbnoemidigafhfpbfcafhjlkki', 'edge', NULL, NULL),
   ('字幕精灵 - 实时语音识别、AI字幕翻译', '1.8.6.1', 'chrome_extensions', '', '', '', '', 'hodednmbnoemidigafhfpbfcafhjlkki', 'edge', NULL, NULL),
   ('字幕精灵 - 实时语音识别、AI字幕翻译', '1.8.6.0', 'chrome_extensions', '', '', '', '', 'hanjbnalcdpadfkclpliolalhgeonmfn', 'chrome', NULL, NULL),
   ('字符集修复器', '1.6.4', 'chrome_extensions', '', '', '', '', 'pphmilocpbakohpflkpaflgkhfcafonp', 'chrome', NULL, NULL),
@@ -88125,9 +88126,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('appmenu-gtk-module-common', '0.7.6-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('appmenu-gtk-module-common', '0.7.6-2.1ubuntu2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('appmenu-gtk-module-common', '0.7.3-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('appmenu-gtk-module-common', '24.05-1.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('appmenu-gtk-module-common', '25.04-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('appmenu-gtk-module-common', '24.05-1.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('appmenu-gtk-module-common', '25.04-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('appmenu-gtk2-module', '0.7.6-2.1ubuntu2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('appmenu-gtk2-module', '0.7.6-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('appmenu-gtk3-module', '0.7.6-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -89126,9 +89127,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('beep', '1.4.3-2build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('biber', '2.17-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('biber', '2.9-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('biber', '2.19-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('biber', '2.14-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('biber', '2.19-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('biber', '2.14-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('bifrost2023-2.4.0.0', '2.4.0.0-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('bijiben', '40.1-3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('bijiben', '40.1-6build4', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -90127,9 +90128,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('certbot', '0.40.0-1ubuntu0.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('certmonger', '0.79.19-1build4', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('certmonger', '0.79.14+git20211010-2ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('cervisia', '4:21.12.3-0ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('cervisia', '4:23.08.5-0ubuntu3', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('cervisia', '4:21.12.3-0ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('cervisia', '4:23.08.5-0ubuntu3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('cflow', '1:1.7-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('cflow', '1:1.7-5', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('cflow-doc', '1:1.7-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -91128,9 +91129,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('code', '1.77.0-1680085573', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('code', '1.80.1-1689183569', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('code', '1.64.2-1644445741', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('code', '1.94.1-1728111316', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('code', '1.69.2-1658162013', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('code', '1.94.1-1728111316', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('code', '1.69.2-1658162013', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('code', '1.72.2-1665614327', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('code', '1.81.1-1691620686', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('code', '1.74.2-1671533413', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -92129,9 +92130,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('cuda-compiler-13-0', '13.0.1-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('cuda-compiler-13-0', '13.0.2-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('cuda-compiler-13-1', '13.1.0-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('cuda-cross-aarch64', '12.1.1-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('cuda-cross-aarch64', '12.8.1-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('cuda-cross-aarch64', '12.1.1-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('cuda-cross-aarch64', '12.8.1-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('cuda-cross-aarch64', '12.9.1-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('cuda-cross-aarch64-11-4', '11.4.20-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('cuda-cross-aarch64-11-4', '11.4.17-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -93130,9 +93131,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('cuda-nvcc-cross-aarch64-11-4', '11.4.532-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('cuda-nvcc-cross-aarch64-12-1', '12.1.105-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('cuda-nvcc-cross-aarch64-12-2', '12.2.140-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('cuda-nvcc-cross-aarch64-12-2', '12.2.96-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('cuda-nvcc-cross-aarch64-12-3', '12.3.52-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('cuda-nvcc-cross-aarch64-12-2', '12.2.96-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('cuda-nvcc-cross-aarch64-12-3', '12.3.52-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('cuda-nvcc-cross-aarch64-12-4', '12.4.131-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('cuda-nvcc-cross-aarch64-12-6', '12.6.68-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('cuda-nvcc-cross-aarch64-12-8', '12.8.33-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -94131,9 +94132,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('cuda-toolkit-config-common', '11.4.108-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('cuda-toolkit-config-common', '12.3.101-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('cuda-toolkit-config-common', '11.8.89-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('cuda-toolkit-config-common', '11.6.55-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('cuda-toolkit-config-common', '12.3.52-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('cuda-toolkit-config-common', '11.6.55-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('cuda-toolkit-config-common', '12.3.52-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('cuda-toolkit-config-common', '11.7.99-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('cuda-toolkit-config-common', '12.7.14-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('cuda-toolkit-config-common', '0.gpgpu.34761284-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -95132,9 +95133,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('ddb', '3.191.0+caf5923', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ddb', '3.191.1+050b714', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ddb', '3.192.2+3c015b5', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ddb', '3.193.1+a93a9b8', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ddb', '3.196.0+18e13b0', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('ddb', '3.193.1+a93a9b8', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('ddb', '3.196.0+18e13b0', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ddb', '3.196.2+8569f1c', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ddb', '3.196.3+3f1de79', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ddb-frontend', '2.4.8', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -96133,9 +96134,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('docker-ce-cli', '5:28.5.2-1~ubuntu.24.04~noble', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('docker-ce-cli', '5:27.1.1-1~ubuntu.24.04~noble', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('docker-ce-cli', '5:24.0.7-1~ubuntu.22.04~jammy', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('docker-ce-cli', '5:26.0.0-1~ubuntu.22.04~jammy', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('docker-ce-cli', '5:24.0.7-1~ubuntu.20.04~focal', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('docker-ce-cli', '5:26.0.0-1~ubuntu.22.04~jammy', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('docker-ce-cli', '5:24.0.7-1~ubuntu.20.04~focal', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('docker-ce-cli', '5:27.5.1-1~ubuntu.24.04~noble', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('docker-ce-cli', '5:28.0.1-1~ubuntu.24.04~noble', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('docker-ce-cli', '5:28.0.0-1~ubuntu.24.04~noble', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -97134,9 +97135,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('elpa-apache-mode', '2.2.0-3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('elpa-async', '1.9.4-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('elpa-bar-cursor', '2.0-1.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('elpa-bm', '201905-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('elpa-boxquote', '2.2-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('elpa-bm', '201905-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('elpa-boxquote', '2.2-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('elpa-browse-kill-ring', '2.0.0-3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('elpa-caml', '4.9-3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('elpa-caml', '4.06-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -98135,9 +98136,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('filter', '2.6.3+ds1-3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('filters', '2.55-3build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('finalrd', '9build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('finalrd', '6~ubuntu20.04.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('findutils', '4.10.0-3', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('finalrd', '6~ubuntu20.04.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('findutils', '4.10.0-3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('findutils', '4.9.0-5build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('findutils', '4.8.0-1ubuntu3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('findutils', '4.10.0-3build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -99136,9 +99137,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('fonts-urw-base35', '20170801.1-3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('fonts-urw-base35', '20200910-7', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('fonts-urw-base35', '20200910-7~20.04.sav0', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('fonts-vlgothic', '20200720-1ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('fonts-vlgothic', '20220612-1ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('fonts-vlgothic', '20200720-1ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('fonts-vlgothic', '20220612-1ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('fonts-wine', '9.0~repack-4build3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('fonts-wine', '6.0.3~repack-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('fonts-wine', '5.0-3ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -100137,9 +100138,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('gdm3', '46.0-2ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('gdm3', '42.0-1ubuntu7.22.04.4pop0~1727959198~22.04~6fe7e40', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('gdm3', '42.0-1ubuntu7.22.04.3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('gdm3', '46.2-1ubuntu1~24.04.3pop0~1759419913~24.04~c1ceec7~dev', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('gdm3', '46.2-1ubuntu1~24.04.3', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('gdm3', '46.2-1ubuntu1~24.04.3pop0~1759419913~24.04~c1ceec7~dev', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('gdm3', '46.2-1ubuntu1~24.04.3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('gdm3', '49.0.1-1ubuntu2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('gdm3', '42.0-1ubuntu7.22.04.4', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('gdm3', '3.36.3-0ubuntu0.20.04.4', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -101138,9 +101139,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('gir1.2-javascriptcoregtk-4.1', '2.48.7-0ubuntu0.24.04.2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('gir1.2-javascriptcoregtk-4.1', '2.48.7-0ubuntu0.25.04.2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('gir1.2-javascriptcoregtk-4.1', '2.46.5-0ubuntu0.24.04.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('gir1.2-javascriptcoregtk-4.1', '2.48.3-0ubuntu0.24.04.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('gir1.2-javascriptcoregtk-4.1', '2.48.5-0ubuntu0.25.04.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('gir1.2-javascriptcoregtk-4.1', '2.48.3-0ubuntu0.24.04.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('gir1.2-javascriptcoregtk-4.1', '2.48.5-0ubuntu0.25.04.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('gir1.2-javascriptcoregtk-4.1', '2.48.6-1ubuntu2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('gir1.2-javascriptcoregtk-4.1', '2.46.6-0ubuntu0.24.04.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('gir1.2-javascriptcoregtk-4.1', '2.42.4-0ubuntu0.23.04.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -102139,9 +102140,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('gnome-bluetooth', '3.34.3-0ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('gnome-bluetooth', '3.28.0-2ubuntu0.2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('gnome-bluetooth-3-common', '47.1-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('gnome-bluetooth-3-common', '46.0-1ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('gnome-bluetooth-3-common', '42.0-5', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('gnome-bluetooth-3-common', '46.0-1ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('gnome-bluetooth-3-common', '42.0-5', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('gnome-bluetooth-3-common', '47.1-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('gnome-bluetooth-3-common', '46.0-1build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('gnome-bluetooth-3-common', '42.5-3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -103140,9 +103141,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('gnuplot-data', '6.0.2+dfsg1-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('gnuplot-data', '6.0.2+dfsg1-1ubuntu0.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('gnuplot-data', '6.0.0+dfsg1-1ubuntu3+esm1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('gnuplot-doc', '5.4.2+dfsg2-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('gnuplot-nox', '5.4.2+dfsg2-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('gnuplot-doc', '5.4.2+dfsg2-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('gnuplot-nox', '5.4.2+dfsg2-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('gnuplot-qt', '6.0.0+dfsg1-1ubuntu3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('gnuplot-qt', '5.4.2+dfsg2-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('gnuplot-qt', '5.2.8+dfsg1-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -104141,9 +104142,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('gstreamer1.0-alsa', '1.26.0-1ubuntu0.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('gstreamer1.0-alsa', '1.24.2-1ubuntu0.3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('gstreamer1.0-alsa', '1.24.2-1ubuntu0.2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('gstreamer1.0-alsa', '1.20.1-1ubuntu0.4', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('gstreamer1.0-alsa', '1.20.1-1ubuntu0.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('gstreamer1.0-alsa', '1.20.1-1ubuntu0.4', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('gstreamer1.0-alsa', '1.20.1-1ubuntu0.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('gstreamer1.0-alsa', '1.26.6-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('gstreamer1.0-alsa', '1.16.3-0ubuntu1.4', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('gstreamer1.0-alsa', '1.20.1-1ubuntu0.2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -105142,9 +105143,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('helix-p4dctl', '2025.1-2810567~focal', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('helix-p4dctl', '2025.1-2810567~jammy', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('helix-p4dctl', '2025.1-2810567~noble', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('helix-p4dctl', '2025.1-2831954~jammy', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('helix-p4dctl', '2025.1-2831954~focal', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('helix-p4dctl', '2025.1-2831954~jammy', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('helix-p4dctl', '2025.1-2831954~focal', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('helix-p4dctl', '2025.1-2831954~noble', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('helix-p4search', '2025.2.2770908', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('helix-p4search', '2025.4.2830617', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -106143,9 +106144,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('infiniband-diags', '2410mlnx54-1.2410068', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('infiniband-diags', '58mlnx43-1.58203', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('infiniband-diags', '52.0-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('infiniband-diags', '2404mlnx51-1.2404066', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('infiniband-diags', '50.0-2build2', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('infiniband-diags', '2404mlnx51-1.2404066', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('infiniband-diags', '50.0-2build2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('infiniband-diags', '2501mlnx56-1.2504061', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('infiniband-diags', '50.0-2ubuntu0.2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('infiniband-diags', '2507mlnx58-1.2507097', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -107144,9 +107145,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('jose', '13-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('jose', '11-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('jose', '10-2build2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('jose', '14-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('jose', '14-2build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('jose', '14-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('jose', '14-2build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('joystick', '1:1.7.1-1build2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('joystick', '1:1.7.0-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('joystick', '1:1.8.1-2build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -108145,9 +108146,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('kmines', '4:24.12.3-1ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('kmod', '33+20240816-2ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('kmod', '31+20240202-2ubuntu7.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('kmod', '29-1ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('kmod', '31+20240202-2ubuntu7', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('kmod', '29-1ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('kmod', '31+20240202-2ubuntu7', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('kmod', '34.2-2ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('kmod', '27-1ubuntu2.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('kmod', '30+20221128-1ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -109146,9 +109147,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('language-pack-pt-base', '1:22.04+20240902', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('language-pack-pt-base', '1:22.04+20230801', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('language-pack-pt-base', '1:24.04+20250130', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('language-pack-pt-base', '1:24.04+20240817', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('language-pack-pt-base', '1:24.04+20250724', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('language-pack-pt-base', '1:24.04+20240817', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('language-pack-pt-base', '1:24.04+20250724', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('language-pack-ru', '1:22.04+20240902', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('language-pack-ru', '1:24.04+20250130', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('language-pack-ru', '1:24.04+20240817', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -110147,9 +110148,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libargon2-0', '0~20171227-0.3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libargon2-0', '0~20171227-0.2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libargon2-1', '0~20190702+dfsg-4build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libargon2-1', '0~20171227-0.3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libargon2-1', '0~20171227-0.2', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libargon2-1', '0~20171227-0.3', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libargon2-1', '0~20171227-0.2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libargon2-1', '0~20190702+dfsg-3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libargon2-1', '0~20190702-0.1+ubuntu20.04.1+deb.sury.org+1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libargon2-dev', '0~20190702+dfsg-4build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -111148,9 +111149,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libblkid-dev', '2.39.3-9ubuntu6.3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libblkid1', '2.40.2-14ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libblkid1', '2.39.3-9ubuntu6.3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libblkid1', '2.37.2-4ubuntu3.4', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libblkid1', '2.39.3-9ubuntu6.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libblkid1', '2.37.2-4ubuntu3.4', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libblkid1', '2.39.3-9ubuntu6.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libblkid1', '2.39.3-9ubuntu6.2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libblkid1', '2.37.2-4ubuntu3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libblkid1', '2.41-4ubuntu4', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -112149,9 +112150,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libbudgie-appindexer0', '10.9.1-3ubuntu4', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libbudgie-plugin0', '10.9.1-3ubuntu4', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libbudgie-private0', '10.9.1-3ubuntu4', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libbudgie-raven-plugin0', '10.9.1-3ubuntu4', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libbudgietheme0', '10.9.1-3ubuntu4', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libbudgie-raven-plugin0', '10.9.1-3ubuntu4', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libbudgietheme0', '10.9.1-3ubuntu4', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libbullet-dev', '3.06+dfsg-4build2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libbullet-dev', '3.24+dfsg-2.1build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libbullet-dev', '2.88+dfsg-2build2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -113150,9 +113151,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libcdio-paranoia2', '10.2+0.94+2-2build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libcdio-paranoia2', '10.2+2.0.1-1~20.04.sav0', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libcdio-paranoia2', '10.2+2.0.1-1~22.04.sav0', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libcdio-paranoia2t64', '10.2+2.0.2-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libcdio-paranoia2t64', '10.2+2.0.1-1.1build2', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libcdio-paranoia2t64', '10.2+2.0.2-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libcdio-paranoia2t64', '10.2+2.0.1-1.1build2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libcdio13', '0.83-4.2ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libcdio17', '1.0.0-2ubuntu2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libcdio18', '2.0.0-2ubuntu0.2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -114151,9 +114152,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libcompress-bzip2-perl', '2.28-1build6', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libcompress-lzf-java', '1.0.4-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libcompress-raw-lzma-perl', '2.209-1build2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libcompress-raw-lzma-perl', '2.206-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libcompress-raw-lzma-perl', '2.101-1build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libcompress-raw-lzma-perl', '2.206-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libcompress-raw-lzma-perl', '2.101-1build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libcompress-raw-lzma-perl', '2.213-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libcomps0', '0.1.15-5build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libcomps0', '0.1.20-1build2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -115152,9 +115153,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libcurand10', '11.1.1+~10.3.1.124~12.0.1-4build4', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libcurand10', '11.1.1+~10.2.7.107~11.5.1-1ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libcurand10', '10.1.243-3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libcurand10', '11.1.1+~10.3.0.86~11.8.0-3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libcurl3-gnutls', '7.81.0-1ubuntu1.20', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libcurand10', '11.1.1+~10.3.0.86~11.8.0-3', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libcurl3-gnutls', '7.81.0-1ubuntu1.20', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libcurl3-gnutls', '7.81.0-1ubuntu1.14', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libcurl3-gnutls', '7.68.0-1ubuntu2.25', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libcurl3-gnutls', '7.81.0-1ubuntu1.17', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -116153,9 +116154,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libdnf2t64', '0.69.0-2.3build3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libdnf2t64', '0.69.0-2.3ubuntu0.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libdnnl2', '2.2.4+ds-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libdnnl3', '3.5.3-5', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libdnnl3.6', '3.7.1+ds-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libdnnl3', '3.5.3-5', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libdnnl3.6', '3.7.1+ds-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libdnnl3.6', '3.8.1+ds-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libdns-export1100', '1:9.11.3+dfsg-1ubuntu1.18', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libdns-export1109', '1:9.11.16+dfsg-3~ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -117154,9 +117155,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libewf2', '20140814-1build3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libewf2', '20140807-2ubuntu2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libewf2', '20140807-2build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libewf2', '20140816-1build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libexcalibur-logkit-java', '2.0-12', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libewf2', '20140816-1build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libexcalibur-logkit-java', '2.0-12', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libexcel-writer-xlsx-perl', '1.11-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libexception-class-perl', '1.45-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libexception-class-perl', '1.44-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -118155,9 +118156,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libfreexl1', '1.0.6-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libfreexl1', '2.0.0-1build2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libfreexl1', '2.0.0-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libfreexl1', '1.0.5-3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libfreexl1', '1.0.5-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libfreexl1', '1.0.5-3', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libfreexl1', '1.0.5-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libfreexl1', '1.0.6-1~20.04.sav0', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libfreexl1', '1.0.6-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libfreexl1', '2.0.0-1~jammy0', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -119156,9 +119157,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libghc-data-default-class-doc', '0.1.2.0-7', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libghc-data-default-dev', '0.7.1.1-5build2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libghc-data-default-dev', '0.7.1.1-7', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libghc-data-default-instances-containers-dev', '0.0.1-11build2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libghc-data-default-instances-containers-dev', '0.0.1-13', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libghc-data-default-instances-containers-dev', '0.0.1-11build2', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libghc-data-default-instances-containers-dev', '0.0.1-13', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libghc-data-default-instances-dlist-dev', '0.0.1-10build2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libghc-data-default-instances-dlist-dev', '0.0.1-12', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libghc-data-default-instances-old-locale-dev', '0.0.1-10build2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -120157,9 +120158,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libgnome-bg-4-2', '44.0-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libgnome-bg-4-2', '44.0-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libgnome-bg-4-2t64', '44.1-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libgnome-bg-4-2t64', '44.0-5build2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libgnome-bg-4-2t64', '44.4-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libgnome-bg-4-2t64', '44.0-5build2', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libgnome-bg-4-2t64', '44.4-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libgnome-bg-4-2t64', '44.1-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libgnome-bluetooth-3.0-13', '47.1-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libgnome-bluetooth-3.0-13', '46.0-1ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -121158,9 +121159,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libgstreamer1.0-0', '1.24.8-1ubuntu0.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libgstreamer1.0-0', '1.14.5-0ubuntu1~18.04.2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libgstreamer1.0-0', '1.22.8-0ubuntu1~20.04.sav0', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libgstreamer1.0-0', '1.16.3-0ubuntu1.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libgstreamer1.0-0', '1.25.50-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libgstreamer1.0-0', '1.16.3-0ubuntu1.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libgstreamer1.0-0', '1.25.50-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libgstreamer1.0-0', '1.24.12-1~22.04.sav0', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libgstreamer1.0-0', '1.24.2-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libgstreamer1.0-0-dbg', '1.16.3-0ubuntu1.2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -122159,9 +122160,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libhiredis0.14', '0.14.0-6', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libhiredis1.1.0', '1.2.0-6ubuntu3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libhivex-bin', '1.3.24-1build4', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libhivex-dev', '1.3.24-1build4', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libhivex0', '1.3.23-1build7', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libhivex-dev', '1.3.24-1build4', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libhivex0', '1.3.23-1build7', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libhivex0', '1.3.21-1ubuntu5', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libhivex0', '1.3.18-2ubuntu0.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libhivex0', '1.3.24-1build4', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -123160,9 +123161,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libignition-sensors6-segmentation-camera-dev', '6.8.1-1~jammy', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libignition-sensors6-thermal-camera', '6.8.0-1~jammy', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libignition-sensors6-thermal-camera', '6.8.1-1~jammy', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libignition-sensors6-thermal-camera-dev', '6.8.0-1~jammy', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libignition-sensors6-thermal-camera-dev', '6.8.1-1~jammy', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libignition-sensors6-thermal-camera-dev', '6.8.0-1~jammy', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libignition-sensors6-thermal-camera-dev', '6.8.1-1~jammy', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libignition-tools-dev', '1.5.0-1~jammy', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libignition-tools-dev', '1.5.0-1~focal', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libignition-transport11', '11.4.1-1~jammy', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -124161,9 +124162,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libjs-jquery-selectize.js', '0.12.6+dfsg-1.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libjs-jquery-selectize.js', '0.12.6+dfsg-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libjs-jquery-simpletreemenu', '1.5.0-2.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libjs-jquery-slides', '12-3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libjs-jquery-slimscroll', '1.3.6+dfsg-3', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libjs-jquery-slides', '12-3', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libjs-jquery-slimscroll', '1.3.6+dfsg-3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libjs-jquery-sortablejs', '1.0.0-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libjs-jquery-stupidtable', '1.1.3+dfsg-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libjs-jquery-tablesorter', '1:2.31.3+dfsg1-3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -125162,9 +125163,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libkf5iconthemes-data', '5.92.0-0ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libkf5iconthemes-data', '5.115.0-0ubuntu6', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libkf5iconthemes-data', '5.68.0-0ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libkf5iconthemes-data', '5.44.0-0ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libkf5iconthemes-data', '5.98.0-0ubuntu1~ubuntu22.04~ppa2', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libkf5iconthemes-data', '5.44.0-0ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libkf5iconthemes-data', '5.98.0-0ubuntu1~ubuntu22.04~ppa2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libkf5iconthemes-data', '5.116.0-0ubuntu2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libkf5iconthemes-data', '5.116.0-1ubuntu2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libkf5iconthemes-data', '5.116.0-1zneon+24.04+noble+release+build4', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -126163,9 +126164,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libkf6su6', '6.17.0-0ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libkf6svg6', '6.12.0-0ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libkf6svg6', '6.17.0-0ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libkf6syndication6', '6.12.0-0ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libkf6syndication6', '6.17.0-0ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libkf6syndication6', '6.12.0-0ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libkf6syndication6', '6.17.0-0ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libkf6syntaxhighlighting-data', '6.12.0-0ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libkf6syntaxhighlighting-data', '6.17.0-0ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libkf6syntaxhighlighting6', '6.12.0-0ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -127164,9 +127165,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('liblldb-15', '1:15.0.7-0ubuntu0.22.04.3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('liblldb-15', '1:15.0.7~++20231019083450+8dfdcc7b7bf6-1~exp1~20231019203526.112', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('liblldb-15t64', '1:15.0.7-14build3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('liblldb-16', '1:16.0.6~++20231112100455+7cbf1a259152-1~exp1~20231112100542.106', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('liblldb-16', '1:16.0.6~++20231112100510+7cbf1a259152-1~exp1~20231112100554.106', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('liblldb-16', '1:16.0.6~++20231112100455+7cbf1a259152-1~exp1~20231112100542.106', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('liblldb-16', '1:16.0.6~++20231112100510+7cbf1a259152-1~exp1~20231112100554.106', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('liblldb-16t64', '1:16.0.6-23ubuntu4', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('liblldb-17', '1:17.0.6~++20231208085846+6009708b4367-1~exp1~20231208085949.74', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('liblldb-17', '1:17.0.6~++20231209124227+6009708b4367-1~exp1~20231209124336.77', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -128165,9 +128166,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libmgba', '0.10.5', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libmgba0.10t64', '0.10.2+dfsg-1.1build3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libmhash-dev', '0.9.9.9-9build3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libmhash2', '0.9.9.9-9build2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libmhash2', '0.9.9.9-9build3', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libmhash2', '0.9.9.9-9build2', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libmhash2', '0.9.9.9-9build3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libmhash2', '0.9.9.9-8', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libmhash2', '0.9.9.9-9ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libmhash2', '0.9.9.9-7', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -129166,9 +129167,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libmonosgen-2.0-dev', '6.12.0.199+dfsg-3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libmoo-perl', '2.005005-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libmoo-perl', '2.005004-3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libmoo-perl', '2.003006-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libmoo-perl', '2.003004-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libmoo-perl', '2.003006-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libmoo-perl', '2.003004-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libmoose-autobox-perl', '0.16-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libmoose-perl', '2.2206-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libmoose-perl', '2.2207-1build2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -130167,9 +130168,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libnidimu1', '25.5.0.49286-0+f134', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libnih-dbus1', '1.0.3-12build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libnih-dbus1', '1.0.3-6ubuntu2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libnih1', '1.0.3-6ubuntu2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libnih1', '1.0.3-12build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libnih1', '1.0.3-6ubuntu2', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libnih1', '1.0.3-12build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libnimru2u2', '25.5.0.49286-0+f134', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libnimxi1', '25.5.0.49294-0+f142', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libnimximgr1', '25.5.0.49296-0+f144', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -131168,9 +131169,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libnvjpeg-11-7', '11.7.2.34-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libnvjpeg-11-7', '11.8.0.2-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libnvjpeg-11-8', '11.9.0.86-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libnvjpeg-12-0', '12.0.1.102-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libnvjpeg-12-1', '12.2.0.2-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libnvjpeg-12-0', '12.0.1.102-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libnvjpeg-12-1', '12.2.0.2-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libnvjpeg-12-1', '12.1.0.39-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libnvjpeg-12-2', '12.2.2.4-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libnvjpeg-12-2', '12.1.1.14-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -132169,9 +132170,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libopencv-imgcodecs3.2', '3.2.0+dfsg-4ubuntu0.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libopencv-imgcodecs4.2', '4.2.0+dfsg-5', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libopencv-imgcodecs4.2', '4.2.0+dfsg-5+20.04.sav4.2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libopencv-imgcodecs4.5d', '4.5.4+dfsg-9ubuntu4', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libopencv-imgcodecs406', '4.6.0+dfsg-13build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libopencv-imgcodecs4.5d', '4.5.4+dfsg-9ubuntu4', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libopencv-imgcodecs406', '4.6.0+dfsg-13build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libopencv-imgcodecs406t64', '4.6.0+dfsg-13.1ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libopencv-imgcodecs410', '4.10.0+dfsg-5', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libopencv-imgproc-dev', '4.5.4+dfsg-9ubuntu4', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -133170,9 +133171,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libpangomm-1.4-1v5', '2.46.3-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libpangomm-1.4-1v5', '2.40.1-4', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libpangomm-1.4-dev', '2.40.1-4', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libpangomm-1.4-dev', '2.42.0-2build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libpangomm-1.4-dev', '2.46.4-1build3', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libpangomm-1.4-dev', '2.42.0-2build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libpangomm-1.4-dev', '2.46.4-1build3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libpangomm-1.4-dev', '2.46.2-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libpangomm-2.48-1t64', '2.56.1-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libpangomm-2.48-1t64', '2.52.0-1build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -134171,9 +134172,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libpolkit-agent-1-0', '124-2ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libpolkit-agent-1-0', '0.105-26ubuntu1.3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libpolkit-agent-1-0', '123-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libpolkit-agent-1-0', '124-2ubuntu1.24.10.2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libpolkit-agent-1-0', '0.105-20ubuntu0.18.04.6', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libpolkit-agent-1-0', '124-2ubuntu1.24.10.2', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libpolkit-agent-1-0', '0.105-20ubuntu0.18.04.6', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libpolkit-backend-1-0', '0.105-20ubuntu0.18.04.6', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libpolkit-gobject-1-0', '126-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libpolkit-gobject-1-0', '124-2ubuntu1.24.04.2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -135172,9 +135173,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libpython3.12-dev', '3.12.11-1+jammy1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libpython3.12-dev', '3.12.3-1ubuntu0.6', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libpython3.12-dev', '3.12.3-1ubuntu0.7', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libpython3.12-dev', '3.12.3-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libpython3.12-dev', '3.12.11-1+focal1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libpython3.12-dev', '3.12.3-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libpython3.12-dev', '3.12.11-1+focal1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libpython3.12-dev', '3.12.12-1+jammy1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libpython3.12-dev', '3.12.3-1ubuntu0.2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libpython3.12-minimal', '3.12.3-1ubuntu0.8', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -136173,9 +136174,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libqt5webchannel5', '5.9.5-0ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libqt5webchannel5', '5.15.15-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libqt5webchannel5', '5.15.17+p24.04+vrelease+git20250828.1443-0', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libqt5webchannel5-dev', '5.15.13-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libqt5webengine-data', '5.15.16+dfsg-3', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libqt5webchannel5-dev', '5.15.13-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libqt5webengine-data', '5.15.16+dfsg-3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libqt5webengine-data', '5.15.9+dfsg-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libqt5webengine-data', '5.12.8+dfsg-0ubuntu1.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libqt5webengine-data', '5.15.18+dfsg-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -137174,9 +137175,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libreoffice-common', '4:7.5.9-0ubuntu0.23.04.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libreoffice-common', '4:7.6.7-0ubuntu0.23.10.3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libreoffice-common', '1:6.0.7-0ubuntu0.18.04.13', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libreoffice-common', '1:7.3.4~rc2-0ubuntu0.18.04.1~lo1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libreoffice-common', '1:7.3.7-0ubuntu0.22.04.5', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libreoffice-common', '1:7.3.4~rc2-0ubuntu0.18.04.1~lo1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libreoffice-common', '1:7.3.7-0ubuntu0.22.04.5', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libreoffice-common', '1:7.4.2~rc3-0ubuntu0.22.04.1~lo1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libreoffice-common', '1:7.3.7-0ubuntu0.22.04.4', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libreoffice-common', '1:7.4.7-0ubuntu0.22.10.1~bpo20.04.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -138175,9 +138176,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libreoffice-uiconfig-math', '4:7.6.7-0ubuntu0.23.10.3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libreoffice-uiconfig-math', '4:7.6.7-0ubuntu0.20.04.1~lo1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libreoffice-uiconfig-math', '4:7.6.2~rc1-0ubuntu0.22.04.1~lo1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libreoffice-uiconfig-math', '4:7.6.5-0ubuntu0.23.10.1~bpo22.04.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libreoffice-uiconfig-math', '4:24.2.7-0ubuntu0.24.04.3', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libreoffice-uiconfig-math', '4:7.6.5-0ubuntu0.23.10.1~bpo22.04.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libreoffice-uiconfig-math', '4:24.2.7-0ubuntu0.24.04.3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libreoffice-uiconfig-math', '4:24.8.5-0ubuntu0.24.10.2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libreoffice-uiconfig-math', '4:25.2.2~rc1-0ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libreoffice-uiconfig-math', '4:25.2.2-0ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -139176,9 +139177,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libsane-common', '1.2.1-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libsane-common', '1.2.1-5', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libsane-common', '1.3.0-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libsane-common', '1.0.27-1~experimental3ubuntu2.4', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libsane-common', '1.0.27-1~experimental3ubuntu2.3', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libsane-common', '1.0.27-1~experimental3ubuntu2.4', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libsane-common', '1.0.27-1~experimental3ubuntu2.3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libsane-common', '1.3.1-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libsane-dev', '1.0.29-0ubuntu5.2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libsane-dev', '1.1.1-5', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -140177,9 +140178,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libsource-highlight-common', '3.1.8-1.2build5', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libsource-highlight-dev', '3.1.9-4.1build2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libsource-highlight-dev', '3.1.9-4.3build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libsource-highlight4t64', '3.1.9-4.3build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libsource-highlight4v5', '3.1.9-4.1build2', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libsource-highlight4t64', '3.1.9-4.3build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libsource-highlight4v5', '3.1.9-4.1build2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libsource-highlight4v5', '3.1.9-4.2build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libsource-highlight4v5', '3.1.8-1.2build5', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libsox-dev', '14.4.2+git20190427-2+deb11u2ubuntu0.22.04.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -141178,9 +141179,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libsys-hostname-long-perl', '1.5-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libsys-meminfo-perl', '0.99-2build4', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libsys-mmap-perl', '0.20-2build4', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libsys-virt-perl', '10.0.0-1build2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libsys-virt-perl', '8.0.0-1build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libsys-virt-perl', '10.0.0-1build2', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libsys-virt-perl', '8.0.0-1build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libsys-virt-perl', '5.0.0-1build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libsys-virt-perl', '11.0.0-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libsysfs2', '2.1.1-6build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -142179,9 +142180,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libu2f-udev', '1.1.4-1ubuntu0.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libubootenv-tool', '0.3.5-0.1build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libubootenv-tool', '0.3.2-1build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libubootenv0.1', '0.3.5-0.1build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libubootenv0.1', '0.3.2-1build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libubootenv0.1', '0.3.5-0.1build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libubootenv0.1', '0.3.2-1build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libubsan0', '7.5.0-3ubuntu1~18.04', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libubsan0', '7.5.0-6ubuntu2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libubsan0', '7.3.0-16ubuntu3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -143180,9 +143181,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libvirt-daemon', '10.0.0-2ubuntu8.7', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libvirt-daemon', '11.0.0-2ubuntu6.2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libvirt-daemon', '10.0.0-2ubuntu8.8', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libvirt-daemon', '8.0.0-1ubuntu7.12', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libvirt-daemon', '10.0.0-2ubuntu8.9', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libvirt-daemon', '8.0.0-1ubuntu7.12', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libvirt-daemon', '10.0.0-2ubuntu8.9', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libvirt-daemon', '8.0.0-1ubuntu7.13', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libvirt-daemon', '11.0.0-2ubuntu6.3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libvirt-daemon-common', '11.0.0-2ubuntu5', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -144181,9 +144182,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libwrap0', '7.6.q-35', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libwrap0-dev', '7.6.q-30', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libwrap0-dev', '7.6.q-31build2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libwrap0-dev', '7.6.q-33', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libwsutil-dev', '3.6.2-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libwrap0-dev', '7.6.q-33', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libwsutil-dev', '3.6.2-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libwsutil-dev', '4.2.2-1.1build3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libwsutil11', '3.2.3-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libwsutil13', '3.6.2-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -145182,9 +145183,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libxkbcommon-x11-0', '1.4.0-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libxkbcommon-x11-0', '0.10.0-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libxkbcommon-x11-0', '1.5.0-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libxkbcommon-x11-0', '0.8.2-1~ubuntu18.04.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libxkbcommon-x11-0', '1.7.0-2.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libxkbcommon-x11-0', '0.8.2-1~ubuntu18.04.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libxkbcommon-x11-0', '1.7.0-2.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libxkbcommon-x11-dev', '1.4.0-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libxkbcommon-x11-dev', '1.6.0-1build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('libxkbcommon-x11-dev', '1.7.0-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -146183,9 +146184,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('linux-azure-5.11-headers-5.11.0-1027', '5.11.0-1027.30~20.04.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('linux-azure-5.11-tools-5.11.0-1022', '5.11.0-1022.23~20.04.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('linux-azure-5.11-tools-5.11.0-1027', '5.11.0-1027.30~20.04.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('linux-azure-5.15-cloud-tools-5.15.0-1089', '5.15.0-1089.98~20.04.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('linux-azure-5.15-headers-5.15.0-1089', '5.15.0-1089.98~20.04.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('linux-azure-5.15-cloud-tools-5.15.0-1089', '5.15.0-1089.98~20.04.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('linux-azure-5.15-headers-5.15.0-1089', '5.15.0-1089.98~20.04.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('linux-azure-5.15-tools-5.15.0-1089', '5.15.0-1089.98~20.04.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('linux-base', '4.10.1ubuntu2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('linux-base', '4.5ubuntu9+24.04.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -147184,9 +147185,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('linux-headers-generic', '5.15.0.143.138', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('linux-headers-generic', '6.8.0-63.66', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('linux-headers-generic', '6.8.0-64.67', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('linux-headers-generic', '6.8.0-71.71', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('linux-headers-generic', '5.15.0.151.151', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('linux-headers-generic', '6.8.0-71.71', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('linux-headers-generic', '5.15.0.151.151', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('linux-headers-generic', '6.14.0-28.28', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('linux-headers-generic', '5.15.0.152.152', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('linux-headers-generic', '6.8.0-78.78', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -148185,9 +148186,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('linux-modules-extra-5.15.0-69-generic', '5.15.0-69.76', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('linux-modules-extra-5.15.0-70-generic', '5.15.0-70.77', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('linux-modules-extra-5.15.0-71-generic', '5.15.0-71.78~20.04.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('linux-modules-extra-5.15.0-71-generic', '5.15.0-71.78', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('linux-modules-extra-5.15.0-72-generic', '5.15.0-72.79~20.04.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('linux-modules-extra-5.15.0-71-generic', '5.15.0-71.78', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('linux-modules-extra-5.15.0-72-generic', '5.15.0-72.79~20.04.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('linux-modules-extra-5.15.0-72-generic', '5.15.0-72.79', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('linux-modules-extra-5.15.0-73-generic', '5.15.0-73.80~20.04.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('linux-modules-extra-5.15.0-73-generic', '5.15.0-73.80', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -149186,9 +149187,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('lld-13', '1:13.0.1~++20220120110924+75e33f71c2da-1~exp1~20220120231001.58', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('lld-13', '1:13.0.1-2ubuntu2.2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('lld-14', '1:14.0.0-1ubuntu1.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('lld-14', '1:14.0.6~++20230131082223+f28c006a5895-1~exp1~20230131082249.127', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('lld-14', '1:14.0.6~++20230131082221+f28c006a5895-1~exp1~20230131082248.184', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('lld-14', '1:14.0.6~++20230131082223+f28c006a5895-1~exp1~20230131082249.127', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('lld-14', '1:14.0.6~++20230131082221+f28c006a5895-1~exp1~20230131082248.184', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('lld-14', '1:14.0.6-19build4', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('lld-15', '1:15.0.7-0ubuntu0.22.04.3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('lld-15', '1:15.0.7~++20231019083450+8dfdcc7b7bf6-1~exp1~20231019203526.112', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -150187,9 +150188,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('lunarg-vkconfig', '1.3.280.0~rc5-1lunarg22.04-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('lunarg-vkconfig', '1.3.296.0~rc2-1lunarg22.04-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('lunarg-vkconfig', '1.4.304.0~rc2-1lunarg22.04-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('lunarg-vkconfig', '1.3.283.0~rc4-1lunarg22.04-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('lunarg-vkconfig', '1.4.304.1~rc5-1lunarg24.04-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('lunarg-vkconfig', '1.3.283.0~rc4-1lunarg22.04-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('lunarg-vkconfig', '1.4.304.1~rc5-1lunarg24.04-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('lunarg-vkconfig', '1.4.304.0~rc2-1lunarg24.04-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('lunarg-vkconfig', '1.3.239.0~rc1-1lunarg22.04-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('lunarg-vkconfig', '1.4.309.0~rc6-1lunarg22.04-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -151188,9 +151189,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('mft-deview', '4.32.0-116', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('mft-deview', '4.33.0-82', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('mft-deview', '4.34.0-89', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('mft-deview', '4.33.0-169', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('mft-devmon', '4.31.0-84', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('mft-deview', '4.33.0-169', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('mft-devmon', '4.31.0-84', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('mft-devmon', '4.31.0-149', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('mft-devmondb', '4.31.0-84', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('mft-devmondb', '4.31.0-149', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -152189,9 +152190,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('mythes-en-us', '1:25.2.0-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('mythes-en-us', '1:25.2.3-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('mythes-es', '1:7.2.0-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('mythes-es', '1:24.2.1-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('mythes-fr', '1:7.2.0-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('mythes-es', '1:24.2.1-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('mythes-fr', '1:7.2.0-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('mythes-fr', '1:24.2.1-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('mythes-it', '1:7.2.0-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('mythes-it', '1:24.2.1-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -153190,9 +153191,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('node-chrome-trace-event', '1.0.3-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('node-ci-info', '4.0.0+~cs1.1.0-1build2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('node-ci-info', '2.0.0-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('node-ci-info', '3.6.1+~cs1.1.0-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('node-ci-info', '3.2.0+~cs4.2.0-4', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('node-ci-info', '3.6.1+~cs1.1.0-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('node-ci-info', '3.2.0+~cs4.2.0-4', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('node-cjs-module-lexer', '1.2.3+dfsg-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('node-cjs-module-lexer', '1.2.2+dfsg-5', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('node-clean-yaml-object', '0.1.0-5', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -154191,9 +154192,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('node-sorted-object', '2.0.1+~2.0.0-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('node-source-list-map', '2.0.1+dfsg+~0.1.2-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('node-source-list-map', '2.0.1+dfsg-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('node-source-map', '0.7.0++dfsg2+really.0.6.1-15', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('node-source-map', '0.7.0++dfsg2+really.0.6.1-9', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('node-source-map', '0.7.0++dfsg2+really.0.6.1-15', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('node-source-map', '0.7.0++dfsg2+really.0.6.1-9', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('node-source-map', '0.7.0++dfsg2+really.0.6.1-12', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('node-source-map', '0.7.0++dfsg2+really.0.6.1-4', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('node-source-map-support', '0.5.21+ds+~0.5.4-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -155192,9 +155193,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('nv-driveos-foundation-release-sdk-virtualization-6.5.1.0-37199680', '6.5.1.0-37199680', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('nv-driveos-foundation-release-sdk-virtualization-6.5.2.0-38412429', '6.5.2.0-38412429', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('nv-driveos-foundation-release-sdk-virtualization-6.5.2.0-38551217', '6.5.2.0-38551217', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('nv-driveos-foundation-release-sdk-virtualization-6.5.2.0-38670024', '6.5.2.0-38670024', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('nv-driveos-foundation-release-sdk-virtualization-7.0.0.0-33863357', '7.0.0.0-33863357', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('nv-driveos-foundation-release-sdk-virtualization-6.5.2.0-38670024', '6.5.2.0-38670024', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('nv-driveos-foundation-release-sdk-virtualization-7.0.0.0-33863357', '7.0.0.0-33863357', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('nv-driveos-foundation-safety-debug-overlay-6.0.8.0-33673601', '6.0.8.0-33673601', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('nv-driveos-foundation-safety-debug-overlay-6.0.9.4-39964706', '6.0.9.4-39964706', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('nv-driveos-foundation-safety-debug-overlay-6.5.2.1-39415996', '6.5.2.1-39415996', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -156193,9 +156194,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('ogdi-bin', '4.1.0+ds-5', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('oggvideotools', '0.9.1-5build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('oggvideotools', '0.9.1-6', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ogmtools', '1:1.5-4build2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ogmtools', '1:1.5-4.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('ogmtools', '1:1.5-4build2', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('ogmtools', '1:1.5-4.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ohcount', '4.0.0-5', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ohcount', '4.0.0-4build2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('oidentd', '2.4.0-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -157194,9 +157195,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('p4-server-control', '2025.1-2831954~noble', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('p4v', '24.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('p7zip', '16.02+dfsg-8', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('p7zip', '16.02+dfsg-7build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('p7zip', '16.02+dfsg-6', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('p7zip', '16.02+dfsg-7build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('p7zip', '16.02+dfsg-6', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('p7zip', '16.02+transitional.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('p7zip-full', '16.02+transitional.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('p7zip-full', '16.02+dfsg-8', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -158195,9 +158196,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('pipewire-bin', '1.0.7-3~ubuntu22.04', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('pipewire-bin', '1.0.7-3~ubuntu24.04', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('pipewire-bin', '1.0.7-3~ubuntu20.04', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('pipewire-bin', '1.2.4-1ppa1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('pipewire-bin', '1.4.2-1~22.04.sav0', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('pipewire-bin', '1.2.4-1ppa1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('pipewire-bin', '1.4.2-1~22.04.sav0', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('pipewire-bin', '1.2.7-1ubuntu5.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('pipewire-bin', '1.2.7-1ubuntu6~glasgall2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('pipewire-bin', '1.0.5-2~glasgall1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -159196,9 +159197,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('printer-driver-hpcups', '3.24.4+dfsg0-0ubuntu5', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('printer-driver-hpcups', '3.23.12+dfsg0-0ubuntu5', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('printer-driver-hpcups', '3.21.12+dfsg0-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('printer-driver-hpcups', '3.20.3+dfsg0-2ubuntu0.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('printer-driver-hpcups', '3.22.10+dfsg0-1ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('printer-driver-hpcups', '3.20.3+dfsg0-2ubuntu0.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('printer-driver-hpcups', '3.22.10+dfsg0-1ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('printer-driver-hpcups', '3.22.10+dfsg0-2ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('printer-driver-hpcups', '3.24.4+dfsg0-0ubuntu3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('printer-driver-hpcups', '3.17.10+repack0-5', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -160197,9 +160198,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('python3-autobahn', '22.7.1+dfsg1-4', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-autocommand', '2.2.2-3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-autocommand', '2.2.2-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-automat', '22.10.0-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-automat', '20.2.0-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('python3-automat', '22.10.0-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('python3-automat', '20.2.0-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-automat', '0.8.0-1ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-automat', '22.10.0-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-automat', '24.8.1-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -161198,9 +161199,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('python3-glance', '2:20.2.0-0ubuntu1.2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-glance-store', '2.0.0-0ubuntu4.3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-glanceclient', '1:3.1.1-0ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-glyphslib', '6.0.6+ds1-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-gmpy2', '2.1.2-1build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('python3-glyphslib', '6.0.6+ds1-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('python3-gmpy2', '2.1.2-1build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-gmsh', '4.8.4+ds2-2build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-gnupg', '0.4.8-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-gnupg', '0.4.5-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -162199,9 +162200,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('python3-opencv', '3.2.0+dfsg-4ubuntu0.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-opencv', '4.10.0+dfsg-5', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-opengl', '3.1.7+dfsg-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-opengl', '3.1.5+dfsg-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-opengl', '3.1.0+dfsg-2build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('python3-opengl', '3.1.5+dfsg-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('python3-opengl', '3.1.0+dfsg-2build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-opengl', '3.1.9+dfsg-1syncable1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-openimageio', '2.2.18.0+dfsg-1ubuntu2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-openpyxl', '3.0.9-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -163200,9 +163201,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('python3-requests-cache', '0.9.1-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-requests-cache', '1.2.1-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-requests-cache', '0.9.8-1ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-requests-file', '1.5.1-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-requests-futures', '1.0.0-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('python3-requests-file', '1.5.1-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('python3-requests-futures', '1.0.0-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-requests-kerberos', '0.12.0-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-requests-mock', '1.11.0-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-requests-ntlm', '1.1.0-1.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -164201,9 +164202,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('python3-wxgtk4.0', '4.0.7+dfsg-13build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-wxgtk4.0', '4.0.1+dfsg-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-wxgtk4.0', '4.0.7+dfsg-2build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-wxgtk4.0', '4.2.2+dfsg-3build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-x2go', '0.6.1.3-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('python3-wxgtk4.0', '4.2.2+dfsg-3build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('python3-x2go', '0.6.1.3-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-x2go', '0.6.1.4-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-xapian', '1.4.18-2build3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-xapian', '1.4.14-1ubuntu2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -165202,9 +165203,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('qemu-system-gui', '1:6.2+dfsg-2ubuntu6.26', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('qemu-system-gui', '1:9.2.1+ds-1ubuntu5', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('qemu-system-gui', '1:8.2.2+ds-0ubuntu1.7', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('qemu-system-gui', '1:9.2.0+ds-4ubuntu3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('qemu-system-gui', '1:8.2.2+ds-0ubuntu1.8', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('qemu-system-gui', '1:9.2.0+ds-4ubuntu3', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('qemu-system-gui', '1:8.2.2+ds-0ubuntu1.8', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('qemu-system-gui', '1:6.2+dfsg-2ubuntu6.27', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('qemu-system-gui', '1:9.2.1+ds-1ubuntu5.2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('qemu-system-mips', '1:7.0+dfsg-7ubuntu1~jammy1.0', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -166203,9 +166204,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('qt6-5compat', '6.9.2-0zneon+24.04+noble+release+build16', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('qt6-5compat-dev', '6.4.2-1build1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('qt6-5compat-dev', '6.4.2-4build3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('qt6-base', '6.9.2-0zneon+24.04+noble+release+build121', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('qt6-base-dev', '6.2.4+dfsg-2ubuntu1.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('qt6-base', '6.9.2-0zneon+24.04+noble+release+build121', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('qt6-base-dev', '6.2.4+dfsg-2ubuntu1.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('qt6-base-dev', '6.4.2+dfsg-21.1build5', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('qt6-base-dev', '6.4.2+dfsg-6', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('qt6-base-dev', '6.8.3+dfsg-0ubuntu2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -167204,9 +167205,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('realvnc-rvncconnect', '8.2.0', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('realvnc-vnc-server', '7.12.1.21', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('realvnc-vnc-server', '6.11.0.47988', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('realvnc-vnc-server', '6.9.1.46706', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('realvnc-vnc-server', '7.12.0.14', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('realvnc-vnc-server', '6.9.1.46706', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('realvnc-vnc-server', '7.12.0.14', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('realvnc-vnc-server', '7.13.1.57', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('realvnc-vnc-server', '6.8.0.45849', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('realvnc-vnc-server', '6.7.4.43891', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -168205,9 +168206,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('ros-humble-action-tutorials-cpp', '0.20.5-1jammy.20250429.203932', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-humble-action-tutorials-cpp', '0.20.5-1jammy.20250617.223558', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-humble-action-tutorials-cpp', '0.20.5-1jammy.20250719.024807', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ros-humble-action-tutorials-cpp', '0.20.5-1jammy.20250912.141830', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ros-humble-action-tutorials-interfaces', '0.20.5-1jammy.20241128.004413', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('ros-humble-action-tutorials-cpp', '0.20.5-1jammy.20250912.141830', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('ros-humble-action-tutorials-interfaces', '0.20.5-1jammy.20241128.004413', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-humble-action-tutorials-interfaces', '0.20.5-1jammy.20240728.211716', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-humble-action-tutorials-interfaces', '0.20.4-1jammy.20240517.160149', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-humble-action-tutorials-interfaces', '0.20.5-1jammy.20250325.184839', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -169206,9 +169207,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('ros-humble-iceoryx-binding-c', '2.0.5-1jammy.20240217.025528', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-humble-iceoryx-binding-c', '2.0.5-1jammy.20241125.235141', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-humble-iceoryx-binding-c', '2.0.5-1jammy.20250701.012426', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ros-humble-iceoryx-hoofs', '2.0.5-1jammy.20240217.024457', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ros-humble-iceoryx-hoofs', '2.0.5-1jammy.20241125.232518', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('ros-humble-iceoryx-hoofs', '2.0.5-1jammy.20240217.024457', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('ros-humble-iceoryx-hoofs', '2.0.5-1jammy.20241125.232518', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-humble-iceoryx-hoofs', '2.0.5-1jammy.20250701.011506', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-humble-iceoryx-posh', '2.0.5-1jammy.20240217.024825', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-humble-iceoryx-posh', '2.0.5-1jammy.20241125.233047', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -170207,9 +170208,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('ros-humble-python-orocos-kdl-vendor', '0.2.5-1jammy.20250522.073228', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-humble-python-orocos-kdl-vendor', '0.2.5-1jammy.20250718.233102', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-humble-python-qt-binding', '1.1.2-1jammy.20241126.000423', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ros-humble-python-qt-binding', '1.1.2-1jammy.20240728.202904', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ros-humble-python-qt-binding', '1.1.2-1jammy.20240516.165032', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('ros-humble-python-qt-binding', '1.1.2-1jammy.20240728.202904', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('ros-humble-python-qt-binding', '1.1.2-1jammy.20240516.165032', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-humble-python-qt-binding', '1.1.2-1jammy.20250325.172324', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-humble-python-qt-binding', '1.1.2-1jammy.20250522.072615', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-humble-python-qt-binding', '1.1.2-1jammy.20250718.233024', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -171208,9 +171209,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('ros-humble-rviz-common', '11.2.16-1jammy.20250114.173254', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-humble-rviz-common', '11.2.12-1jammy.20240327.163723', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-humble-rviz-common', '11.2.13-1jammy.20240830.194121', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ros-humble-rviz-common', '11.2.16-1jammy.20250121.131330', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ros-humble-rviz-common', '11.2.12-1jammy.20240530.085544', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('ros-humble-rviz-common', '11.2.16-1jammy.20250121.131330', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('ros-humble-rviz-common', '11.2.12-1jammy.20240530.085544', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-humble-rviz-common', '11.2.16-1jammy.20250325.215720', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-humble-rviz-common', '11.2.16-1jammy.20250410.075540', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-humble-rviz-common', '11.2.17-1jammy.20250514.151851', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -172209,9 +172210,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('ros-jazzy-ament-cmake-flake8', '0.17.1-1noble.20240702.041803', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-jazzy-ament-cmake-flake8', '0.17.2-1noble.20250406.074646', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-jazzy-ament-cmake-flake8', '0.17.2-1noble.20250424.121806', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ros-jazzy-ament-cmake-flake8', '0.17.3-1noble.20250805.112646', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ros-jazzy-ament-cmake-gen-version-h', '2.5.3-1noble.20241218.082405', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('ros-jazzy-ament-cmake-flake8', '0.17.3-1noble.20250805.112646', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('ros-jazzy-ament-cmake-gen-version-h', '2.5.3-1noble.20241218.082405', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-jazzy-ament-cmake-gen-version-h', '2.5.2-1noble.20240702.035512', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-jazzy-ament-cmake-gen-version-h', '2.5.3-1noble.20250406.074351', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-jazzy-ament-cmake-gen-version-h', '2.5.4-1noble.20250424.105221', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -173210,9 +173211,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('ros-jazzy-nav2-msgs', '1.3.7-1noble.20250623.231529', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-jazzy-nav2-msgs', '1.3.7-1noble.20250814.075858', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-jazzy-nav2-msgs', '1.3.8-1noble.20250915.210816', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ros-jazzy-nav2-navfn-planner', '1.3.7-1noble.20250624.013318', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ros-jazzy-nav2-navfn-planner', '1.3.7-1noble.20250814.091338', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('ros-jazzy-nav2-navfn-planner', '1.3.7-1noble.20250624.013318', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('ros-jazzy-nav2-navfn-planner', '1.3.7-1noble.20250814.091338', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-jazzy-nav2-navfn-planner', '1.3.8-1noble.20250915.215159', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-jazzy-nav2-planner', '1.3.7-1noble.20250624.013324', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-jazzy-nav2-planner', '1.3.7-1noble.20250814.091352', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -174211,9 +174212,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('ros-jazzy-rviz-common', '14.1.8-1noble.20250406.103755', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-jazzy-rviz-common', '14.1.11-1noble.20250520.201719', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-jazzy-rviz-common', '14.1.12-1noble.20250624.002850', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ros-jazzy-rviz-common', '14.1.13-1noble.20250814.081904', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ros-jazzy-rviz-common', '14.1.14-1noble.20250912.070612', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('ros-jazzy-rviz-common', '14.1.13-1noble.20250814.081904', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('ros-jazzy-rviz-common', '14.1.14-1noble.20250912.070612', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-jazzy-rviz-common', '14.1.16-1noble.20251007.231655', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-jazzy-rviz-default-plugins', '14.1.4-1noble.20240820.004323', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-jazzy-rviz-default-plugins', '14.1.7-1noble.20250210.212652', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -175212,9 +175213,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('ros-noetic-control-msgs', '1.5.2-1focal.20230620.183058', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-noetic-control-msgs', '1.5.2-1focal.20220926.184905', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-noetic-control-toolbox', '1.19.0-1focal.20230620.192718', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ros-noetic-control-toolbox', '1.19.0-1focal.20230215.221634', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ros-noetic-controller-interface', '0.20.0-1focal.20231030.153718', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('ros-noetic-control-toolbox', '1.19.0-1focal.20230215.221634', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('ros-noetic-controller-interface', '0.20.0-1focal.20231030.153718', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-noetic-controller-interface', '0.19.6-1focal.20230215.211339', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-noetic-controller-manager', '0.20.0-1focal.20231030.153846', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-noetic-controller-manager', '0.19.6-1focal.20230215.221429', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -176213,9 +176214,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('ros-rolling-rosidl-dynamic-typesupport-fastrtps', '0.5.0-1noble.20250620.174945', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-rolling-rosidl-dynamic-typesupport-fastrtps', '0.5.0-1noble.20250730.153757', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-rolling-rosidl-dynamic-typesupport-fastrtps', '0.1.0-1jammy.20240216.155940', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ros-rolling-rosidl-generator-c', '4.10.0-1noble.20250620.174056', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ros-rolling-rosidl-generator-c', '5.0.1-1noble.20250730.135002', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('ros-rolling-rosidl-generator-c', '4.10.0-1noble.20250620.174056', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('ros-rolling-rosidl-generator-c', '5.0.1-1noble.20250730.135002', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-rolling-rosidl-generator-c', '4.5.1-1jammy.20240208.074301', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-rolling-rosidl-generator-cpp', '4.10.0-1noble.20250620.174222', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ros-rolling-rosidl-generator-cpp', '5.0.1-1noble.20250730.135150', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -177214,9 +177215,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('sbcl', '2:2.1.11-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('sbsigntool', '0.9.4-3.1ubuntu7', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('sbsigntool', '0.9.4-2ubuntu2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('sbsigntool', '0.9.2-2ubuntu1.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('sbsigntool', '0.9.4-3.1ubuntu2', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('sbsigntool', '0.9.2-2ubuntu1.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('sbsigntool', '0.9.4-3.1ubuntu2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('sbsigntool', '0.9.4-3.1ubuntu3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('sbsigntool', '0.9.2-2ubuntu1~18.04.2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('sbsigntool', '0.9.2-2ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -178215,9 +178216,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('speech-dispatcher-audio-plugins', '0.12.0~rc3-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('speech-dispatcher-audio-plugins', '0.8.8-1ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('speech-dispatcher-audio-plugins', '0.11.1-1~20.04.sav0', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('speech-dispatcher-audio-plugins', '0.11.1-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('speech-dispatcher-audio-plugins', '0.11.1-1ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('speech-dispatcher-audio-plugins', '0.11.1-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('speech-dispatcher-audio-plugins', '0.11.1-1ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('speech-dispatcher-espeak-ng', '0.12.0-2ubuntu2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('speech-dispatcher-espeak-ng', '0.12.0~rc2-2build3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('speech-dispatcher-espeak-ng', '0.11.1-1ubuntu3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -179216,9 +179217,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('systemd-resolved', '255.4-1ubuntu8.6', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('systemd-resolved', '257.4-1ubuntu2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('systemd-resolved', '257.4-1ubuntu3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('systemd-resolved', '257.2-3ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('systemd-resolved', '257.4-1ubuntu3.2', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('systemd-resolved', '257.2-3ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('systemd-resolved', '257.4-1ubuntu3.2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('systemd-sysv', '257.4-1ubuntu3.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('systemd-sysv', '255.4-1ubuntu8.10', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('systemd-sysv', '255.4-1ubuntu8.4', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -180217,9 +180218,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('thunar-archive-plugin', '0.5.3-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('thunar-data', '4.18.8-1build3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('thunar-data', '4.16.10-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('thunar-data', '1.6.15-0ubuntu1.18.04.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('thunar-data', '1.8.14-0ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('thunar-data', '1.6.15-0ubuntu1.18.04.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('thunar-data', '1.8.14-0ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('thunar-data', '4.20.2-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('thunar-media-tags-plugin', '0.4.0-1build2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('thunar-media-tags-plugin', '0.3.0-2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -181218,9 +181219,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('ubuntu-release-upgrader-gtk', '1:24.04.22', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ubuntu-release-upgrader-gtk', '1:24.04.26', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ubuntu-release-upgrader-gtk', '1:22.04.17', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ubuntu-release-upgrader-gtk', '1:25.04.16', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ubuntu-release-upgrader-gtk', '1:25.10.8', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('ubuntu-release-upgrader-gtk', '1:25.04.16', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('ubuntu-release-upgrader-gtk', '1:25.10.8', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ubuntu-release-upgrader-gtk', '1:24.04.23', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ubuntu-release-upgrader-gtk', '1:20.04.41', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('ubuntu-release-upgrader-gtk', '1:22.04.20', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -182219,9 +182220,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('valgrind', '1:3.13.0-2ubuntu2.3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('valgrind', '1:3.15.0-1ubuntu9', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('valgrind', '1:3.24.0-0ubuntu2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('valgrind-dbg', '1:3.18.1-1ubuntu2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('valgrind-if-available', '3.18.1-1-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('valgrind-dbg', '1:3.18.1-1ubuntu2', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('valgrind-if-available', '3.18.1-1-1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('valgrind-mpi', '1:3.18.1-1ubuntu2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('vanilla-gnome-default-settings', '22.04.2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('vanilla-gnome-default-settings', '23.04.0', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -183220,9 +183221,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('wireguard', '1.0.20210914-1ubuntu2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('wireguard-tools', '1.0.20210914-1ubuntu2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('wireguard-tools', '1.0.20210914-1ubuntu4', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('wireguard-tools', '1.0.20210914-1.1ubuntu2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('wireless-regdb', '2024.10.07-0ubuntu2', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('wireguard-tools', '1.0.20210914-1.1ubuntu2', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('wireless-regdb', '2024.10.07-0ubuntu2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('wireless-regdb', '2024.10.07-0ubuntu2~24.04.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('wireless-regdb', '2022.06.06-0ubuntu2', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('wireless-regdb', '2024.07.04-0ubuntu1~22.04.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -184221,9 +184222,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('xserver-common', '2:21.1.3-2ubuntu2.9', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('xserver-common', '2:1.20.13-1ubuntu1~20.04.20', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('xserver-common', '2:21.1.13-2ubuntu1.3', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('xserver-common', '2:21.1.14-2ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
-  ('xserver-common', '2:21.1.4-2ubuntu1.7~22.04.15', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
+  ('xserver-common', '2:21.1.14-2ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('xserver-common', '2:21.1.4-2ubuntu1.7~22.04.15', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('xserver-common', '2:1.20.13-1ubuntu1~20.04.20+esm1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('xserver-common', '2:21.1.18-1ubuntu1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
   ('xserver-x2gokdrive', '0.0.0.2-0~202309121320~ubuntu22.04.1', 'deb_packages', '', '', '', '', '', '', NULL, NULL),
@@ -185222,9 +185223,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('2FAS - Two Factor Authentication', '1.6.4', 'firefox_addons', '', '', '', '', 'admin@2fas.com', 'firefox', NULL, NULL),
   ('2FAS Auth - Two Factor Authentication', '1.7.4', 'firefox_addons', '', '', '', '', 'admin@2fas.com', 'firefox', NULL, NULL),
   ('360 Internet Protection', '5.0.0.1012', 'firefox_addons', '', '', '', '', 'InternetProtection@360safe.com', 'firefox', NULL, NULL),
-  ('3DTriangles', '5', 'firefox_addons', '', '', '', '', '{020f75df-ad0d-4318-8eab-2f25206a254d}', 'firefox', NULL, NULL),
-  ('404 Bookmarks', '1.8resigned1', 'firefox_addons', '', '', '', '', '{5f8d31ba-47fb-4b70-bf8d-d2113f6da22f}', 'firefox', NULL, NULL);
+  ('3DTriangles', '5', 'firefox_addons', '', '', '', '', '{020f75df-ad0d-4318-8eab-2f25206a254d}', 'firefox', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('404 Bookmarks', '1.8resigned1', 'firefox_addons', '', '', '', '', '{5f8d31ba-47fb-4b70-bf8d-d2113f6da22f}', 'firefox', NULL, NULL),
   ('600% Sound Volume', '1.4.0', 'firefox_addons', '', '', '', '', '{c4b582ec-4343-438c-bda2-2f691c16c262}', 'firefox', NULL, NULL),
   ('600% Sound Volume', '2.0.4', 'firefox_addons', '', '', '', '', '{c4b582ec-4343-438c-bda2-2f691c16c262}', 'firefox', NULL, NULL),
   ('7TV', '3.0.9', 'firefox_addons', '', '', '', '', 'moz-addon-prod@7tv.app', 'firefox', NULL, NULL),
@@ -186223,9 +186224,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Dark Reader', '4.9.60', 'firefox_addons', '', '', '', '', 'addon@darkreader.org', 'firefox', NULL, NULL),
   ('Dark Reader', '4.9.85', 'firefox_addons', '', '', '', '', 'addon@darkreader.org', 'firefox', NULL, NULL),
   ('Dark Reader', '4.9.51', 'firefox_addons', '', '', '', '', 'addon@darkreader.org', 'firefox', NULL, NULL),
-  ('Dark Reader', '4.9.78', 'firefox_addons', '', '', '', '', 'addon@darkreader.org', 'firefox', NULL, NULL),
-  ('Dark Reader', '4.9.81', 'firefox_addons', '', '', '', '', 'addon@darkreader.org', 'firefox', NULL, NULL);
+  ('Dark Reader', '4.9.78', 'firefox_addons', '', '', '', '', 'addon@darkreader.org', 'firefox', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Dark Reader', '4.9.81', 'firefox_addons', '', '', '', '', 'addon@darkreader.org', 'firefox', NULL, NULL),
   ('Dark Reader', '4.9.106', 'firefox_addons', '', '', '', '', 'addon@darkreader.org', 'firefox', NULL, NULL),
   ('Dark Reader', '4.9.108', 'firefox_addons', '', '', '', '', 'addon@darkreader.org', 'firefox', NULL, NULL),
   ('Dark Reader', '4.9.110', 'firefox_addons', '', '', '', '', 'addon@darkreader.org', 'firefox', NULL, NULL),
@@ -187224,9 +187225,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Japan Style - Kanagawa Great Wave HI RES', '2.0', 'firefox_addons', '', '', '', '', '{3ed642ce-554e-4329-ae49-12ee7717d491}', 'firefox', NULL, NULL),
   ('Japanese Language Pack', '52.0', 'firefox_addons', '', '', '', '', 'langpack-ja-JP-mac@firefox.mozilla.org', 'firefox', NULL, NULL),
   ('Japanese Language Pack', '90.0buildid20210716144314', 'firefox_addons', '', '', '', '', 'langpack-ja@firefox.mozilla.org', 'firefox', NULL, NULL),
-  ('Japanese Tattoo', '2.0', 'firefox_addons', '', '', '', '', '{4d7820bd-9fec-45f5-82db-92fd03cf7fc2}', 'firefox', NULL, NULL),
-  ('Java-Redirector', '6.0', 'firefox_addons', '', '', '', '', '{b75af37b-574d-4746-ac34-629fa349cf81}', 'firefox', NULL, NULL);
+  ('Japanese Tattoo', '2.0', 'firefox_addons', '', '', '', '', '{4d7820bd-9fec-45f5-82db-92fd03cf7fc2}', 'firefox', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Java-Redirector', '6.0', 'firefox_addons', '', '', '', '', '{b75af37b-574d-4746-ac34-629fa349cf81}', 'firefox', NULL, NULL),
   ('JavaScript Toggle On and Off', '0.2.4', 'firefox_addons', '', '', '', '', '{479f0278-2c34-4365-b9f0-1d328d0f0a40}', 'firefox', NULL, NULL),
   ('JavaScript on-off applet', '0.4', 'firefox_addons', '', '', '', '', '{54e46280-0211-11e3-b778-0800200c9a66}', 'firefox', NULL, NULL),
   ('JavaScript-Java Bridge', '1.81', 'firefox_addons', '', '', '', '', 'jsjbridge@advancedcontrols.com.au', 'firefox', NULL, NULL),
@@ -188225,9 +188226,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Open Tab Count Resurrected', '3.2resigned1', 'firefox_addons', '', '', '', '', 'tabcount@zhegan.in', 'firefox', NULL, NULL),
   ('Open Tabs Next to Current', '2.0.14', 'firefox_addons', '', '', '', '', 'opentabsnexttocurrent@sblask', 'firefox', NULL, NULL),
   ('Open With', '7.2.6', 'firefox_addons', '', '', '', '', 'openwith@darktrojan.net', 'firefox', NULL, NULL),
-  ('Open bookmark in Container Tab menu item', '1.3', 'firefox_addons', '', '', '', '', 'bookmark-menu-container@robwu.nl', 'firefox', NULL, NULL),
-  ('Open external links in a container', '1.0.3', 'firefox_addons', '', '', '', '', '{f069aec0-43c5-4bbf-b6b4-df95c4326b98}', 'firefox', NULL, NULL);
+  ('Open bookmark in Container Tab menu item', '1.3', 'firefox_addons', '', '', '', '', 'bookmark-menu-container@robwu.nl', 'firefox', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Open external links in a container', '1.0.3', 'firefox_addons', '', '', '', '', '{f069aec0-43c5-4bbf-b6b4-df95c4326b98}', 'firefox', NULL, NULL),
   ('Open image in a new tab', '0.2resigned1', 'firefox_addons', '', '', '', '', '{7276f3bb-de56-4b5a-b940-88b62731d409}', 'firefox', NULL, NULL),
   ('Open in Brave Browser', '0.1.2', 'firefox_addons', '', '', '', '', '{c88f6be2-3757-446b-be27-27eedddbcae0}', 'firefox', NULL, NULL),
   ('Open in Brave™ Browser', '0.2.0', 'firefox_addons', '', '', '', '', '{c88f6be2-3757-446b-be27-27eedddbcae0}', 'firefox', NULL, NULL),
@@ -189226,9 +189227,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Toggle Pin Tab', '1.0.1resigned1', 'firefox_addons', '', '', '', '', '{0ccbb198-ca03-4b1c-bc9c-cd0de758239d}', 'firefox', NULL, NULL),
   ('Toggle Proxy WebExt', '0.3.4', 'firefox_addons', '', '', '', '', 'toggle-proxy-webext@defkev', 'firefox', NULL, NULL),
   ('Toggle Resist Fingerprinting', '1.2', 'firefox_addons', '', '', '', '', '{3346f53a-bd1f-4f3f-94ff-70bb122083b3}', 'firefox', NULL, NULL),
-  ('Tokyo Night', '1.0', 'firefox_addons', '', '', '', '', '{4520dc08-80f4-4b2e-982a-c17af42e5e4d}', 'firefox', NULL, NULL),
-  ('Tokyo Night', '2.7', 'firefox_addons', '', '', '', '', '{cebd391d-f568-473f-bb6e-698d08ec81ec}', 'firefox', NULL, NULL);
+  ('Tokyo Night', '1.0', 'firefox_addons', '', '', '', '', '{4520dc08-80f4-4b2e-982a-c17af42e5e4d}', 'firefox', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Tokyo Night', '2.7', 'firefox_addons', '', '', '', '', '{cebd391d-f568-473f-bb6e-698d08ec81ec}', 'firefox', NULL, NULL),
   ('Tokyonight', '1.4', 'firefox_addons', '', '', '', '', '{995463c6-18a1-4cf7-b0f1-564e050d778b}', 'firefox', NULL, NULL),
   ('Tomato Clock', '6.0.2', 'firefox_addons', '', '', '', '', 'jid1-Kt2kYYgi32zPuw@jetpack', 'firefox', NULL, NULL),
   ('Toodledo', '1.82', 'firefox_addons', '', '', '', '', 'statusbar@toodledo.com', 'firefox', NULL, NULL),
@@ -190227,9 +190228,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('act', '0.2.81', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('action-validator', '0.8.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('actionlint', '1.7.7', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('actionlint', '1.7.4', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('actual-odbc-pack', '1.0.24', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
+  ('actionlint', '1.7.4', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('actual-odbc-pack', '1.0.24', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('adb-enhanced', '2.5.24', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('adb-enhanced', '2.6.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('adb-enhanced', '2.7.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
@@ -191228,9 +191229,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('awscli', '2.17.18', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('awscli', '2.13.19', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('awscli', '2.15.60', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('awscli', '2.22.4', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('awscli', '2.23.4', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
+  ('awscli', '2.22.4', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('awscli', '2.23.4', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('awscli', '2.18.9', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('awscli', '2.23.11', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('awscli', '2.22.33', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
@@ -192229,9 +192230,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('ccache', '4.11.2', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('ccache', '4.11.3', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('ccache', '4.12', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ccal', '2.5.3', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ccat', '1.1.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
+  ('ccal', '2.5.3', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('ccat', '1.1.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('ccextractor', '0.93', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('ccleaner', '2.09.187', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('ccloud', '0.7.14', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
@@ -193230,9 +193231,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('cryptominisat', '5.12.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('cryptopp', '8.9.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('crystal', '1.15.1_1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('crystal', '1.16.3', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('crystal', '1.17.1_1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
+  ('crystal', '1.16.3', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('crystal', '1.17.1_1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('crystal', '1.18.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('cscope', '15.9', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('cscope', '15.8b', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
@@ -194231,9 +194232,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('earthly', '0.7.20', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('earthly', '0.8.16', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('easy-move+resize', '1.7.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('easy-rsa', '3.1.7', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ec2-api-tools', '1.7.5.1_1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
+  ('easy-rsa', '3.1.7', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('ec2-api-tools', '1.7.5.1_1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('eccodes', '2.38.3', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('eccodes', '2.36.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('eccodes', '2.41.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
@@ -195232,9 +195233,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('font-frank-ruhl-libre', 'latest', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('font-geist', '1.3.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('font-geist-mono', '1.3.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('font-geist-mono', '1.5.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('font-geist-mono-nerd-font', '3.2.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
+  ('font-geist-mono', '1.5.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('font-geist-mono-nerd-font', '3.2.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('font-geist-mono-nerd-font', '3.3.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('font-geist-mono-nerd-font', '3.4.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('font-go-mono-nerd-font', '3.2.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
@@ -196233,9 +196234,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('git', '2.50.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('git', '2.51.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('git', '2.39.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('git', '2.51.2', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('git', '2.46.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
+  ('git', '2.51.2', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('git', '2.46.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('git', '2.37.2', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('git', '2.45.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('git', '2.42.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
@@ -197234,9 +197235,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('graalvm-jdk21', '21.0.8', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('grace', '5.1.25_5', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('gradle', '8.12', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('gradle', '8.12.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('gradle', '8.13', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
+  ('gradle', '8.12.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('gradle', '8.13', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('gradle', '8.11.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('gradle', '8.8_1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('gradle', '8.6', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
@@ -198235,9 +198236,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('hwloc', '2.11.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('hwloc', '2.7.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('hwloc', '2.8.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('hydra', '9.5_5', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('hydra', '9.6', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
+  ('hydra', '9.5_5', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('hydra', '9.6', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('hyperfine', '1.19.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('hyperfine', '1.18.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('hyperfine', '1.14.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
@@ -199236,9 +199237,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('ksops', '4.3.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('ksops', '4.3.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('ksops', '4.2.5', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ksops', '4.2.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ksops', '4.4.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
+  ('ksops', '4.2.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('ksops', '4.4.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('ksync', '0.4.7', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('ktail', '1.4.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('ktop', '0.3.5', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
@@ -200237,9 +200238,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libpcap', '1.9.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('libpcap', '1.10.3', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('libpeas', '2.0.5', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libpeas', '1.36.0_1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('libpeas', '2.0.3', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
+  ('libpeas', '1.36.0_1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libpeas', '2.0.3', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('libpeas', '1.32.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('libpeas', '2.0.7', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('libpeas@1', '1.36.0_1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
@@ -201238,9 +201239,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('m4', '1.4.20', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('m4', '1.4.18', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('mac-cleanup-py', '3.1.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('mac-cleanup-py', '3.3.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('mac-linux-kdk', '2021.11.07-22c8f765d3', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
+  ('mac-cleanup-py', '3.3.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('mac-linux-kdk', '2021.11.07-22c8f765d3', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('macchanger', '1.4.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('macchina', '6.4.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('macfetch', '2.1.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
@@ -202239,9 +202240,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('multipass', '1.14.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('multipass', '1.13.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('multipass', '1.11.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('multipass', '1.15.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('multipass', '1.12.2', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
+  ('multipass', '1.15.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('multipass', '1.12.2', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('multipass', '1.13.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('multipass', '1.14.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('multipass', '1.10.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
@@ -203240,9 +203241,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('ogre1.9', '1.9-20160714-108ab0bcc69603dba32c0ffd4bbbc39051f421c9_10', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('ogre2.3', '2.3.1_2', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('oh-my-posh', '27.1.2', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('oh-my-posh', '19.11.6', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('oh-my-posh', '21.0.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
+  ('oh-my-posh', '19.11.6', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('oh-my-posh', '21.0.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('oh-my-posh', '23.14.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('oh-my-posh', '24.18.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('oh-my-posh', '21.16.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
@@ -204241,9 +204242,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('pdftoipe', '7.2.29.1_10', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('pdftoipe', '7.2.29.1_11', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('pdk', '2.7.1.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('pdk', '3.3.0.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('pdk', '3.4.0.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
+  ('pdk', '3.3.0.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('pdk', '3.4.0.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('pdm', '2.22.3', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('pdm', '2.19.2', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('pdm', '2.23.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
@@ -205242,9 +205243,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('pybind11', '2.10.3', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('pybind11', '2.13.4', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('pybind11', '3.0.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('pybind11', '3.0.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('pybind11', '3.0.1_1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
+  ('pybind11', '3.0.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('pybind11', '3.0.1_1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('pycodestyle', '2.13.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('pycodestyle', '2.14.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('pycparser', '2.22_1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
@@ -206243,9 +206244,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('re2', '20240501', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('re2', '20231101', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('re2', '20240201', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('re2', '20220601', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('re2', '20230701', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
+  ('re2', '20220601', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('re2', '20230701', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('re2', '20230301', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('re2', '20221201', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('re2', '20250626', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
@@ -207244,9 +207245,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('skaffold', '2.8.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('skaffold', '2.14.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('skaffold', '2.14.2', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('skaffold', '2.15.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('skaffold', '2.7.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
+  ('skaffold', '2.15.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('skaffold', '2.7.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('skaffold', '2.16.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('skaffold', '2.16.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('skate', '1.0.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
@@ -208245,9 +208246,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('temporal', '0.13.2', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('temporal', '0.13.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('temporal', '0.10.5', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('temporal', '1.2.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('temporal', '0.12.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
+  ('temporal', '1.2.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('temporal', '0.12.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('temporal', '0.11.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('temporal', '1.1.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('temporal', '0.10.7', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
@@ -209246,9 +209247,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('uv', '0.5.30', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('uv', '0.6.2', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('uv', '0.6.3', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('uv', '0.5.10', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('uv', '0.6.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
+  ('uv', '0.5.10', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('uv', '0.6.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('uv', '0.5.18', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('uv', '0.5.4', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('uv', '0.2.25', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
@@ -210247,9 +210248,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('xq', '1.2.5', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('xq', '1.3.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('xquartz', '2.8.5', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('xquartz', '2.8.2', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
-  ('xquartz', '2.8.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
+  ('xquartz', '2.8.2', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('xquartz', '2.8.1', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('xquartz', '2.7.11', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('xquartz', '2.8.4', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
   ('xquartz', '2.8.0', 'homebrew_packages', '', '', '', '', '', '', NULL, NULL),
@@ -211248,9 +211249,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Skype for Business Browser Helper', '16.0.17328.0', 'ie_extensions', '', '', '', '', '', '', NULL, NULL),
   ('Skype for Business Browser Helper', '15.0.5233.0', 'ie_extensions', '', '', '', '', '', '', NULL, NULL),
   ('Skype for Business Browser Helper', '16.0.17231.0', 'ie_extensions', '', '', '', '', '', '', NULL, NULL),
-  ('Skype for Business Browser Helper', '16.0.15427.20060', 'ie_extensions', '', '', '', '', '', '', NULL, NULL),
-  ('Skype for Business Browser Helper', '16.0.18025.0', 'ie_extensions', '', '', '', '', '', '', NULL, NULL);
+  ('Skype for Business Browser Helper', '16.0.15427.20060', 'ie_extensions', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Skype for Business Browser Helper', '16.0.18025.0', 'ie_extensions', '', '', '', '', '', '', NULL, NULL),
   ('Skype for Business Browser Helper', '16.0.18623.0', 'ie_extensions', '', '', '', '', '', '', NULL, NULL),
   ('Skype for Business Browser Helper', '16.0.18827.0', 'ie_extensions', '', '', '', '', '', '', NULL, NULL),
   ('Skype for Business Browser Helper', '16.0.18730.0', 'ie_extensions', '', '', '', '', '', '', NULL, NULL),
@@ -212249,9 +212250,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('mcp-hub', '3.3.1', 'npm_packages', '', '', '', '', '', '', NULL, NULL),
   ('mcp-proxy', '2.11.0', 'npm_packages', '', '', '', '', '', '', NULL, NULL),
   ('mcp-remote', '0.1.30', 'npm_packages', '', '', '', '', '', '', NULL, NULL),
-  ('mcp-remote', '0.1.18', 'npm_packages', '', '', '', '', '', '', NULL, NULL),
-  ('mermaid-filter', '1.4.7', 'npm_packages', '', '', '', '', '', '', NULL, NULL);
+  ('mcp-remote', '0.1.18', 'npm_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('mermaid-filter', '1.4.7', 'npm_packages', '', '', '', '', '', '', NULL, NULL),
   ('minimist', '1.2.8', 'npm_packages', '', '', '', '', '', '', NULL, NULL),
   ('moment', '2.29.1', 'npm_packages', '', '', '', '', '', '', NULL, NULL),
   ('n', '7.0.0', 'npm_packages', '', '', '', '', '', '', NULL, NULL),
@@ -213250,9 +213251,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('4G USB модем', '1.0.0.3', 'programs', '', 'ZTE Corporation', '', '', '', '', NULL, NULL),
   ('4G Wi-Fi модем', '1.0.0.3', 'programs', '', 'ZTE Corporation', '', '', '', '', NULL, NULL),
   ('4K Capture Utility', '1.7.5.4825', 'programs', '', 'Elgato Systems', '', '', '', '', NULL, NULL),
-  ('4K Capture Utility', '1.7.2.4692', 'programs', '', 'Elgato Systems', '', '', '', '', NULL, NULL),
-  ('4K Capture Utility', '1.7.7.4908', 'programs', '', 'Elgato Systems', '', '', '', '', NULL, NULL);
+  ('4K Capture Utility', '1.7.2.4692', 'programs', '', 'Elgato Systems', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('4K Capture Utility', '1.7.7.4908', 'programs', '', 'Elgato Systems', '', '', '', '', NULL, NULL),
   ('4K Nature WallPapers : HD Nature Backgrounds, LockScreens', '1.0.1.0', 'programs', '', 'finetuneapps', '', '', '', '', NULL, NULL),
   ('4K Video Downloader', '4.32.5.0116', 'programs', '', 'Open Media LLC', '', '', '', '', NULL, NULL),
   ('4K Video Downloader', '4.31.2.0102', 'programs', '', 'Open Media LLC', '', '', '', '', NULL, NULL),
@@ -214251,9 +214252,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('ANALOG WAY AW EDID Editor', '3.0.20', 'programs', '', 'ANALOG WAY', '', '', '', '', NULL, NULL),
   ('ANSYS Discovery', '20.2', 'programs', '', 'ANSYS, Inc', '', '', '', '', NULL, NULL),
   ('ANSYS Electromagnetics Remote Simulation Manager', '1.0.0', 'programs', '', 'ANSYS, Inc.', '', '', '', '', NULL, NULL),
-  ('ANSYS Electromagnetics Suite  2020 R1', '20.1.0', 'programs', '', 'ANSYS, Inc.', '', '', '', '', NULL, NULL),
-  ('ANSYS Electromagnetics Suite  2020 R2', '20.2.0', 'programs', '', 'ANSYS, Inc.', '', '', '', '', NULL, NULL);
+  ('ANSYS Electromagnetics Suite  2020 R1', '20.1.0', 'programs', '', 'ANSYS, Inc.', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('ANSYS Electromagnetics Suite  2020 R2', '20.2.0', 'programs', '', 'ANSYS, Inc.', '', '', '', '', NULL, NULL),
   ('ANSYS Electromagnetics Suite  2020 R2.4', '20.2.4', 'programs', '', 'ANSYS, Inc.', '', '', '', '', NULL, NULL),
   ('ANSYS Electromagnetics Suite  2021 R1', '21.1.0', 'programs', '', 'ANSYS, Inc.', '', '', '', '', NULL, NULL),
   ('ANSYS Electromagnetics Suite 18.1 (64-bit)', '18.1.0', 'programs', '', 'ANSYS, Inc.', '', '', '', '', NULL, NULL),
@@ -215252,9 +215253,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('AWS Command Line Interface v2', '2.23.2.0', 'programs', '', 'Amazon Web Services', '', '', '', '', NULL, NULL),
   ('AWS Command Line Interface v2', '2.24.17.0', 'programs', '', 'Amazon Web Services', '', '', '', '', NULL, NULL),
   ('AWS Command Line Interface v2', '2.24.18.0', 'programs', '', 'Amazon Web Services', '', '', '', '', NULL, NULL),
-  ('AWS Command Line Interface v2', '2.24.19.0', 'programs', '', 'Amazon Web Services', '', '', '', '', NULL, NULL),
-  ('AWS Command Line Interface v2', '2.3.6.0', 'programs', '', 'Amazon Web Services', '', '', '', '', NULL, NULL);
+  ('AWS Command Line Interface v2', '2.24.19.0', 'programs', '', 'Amazon Web Services', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('AWS Command Line Interface v2', '2.3.6.0', 'programs', '', 'Amazon Web Services', '', '', '', '', NULL, NULL),
   ('AWS Command Line Interface v2', '2.24.21.0', 'programs', '', 'Amazon Web Services', '', '', '', '', NULL, NULL),
   ('AWS Command Line Interface v2', '2.24.22.0', 'programs', '', 'Amazon Web Services', '', '', '', '', NULL, NULL),
   ('AWS Command Line Interface v2', '2.7.6.0', 'programs', '', 'Amazon Web Services', '', '', '', '', NULL, NULL),
@@ -216253,9 +216254,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Adobe Illustrator 2024', '28.7.7', 'programs', '', 'Adobe Inc.', '', '', '', '', NULL, NULL),
   ('Adobe Illustrator 2024', '28.7.8', 'programs', '', 'Adobe Inc.', '', '', '', '', NULL, NULL),
   ('Adobe Illustrator 2024', '28.7.9', 'programs', '', 'Adobe Inc.', '', '', '', '', NULL, NULL),
-  ('Adobe Illustrator 2024', '28.7.10', 'programs', '', 'Adobe Inc.', '', '', '', '', NULL, NULL),
-  ('Adobe Illustrator 2025', '29.2.1', 'programs', '', 'Adobe Inc.', '', '', '', '', NULL, NULL);
+  ('Adobe Illustrator 2024', '28.7.10', 'programs', '', 'Adobe Inc.', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Adobe Illustrator 2025', '29.2.1', 'programs', '', 'Adobe Inc.', '', '', '', '', NULL, NULL),
   ('Adobe Illustrator 2025', '29.3.1', 'programs', '', 'Adobe Inc.', '', '', '', '', NULL, NULL),
   ('Adobe Illustrator 2025', '29.3', 'programs', '', 'Adobe Inc.', '', '', '', '', NULL, NULL),
   ('Adobe Illustrator 2025', '29.0.1', 'programs', '', 'Adobe Inc.', '', '', '', '', NULL, NULL),
@@ -217254,9 +217255,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('AirStation Configuration Tool', '2.0.19', 'programs', '', 'BUFFALO INC.', '', '', '', '', NULL, NULL),
   ('AirStation Configuration Tool', '2.1.2', 'programs', '', 'Buffalo Inc.', '', '', '', '', NULL, NULL),
   ('AirTCP 2.0.6', '2.0.6', 'programs', '', 'Rocket Maker', '', '', '', '', NULL, NULL),
-  ('Airbyte', '1.0.0.2', 'programs', '', 'cloud.airbyte.com', '', '', '', '', NULL, NULL),
-  ('Airchat', '1.0.0.1', 'programs', '', 'www.getairchat.com', '', '', '', '', NULL, NULL);
+  ('Airbyte', '1.0.0.2', 'programs', '', 'cloud.airbyte.com', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Airchat', '1.0.0.1', 'programs', '', 'www.getairchat.com', '', '', '', '', NULL, NULL),
   ('Airflow (64-bit)', '3.3.5', 'programs', '', 'BitCave', '', '', '', '', NULL, NULL),
   ('Airlinq User Tool', '1.0.0.43', 'programs', '', 'Airlinq', '', '', '', '', NULL, NULL),
   ('Airplane Flight Sim 2019', '1.1.0.0', 'programs', '', 'Mind Arts Games', '', '', '', '', NULL, NULL),
@@ -218255,9 +218256,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Any Video Converter 7.1.7', '7.1.7', 'programs', '', 'Anvsoft', '', '', '', '', NULL, NULL),
   ('Any Video Converter 8.2.0', '8.2.0', 'programs', '', 'Anvsoft', '', '', '', '', NULL, NULL),
   ('Any Video Converter 8.2.3', '8.2.3', 'programs', '', 'Anvsoft', '', '', '', '', NULL, NULL),
-  ('Any Video Converter 8.2.4', '8.2.4', 'programs', '', 'Anvsoft', '', '', '', '', NULL, NULL),
-  ('Any Video Converter 9.0.3', '9.0.3', 'programs', '', 'Anvsoft', '', '', '', '', NULL, NULL);
+  ('Any Video Converter 8.2.4', '8.2.4', 'programs', '', 'Anvsoft', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Any Video Converter 9.0.3', '9.0.3', 'programs', '', 'Anvsoft', '', '', '', '', NULL, NULL),
   ('Any Video Converter 9.1.1', '9.1.1', 'programs', '', 'Anvsoft', '', '', '', '', NULL, NULL),
   ('Any Video Converter 9.1.2', '9.1.2', 'programs', '', 'Anvsoft', '', '', '', '', NULL, NULL),
   ('Any Word to PDF', '1.2.8.0', 'programs', '', 'AnywaySoft, Inc.', '', '', '', '', NULL, NULL),
@@ -219256,9 +219257,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Assessments on Client (DesktopEditions)', '10.1.26100.1', 'programs', '', 'Microsoft', '', '', '', '', NULL, NULL),
   ('Assessments on Client (DesktopEditions)', '10.1.22621.1', 'programs', '', 'Microsoft', '', '', '', '', NULL, NULL),
   ('Assessments on Client (DesktopEditions)', '10.1.25926.1000', 'programs', '', 'Microsoft', '', '', '', '', NULL, NULL),
-  ('Assessments on Client (DesktopEditions)', '10.1.22000.1', 'programs', '', 'Microsoft', '', '', '', '', NULL, NULL),
-  ('Assessments on Client (DesktopEditions)', '10.1.27818.1000', 'programs', '', 'Microsoft', '', '', '', '', NULL, NULL);
+  ('Assessments on Client (DesktopEditions)', '10.1.22000.1', 'programs', '', 'Microsoft', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Assessments on Client (DesktopEditions)', '10.1.27818.1000', 'programs', '', 'Microsoft', '', '', '', '', NULL, NULL),
   ('Assessments on Client (DesktopEditions)', '10.1.22621.5337', 'programs', '', 'Microsoft', '', '', '', '', NULL, NULL),
   ('Assessments on Client (DesktopEditions)', '10.1.27943.1', 'programs', '', 'Microsoft', '', '', '', '', NULL, NULL),
   ('Assessments on Client (OnecoreUAP)', '10.1.25398.1', 'programs', '', 'Microsoft', '', '', '', '', NULL, NULL),
@@ -220257,9 +220258,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Autodesk Genuine Service', '7.5.0.225', 'programs', '', 'Autodesk', '', '', '', '', NULL, NULL),
   ('Autodesk Genuine Service', '4.5.0.119', 'programs', '', 'Autodesk', '', '', '', '', NULL, NULL),
   ('Autodesk Genuine Service', '5.0.0.134', 'programs', '', 'Autodesk', '', '', '', '', NULL, NULL),
-  ('Autodesk Genuine Service', '4.4.0.85', 'programs', '', 'Autodesk', '', '', '', '', NULL, NULL),
-  ('Autodesk Genuine Service', '7.4.0.223', 'programs', '', 'Autodesk', '', '', '', '', NULL, NULL);
+  ('Autodesk Genuine Service', '4.4.0.85', 'programs', '', 'Autodesk', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Autodesk Genuine Service', '7.4.0.223', 'programs', '', 'Autodesk', '', '', '', '', NULL, NULL),
   ('Autodesk Genuine Service', '2.2.0', 'programs', '', 'Autodesk', '', '', '', '', NULL, NULL),
   ('Autodesk Genuine Service', '2.1.0', 'programs', '', 'Autodesk', '', '', '', '', NULL, NULL),
   ('Autodesk Genuine Service', '7.1.0.193', 'programs', '', 'Autodesk', '', '', '', '', NULL, NULL),
@@ -221258,9 +221259,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Avidemux VC++ 64bits', '2.7.6', 'programs', '', 'Mean', '', '', '', '', NULL, NULL),
   ('Avigilon Player', '7.14.14.4', 'programs', '', 'Avigilon', '', '', '', '', NULL, NULL),
   ('Avina Authoring Tools 2024', '3.40.2.1', 'programs', '', 'Huong Viet Group', '', '', '', '', NULL, NULL),
-  ('Avira Phantom VPN', '2.45.1.24068', 'programs', '', 'Avira Operations GmbH & Co. KG', '', '', '', '', NULL, NULL),
-  ('Avira Security', '1.1.108.1822', 'programs', '', 'Avira Operations GmbH', '', '', '', '', NULL, NULL);
+  ('Avira Phantom VPN', '2.45.1.24068', 'programs', '', 'Avira Operations GmbH & Co. KG', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Avira Security', '1.1.108.1822', 'programs', '', 'Avira Operations GmbH', '', '', '', '', NULL, NULL),
   ('Avira System Speedup', '7.4.0.511', 'programs', '', 'Avira Operations GmbH', '', '', '', '', NULL, NULL),
   ('Avisynth Plugins Installer', '00.01.00.00', 'programs', '', '-', '', '', '', '', NULL, NULL),
   ('Avocent Viewer Plugin v3.7.4.51', '3.7.4.51', 'programs', '', 'Avocent Corporation', '', '', '', '', NULL, NULL),
@@ -222259,9 +222260,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Bing Wallpaper', '1.1.422.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Bing Wallpaper', '1.1.423.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Bing Wallpaper', '1.0.7.6', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Bing Wallpaper', '1.1.424.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Bing Wallpaper', '2.0.0.6', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
+  ('Bing Wallpaper', '1.1.424.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Bing Wallpaper', '2.0.0.6', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Bing Wallpaper', '2.0.1.4', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Bing Wallpaper', '1.1.425.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Bing Wallpaper', '1.1.426.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
@@ -223260,9 +223261,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Brother P-touch Editor 5.4', '5.4.0030', 'programs', '', 'Brother Industries, Ltd.', '', '', '', '', NULL, NULL),
   ('Brother P-touch Editor 5.4', '5.4.0160', 'programs', '', 'Brother Industries, Ltd.', '', '', '', '', NULL, NULL),
   ('Brother P-touch Editor Label Collection - Birthday Banners [ENU]', '1.0.001', 'programs', '', 'Brother Industries, Ltd.', '', '', '', '', NULL, NULL),
-  ('Brother P-touch Editor Label Collection - Building-Facility [ENU]', '1.0.001', 'programs', '', 'Brother Industries, Ltd.', '', '', '', '', NULL, NULL),
-  ('Brother P-touch Editor Label Collection - Celebration Banners [ENU]', '1.0.001', 'programs', '', 'Brother Industries, Ltd.', '', '', '', '', NULL, NULL);
+  ('Brother P-touch Editor Label Collection - Building-Facility [ENU]', '1.0.001', 'programs', '', 'Brother Industries, Ltd.', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Brother P-touch Editor Label Collection - Celebration Banners [ENU]', '1.0.001', 'programs', '', 'Brother Industries, Ltd.', '', '', '', '', NULL, NULL),
   ('Brother P-touch Editor Label Collection - Enviro-Recycle [ENU]', '1.0.001', 'programs', '', 'Brother Industries, Ltd.', '', '', '', '', NULL, NULL),
   ('Brother P-touch Editor Label Collection - Event Planning [ENU]', '1.0.001', 'programs', '', 'Brother Industries, Ltd.', '', '', '', '', NULL, NULL),
   ('Brother P-touch Editor Label Collection - Package Shipping [ENU]', '1.0.001', 'programs', '', 'Brother Industries, Ltd.', '', '', '', '', NULL, NULL),
@@ -224261,9 +224262,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('CTRE Phoenix Framework', '5.30.3.2', 'programs', '', 'Cross The Road Electronics', '', '', '', '', NULL, NULL),
   ('CTeX', '3.1.217.2', 'programs', '', 'CTEX.ORG', '', '', '', '', NULL, NULL),
   ('CTeX', '2.9.2.167', 'programs', '', 'CTEX.ORG', '', '', '', '', NULL, NULL),
-  ('CUDA CCCL', '12.4', 'programs', '', 'NVIDIA Corporation', '', '', '', '', NULL, NULL),
-  ('CUDA CCCL', '11.7', 'programs', '', 'NVIDIA Corporation', '', '', '', '', NULL, NULL);
+  ('CUDA CCCL', '12.4', 'programs', '', 'NVIDIA Corporation', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('CUDA CCCL', '11.7', 'programs', '', 'NVIDIA Corporation', '', '', '', '', NULL, NULL),
   ('CUDA CCCL', '12.5', 'programs', '', 'NVIDIA Corporation', '', '', '', '', NULL, NULL),
   ('CUDA CCCL', '12.7', 'programs', '', 'NVIDIA Corporation', '', '', '', '', NULL, NULL),
   ('CUDA CCCL', '12.8', 'programs', '', 'NVIDIA Corporation', '', '', '', '', NULL, NULL),
@@ -225262,9 +225263,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Canon XF-AVC Decoder', '3.0.0.1', 'programs', '', 'Canon Inc.', '', '', '', '', NULL, NULL),
   ('Canon XK100 series Driver', '1.01', 'programs', '', 'Canon Inc.', '', '', '', '', NULL, NULL),
   ('Canon XK130 series Driver', '1.01', 'programs', '', 'Canon Inc.', '', '', '', '', NULL, NULL),
-  ('Canon XK90 series Driver', '1.04', 'programs', '', 'Canon Inc.', '', '', '', '', NULL, NULL),
-  ('Canon driver for P-208II (x64)', '1.0.6536', 'programs', '', 'Canon Electronics Inc.', '', '', '', '', NULL, NULL);
+  ('Canon XK90 series Driver', '1.04', 'programs', '', 'Canon Inc.', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Canon driver for P-208II (x64)', '1.0.6536', 'programs', '', 'Canon Electronics Inc.', '', '', '', '', NULL, NULL),
   ('Canon driver for R40 (x64)', '1.2.8209', 'programs', '', 'Canon Electronics Inc.', '', '', '', '', NULL, NULL),
   ('Canon driver for R40 (x64)', '1.3.9124', 'programs', '', 'Canon Electronics Inc.', '', '', '', '', NULL, NULL),
   ('Canon driver for R50 (x64)', '1.2.8214', 'programs', '', 'Canon Electronics Inc.', '', '', '', '', NULL, NULL),
@@ -226263,9 +226264,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Cities: Skylines II - Creator Pack: Modern Architecture', '1.0.3.0', 'programs', '', 'Paradox Interactive', '', '', '', '', NULL, NULL),
   ('Cities: Skylines II - Creator Pack: Urban Promenades', '1.0.3.0', 'programs', '', 'Paradox Interactive', '', '', '', '', NULL, NULL),
   ('Cities: Skylines II - Deluxe Relax Station', '1.0.0.0', 'programs', '', 'Paradox Interactive', '', '', '', '', NULL, NULL),
-  ('Cities: Skylines II - PC Edition', '1.3.3.0', 'programs', '', 'Paradox Interactive', '', '', '', '', NULL, NULL),
-  ('Cities: Skylines II - PC Edition', '1.3.5.0', 'programs', '', 'Paradox Interactive', '', '', '', '', NULL, NULL);
+  ('Cities: Skylines II - PC Edition', '1.3.3.0', 'programs', '', 'Paradox Interactive', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Cities: Skylines II - PC Edition', '1.3.5.0', 'programs', '', 'Paradox Interactive', '', '', '', '', NULL, NULL),
   ('Citizen Sleeper', '1.4.10.0', 'programs', '', 'Surprise Attack Pty Ltd', '', '', '', '', NULL, NULL),
   ('Citra', '1.0.0', 'programs', '', 'Citra Team', '', '', '', '', NULL, NULL),
   ('Citrix - Internet Explorer_SC', '1.0', 'programs', '', 'Delivered by Citrix', '', '', '', '', NULL, NULL),
@@ -227264,9 +227265,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('ComfyUI 0.4.52', '0.4.52', 'programs', '', 'Comfy Org', '', '', '', '', NULL, NULL),
   ('ComfyUI 0.4.53', '0.4.53', 'programs', '', 'Comfy Org', '', '', '', '', NULL, NULL),
   ('ComfyUI 0.4.54', '0.4.54', 'programs', '', 'Comfy Org', '', '', '', '', NULL, NULL),
-  ('ComfyUI 0.4.55', '0.4.55', 'programs', '', 'Comfy Org', '', '', '', '', NULL, NULL),
-  ('ComfyUI 0.4.57', '0.4.57', 'programs', '', 'Comfy Org', '', '', '', '', NULL, NULL);
+  ('ComfyUI 0.4.55', '0.4.55', 'programs', '', 'Comfy Org', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('ComfyUI 0.4.57', '0.4.57', 'programs', '', 'Comfy Org', '', '', '', '', NULL, NULL),
   ('ComfyUI 0.4.59', '0.4.59', 'programs', '', 'Comfy Org', '', '', '', '', NULL, NULL),
   ('ComfyUI 0.4.60', '0.4.60', 'programs', '', 'Comfy Org', '', '', '', '', NULL, NULL),
   ('ComfyUI 0.4.61', '0.4.61', 'programs', '', 'Comfy Org', '', '', '', '', NULL, NULL),
@@ -228265,9 +228266,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Cursor', '1.6.35', 'programs', '', 'Anysphere', '', '', '', '', NULL, NULL),
   ('Cursor', '1.6.42', 'programs', '', 'Anysphere', '', '', '', '', NULL, NULL),
   ('Cursor', '1.6.45', 'programs', '', 'Anysphere', '', '', '', '', NULL, NULL),
-  ('Cursor', '1.4.3', 'programs', '', 'Anysphere', '', '', '', '', NULL, NULL),
-  ('Cursor', '1.7.11', 'programs', '', 'Anysphere', '', '', '', '', NULL, NULL);
+  ('Cursor', '1.4.3', 'programs', '', 'Anysphere', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Cursor', '1.7.11', 'programs', '', 'Anysphere', '', '', '', '', NULL, NULL),
   ('Cursor', '1.7.12', 'programs', '', 'Anysphere', '', '', '', '', NULL, NULL),
   ('Cursor', '1.6.46', 'programs', '', 'Anysphere', '', '', '', '', NULL, NULL),
   ('Cursor', '1.7.17', 'programs', '', 'Anysphere', '', '', '', '', NULL, NULL),
@@ -229266,9 +229267,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('DWG TrueView 2022 - English', '24.1.154.0', 'programs', '', 'Autodesk', '', '', '', '', NULL, NULL),
   ('DWG TrueView 2023 - English', '24.2.72.0', 'programs', '', 'Autodesk', '', '', '', '', NULL, NULL),
   ('DWG TrueView 2023 - English', '24.2.153.0', 'programs', '', 'Autodesk', '', '', '', '', NULL, NULL),
-  ('DWG TrueView 2023 - English', '24.2.53.0', 'programs', '', 'Autodesk', '', '', '', '', NULL, NULL),
-  ('DWG to DXF Converter', '2023.1.0.0', 'programs', '', 'AnyDWG Software', '', '', '', '', NULL, NULL);
+  ('DWG TrueView 2023 - English', '24.2.53.0', 'programs', '', 'Autodesk', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('DWG to DXF Converter', '2023.1.0.0', 'programs', '', 'AnyDWG Software', '', '', '', '', NULL, NULL),
   ('DWG to PDF Converter (AnyDWG)', '2023.1.0.0', 'programs', '', 'AnyDWG Software', '', '', '', '', NULL, NULL),
   ('DWG to SVG Converter', '2023.1.0.0', 'programs', '', 'AnyDWG Software', '', '', '', '', NULL, NULL),
   ('DWGSee 2013', '1.00.2011', 'programs', '', 'AutoDWG', '', '', '', '', NULL, NULL),
@@ -230267,9 +230268,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Dell SupportAssist Remediation', '5.5.7.18775', 'programs', '', 'Dell Inc.', '', '', '', '', NULL, NULL),
   ('Dell SupportAssist Remediation', '5.5.3.16173', 'programs', '', 'Dell Inc.', '', '', '', '', NULL, NULL),
   ('Dell SupportAssist Remediation', '5.4.0.14842', 'programs', '', 'Dell Inc.', '', '', '', '', NULL, NULL),
-  ('Dell SupportAssist Remediation', '3.2.0.4834', 'programs', '', 'Dell Inc.', '', '', '', '', NULL, NULL),
-  ('Dell SupportAssist Remediation', '5.5.13.2', 'programs', '', 'Dell Inc.', '', '', '', '', NULL, NULL);
+  ('Dell SupportAssist Remediation', '3.2.0.4834', 'programs', '', 'Dell Inc.', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Dell SupportAssist Remediation', '5.5.13.2', 'programs', '', 'Dell Inc.', '', '', '', '', NULL, NULL),
   ('Dell SupportAssist Remediation', '5.5.5.16208', 'programs', '', 'Dell Inc.', '', '', '', '', NULL, NULL),
   ('Dell SupportAssist Remediation', '5.5.14.0', 'programs', '', 'Dell Inc.', '', '', '', '', NULL, NULL),
   ('Dell SupportAssist for Business PCs', '3.6.0.56900', 'programs', '', 'Dell Inc.', '', '', '', '', NULL, NULL),
@@ -231268,9 +231269,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Docker Desktop', '4.43.1', 'programs', '', 'Docker Inc.', '', '', '', '', NULL, NULL),
   ('Docker Desktop', '4.35.1', 'programs', '', 'Docker Inc.', '', '', '', '', NULL, NULL),
   ('Docker Desktop', '4.43.2', 'programs', '', 'Docker Inc.', '', '', '', '', NULL, NULL),
-  ('Docker Desktop', '4.37.0', 'programs', '', 'Docker Inc.', '', '', '', '', NULL, NULL),
-  ('Docker Desktop', '4.44.0', 'programs', '', 'Docker Inc.', '', '', '', '', NULL, NULL);
+  ('Docker Desktop', '4.37.0', 'programs', '', 'Docker Inc.', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Docker Desktop', '4.44.0', 'programs', '', 'Docker Inc.', '', '', '', '', NULL, NULL),
   ('Docker Desktop', '4.44.2', 'programs', '', 'Docker Inc.', '', '', '', '', NULL, NULL),
   ('Docker Desktop', '4.44.3', 'programs', '', 'Docker Inc.', '', '', '', '', NULL, NULL),
   ('Docker Desktop', '4.45.0', 'programs', '', 'Docker Inc.', '', '', '', '', NULL, NULL),
@@ -232269,9 +232270,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('EOTPR Quick Sim 1.4.3', '1.4.3', 'programs', '', 'TeraView Ltd', '', '', '', '', NULL, NULL),
   ('EP-Scan 2024 Update 1', '2.1.0.0', 'programs', '', 'Keysight Technologies', '', '', '', '', NULL, NULL),
   ('EPA 608 Certification 6.1.00', '6.1.00', 'programs', '', 'Mainstream Engineering Corporation', '', '', '', '', NULL, NULL),
-  ('EPM add-in for Microsoft Office', '10.0.0.11819', 'programs', '', 'SAP BusinessObjects', '', '', '', '', NULL, NULL),
-  ('EPM add-in for Microsoft Office', '10.0.0.12038', 'programs', '', 'SAP BusinessObjects', '', '', '', '', NULL, NULL);
+  ('EPM add-in for Microsoft Office', '10.0.0.11819', 'programs', '', 'SAP BusinessObjects', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('EPM add-in for Microsoft Office', '10.0.0.12038', 'programs', '', 'SAP BusinessObjects', '', '', '', '', NULL, NULL),
   ('EPM add-in for Microsoft Office', '10.0.0.11235', 'programs', '', 'SAP BusinessObjects', '', '', '', '', NULL, NULL),
   ('EPM add-in for Microsoft Office', '10.0.0.10923', 'programs', '', 'SAP BusinessObjects', '', '', '', '', NULL, NULL),
   ('EPM add-in for Microsoft Office', '10.0.0.11741', 'programs', '', 'SAP BusinessObjects', '', '', '', '', NULL, NULL),
@@ -233270,9 +233271,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Epson Connect Printer Setup', '1.4.6', 'programs', '', 'Seiko Epson Corporation', '', '', '', '', NULL, NULL),
   ('Epson Connect Printer Setup', '1.4.9', 'programs', '', 'Seiko Epson Corporation', '', '', '', '', NULL, NULL),
   ('Epson Connect Printer Setup', '1.4.5', 'programs', '', 'Seiko Epson Corporation', '', '', '', '', NULL, NULL),
-  ('Epson Connect Printer Setup', '1.4.1', 'programs', '', 'Seiko Epson Corporation', '', '', '', '', NULL, NULL),
-  ('Epson Connect Printer Setup', '1.4.4', 'programs', '', 'Seiko Epson Corporation', '', '', '', '', NULL, NULL);
+  ('Epson Connect Printer Setup', '1.4.1', 'programs', '', 'Seiko Epson Corporation', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Epson Connect Printer Setup', '1.4.4', 'programs', '', 'Seiko Epson Corporation', '', '', '', '', NULL, NULL),
   ('Epson Connect Printer Setup', '1.4.0', 'programs', '', 'Seiko Epson Corporation', '', '', '', '', NULL, NULL),
   ('Epson Connect Printer Setup', '1.3.0', 'programs', '', 'SEIKO EPSON CORPORATION', '', '', '', '', NULL, NULL),
   ('Epson Connect Printer Setup', '1.4.10', 'programs', '', 'Seiko Epson Corporation', '', '', '', '', NULL, NULL),
@@ -234271,9 +234272,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('FXDarfonRGBPKInstaller', '6.7.35.0', 'programs', '', 'Dell', '', '', '', '', NULL, NULL),
   ('FXDarfonRGBPKInstaller', '6.9.14.0', 'programs', '', 'Dell', '', '', '', '', NULL, NULL),
   ('FXDeviceInstaller', '6.5.0', 'programs', '', 'Dell, Inc.', '', '', '', '', NULL, NULL),
-  ('FXDeviceInstaller', '6.2.0', 'programs', '', 'Dell, Inc.', '', '', '', '', NULL, NULL),
-  ('FXDeviceInstaller', '6.3.0', 'programs', '', 'Dell, Inc.', '', '', '', '', NULL, NULL);
+  ('FXDeviceInstaller', '6.2.0', 'programs', '', 'Dell, Inc.', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('FXDeviceInstaller', '6.3.0', 'programs', '', 'Dell, Inc.', '', '', '', '', NULL, NULL),
   ('FXDeviceInstaller', '6.4.0', 'programs', '', 'Dell, Inc.', '', '', '', '', NULL, NULL),
   ('FXDeviceInstaller', '6.7.0', 'programs', '', 'Dell, Inc.', '', '', '', '', NULL, NULL),
   ('FXDeviceInstaller', '6.9.0', 'programs', '', 'Dell, Inc.', '', '', '', '', NULL, NULL),
@@ -235272,9 +235273,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Focusrite Audio Drivers 4.143.0.261', '4.143.0.261', 'programs', '', 'Focusrite Audio Engineering, Ltd.', '', '', '', '', NULL, NULL),
   ('Focusrite Control 2 1.111.0.15742', '1.111.0.15742', 'programs', '', 'Focusrite Audio Engineering Ltd.', '', '', '', '', NULL, NULL),
   ('Focusrite Control 2 1.182.0.18744', '1.182.0.18744', 'programs', '', 'Focusrite Audio Engineering Ltd.', '', '', '', '', NULL, NULL),
-  ('Focusrite Control 2 1.226.0.19905', '1.226.0.19905', 'programs', '', 'Focusrite Audio Engineering Ltd.', '', '', '', '', NULL, NULL),
-  ('Focusrite Control 2 1.242.0.20354', '1.242.0.20354', 'programs', '', 'Focusrite Audio Engineering Ltd.', '', '', '', '', NULL, NULL);
+  ('Focusrite Control 2 1.226.0.19905', '1.226.0.19905', 'programs', '', 'Focusrite Audio Engineering Ltd.', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Focusrite Control 2 1.242.0.20354', '1.242.0.20354', 'programs', '', 'Focusrite Audio Engineering Ltd.', '', '', '', '', NULL, NULL),
   ('Focusrite Control 2 1.273.0.21136', '1.273.0.21136', 'programs', '', 'Focusrite Audio Engineering Ltd.', '', '', '', '', NULL, NULL),
   ('Focusrite Control 2 1.422.0.25164', '1.422.0.25164', 'programs', '', 'Focusrite Audio Engineering Ltd.', '', '', '', '', NULL, NULL),
   ('Focusrite Control 2 1.443.0.25596', '1.443.0.25596', 'programs', '', 'Focusrite Audio Engineering Ltd.', '', '', '', '', NULL, NULL),
@@ -236273,9 +236274,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('GMSL-SerDesEV version 0.6.8.4', '0.6.8.4', 'programs', '', 'Analog Devices Inc.', '', '', '', '', NULL, NULL),
   ('GMSL-SerDesEV version 0.6.8.5', '0.6.8.5', 'programs', '', 'Analog Devices Inc.', '', '', '', '', NULL, NULL),
   ('GMSL_SerDes_Public_GUI version 0.1.6.0', '0.1.6.0', 'programs', '', 'Analog Devices Inc.', '', '', '', '', NULL, NULL),
-  ('GMSL_SerDes_Public_GUI version 0.1.6.1', '0.1.6.1', 'programs', '', 'Analog Devices Inc.', '', '', '', '', NULL, NULL),
-  ('GMenu', '3.31.0', 'programs', '', 'AOC', '', '', '', '', NULL, NULL);
+  ('GMSL_SerDes_Public_GUI version 0.1.6.1', '0.1.6.1', 'programs', '', 'Analog Devices Inc.', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('GMenu', '3.31.0', 'programs', '', 'AOC', '', '', '', '', NULL, NULL),
   ('GMenu', '3.14.0', 'programs', '', 'AOC', '', '', '', '', NULL, NULL),
   ('GNAT Community', '2021', 'programs', '', 'AdaCore', '', '', '', '', NULL, NULL),
   ('GNAT Dynamic Analysis Suite 25.1', '25.1', 'programs', '', 'AdaCore', '', '', '', '', NULL, NULL),
@@ -237274,9 +237275,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('GitKraken', '9.5.1', 'programs', '', 'GitKraken', '', '', '', '', NULL, NULL),
   ('GitKraken', '9.3.0', 'programs', '', 'GitKraken', '', '', '', '', NULL, NULL),
   ('GitKraken', '9.1.1', 'programs', '', 'GitKraken', '', '', '', '', NULL, NULL),
-  ('GitKraken', '9.11.1', 'programs', '', 'GitKraken', '', '', '', '', NULL, NULL),
-  ('GitKraken', '10.5.0', 'programs', '', 'GitKraken', '', '', '', '', NULL, NULL);
+  ('GitKraken', '9.11.1', 'programs', '', 'GitKraken', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('GitKraken', '10.5.0', 'programs', '', 'GitKraken', '', '', '', '', NULL, NULL),
   ('GitKraken', '10.0.2', 'programs', '', 'GitKraken', '', '', '', '', NULL, NULL),
   ('GitKraken', '8.9.1', 'programs', '', 'GitKraken', '', '', '', '', NULL, NULL),
   ('GitKraken', '10.8.0', 'programs', '', 'GitKraken', '', '', '', '', NULL, NULL),
@@ -238275,9 +238276,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Grammarly for Windows', '1.2.177.1709', 'programs', '', 'Grammarly', '', '', '', '', NULL, NULL),
   ('Grammarly for Windows', '1.0.29.469', 'programs', '', '', '', '', '', '', NULL, NULL),
   ('Grammarly for Windows', '1.2.178.1710', 'programs', '', 'Grammarly', '', '', '', '', NULL, NULL),
-  ('Grammarly for Windows', '1.2.83.1441', 'programs', '', 'Grammarly', '', '', '', '', NULL, NULL),
-  ('Grammarly for Windows', '1.2.179.1714', 'programs', '', 'Grammarly', '', '', '', '', NULL, NULL);
+  ('Grammarly for Windows', '1.2.83.1441', 'programs', '', 'Grammarly', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Grammarly for Windows', '1.2.179.1714', 'programs', '', 'Grammarly', '', '', '', '', NULL, NULL),
   ('Grammarly for Windows', '1.2.180.1720', 'programs', '', 'Grammarly', '', '', '', '', NULL, NULL),
   ('Grammarly for Windows', '1.2.181.1721', 'programs', '', 'Grammarly', '', '', '', '', NULL, NULL),
   ('Grammarly for Windows', '1.2.182.1722', 'programs', '', 'Grammarly', '', '', '', '', NULL, NULL),
@@ -239276,9 +239277,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('HP Lights-Out Configuration Utility', '1.5.0', 'programs', '', 'Hewlett-Packard', '', '', '', '', NULL, NULL),
   ('HP Lights-Out Online Configuration Utility', '5.3.0.0', 'programs', '', 'Hewlett Packard Enterprise', '', '', '', '', NULL, NULL),
   ('HP MAC Address Manager', '1.1.19.1', 'programs', '', 'HP Inc.', '', '', '', '', NULL, NULL),
-  ('HP MFP Scan', '1.06.68 ()', 'programs', '', 'HP Inc.', '', '', '', '', NULL, NULL),
-  ('HP MFP Scan', '1.06.68 (8/22/2022)', 'programs', '', 'HP Inc.', '', '', '', '', NULL, NULL);
+  ('HP MFP Scan', '1.06.68 ()', 'programs', '', 'HP Inc.', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('HP MFP Scan', '1.06.68 (8/22/2022)', 'programs', '', 'HP Inc.', '', '', '', '', NULL, NULL),
   ('HP MFP Scan', '1.06.68 (22/08/2022)', 'programs', '', 'HP Inc.', '', '', '', '', NULL, NULL),
   ('HP MFP Scan', '1.06.67 ()', 'programs', '', 'HP Inc.', '', '', '', '', NULL, NULL),
   ('HP MFP Scan to PC Setup', '1.03.04.05 ()', 'programs', '', 'Hewlett-Packard Company', '', '', '', '', NULL, NULL),
@@ -240277,9 +240278,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('High on Life', '1.13.3652.0', 'programs', '', 'Squanch Games Inc.', '', '', '', '', NULL, NULL),
   ('HighLite 2.1.0', '2.1.0', 'programs', '', 'Highlite Team', '', '', '', '', NULL, NULL),
   ('Highfive Outlook Add-in', '2.118.0.14', 'programs', '', 'Highfive', '', '', '', '', NULL, NULL),
-  ('HighfiveApp', '2.118.0.14', 'programs', '', 'Highfive', '', '', '', '', NULL, NULL),
-  ('Highlight 0.0.214', '0.0.214', 'programs', '', 'Medal B.V.', '', '', '', '', NULL, NULL);
+  ('HighfiveApp', '2.118.0.14', 'programs', '', 'Highfive', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Highlight 0.0.214', '0.0.214', 'programs', '', 'Medal B.V.', '', '', '', '', NULL, NULL),
   ('Highlight Reel', '1.1.0.524', 'programs', '', 'Corel Corporation', '', '', '', '', NULL, NULL),
   ('Highlight Reel', '1.1.0.566', 'programs', '', 'Corel Corporation', '', '', '', '', NULL, NULL),
   ('Highlight Reel', '1.1.0.491', 'programs', '', 'Corel Corporation', '', '', '', '', NULL, NULL),
@@ -241278,9 +241279,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('ITDe-Filing-2024 1.1.1', '1.1.1', 'programs', '', 'Directorate of Income Tax', '', '', '', '', NULL, NULL),
   ('ITDe-Filing-2024 1.1.10', '1.1.10', 'programs', '', 'Directorate of Income Tax', '', '', '', '', NULL, NULL),
   ('ITDe-Filing-2024 1.1.11', '1.1.11', 'programs', '', 'Directorate of Income Tax', '', '', '', '', NULL, NULL),
-  ('ITDe-Filing-2024 1.1.12', '1.1.12', 'programs', '', 'Directorate of Income Tax', '', '', '', '', NULL, NULL),
-  ('ITDe-Filing-2024 1.1.2', '1.1.2', 'programs', '', 'Directorate of Income Tax', '', '', '', '', NULL, NULL);
+  ('ITDe-Filing-2024 1.1.12', '1.1.12', 'programs', '', 'Directorate of Income Tax', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('ITDe-Filing-2024 1.1.2', '1.1.2', 'programs', '', 'Directorate of Income Tax', '', '', '', '', NULL, NULL),
   ('ITDe-Filing-2024 1.1.3', '1.1.3', 'programs', '', 'Directorate of Income Tax', '', '', '', '', NULL, NULL),
   ('ITDe-Filing-2024 1.1.4', '1.1.4', 'programs', '', 'Directorate of Income Tax', '', '', '', '', NULL, NULL),
   ('ITDe-Filing-2024 1.1.5', '1.1.5', 'programs', '', 'Directorate of Income Tax', '', '', '', '', NULL, NULL),
@@ -242279,9 +242280,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Intel DnX USB Driver version 1.0.0', '1.0.0', 'programs', '', 'Intel Corporation', '', '', '', '', NULL, NULL),
   ('Intel Driver && Support Assistant', '24.6.49.8', 'programs', '', 'Intel', '', '', '', '', NULL, NULL),
   ('Intel Driver && Support Assistant', '25.1.9.6', 'programs', '', 'Intel', '', '', '', '', NULL, NULL),
-  ('Intel Driver && Support Assistant', '22.8.50.7', 'programs', '', 'Intel', '', '', '', '', NULL, NULL),
-  ('Intel Driver && Support Assistant', '23.4.39.9', 'programs', '', 'Intel', '', '', '', '', NULL, NULL);
+  ('Intel Driver && Support Assistant', '22.8.50.7', 'programs', '', 'Intel', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Intel Driver && Support Assistant', '23.4.39.9', 'programs', '', 'Intel', '', '', '', '', NULL, NULL),
   ('Intel Driver && Support Assistant', '21.7.50.3', 'programs', '', 'Intel', '', '', '', '', NULL, NULL),
   ('Intel Driver && Support Assistant', '23.3.25.6', 'programs', '', 'Intel', '', '', '', '', NULL, NULL),
   ('Intel Driver && Support Assistant', '24.3.26.8', 'programs', '', 'Intel', '', '', '', '', NULL, NULL),
@@ -243280,9 +243281,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Intel(R) Virtual RAID on CPU', '6.3.0.1031', 'programs', '', 'Intel Corporation', '', '', '', '', NULL, NULL),
   ('Intel(R) Virtual RAID on CPU', '8.0.8.1001', 'programs', '', 'Intel Corporation', '', '', '', '', NULL, NULL),
   ('Intel(R) Virtual RAID on CPU', '7.5.0.1991', 'programs', '', 'Intel Corporation', '', '', '', '', NULL, NULL),
-  ('Intel(R) Virtual RAID on CPU', '8.2.0.1985', 'programs', '', 'Intel Corporation', '', '', '', '', NULL, NULL),
-  ('Intel(R) Virtual RAID on CPU', '6.1.3.1011', 'programs', '', 'Intel Corporation', '', '', '', '', NULL, NULL);
+  ('Intel(R) Virtual RAID on CPU', '8.2.0.1985', 'programs', '', 'Intel Corporation', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Intel(R) Virtual RAID on CPU', '6.1.3.1011', 'programs', '', 'Intel Corporation', '', '', '', '', NULL, NULL),
   ('Intel(R) Visual Fortran Redistributables for Windows* on Intel(R) 64', '11.1.072', 'programs', '', 'Intel Corporation', '', '', '', '', NULL, NULL),
   ('Intel(R) Visual Fortran Redistributables on IA-32', '19.0.117', 'programs', '', 'Intel Corporation', '', '', '', '', NULL, NULL),
   ('Intel(R) Visual Fortran Redistributables on IA-32', '17.0.275', 'programs', '', 'Intel Corporation', '', '', '', '', NULL, NULL),
@@ -244281,9 +244282,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Ixia LicenseServerPlus', '5.50.0.28', 'programs', '', 'Ixia', '', '', '', '', NULL, NULL),
   ('Ixia LicenseServerPlus', '5.70.0.10', 'programs', '', 'Ixia', '', '', '', '', NULL, NULL),
   ('Ixia Node6.9.1', '6.9.1.11', 'programs', '', 'Ixia', '', '', '', '', NULL, NULL),
-  ('Ixia Node6.9.1', '6.9.1.8', 'programs', '', 'Ixia', '', '', '', '', NULL, NULL),
-  ('Ixia ReportGen Service', '1.0.0.189', 'programs', '', 'Keysight Technologies', '', '', '', '', NULL, NULL);
+  ('Ixia Node6.9.1', '6.9.1.8', 'programs', '', 'Ixia', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Ixia ReportGen Service', '1.0.0.189', 'programs', '', 'Keysight Technologies', '', '', '', '', NULL, NULL),
   ('Ixia Resource Manager', '8.00.0.149', 'programs', '', 'Ixia', '', '', '', '', NULL, NULL),
   ('Ixia Resource Manager', '8.00.0.137', 'programs', '', 'Ixia', '', '', '', '', NULL, NULL),
   ('Ixia Resource Manager', '8.00.0.151', 'programs', '', 'Ixia', '', '', '', '', NULL, NULL),
@@ -245282,9 +245283,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('JupyterLabDesktopAppServer 3.6.1-2 (Python 3.8.16 64-bit)', '3.6.1-2', 'programs', '', 'Project Jupyter', '', '', '', '', NULL, NULL),
   ('JupyterLite', '1.0.0.1', 'programs', '', 'jupyter.org', '', '', '', '', NULL, NULL),
   ('Jusant', '1.7.0.0', 'programs', '', 'DONTNOD Entertainment', '', '', '', '', NULL, NULL),
-  ('Just', '1.39.0', 'programs', '', 'Casey Rodarmor', '', '', '', '', NULL, NULL),
-  ('Just', '1.42.4', 'programs', '', 'Casey Rodarmor', '', '', '', '', NULL, NULL);
+  ('Just', '1.39.0', 'programs', '', 'Casey Rodarmor', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Just', '1.42.4', 'programs', '', 'Casey Rodarmor', '', '', '', '', NULL, NULL),
   ('Just', '1.40.0', 'programs', '', 'Casey Rodarmor', '', '', '', '', NULL, NULL),
   ('Just', '1.43.0', 'programs', '', 'Casey Rodarmor', '', '', '', '', NULL, NULL),
   ('Justinmind', '10.2.1', 'programs', '', 'Justinmind', '', '', '', '', NULL, NULL),
@@ -246283,9 +246284,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Killer Performance Driver Suite UWD', '3.1222.750', 'programs', '', 'Rivet Networks', '', '', '', '', NULL, NULL),
   ('Killer Performance Driver Suite UWD', '36.24.1064', 'programs', '', 'Rivet Networks', '', '', '', '', NULL, NULL),
   ('Killer Performance Driver Suite UWD', '3.1122.3146', 'programs', '', 'Rivet Networks', '', '', '', '', NULL, NULL),
-  ('Killer Performance Driver Suite UWD', '2.2.1444', 'programs', '', 'Rivet Networks', '', '', '', '', NULL, NULL),
-  ('Killer Performance Driver Suite UWD', '35.24.5437', 'programs', '', 'Rivet Networks', '', '', '', '', NULL, NULL);
+  ('Killer Performance Driver Suite UWD', '2.2.1444', 'programs', '', 'Rivet Networks', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Killer Performance Driver Suite UWD', '35.24.5437', 'programs', '', 'Rivet Networks', '', '', '', '', NULL, NULL),
   ('Killer Performance Driver Suite UWD', '2.1.1312', 'programs', '', 'Rivet Networks', '', '', '', '', NULL, NULL),
   ('Killer Performance Driver Suite UWD', '35.23.1292', 'programs', '', 'Rivet Networks', '', '', '', '', NULL, NULL),
   ('Killer Performance Driver Suite UWD', '2.0.1134', 'programs', '', 'Rivet Networks', '', '', '', '', NULL, NULL),
@@ -247284,9 +247285,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('LatencyMon 7.20', '7.20', 'programs', '', 'Resplendence Software Projects Sp.', '', '', '', '', NULL, NULL),
   ('LatencyMon 7.31', '7.31', 'programs', '', 'Resplendence Software Projects Sp.', '', '', '', '', NULL, NULL),
   ('Lattice Diamond 3.12', '3.12', 'programs', '', 'Lattice Semiconductor Corporation', '', '', '', '', NULL, NULL),
-  ('Lattice Diamond 3.13', '3.13', 'programs', '', 'Lattice Semiconductor Corporation', '', '', '', '', NULL, NULL),
-  ('Lattice Diamond 3.14', '3.14', 'programs', '', 'Lattice Semiconductor Corporation', '', '', '', '', NULL, NULL);
+  ('Lattice Diamond 3.13', '3.13', 'programs', '', 'Lattice Semiconductor Corporation', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Lattice Diamond 3.14', '3.14', 'programs', '', 'Lattice Semiconductor Corporation', '', '', '', '', NULL, NULL),
   ('Lattice Diamond 3.3 (64-bit)', '3.3', 'programs', '', 'Lattice Semiconductor Corporation', '', '', '', '', NULL, NULL),
   ('Lattice Diamond 3.4 (64-bit)', '3.4', 'programs', '', 'Lattice Semiconductor Corporation', '', '', '', '', NULL, NULL),
   ('Lattice Diamond 3.9 (64-bit)', '3.9', 'programs', '', 'Lattice Semiconductor Corporation', '', '', '', '', NULL, NULL),
@@ -248285,9 +248286,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('LogiOptionsPlusWordAddin', '1.72.8951.0', 'programs', '', 'Logitech', '', '', '', '', NULL, NULL),
   ('LogiOptionsPlusWordAddin', '1.58.4418.0', 'programs', '', 'Logitech', '', '', '', '', NULL, NULL),
   ('LogiOptionsPlusWordAddin', '1.46.5296.0', 'programs', '', 'Logitech', '', '', '', '', NULL, NULL),
-  ('LogiOptionsPlusWordAddin', '1.88.7541.0', 'programs', '', 'Logitech', '', '', '', '', NULL, NULL),
-  ('LogiOptionsPlusWordAddin', '1.24.2581.0', 'programs', '', 'Logitech', '', '', '', '', NULL, NULL);
+  ('LogiOptionsPlusWordAddin', '1.88.7541.0', 'programs', '', 'Logitech', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('LogiOptionsPlusWordAddin', '1.24.2581.0', 'programs', '', 'Logitech', '', '', '', '', NULL, NULL),
   ('LogiOptionsPlusWordAddin', '1.89.5126.0', 'programs', '', 'Logitech', '', '', '', '', NULL, NULL),
   ('LogiOptionsPlusWordAddin', '1.48.7015.0', 'programs', '', 'Logitech', '', '', '', '', NULL, NULL),
   ('LogiOptionsPlusWordAddin', '1.36.7585.0', 'programs', '', 'Logitech', '', '', '', '', NULL, NULL),
@@ -249286,9 +249287,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('MSI Center SDK', '3.2023.1026.01', 'programs', '', 'MSI', '', '', '', '', NULL, NULL),
   ('MSI Center SDK', '3.2021.0924.01', 'programs', '', 'MSI', '', '', '', '', NULL, NULL),
   ('MSI Center SDK', '3.2023.0411.01', 'programs', '', 'MSI', '', '', '', '', NULL, NULL),
-  ('MSI Center SDK', '3.2025.0318.01', 'programs', '', 'MSI', '', '', '', '', NULL, NULL),
-  ('MSI Center SDK', '3.2023.0208.01', 'programs', '', 'MSI', '', '', '', '', NULL, NULL);
+  ('MSI Center SDK', '3.2025.0318.01', 'programs', '', 'MSI', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('MSI Center SDK', '3.2023.0208.01', 'programs', '', 'MSI', '', '', '', '', NULL, NULL),
   ('MSI Center SDK', '3.2023.0728.01', 'programs', '', 'MSI', '', '', '', '', NULL, NULL),
   ('MSI Center SDK', '3.2025.0818.01', 'programs', '', 'MSI', '', '', '', '', NULL, NULL),
   ('MSI Center SDK', '3.2025.0919.01', 'programs', '', 'MSI', '', '', '', '', NULL, NULL),
@@ -250287,9 +250288,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('MediaInfo 23.11', '23.11', 'programs', '', 'MediaArea.net', '', '', '', '', NULL, NULL),
   ('MediaInfo 24.01', '24.01', 'programs', '', 'MediaArea.net', '', '', '', '', NULL, NULL),
   ('MediaInfo 24.03', '24.03', 'programs', '', 'MediaArea.net', '', '', '', '', NULL, NULL),
-  ('MediaInfo 24.04', '24.04', 'programs', '', 'MediaArea.net', '', '', '', '', NULL, NULL),
-  ('MediaInfo 24.05.1', '24.05.1', 'programs', '', 'MediaArea.net', '', '', '', '', NULL, NULL);
+  ('MediaInfo 24.04', '24.04', 'programs', '', 'MediaArea.net', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('MediaInfo 24.05.1', '24.05.1', 'programs', '', 'MediaArea.net', '', '', '', '', NULL, NULL),
   ('MediaInfo 24.06', '24.06', 'programs', '', 'MediaArea.net', '', '', '', '', NULL, NULL),
   ('MediaInfo 24.11.1', '24.11.1', 'programs', '', 'MediaArea.net', '', '', '', '', NULL, NULL),
   ('MediaInfo 24.12', '24.12', 'programs', '', 'MediaArea.net', '', '', '', '', NULL, NULL),
@@ -251288,9 +251289,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Microsoft .NET AppHost Pack - 7.0.20 (x86)', '56.80.15184', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft .NET AppHost Pack - 7.0.20 (x86_arm)', '56.80.15184', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft .NET AppHost Pack - 7.0.20 (x86_arm64)', '56.80.15184', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Microsoft .NET AppHost Pack - 7.0.20 (x86_x64)', '56.80.15184', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Microsoft .NET AppHost Pack - 7.0.3 (x64)', '56.15.55162', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
+  ('Microsoft .NET AppHost Pack - 7.0.20 (x86_x64)', '56.80.15184', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Microsoft .NET AppHost Pack - 7.0.3 (x64)', '56.15.55162', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft .NET AppHost Pack - 7.0.3 (x64_arm)', '56.15.55162', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft .NET AppHost Pack - 7.0.3 (x64_arm64)', '56.15.55162', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft .NET AppHost Pack - 7.0.3 (x64_x86)', '56.15.55162', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
@@ -252289,9 +252290,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Microsoft .NET Framework 4.5 SDK', '4.5.50709', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft .NET Framework 4.5.1', '4.5.50938', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft .NET Framework 4.5.1 (JPN)', '4.5.50938', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Microsoft .NET Framework 4.5.1 Multi-Targeting Pack', '4.5.50932', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Microsoft .NET Framework 4.5.1 Multi-Targeting Pack', '4.5.50930', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
+  ('Microsoft .NET Framework 4.5.1 Multi-Targeting Pack', '4.5.50932', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Microsoft .NET Framework 4.5.1 Multi-Targeting Pack', '4.5.50930', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft .NET Framework 4.5.1 Multi-Targeting Pack (ENU)', '4.5.50932', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft .NET Framework 4.5.1 RC Multi-Targeting Pack for Windows Store Apps', '4.5.21005', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft .NET Framework 4.5.1 RC Multi-Targeting Pack for Windows Store Apps (ENU)', '4.5.21005', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
@@ -253290,9 +253291,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Microsoft .NET SDK 6.0.106 (x64) from Visual Studio', '6.1.622.27703', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft .NET SDK 6.0.108 (x64)', '6.1.822.36904', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft .NET SDK 6.0.114 (x64)', '6.1.1423.7429', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Microsoft .NET SDK 6.0.120 (x64) from Visual Studio', '6.1.2023.32311', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Microsoft .NET SDK 6.0.136 (x64)', '6.1.3624.52404', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
+  ('Microsoft .NET SDK 6.0.120 (x64) from Visual Studio', '6.1.2023.32311', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Microsoft .NET SDK 6.0.136 (x64)', '6.1.3624.52404', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft .NET SDK 6.0.200 (x64)', '6.2.22.10605', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft .NET SDK 6.0.200 (x64) from Visual Studio', '6.2.22.10605', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft .NET SDK 6.0.201 (x64)', '6.2.122.12412', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
@@ -254291,9 +254292,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Microsoft 365 Apps for enterprise - en-us', '16.0.19231.20044', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft 365 Apps for enterprise - en-us', '16.0.18526.20604', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft 365 Apps for enterprise - en-us', '16.0.19231.20072', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Microsoft 365 Apps for enterprise - en-us', '16.0.19127.20240', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Microsoft 365 Apps for enterprise - en-us', '16.0.19309.20000', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
+  ('Microsoft 365 Apps for enterprise - en-us', '16.0.19127.20240', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Microsoft 365 Apps for enterprise - en-us', '16.0.19309.20000', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft 365 Apps for enterprise - en-us', '16.0.17328.20206', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft 365 Apps for enterprise - en-us', '16.0.19127.20264', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft 365 Apps for enterprise - en-us', '16.0.19231.20116', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
@@ -255292,9 +255293,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Microsoft ASP.NET Visual Studio 2015 Finalizer', '5.2.60629.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft ASP.NET Web Frameworks and Tools - Visual Studio 2013 - ENU', '5.2.30612.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft ASP.NET Web Frameworks and Tools - Visual Studio 2013 - ENU', '5.0.11001.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Microsoft ASP.NET Web Frameworks and Tools - Visual Studio 2013 - ENU', '5.2.21010.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Microsoft ASP.NET Web Frameworks and Tools - Visual Studio 2013 - ENU', '5.1.20409.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
+  ('Microsoft ASP.NET Web Frameworks and Tools - Visual Studio 2013 - ENU', '5.2.21010.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Microsoft ASP.NET Web Frameworks and Tools - Visual Studio 2013 - ENU', '5.1.20409.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft ASP.NET Web Frameworks and Tools - Visual Studio 2015 - CHT', '5.2.40314.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft ASP.NET Web Frameworks and Tools - Visual Studio 2015 - ENU', '5.2.40314.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft ASP.NET Web Frameworks and Tools - Visual Studio 2015 - ENU', '5.2.30624.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
@@ -256293,9 +256294,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Microsoft Lists (Preview)', '1.0.0.1', 'programs', '', 'lists.live.com', '', '', '', '', NULL, NULL),
   ('Microsoft Loop', '1.0', 'programs', '', 'Google\Chrome', '', '', '', '', NULL, NULL),
   ('Microsoft Loop', '1.0.1.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Microsoft Loop', '1.0.0.1', 'programs', '', 'loop.microsoft.com', '', '', '', '', NULL, NULL),
-  ('Microsoft Loop', '1.0.0.0', 'programs', '', 'loop.microsoft.com', '', '', '', '', NULL, NULL);
+  ('Microsoft Loop', '1.0.0.1', 'programs', '', 'loop.microsoft.com', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Microsoft Loop', '1.0.0.0', 'programs', '', 'loop.microsoft.com', '', '', '', '', NULL, NULL),
   ('Microsoft Loop', '1.0.1.1', 'programs', '', 'loop.microsoft.com', '', '', '', '', NULL, NULL),
   ('Microsoft Lync Basic 2013', '15.0.4569.1506', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft Lync MUI (Korean) 2013', '15.0.4569.1506', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
@@ -257294,9 +257295,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Microsoft SQL Server 2005 Notification Services', '9.2.4035.00', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft SQL Server 2005 Tools Express Edition', '9.2.3042.00', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft SQL Server 2005 Tools Express Edition', '9.4.5000.00', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Microsoft SQL Server 2008 Browser', '10.1.2531.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Microsoft SQL Server 2008 Browser', '10.0.1600.22', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
+  ('Microsoft SQL Server 2008 Browser', '10.1.2531.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Microsoft SQL Server 2008 Browser', '10.0.1600.22', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft SQL Server 2008 Common Files', '10.1.2531.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft SQL Server 2008 Common Files', '10.0.1600.22', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft SQL Server 2008 Database Engine Services', '10.1.2531.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
@@ -258295,9 +258296,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Microsoft VSS Writer for SQL Server 2019', '15.0.2000.5', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft VSS Writer for SQL Server 2022', '16.0.1000.6', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft VSS Writer for SQL Server 2022 RC1', '16.0.950.9', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Microsoft VSS Writer for SQL Server 2025 CTP2.1', '17.0.800.3', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Microsoft VSS Writer for SQL Server 2025 RC1', '17.0.925.4', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
+  ('Microsoft VSS Writer for SQL Server 2025 CTP2.1', '17.0.800.3', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Microsoft VSS Writer for SQL Server 2025 RC1', '17.0.925.4', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft Visio - ar-sa', '16.0.18526.20286', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft Visio - ar-sa', '16.0.18730.20226', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft Visio - ar-sa', '16.0.19029.20244', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
@@ -259296,9 +259297,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Microsoft Visual Studio 2015 Shell (Minimum) Interop Assemblies', '14.0.24720', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft Visual Studio 2015 Shell (Minimum) Interop Assemblies', '14.0.25123', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft Visual Studio 2015 Shell (Minimum) Resources', '14.0.23107', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Microsoft Visual Studio 2015 Shell (最少) 資源', '14.0.23107', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Microsoft Visual Studio 2015 Team Explorer Language Pack - ENU', '14.0.24712', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
+  ('Microsoft Visual Studio 2015 Shell (最少) 資源', '14.0.23107', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Microsoft Visual Studio 2015 Team Explorer Language Pack - ENU', '14.0.24712', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft Visual Studio 2015 Team Explorer Language Pack - ENU', '14.0.23102', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft Visual Studio 2015 Test Tools Language Pack - ENU', '14.0.23107', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft Visual Studio 2015 Tools for Unity', '3.7.0.1', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
@@ -260297,9 +260298,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Microsoft Visual Studio Team Foundation Server 2017 Update 9 Office Integration (x64)', '15.129.31804', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft Visual Studio Team Foundation Server 2017 Update 9 Office Integration (x64)', '15.129.32428', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft Visual Studio Team Foundation Server 2017 Update 9 Office Integration (x64)', '15.129.29514', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Microsoft Visual Studio Team Foundation Server 2017 Update 9 Office Integration (x64)', '15.129.33313', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Microsoft Visual Studio Team Foundation Server 2017 Update 9 Office Integration (x64)', '15.129.31023', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
+  ('Microsoft Visual Studio Team Foundation Server 2017 Update 9 Office Integration (x64)', '15.129.33313', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Microsoft Visual Studio Team Foundation Server 2017 Update 9 Office Integration (x64)', '15.129.31023', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft Visual Studio Team Foundation Server 2017 Update 9 Office Integration (x64)', '15.129.31205', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft Visual Studio Team Foundation Server 2017 Update 9 Office Integration (x64)', '15.129.28621', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft Visual Studio Team Foundation Server 2017 Update 9 Office Integration (x64)', '15.129.33021', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
@@ -261298,9 +261299,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Microsoft Xbox One Signed XVD Installer', '10.1.16299.5089', 'programs', '', 'Microsoft', '', '', '', '', NULL, NULL),
   ('Microsoft Xbox One Signed XVD Installer', '10.1.17134.5049', 'programs', '', 'Microsoft', '', '', '', '', NULL, NULL),
   ('Microsoft Xbox One Tools Signed XVD Installer', '10.1.17134.5066', 'programs', '', 'Microsoft', '', '', '', '', NULL, NULL),
-  ('Microsoft Xbox One Tools Signed XVD Installer', '10.1.16299.5089', 'programs', '', 'Microsoft', '', '', '', '', NULL, NULL),
-  ('Microsoft Xbox One Tools Signed XVD Installer', '10.1.17134.5049', 'programs', '', 'Microsoft', '', '', '', '', NULL, NULL);
+  ('Microsoft Xbox One Tools Signed XVD Installer', '10.1.16299.5089', 'programs', '', 'Microsoft', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Microsoft Xbox One Tools Signed XVD Installer', '10.1.17134.5049', 'programs', '', 'Microsoft', '', '', '', '', NULL, NULL),
   ('Microsoft Xbox One XDK', '6.2.13326.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft Xbox One XDK - 180200 (February 2018)', '10.1.16299.5089', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft Xbox One XDK - 180702 (July 2018 QFE 2)', '10.1.17134.5037', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
@@ -262299,9 +262300,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Microsoft.Maui.Core.Runtime.android (x64)', '7.0.92.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft.Maui.Core.Runtime.android (x64)', '6.0.541.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft.Maui.Core.Runtime.android (x64)', '7.0.59.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Microsoft.Maui.Core.Runtime.android (x64)', '7.0.52.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Microsoft.Maui.Core.Runtime.android (x64)', '7.0.49.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
+  ('Microsoft.Maui.Core.Runtime.android (x64)', '7.0.52.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Microsoft.Maui.Core.Runtime.android (x64)', '7.0.49.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft.Maui.Core.Runtime.any', '6.0.486', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft.Maui.Core.Runtime.any (x64)', '7.0.86.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft.Maui.Core.Runtime.any (x64)', '7.0.96.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
@@ -263300,9 +263301,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Microsoft.NET.Workload.Emscripten.Current.Manifest (x64)', '72.48.34242', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft.NET.Workload.Emscripten.Current.Manifest (x64)', '64.68.34241', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft.NET.Workload.Emscripten.Current.Manifest (x64)', '72.48.35778', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Microsoft.NET.Workload.Emscripten.Current.Manifest (x64)', '64.72.35777', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Microsoft.NET.Workload.Emscripten.Current.Manifest (x64)', '72.48.37361', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
+  ('Microsoft.NET.Workload.Emscripten.Current.Manifest (x64)', '64.72.35777', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Microsoft.NET.Workload.Emscripten.Current.Manifest (x64)', '72.48.37361', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft.NET.Workload.Emscripten.Current.Manifest (x64)', '64.76.37362', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft.NET.Workload.Emscripten.Current.Manifest (x64)', '72.48.39204', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft.NET.Workload.Emscripten.Current.Manifest (x64)', '64.80.39203', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
@@ -264301,9 +264302,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Microsoft.NETCore.App.Runtime.Mono.android-x86 (x64)', '6.0.13.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft.NETCore.App.Runtime.Mono.android-x86 (x64)', '6.0.14.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft.NETCore.App.Runtime.Mono.android-x86 (x64)', '7.0.3.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Microsoft.NETCore.App.Runtime.Mono.android-x86 (x64)', '6.0.11.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Microsoft.NETCore.App.Runtime.Mono.android-x86 (x64)', '7.0.7.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
+  ('Microsoft.NETCore.App.Runtime.Mono.android-x86 (x64)', '6.0.11.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Microsoft.NETCore.App.Runtime.Mono.android-x86 (x64)', '7.0.7.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft.NETCore.App.Runtime.Mono.android-x86 (x64)', '6.0.18.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft.NETCore.App.Runtime.Mono.android-x86 (x64)', '7.0.0.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft.NETCore.App.Runtime.Mono.android-x86 (x64)', '8.0.14.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
@@ -265302,9 +265303,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Microsoft.Windows.Search', '1.14.0.19041', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft.Windows.Search', '1.16.0.21390', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft.Windows.Search', '1.14.4.19041', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Microsoft.Windows.SecHealthUI', '10.0.19041.4239', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Microsoft.Windows.SecHealthUI', '10.0.19041.1865', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
+  ('Microsoft.Windows.SecHealthUI', '10.0.19041.4239', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Microsoft.Windows.SecHealthUI', '10.0.19041.1865', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft.Windows.SecHealthUI', '10.0.19041.964', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft.Windows.SecHealthUI', '10.0.19041.3636', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Microsoft.Windows.SecHealthUI', '10.0.19041.1023', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
@@ -266303,9 +266304,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('MicrosoftWindows.Client.CBS', '1000.19044.1000.0', 'programs', '', 'Microsoft Windows', '', '', '', '', NULL, NULL),
   ('MicrosoftWindows.Client.CBS', '1000.26100.63.0', 'programs', '', 'Microsoft Windows', '', '', '', '', NULL, NULL),
   ('MicrosoftWindows.Client.CBS', '1000.22700.1041.0', 'programs', '', 'Microsoft Windows', '', '', '', '', NULL, NULL),
-  ('MicrosoftWindows.Client.CBS', '1000.22700.1027.0', 'programs', '', 'Microsoft Windows', '', '', '', '', NULL, NULL),
-  ('MicrosoftWindows.Client.CBS', '1000.22677.1000.0', 'programs', '', 'Microsoft Windows', '', '', '', '', NULL, NULL);
+  ('MicrosoftWindows.Client.CBS', '1000.22700.1027.0', 'programs', '', 'Microsoft Windows', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('MicrosoftWindows.Client.CBS', '1000.22677.1000.0', 'programs', '', 'Microsoft Windows', '', '', '', '', NULL, NULL),
   ('MicrosoftWindows.Client.CBS', '1000.26100.23.0', 'programs', '', 'Microsoft Windows', '', '', '', '', NULL, NULL),
   ('MicrosoftWindows.Client.CBS', '1000.19053.1000.0', 'programs', '', 'Microsoft Windows', '', '', '', '', NULL, NULL),
   ('MicrosoftWindows.Client.CBS', '120.2212.4180.0', 'programs', '', 'CN=Microsoft Windows, O=Microsoft Corporation, L=Redmond, S=Washington, C=US', '', '', '', '', NULL, NULL),
@@ -267304,9 +267305,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('MongoDB Compass', '1.29.4.0', 'programs', '', 'MongoDB Inc', '', '', '', '', NULL, NULL),
   ('MongoDB Compass', '1.40.4', 'programs', '', 'MongoDB Inc', '', '', '', '', NULL, NULL),
   ('MongoDB Compass', '1.39.4', 'programs', '', 'MongoDB Inc', '', '', '', '', NULL, NULL),
-  ('MongoDB Compass', '1.33.1', 'programs', '', 'MongoDB Inc', '', '', '', '', NULL, NULL),
-  ('MongoDB Compass', '1.43.4', 'programs', '', 'MongoDB Inc', '', '', '', '', NULL, NULL);
+  ('MongoDB Compass', '1.33.1', 'programs', '', 'MongoDB Inc', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('MongoDB Compass', '1.43.4', 'programs', '', 'MongoDB Inc', '', '', '', '', NULL, NULL),
   ('MongoDB Compass', '1.37.0', 'programs', '', 'MongoDB Inc', '', '', '', '', NULL, NULL),
   ('MongoDB Compass', '1.42.5.0', 'programs', '', 'MongoDB Inc', '', '', '', '', NULL, NULL),
   ('MongoDB Compass', '1.29.5.0', 'programs', '', 'MongoDB Inc', '', '', '', '', NULL, NULL),
@@ -268305,9 +268306,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Mozilla Thunderbird (x64 en-US)', '115.3.0', 'programs', '', 'Mozilla', '', '', '', '', NULL, NULL),
   ('Mozilla Thunderbird (x64 en-US)', '115.8.1', 'programs', '', 'Mozilla', '', '', '', '', NULL, NULL),
   ('Mozilla Thunderbird (x64 en-US)', '91.8.0', 'programs', '', 'Mozilla', '', '', '', '', NULL, NULL),
-  ('Mozilla Thunderbird (x64 en-US)', '128.7.0', 'programs', '', 'Mozilla', '', '', '', '', NULL, NULL),
-  ('Mozilla Thunderbird (x64 en-US)', '115.12.2', 'programs', '', 'Mozilla', '', '', '', '', NULL, NULL);
+  ('Mozilla Thunderbird (x64 en-US)', '128.7.0', 'programs', '', 'Mozilla', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Mozilla Thunderbird (x64 en-US)', '115.12.2', 'programs', '', 'Mozilla', '', '', '', '', NULL, NULL),
   ('Mozilla Thunderbird (x64 en-US)', '102.6.1', 'programs', '', 'Mozilla', '', '', '', '', NULL, NULL),
   ('Mozilla Thunderbird (x64 en-US)', '128.6.1', 'programs', '', 'Mozilla', '', '', '', '', NULL, NULL),
   ('Mozilla Thunderbird (x64 en-US)', '102.8.0', 'programs', '', 'Mozilla', '', '', '', '', NULL, NULL),
@@ -269306,9 +269307,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('NI Assistant Framework 64-bit LabVIEW 2024 Support', '24.10.49440', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI Assistant Framework 64-bit LabVIEW 2024 Support', '25.10.49418', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI Assistant Framework 64-bit LabVIEW 2024 Support', '25.30.49513', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
-  ('NI Assistant Framework 64-bit LabVIEW 2025 Support', '25.10.49418', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
-  ('NI Assistant Framework 64-bit LabVIEW 2025 Support', '25.30.49513', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL);
+  ('NI Assistant Framework 64-bit LabVIEW 2025 Support', '25.10.49418', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('NI Assistant Framework 64-bit LabVIEW 2025 Support', '25.30.49513', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI Assistant Framework LabVIEW 2014 Support', '17.00.49153', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI Assistant Framework LabVIEW 2015 Support', '17.00.49153', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI Assistant Framework LabVIEW 2015 Support', '18.00.49152', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
@@ -270307,9 +270308,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('NI LabVIEW (64 bit) Merge Utility 2023', '23.30.49272', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI LabVIEW (64 bit) Merge Utility 2024', '24.30.49386', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI LabVIEW (64 bit) Merge Utility 2024', '24.10.49448', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
-  ('NI LabVIEW (64 bit) Merge Utility 2025', '25.10.49419', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
-  ('NI LabVIEW (64 bit) Merge Utility 2025', '25.30.49514', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL);
+  ('NI LabVIEW (64 bit) Merge Utility 2025', '25.10.49419', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('NI LabVIEW (64 bit) Merge Utility 2025', '25.30.49514', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI LabVIEW 2009 SP1 Run-Time Engine Web Services', '9.0.234.0', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI LabVIEW 2010 Real-Time NBFifo', '10.0.214.0', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI LabVIEW 2011 Deployable License', '11.0.312.0', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
@@ -271308,9 +271309,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('NI License Manager 64 bit', '4.02.49152', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI License Manager 64 bit', '25.50.49284', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI License Manager Compatibility Server', '24.00.49776', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
-  ('NI License Manager Compatibility Server', '25.00.49676', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
-  ('NI License Manager Compatibility Server', '25.50.49522', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL);
+  ('NI License Manager Compatibility Server', '25.00.49676', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('NI License Manager Compatibility Server', '25.50.49522', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI Logos 18.0', '18.00.49152', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI Logos 18.0 (64-bit)', '18.00.49152', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI Logos 18.0（64位）', '18.00.49152', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
@@ -272309,9 +272310,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('NI PXI Platform Services Runtime 25.0 64-bit', '25.00.49334', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI PXI Platform Services Runtime 25.3', '25.30.49370', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI PXI Platform Services Runtime 25.3 64-bit', '25.30.49370', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
-  ('NI PXI Platform Services Runtime 25.5', '25.50.49299', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
-  ('NI PXI Platform Services Runtime 25.5 64-bit', '25.50.49299', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL);
+  ('NI PXI Platform Services Runtime 25.5', '25.50.49299', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('NI PXI Platform Services Runtime 25.5 64-bit', '25.50.49299', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI PXI Platform Services Store Item 17.0', '17.00.49152', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI PXI Platform Services Store Item 19.5', '19.50.49152', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI PXI Platform Services Store Item 23.0', '23.00.49345', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
@@ -273310,9 +273311,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('NI System Configuration .NET Runtime for .NET Framework 4.6', '19.00.49152', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI System Configuration .NET Runtime for .NET Framework 4.6', '22.50.49218', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI System Configuration .NET Runtime for .NET Framework 4.6', '21.50.49392', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
-  ('NI System Configuration .NET Runtime for .NET Framework 4.6', '23.80.49253', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
-  ('NI System Configuration .NET Runtime for .NET Framework 4.6', '20.50.49152', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL);
+  ('NI System Configuration .NET Runtime for .NET Framework 4.6', '23.80.49253', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('NI System Configuration .NET Runtime for .NET Framework 4.6', '20.50.49152', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI System Configuration .NET Runtime for .NET Framework 4.6', '23.00.49286', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI System Configuration .NET Runtime for .NET Framework 4.6', '21.00.49154', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI System Configuration .NET Runtime for .NET Framework 4.6', '25.00.49281', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
@@ -274311,9 +274312,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('NI mDNS Responder 22.8 for Windows 64-bit', '22.80.49304', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI mDNS Responder 22.8.0', '22.80.49304', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI mDNS Responder 23.0 for Windows 64-bit', '23.00.49279', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
-  ('NI mDNS Responder 23.0.0', '23.00.49279', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
-  ('NI mDNS Responder 23.3 for Windows 64-bit', '23.30.49269', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL);
+  ('NI mDNS Responder 23.0.0', '23.00.49279', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('NI mDNS Responder 23.3 for Windows 64-bit', '23.30.49269', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI mDNS Responder 23.3.0', '23.30.49269', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI mDNS Responder 23.5 for Windows 64-bit', '23.50.49260', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI mDNS Responder 23.5.0', '23.50.49260', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
@@ -275312,9 +275313,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('NI-DAQmx SCXI for 64 Bit Windows 25.5.0', '25.50.49444', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI-DAQmx STC 1.13.0', '1.130.49152', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI-DAQmx STC 14.1.0', '14.10.49152', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
-  ('NI-DAQmx STC 15.5.0', '15.50.49152', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
-  ('NI-DAQmx STC 17.1.0', '17.10.49152', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL);
+  ('NI-DAQmx STC 15.5.0', '15.50.49152', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('NI-DAQmx STC 17.1.0', '17.10.49152', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI-DAQmx STC 18.5.0', '18.50.49152', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI-DAQmx STC 20.0.0', '20.00.49152', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI-DAQmx STC 21.0.0', '21.00.49314', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
@@ -276313,9 +276314,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('NI-MXDF 3.1.0f0 for Phar Lap ETS', '3.10.49152', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI-MXLC (32-bit)', '24.50.49330', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI-MXLC (32-bit)', '24.80.49324', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
-  ('NI-MXLC (32-bit)', '24.30.49308', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
-  ('NI-MXLC (32-bit)', '20.00.49152', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL);
+  ('NI-MXLC (32-bit)', '24.30.49308', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('NI-MXLC (32-bit)', '20.00.49152', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI-MXLC (32-bit)', '24.00.49280', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI-MXLC (32-bit)', '23.00.49248', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI-MXLC (32-bit)', '22.80.49256', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
@@ -277314,9 +277315,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('NI-Sync 64-bit 25.5.0', '25.50.49239', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI-Sync 64-bit Bus Driver 20.0.0', '20.00.49152', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI-Sync 64-bit Bus Driver 20.1.0', '20.10.49152', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
-  ('NI-Sync 64-bit Bus Driver 23.0.0', '23.00.49263', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
-  ('NI-Sync 64-bit Bus Driver 23.8.0', '23.80.49264', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL);
+  ('NI-Sync 64-bit Bus Driver 23.0.0', '23.00.49263', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('NI-Sync 64-bit Bus Driver 23.8.0', '23.80.49264', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI-Sync 64-bit Bus Driver 24.3.0', '24.30.49307', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI-Sync 64-bit Bus Driver 25.0.0', '25.00.49295', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI-Sync 64-bit Bus Driver 25.5.0', '25.50.49239', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
@@ -278315,9 +278316,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('NI-XNET 23.8 Configuration Support (64-bit)', '23.80.49310', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI-XNET 23.8 Database Editor', '23.80.49323', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI-XNET 23.8 Documentation', '23.80.49323', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
-  ('NI-XNET 23.8 Documentation (64-bit)', '23.80.49323', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
-  ('NI-XNET 23.8 Example Databases', '23.80.49323', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL);
+  ('NI-XNET 23.8 Documentation (64-bit)', '23.80.49323', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('NI-XNET 23.8 Example Databases', '23.80.49323', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI-XNET 23.8 LabVIEW Project Provider', '23.80.49323', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI-XNET 23.8 LabVIEW Project Provider (64-bit)', '23.80.49323', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
   ('NI-XNET 23.8 MAX Support', '23.80.49323', 'programs', '', 'National Instruments', '', '', '', '', NULL, NULL),
@@ -279316,9 +279317,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Ninaj Download Manager 46', '46', 'programs', '', 'KnockoutSoft Ltd', '', '', '', '', NULL, NULL),
   ('Nine Sols', '1.0.18.0', 'programs', '', 'Red Candle Games', '', '', '', '', NULL, NULL),
   ('Ninja Cat Holiday Escape', '1.2.0.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('NinjaRMMAgent', '10.0.4718', 'programs', '', 'NinjaRMM LLC', '', '', '', '', NULL, NULL),
-  ('NinjaTrader', '8.1.2.1', 'programs', '', 'NinjaTrader, LLC', '', '', '', '', NULL, NULL);
+  ('NinjaRMMAgent', '10.0.4718', 'programs', '', 'NinjaRMM LLC', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('NinjaTrader', '8.1.2.1', 'programs', '', 'NinjaTrader, LLC', '', '', '', '', NULL, NULL),
   ('NinjaTrader', '8.1.3.1', 'programs', '', 'NinjaTrader, LLC', '', '', '', '', NULL, NULL),
   ('NinjaTrader', '8.0.28.0', 'programs', '', 'NinjaTrader, LLC', '', '', '', '', NULL, NULL),
   ('NinjaTrader', '8.1.4.2', 'programs', '', 'NinjaTrader, LLC', '', '', '', '', NULL, NULL),
@@ -280317,9 +280318,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Nuke 15.0v4', '15.0.4', 'programs', '', 'Foundry', '', '', '', '', NULL, NULL),
   ('Nuke 15.0v8', '15.0.8', 'programs', '', 'Foundry', '', '', '', '', NULL, NULL),
   ('Nuke 15.1v3', '15.1.3', 'programs', '', 'Foundry', '', '', '', '', NULL, NULL),
-  ('Nuke 15.1v5', '15.1.5', 'programs', '', 'Foundry', '', '', '', '', NULL, NULL),
-  ('Nuke 16.0v1', '16.0.1', 'programs', '', 'Foundry', '', '', '', '', NULL, NULL);
+  ('Nuke 15.1v5', '15.1.5', 'programs', '', 'Foundry', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Nuke 16.0v1', '16.0.1', 'programs', '', 'Foundry', '', '', '', '', NULL, NULL),
   ('Nuke 16.0v3', '16.0.3', 'programs', '', 'Foundry', '', '', '', '', NULL, NULL),
   ('Nuke 16.0v4', '16.0.4', 'programs', '', 'Foundry', '', '', '', '', NULL, NULL),
   ('Null-modem emulator (com0com)', '3.0.0.0', 'programs', '', 'Vyacheslav Frolov', '', '', '', '', NULL, NULL),
@@ -281318,9 +281319,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Ollama version 0.9.3', '0.9.3', 'programs', '', 'Ollama', '', '', '', '', NULL, NULL),
   ('Ollama version 0.9.5', '0.9.5', 'programs', '', 'Ollama', '', '', '', '', NULL, NULL),
   ('Ollama version 0.9.6', '0.9.6', 'programs', '', 'Ollama', '', '', '', '', NULL, NULL),
-  ('Olympus', '24.12.07.01-azure-4464-6babe', 'programs', '', 'Everest Team', '', '', '', '', NULL, NULL),
-  ('Olympus', '22.06.24.01-azure-2681-1d02b', 'programs', '', 'Everest Team', '', '', '', '', NULL, NULL);
+  ('Olympus', '24.12.07.01-azure-4464-6babe', 'programs', '', 'Everest Team', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Olympus', '22.06.24.01-azure-2681-1d02b', 'programs', '', 'Everest Team', '', '', '', '', NULL, NULL),
   ('Omada', '1.0', 'programs', '', 'Google\Chrome', '', '', '', '', NULL, NULL),
   ('Omada Controller', '5.15.20.19', 'programs', '', 'TP-Link Systems Inc.', '', '', '', '', NULL, NULL),
   ('OmegaBuildService', '16.10.4372.0', 'programs', '', 'Stratasys', '', '', '', '', NULL, NULL),
@@ -282319,9 +282320,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Outlook for Windows', '1.2025.1007.400', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Outlook for Windows', '1.2025.702.500', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Outlook for Windows', '1.2025.1027.200', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Outlook for Windows', '1.2024.1216.300', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Outlook for Windows', '1.2025.404.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
+  ('Outlook for Windows', '1.2024.1216.300', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Outlook for Windows', '1.2025.404.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Outlook for Windows', '1.2025.411.300', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Outlook for Windows', '1.2025.430.200', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Outlook for Windows', '1.2025.416.400', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
@@ -283320,9 +283321,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('PTC Creo 10 Platform Services', '1.0.330', 'programs', '', 'PTC', '', '', '', '', NULL, NULL),
   ('PTC Creo 10 Platform Services', '1.1.118', 'programs', '', 'PTC', '', '', '', '', NULL, NULL),
   ('PTC Creo 10 Platform Services', '1.0.397', 'programs', '', 'PTC', '', '', '', '', NULL, NULL),
-  ('PTC Creo 10 Platform Services', '1.0.723', 'programs', '', 'PTC', '', '', '', '', NULL, NULL),
-  ('PTC Creo 10 Platform Services', '1.8.42', 'programs', '', 'PTC', '', '', '', '', NULL, NULL);
+  ('PTC Creo 10 Platform Services', '1.0.723', 'programs', '', 'PTC', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('PTC Creo 10 Platform Services', '1.8.42', 'programs', '', 'PTC', '', '', '', '', NULL, NULL),
   ('PTC Creo 10 Platform Services', '1.9.49', 'programs', '', 'PTC', '', '', '', '', NULL, NULL),
   ('PTC Creo 10 Platform Services', '1.0.772', 'programs', '', 'PTC', '', '', '', '', NULL, NULL),
   ('PTC Creo 10 Platform Services', '1.0.773', 'programs', '', 'PTC', '', '', '', '', NULL, NULL),
@@ -284321,9 +284322,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('PhotoStage Slideshow Producer', '10.40', 'programs', '', 'NCH Software', '', '', '', '', NULL, NULL),
   ('PhotoStage Slideshow Producer', '12.00', 'programs', '', 'NCH Software', '', '', '', '', NULL, NULL),
   ('PhotoStage Slideshow Producer', '12.15', 'programs', '', 'NCH Software', '', '', '', '', NULL, NULL),
-  ('PhotoSync', '4.3.1', 'programs', '', 'touchbyte GmbH', '', '', '', '', NULL, NULL),
-  ('PhotoSync (current user)', '4.3.1', 'programs', '', 'touchbyte GmbH', '', '', '', '', NULL, NULL);
+  ('PhotoSync', '4.3.1', 'programs', '', 'touchbyte GmbH', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('PhotoSync (current user)', '4.3.1', 'programs', '', 'touchbyte GmbH', '', '', '', '', NULL, NULL),
   ('PhotoTimeFix', '1.3.4.0', 'programs', '', 'Cryolitia', '', '', '', '', NULL, NULL),
   ('PhotoWorks 15.0', '15.0', 'programs', '', 'AMS Software', '', '', '', '', NULL, NULL),
   ('Photobox FR', '25.2.2.10158', 'programs', '', 'Photobox FR', '', '', '', '', NULL, NULL),
@@ -285322,9 +285323,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Postman x86_64 9.31.0', '9.31.0', 'programs', '', 'Postman', '', '', '', '', NULL, NULL),
   ('Postman x86_64 9.4.1', '9.4.1', 'programs', '', 'Postman', '', '', '', '', NULL, NULL),
   ('Postman x86_64 9.7.1', '9.7.1', 'programs', '', 'Postman', '', '', '', '', NULL, NULL),
-  ('Postman x86_64 9.8.2', '9.8.2', 'programs', '', 'Postman', '', '', '', '', NULL, NULL),
-  ('Postman x86_64 9.8.3', '9.8.3', 'programs', '', 'Postman', '', '', '', '', NULL, NULL);
+  ('Postman x86_64 9.8.2', '9.8.2', 'programs', '', 'Postman', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Postman x86_64 9.8.3', '9.8.3', 'programs', '', 'Postman', '', '', '', '', NULL, NULL),
   ('Postman-win64-6.1.3', '6.1.3', 'programs', '', 'Postman', '', '', '', '', NULL, NULL),
   ('Postman-win64-6.7.4', '6.7.4', 'programs', '', 'Postman', '', '', '', '', NULL, NULL),
   ('Postman-win64-7.19.1', '7.19.1', 'programs', '', 'Postman', '', '', '', '', NULL, NULL),
@@ -286323,9 +286324,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Proton Drive', '1.7.11', 'programs', '', 'Proton AG', '', '', '', '', NULL, NULL),
   ('Proton Drive', '1.5.1', 'programs', '', 'Proton AG', '', '', '', '', NULL, NULL),
   ('Proton Drive', '1.10.0', 'programs', '', 'Proton AG', '', '', '', '', NULL, NULL),
-  ('Proton Drive', '1.0', 'programs', '', 'BraveSoftware\Brave-Browser', '', '', '', '', NULL, NULL),
-  ('Proton Drive', '1.11.1', 'programs', '', 'Proton AG', '', '', '', '', NULL, NULL);
+  ('Proton Drive', '1.0', 'programs', '', 'BraveSoftware\Brave-Browser', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Proton Drive', '1.11.1', 'programs', '', 'Proton AG', '', '', '', '', NULL, NULL),
   ('Proton Drive', '1.11.3', 'programs', '', 'Proton AG', '', '', '', '', NULL, NULL),
   ('Proton Drive', '1.11.4', 'programs', '', 'Proton AG', '', '', '', '', NULL, NULL),
   ('Proton Drive', '1.11.5', 'programs', '', 'Proton AG', '', '', '', '', NULL, NULL),
@@ -287324,9 +287325,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Python 3.10.4 Tcl/Tk Support (64-bit)', '3.10.4150.0', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL),
   ('Python 3.10.4 Test Suite (32-bit)', '3.10.4150.0', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL),
   ('Python 3.10.4 Test Suite (64-bit debug)', '3.10.4150.0', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL),
-  ('Python 3.10.4 Test Suite (64-bit symbols)', '3.10.4150.0', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL),
-  ('Python 3.10.4 Test Suite (64-bit)', '3.10.4', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL);
+  ('Python 3.10.4 Test Suite (64-bit symbols)', '3.10.4150.0', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Python 3.10.4 Test Suite (64-bit)', '3.10.4', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL),
   ('Python 3.10.4 Test Suite (64-bit)', '3.10.4150.0', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL),
   ('Python 3.10.4 Utility Scripts (32-bit)', '3.10.4150.0', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL),
   ('Python 3.10.4 Utility Scripts (64-bit)', '3.10.4', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL),
@@ -288325,9 +288326,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Python 3.12.6 Development Libraries (64-bit debug)', '3.12.6', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL),
   ('Python 3.12.6 Development Libraries (64-bit debug)', '3.12.6150.0', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL),
   ('Python 3.12.6 Development Libraries (64-bit)', '3.12.6150.0', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL),
-  ('Python 3.12.6 Development Libraries (64-bit)', '3.12.6', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL),
-  ('Python 3.12.6 Documentation (64-bit)', '3.12.6150.0', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL);
+  ('Python 3.12.6 Development Libraries (64-bit)', '3.12.6', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Python 3.12.6 Documentation (64-bit)', '3.12.6150.0', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL),
   ('Python 3.12.6 Documentation (64-bit)', '3.12.6', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL),
   ('Python 3.12.6 Executables (64-bit debug)', '3.12.6', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL),
   ('Python 3.12.6 Executables (64-bit debug)', '3.12.6150.0', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL),
@@ -289326,9 +289327,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Python 3.6.7 pip Bootstrap (64-bit)', '3.6.7150.0', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL),
   ('Python 3.6.8 (32-bit)', '3.6.8', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL),
   ('Python 3.6.8 (32-bit)', '3.6.8150.0', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL),
-  ('Python 3.6.8 (64-bit)', '3.6.8', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL),
-  ('Python 3.6.8 (64-bit)', '3.6.8150.0', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL);
+  ('Python 3.6.8 (64-bit)', '3.6.8', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Python 3.6.8 (64-bit)', '3.6.8150.0', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL),
   ('Python 3.6.8 Add to Path (32-bit)', '3.6.8', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL),
   ('Python 3.6.8 Add to Path (32-bit)', '3.6.8150.0', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL),
   ('Python 3.6.8 Add to Path (64-bit)', '3.6.8150.0', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL),
@@ -290327,9 +290328,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Python 3.8.9 Development Libraries (64-bit)', '3.8.9150.0', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL),
   ('Python 3.8.9 Documentation (64-bit)', '3.8.9150.0', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL),
   ('Python 3.8.9 Executables (64-bit)', '3.8.9150.0', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL),
-  ('Python 3.8.9 Standard Library (64-bit)', '3.8.9150.0', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL),
-  ('Python 3.8.9 Tcl/Tk Support (64-bit)', '3.8.9150.0', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL);
+  ('Python 3.8.9 Standard Library (64-bit)', '3.8.9150.0', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Python 3.8.9 Tcl/Tk Support (64-bit)', '3.8.9150.0', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL),
   ('Python 3.8.9 Test Suite (64-bit)', '3.8.9150.0', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL),
   ('Python 3.8.9 Utility Scripts (64-bit)', '3.8.9150.0', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL),
   ('Python 3.8.9 pip Bootstrap (64-bit)', '3.8.9150.0', 'programs', '', 'Python Software Foundation', '', '', '', '', NULL, NULL),
@@ -291328,9 +291329,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('QQ浏览器', '19.6.6701.400', 'programs', '', '腾讯科技（深圳）有限公司', '', '', '', '', NULL, NULL),
   ('QQ浏览器', '19.6.6725.400', 'programs', '', '腾讯科技（深圳）有限公司', '', '', '', '', NULL, NULL),
   ('QQ浏览器', '19.6.6724.400', 'programs', '', '腾讯科技（深圳）有限公司', '', '', '', '', NULL, NULL),
-  ('QQ浏览器', '19.7.6765.400', 'programs', '', '腾讯科技（深圳）有限公司', '', '', '', '', NULL, NULL),
-  ('QQ游戏', '5.41.57795.0', 'programs', '', '腾讯公司', '', '', '', '', NULL, NULL);
+  ('QQ浏览器', '19.7.6765.400', 'programs', '', '腾讯科技（深圳）有限公司', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('QQ游戏', '5.41.57795.0', 'programs', '', '腾讯公司', '', '', '', '', NULL, NULL),
   ('QQ游戏', '5.71.58319.0', 'programs', '', '腾讯公司', '', '', '', '', NULL, NULL),
   ('QQ游戏', '5.56.58139.0', 'programs', '', '腾讯公司', '', '', '', '', NULL, NULL),
   ('QQ游戏', '5.39.57734.0', 'programs', '', '腾讯公司', '', '', '', '', NULL, NULL),
@@ -292329,9 +292330,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('RStudio', '1.4.1717', 'programs', '', 'RStudio', '', '', '', '', NULL, NULL),
   ('RStudio', '1.3.1056', 'programs', '', 'RStudio', '', '', '', '', NULL, NULL),
   ('RStudio', '1.4.1103', 'programs', '', 'RStudio', '', '', '', '', NULL, NULL),
-  ('RStudio', '2023.09.1+494', 'programs', '', 'Posit Software', '', '', '', '', NULL, NULL),
-  ('RStudio', '2023.03.0+386', 'programs', '', 'Posit Software', '', '', '', '', NULL, NULL);
+  ('RStudio', '2023.09.1+494', 'programs', '', 'Posit Software', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('RStudio', '2023.03.0+386', 'programs', '', 'Posit Software', '', '', '', '', NULL, NULL),
   ('RStudio', '2022.02.2+485', 'programs', '', 'RStudio', '', '', '', '', NULL, NULL),
   ('RStudio', '2023.03.1+446', 'programs', '', 'Posit Software', '', '', '', '', NULL, NULL),
   ('RStudio', '2023.09.0+463', 'programs', '', 'Posit Software', '', '', '', '', NULL, NULL),
@@ -293330,9 +293331,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Realtek USB Ethernet Controller All-In-One Windows Driver', '11.10.20.1104', 'programs', '', 'Realtek', '', '', '', '', NULL, NULL),
   ('Realtek USB Ethernet Controller All-In-One Windows Driver', '10.52.418.2022', 'programs', '', 'Realtek', '', '', '', '', NULL, NULL),
   ('Realtek USB Ethernet Controller All-In-One Windows Driver', '1153.9.0823.2022', 'programs', '', 'Realtek', '', '', '', '', NULL, NULL),
-  ('Realtek USB Ethernet Controller All-In-One Windows Driver', '10.56.20.1104', 'programs', '', 'Realtek', '', '', '', '', NULL, NULL),
-  ('Realtek USB Ethernet Controller All-In-One Windows Driver', '10.54.608.2022', 'programs', '', 'Realtek', '', '', '', '', NULL, NULL);
+  ('Realtek USB Ethernet Controller All-In-One Windows Driver', '10.56.20.1104', 'programs', '', 'Realtek', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Realtek USB Ethernet Controller All-In-One Windows Driver', '10.54.608.2022', 'programs', '', 'Realtek', '', '', '', '', NULL, NULL),
   ('Realtek USB Ethernet Controller All-In-One Windows Driver', '10.39.518.2020', 'programs', '', 'Realtek', '', '', '', '', NULL, NULL),
   ('Realtek USB Ethernet Controller All-In-One Windows Driver', '11.15.0327.2024', 'programs', '', 'Realtek', '', '', '', '', NULL, NULL),
   ('Realtek USB Ethernet Controller All-In-One Windows Driver', '10.53.20.520', 'programs', '', 'Realtek', '', '', '', '', NULL, NULL),
@@ -294331,9 +294332,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Rnote version 0.11.0', '0.11.0', 'programs', '', 'Felix Zwettler', '', '', '', '', NULL, NULL),
   ('Rnote version 0.13.1', '0.13.1', 'programs', '', 'Felix Zwettler', '', '', '', '', NULL, NULL),
   ('Rnote version 0.9.2', '0.9.2', 'programs', '', 'Felix Zwettler', '', '', '', '', NULL, NULL),
-  ('RoadRunner R2020b', '1.1.0', 'programs', '', 'MathWorks Inc', '', '', '', '', NULL, NULL),
-  ('RoadRunner R2021a', '1.2.1', 'programs', '', 'MathWorks Inc', '', '', '', '', NULL, NULL);
+  ('RoadRunner R2020b', '1.1.0', 'programs', '', 'MathWorks Inc', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('RoadRunner R2021a', '1.2.1', 'programs', '', 'MathWorks Inc', '', '', '', '', NULL, NULL),
   ('RoadRunner R2021b', '1.3.0', 'programs', '', 'MathWorks Inc', '', '', '', '', NULL, NULL),
   ('RoadRunner R2021b', '1.3.2', 'programs', '', 'MathWorks Inc', '', '', '', '', NULL, NULL),
   ('RoadRunner R2022a', '1.4.5', 'programs', '', 'MathWorks Inc', '', '', '', '', NULL, NULL),
@@ -295332,9 +295333,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('SDK ARM64 Additions', '10.1.26345.1000', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('SDK ARM64 Additions', '10.1.26100.3323', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('SDK ARM64 Additions', '10.1.27813.1002', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('SDK ARM64 Additions', '10.1.27596.1003', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('SDK ARM64 Additions', '10.1.27818.1001', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
+  ('SDK ARM64 Additions', '10.1.27596.1003', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('SDK ARM64 Additions', '10.1.27818.1001', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('SDK ARM64 Additions', '10.1.26100.3624', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('SDK ARM64 Additions', '10.1.26100.3916', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('SDK ARM64 Additions', '10.1.26100.4188', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
@@ -296333,9 +296334,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('SQLPro Studio', '2024.32.0.0', 'programs', '', 'Hankinsoft Development Inc', '', '', '', '', NULL, NULL),
   ('SQLPro for MySQL', '2024.26.0.0', 'programs', '', 'Hankinsoft Development Inc', '', '', '', '', NULL, NULL),
   ('SQLServer Managment', '1.2.0.3', 'programs', '', 'Voltaire', '', '', '', '', NULL, NULL),
-  ('SQLStress', '03.02.0005', 'programs', '', 'Kubelka', '', '', '', '', NULL, NULL),
-  ('SQLXML Bulkload in .NET Code Sample', '1.0.0', 'programs', '', 'MSDN', '', '', '', '', NULL, NULL);
+  ('SQLStress', '03.02.0005', 'programs', '', 'Kubelka', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('SQLXML Bulkload in .NET Code Sample', '1.0.0', 'programs', '', 'MSDN', '', '', '', '', NULL, NULL),
   ('SQLit', '2.0.19.0', 'programs', '', 'Apped', '', '', '', '', NULL, NULL),
   ('SQLite', '3.50.4', 'programs', '', 'SQLite', '', '', '', '', NULL, NULL),
   ('SQLite Trek', '1.0.4.0', 'programs', '', '10SouthStudios', '', '', '', '', NULL, NULL),
@@ -297334,9 +297335,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('SecureConnector (64-bit)', '11.0.03.0003', 'programs', '', 'ForeScout Technologies Inc.', '', '', '', '', NULL, NULL),
   ('SecureExamBrowser', '1.4.5', 'programs', '', 'Hirepro', '', '', '', '', NULL, NULL),
   ('SecureExamBrowser', '1.4.7', 'programs', '', 'Hirepro', '', '', '', '', NULL, NULL),
-  ('SecureMedia Chromium', '5.2.9.10', 'programs', '', 'CommScope, Inc.', '', '', '', '', NULL, NULL),
-  ('SecureMedia Custom URL', '5.2.9.10', 'programs', '', 'CommScope, Inc.', '', '', '', '', NULL, NULL);
+  ('SecureMedia Chromium', '5.2.9.10', 'programs', '', 'CommScope, Inc.', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('SecureMedia Custom URL', '5.2.9.10', 'programs', '', 'CommScope, Inc.', '', '', '', '', NULL, NULL),
   ('SecurePrint', '1.0.399.0', 'programs', '', 'Ascend Clinical', '', '', '', '', NULL, NULL),
   ('SecureRecovery® for SQL Server 4.7.42874.2', '4.7.42874.2', 'programs', '', 'SecureData', '', '', '', '', NULL, NULL),
   ('Secureye 2.0.5', '2.0.5', 'programs', '', 'My company, Inc.', '', '', '', '', NULL, NULL),
@@ -298335,9 +298336,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('SketchUpCheckup', '24.0.594', 'programs', '', 'Trimble Inc.', '', '', '', '', NULL, NULL),
   ('SketchUpPro', '21.0.391.128', 'programs', '', 'SketchUp', '', '', '', '', NULL, NULL),
   ('SketchUpPro', '21.0.339.121', 'programs', '', 'SketchUp', '', '', '', '', NULL, NULL),
-  ('SketchUpPro', '20.2.172.37', 'programs', '', 'SketchUp', '', '', '', '', NULL, NULL),
-  ('SketchUpPro 2021', '21.1.332.116', 'programs', '', 'SketchUp', '', '', '', '', NULL, NULL);
+  ('SketchUpPro', '20.2.172.37', 'programs', '', 'SketchUp', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('SketchUpPro 2021', '21.1.332.116', 'programs', '', 'SketchUp', '', '', '', '', NULL, NULL),
   ('SketchUpPro 2021', '21.1.299.99', 'programs', '', 'SketchUp', '', '', '', '', NULL, NULL),
   ('SketchUpPro 2022', '22.0.354.126', 'programs', '', 'SketchUp', '', '', '', '', NULL, NULL),
   ('SketchUpPro 2022', '22.0.316.108', 'programs', '', '您的公司名稱', '', '', '', '', NULL, NULL),
@@ -299336,9 +299337,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Sound Blaster USB Audio Driver', '1.0.02.00', 'programs', '', 'Creative Technology Ltd.', '', '', '', '', NULL, NULL),
   ('Sound Blaster USB Audio Driver', '1.1.00.00', 'programs', '', 'Creative Technology Ltd.', '', '', '', '', NULL, NULL),
   ('Sound Blaster X7', '1.02.03', 'programs', '', 'Creative Technology Limited', '', '', '', '', NULL, NULL),
-  ('Sound Blaster X7 Extras', '1.0', 'programs', '', 'Creative Technology Limited', '', '', '', '', NULL, NULL),
-  ('Sound Converter', '4.1.5.0', 'programs', '', 'mccalla', '', '', '', '', NULL, NULL);
+  ('Sound Blaster X7 Extras', '1.0', 'programs', '', 'Creative Technology Limited', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Sound Converter', '4.1.5.0', 'programs', '', 'mccalla', '', '', '', '', NULL, NULL),
   ('Sound Datalogger', '2.0.1', 'programs', '', 'Sky123.Org', '', '', '', '', NULL, NULL),
   ('Sound Editor', '3.2.54.0', 'programs', '', 'mccalla', '', '', '', '', NULL, NULL),
   ('Sound Editor', '3.2.55.0', 'programs', '', 'mccalla', '', '', '', '', NULL, NULL),
@@ -300337,9 +300338,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('StrongVPN', '2.6.2.0', 'programs', '', 'Strong Technology, LLC', '', '', '', '', NULL, NULL),
   ('StrongVPN', '2.6.7.0', 'programs', '', 'Strong Technology, LLC', '', '', '', '', NULL, NULL),
   ('StrongVPN Client', '1.6.5', 'programs', '', 'Strong Technology, LLC', '', '', '', '', NULL, NULL),
-  ('Structure', '20.24.101.0', 'programs', '', 'Structure Studios', '', '', '', '', NULL, NULL),
-  ('Structure Studios Prerequisites', '1.0.14.0', 'programs', '', 'Structure Studios, LLC.', '', '', '', '', NULL, NULL);
+  ('Structure', '20.24.101.0', 'programs', '', 'Structure Studios', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Structure Studios Prerequisites', '1.0.14.0', 'programs', '', 'Structure Studios, LLC.', '', '', '', '', NULL, NULL),
   ('Structure Studios SE3D 2', '2.7.1.2', 'programs', '', 'Structure Studios', '', '', '', '', NULL, NULL),
   ('Strumenti di Windows Phone 8.1 per Visual Studio 2015 - ITA', '14.0.25420', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Strymon Impulse Manager version 1.00.1', '1.00.1', 'programs', '', 'Strymon', '', '', '', '', NULL, NULL),
@@ -301338,9 +301339,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Tableau 2021.1 (20211.21.0320.1853)', '21.1.1454', 'programs', '', 'Tableau Software', '', '', '', '', NULL, NULL),
   ('Tableau 2021.1 (20211.21.0420.1112)', '21.1.1667', 'programs', '', 'Tableau Software', '', '', '', '', NULL, NULL),
   ('Tableau 2021.1 (20211.23.0310.0357)', '21.1.3733', 'programs', '', 'Tableau Software', '', '', '', '', NULL, NULL),
-  ('Tableau 2021.2 (20212.22.0513.1607)', '21.2.2697', 'programs', '', 'Tableau Software', '', '', '', '', NULL, NULL),
-  ('Tableau 2021.2 (20212.22.1202.0327)', '21.2.3145', 'programs', '', 'Tableau Software', '', '', '', '', NULL, NULL);
+  ('Tableau 2021.2 (20212.22.0513.1607)', '21.2.2697', 'programs', '', 'Tableau Software', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Tableau 2021.2 (20212.22.1202.0327)', '21.2.3145', 'programs', '', 'Tableau Software', '', '', '', '', NULL, NULL),
   ('Tableau 2021.2 (20212.23.0623.1515)', '21.2.3334', 'programs', '', 'Tableau Software', '', '', '', '', NULL, NULL),
   ('Tableau 2021.3 (20213.21.0822.2038) Oracle Driver', '21.3.814', 'programs', '', 'Tableau Software', '', '', '', '', NULL, NULL),
   ('Tableau 2021.3 (20213.21.0917.1006)', '21.3.1038', 'programs', '', 'Tableau Software', '', '', '', '', NULL, NULL),
@@ -302339,9 +302340,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Tenorshare ReiBoot 9.1.0.14', '9.1.0.14', 'programs', '', 'Tenorshare', '', '', '', '', NULL, NULL),
   ('Tenorshare ReiBoot 9.3.1.0', '9.3.1.0', 'programs', '', 'Tenorshare', '', '', '', '', NULL, NULL),
   ('Tenorshare ReiBoot 9.4.14.4', '9.4.14.4', 'programs', '', 'Tenorshare', '', '', '', '', NULL, NULL),
-  ('Tenorshare ReiBoot 9.4.8.7', '9.4.8.7', 'programs', '', 'Tenorshare', '', '', '', '', NULL, NULL),
-  ('Tenorshare ReiBoot 9.5.0.4', '9.5.0.4', 'programs', '', 'Tenorshare', '', '', '', '', NULL, NULL);
+  ('Tenorshare ReiBoot 9.4.8.7', '9.4.8.7', 'programs', '', 'Tenorshare', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Tenorshare ReiBoot 9.5.0.4', '9.5.0.4', 'programs', '', 'Tenorshare', '', '', '', '', NULL, NULL),
   ('Tenorshare ReiBoot 9.5.11.2', '9.5.11.2', 'programs', '', 'Tenorshare', '', '', '', '', NULL, NULL),
   ('Tenorshare ReiBoot 9.5.12.1', '9.5.12.1', 'programs', '', 'Tenorshare', '', '', '', '', NULL, NULL),
   ('Tenorshare ReiBoot 9.5.7.4', '9.5.7.4', 'programs', '', 'Tenorshare', '', '', '', '', NULL, NULL),
@@ -303340,9 +303341,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Topaz Video', '1.0.1', 'programs', '', 'Topaz Labs LLC', '', '', '', '', NULL, NULL),
   ('Topaz Video AI', '5.5.0', 'programs', '', 'Topaz Labs LLC', '', '', '', '', NULL, NULL),
   ('Topaz Video AI', '5.3.2', 'programs', '', 'Topaz Labs LLC', '', '', '', '', NULL, NULL),
-  ('Topaz Video AI', '3.0.0', 'programs', '', 'Topaz Labs LLC', '', '', '', '', NULL, NULL),
-  ('Topaz Video AI', '4.0.4', 'programs', '', 'Topaz Labs LLC', '', '', '', '', NULL, NULL);
+  ('Topaz Video AI', '3.0.0', 'programs', '', 'Topaz Labs LLC', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Topaz Video AI', '4.0.4', 'programs', '', 'Topaz Labs LLC', '', '', '', '', NULL, NULL),
   ('Topaz Video AI', '6.0.1', 'programs', '', 'Topaz Labs LLC', '', '', '', '', NULL, NULL),
   ('Topaz Video AI', '6.0.2', 'programs', '', 'Topaz Labs LLC', '', '', '', '', NULL, NULL),
   ('Topaz Video AI', '5.2.2', 'programs', '', 'Topaz Labs LLC', '', '', '', '', NULL, NULL),
@@ -304341,9 +304342,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('UABPlanner5D.Planner5D-HomeInteriorDesign', '3.14.21.0', 'programs', '', 'UAB Planner5D', '', '', '', '', NULL, NULL),
   ('UAD Powered Plug-Ins', '11.5.0.42848', 'programs', '', 'Universal Audio, Inc.', '', '', '', '', NULL, NULL),
   ('UAD Powered Plug-Ins', '11.1.0.40597', 'programs', '', 'Universal Audio, Inc.', '', '', '', '', NULL, NULL),
-  ('UAD drivers. This may take a while...', '11.5.0.42848', 'programs', '', 'Universal Audio, Inc.', '', '', '', '', NULL, NULL),
-  ('UAD drivers. This may take a while...', '11.1.0.40597', 'programs', '', 'Universal Audio, Inc.', '', '', '', '', NULL, NULL);
+  ('UAD drivers. This may take a while...', '11.5.0.42848', 'programs', '', 'Universal Audio, Inc.', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('UAD drivers. This may take a while...', '11.1.0.40597', 'programs', '', 'Universal Audio, Inc.', '', '', '', '', NULL, NULL),
   ('UAV Drivers', '1.3.12', 'programs', '', 'Michael Oborne', '', '', '', '', NULL, NULL),
   ('UBOTAdapterSetup', '1.0.24.0506', 'programs', '', 'Union Bank of Taiwan Co., Ltd.', '', '', '', '', NULL, NULL),
   ('UBREATH Respiratory Information System', '1.1', 'programs', '', 'elinkcare', '', '', '', '', NULL, NULL),
@@ -305342,9 +305343,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Unity Hub 3.8.0', '3.8.0', 'programs', '', 'Unity Technologies Inc.', '', '', '', '', NULL, NULL),
   ('Unity Hub 3.8.0-beta.1', '3.8.0-beta.1', 'programs', '', 'Unity Technologies Inc.', '', '', '', '', NULL, NULL),
   ('Unity Hub 3.9.1', '3.9.1', 'programs', '', 'Unity Technologies Inc.', '', '', '', '', NULL, NULL),
-  ('Unity Platform', '2.0.4511.255', 'programs', '', 'Pegasus Astro', '', '', '', '', NULL, NULL),
-  ('Unity Web Player', '4.7.2f1', 'programs', '', 'Unity Technologies ApS', '', '', '', '', NULL, NULL);
+  ('Unity Platform', '2.0.4511.255', 'programs', '', 'Pegasus Astro', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Unity Web Player', '4.7.2f1', 'programs', '', 'Unity Technologies ApS', '', '', '', '', NULL, NULL),
   ('Unity Web Player', '5.2.0f3', 'programs', '', 'Unity Technologies ApS', '', '', '', '', NULL, NULL),
   ('Unity Web Player', '5.3.5p1', 'programs', '', 'Unity Technologies ApS', '', '', '', '', NULL, NULL),
   ('Unity Web Player', '5.0.1f1', 'programs', '', 'Unity Technologies ApS', '', '', '', '', NULL, NULL),
@@ -306344,9 +306345,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('VMware Workstation', '17.5.0', 'programs', '', 'VMware, Inc.', '', '', '', '', NULL, NULL),
   ('VMware Workstation', '17.6.2', 'programs', '', 'VMware, Inc.', '', '', '', '', NULL, NULL),
   ('VMware Workstation', '17.6.1', 'programs', '', 'VMware, Inc.', '', '', '', '', NULL, NULL),
-  ('VMware Workstation', '15.5.7', 'programs', '', 'VMware, Inc.', '', '', '', '', NULL, NULL),
-  ('VMware Workstation', '15.5.0', 'programs', '', 'VMware, Inc.', '', '', '', '', NULL, NULL);
+  ('VMware Workstation', '15.5.7', 'programs', '', 'VMware, Inc.', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('VMware Workstation', '15.5.0', 'programs', '', 'VMware, Inc.', '', '', '', '', NULL, NULL),
   ('VMware Workstation', '17.0.2', 'programs', '', 'VMware, Inc.', '', '', '', '', NULL, NULL),
   ('VMware Workstation', '11.0.0', 'programs', '', 'VMware, Inc.', '', '', '', '', NULL, NULL),
   ('VMware Workstation', '17.6.3', 'programs', '', 'VMware, Inc.', '', '', '', '', NULL, NULL),
@@ -307345,9 +307346,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('VestCert', '2.5.9.61', 'programs', '', '㈜예티소프트', '', '', '', '', NULL, NULL),
   ('VestCert', '2.5.28.93', 'programs', '', '㈜예티소프트', '', '', '', '', NULL, NULL),
   ('VestCert', '2.5.14.67', 'programs', '', '㈜예티소프트', '', '', '', '', NULL, NULL),
-  ('VestCert', '2.5.39.105', 'programs', '', '㈜예티소프트', '', '', '', '', NULL, NULL),
-  ('VestCert', '2.5.34.336', 'programs', '', '㈜예티소프트', '', '', '', '', NULL, NULL);
+  ('VestCert', '2.5.39.105', 'programs', '', '㈜예티소프트', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('VestCert', '2.5.34.336', 'programs', '', '㈜예티소프트', '', '', '', '', NULL, NULL),
   ('VestCert', '2.5.11.62', 'programs', '', '㈜예티소프트', '', '', '', '', NULL, NULL),
   ('VestCert', '2.5.30.95', 'programs', '', '㈜예티소프트', '', '', '', '', NULL, NULL),
   ('Veusz 3.6.2', '3.6.2', 'programs', '', 'Jeremy Sanders', '', '', '', '', NULL, NULL),
@@ -308346,9 +308347,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Visual C++ IDE x64 Package', '14.0.25123', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Visual C++ Library ATL ARM Package', '14.0.24247', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Visual C++ Library ATL ARM Package', '14.0.24245', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Visual C++ Library ATL ARM Package', '14.0.23026', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Visual C++ Library ATL ARM Package', '14.0.24234', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
+  ('Visual C++ Library ATL ARM Package', '14.0.23026', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Visual C++ Library ATL ARM Package', '14.0.24234', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Visual C++ Library ATL ARM Package', '14.0.24218', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Visual C++ Library ATL ARM Package', '14.0.24225', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Visual C++ Library ATL Headers Package', '14.0.24247', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
@@ -309347,9 +309348,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Visual Studio Community 2022', '17.8.5', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Visual Studio Community 2022', '17.0.5', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Visual Studio Community 2022', '17.8.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Visual Studio Community 2022', '17.10.4', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Visual Studio Community 2022', '17.1.3', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
+  ('Visual Studio Community 2022', '17.10.4', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Visual Studio Community 2022', '17.1.3', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Visual Studio Community 2022', '17.13.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Visual Studio Community 2022', '17.13.1', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Visual Studio Community 2022', '17.13.2', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
@@ -310348,9 +310349,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Vortex', '1.15.2', 'programs', '', 'Black Tree Gaming Ltd.', '', '', '', '', NULL, NULL),
   ('Voukoder 13', '13.0.2.0', 'programs', '', 'Daniel Stankewitz', '', '', '', '', NULL, NULL),
   ('Voukoder 13.4.1', '13.4.1.0', 'programs', '', 'Daniel Stankewitz', '', '', '', '', NULL, NULL),
-  ('Voukoder connector for Premiere', '1.13.0.0', 'programs', '', 'Daniel Stankewitz', '', '', '', '', NULL, NULL),
-  ('Voxal 음성 변조기', '6.12', 'programs', '', 'NCH Software', '', '', '', '', NULL, NULL);
+  ('Voukoder connector for Premiere', '1.13.0.0', 'programs', '', 'Daniel Stankewitz', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Voxal 음성 변조기', '6.12', 'programs', '', 'NCH Software', '', '', '', '', NULL, NULL),
   ('Voxeldance Tango 4.0.24.24', '4.0.24.24', 'programs', '', 'Voxeldance', '', '', '', '', NULL, NULL),
   ('Voxengo Marvel GEQ', '1.15', 'programs', '', 'Voxengo', '', '', '', '', NULL, NULL),
   ('Voyager for Fuzion 5x', '4.00.0000', 'programs', '', 'Universal Instruments', '', '', '', '', NULL, NULL),
@@ -311349,9 +311350,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('WebStorm 2023.2.4', '232.10203.14', 'programs', '', 'JetBrains s.r.o.', '', '', '', '', NULL, NULL),
   ('WebStorm 2023.2.5', '232.10227.9', 'programs', '', 'JetBrains s.r.o.', '', '', '', '', NULL, NULL),
   ('WebStorm 2023.3.8', '233.15619.15', 'programs', '', 'JetBrains s.r.o.', '', '', '', '', NULL, NULL),
-  ('WebStorm 2024.1.2', '241.15989.105', 'programs', '', 'JetBrains s.r.o.', '', '', '', '', NULL, NULL),
-  ('WebStorm 2024.1.5', '241.18034.50', 'programs', '', 'JetBrains s.r.o.', '', '', '', '', NULL, NULL);
+  ('WebStorm 2024.1.2', '241.15989.105', 'programs', '', 'JetBrains s.r.o.', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('WebStorm 2024.1.5', '241.18034.50', 'programs', '', 'JetBrains s.r.o.', '', '', '', '', NULL, NULL),
   ('WebStorm 2024.2.0.1', '242.20224.426', 'programs', '', 'JetBrains s.r.o.', '', '', '', '', NULL, NULL),
   ('WebStorm 2024.2.4', '242.23726.96', 'programs', '', 'JetBrains s.r.o.', '', '', '', '', NULL, NULL),
   ('WebStorm 2024.3.1', '243.22562.112', 'programs', '', 'JetBrains s.r.o.', '', '', '', '', NULL, NULL),
@@ -312350,9 +312351,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('WinRT Intellisense IoT - Other Languages', '10.1.22000.194', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('WinRT Intellisense IoT - Other Languages', '10.1.10586.212', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('WinRT Intellisense IoT - Other Languages', '10.1.16299.91', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('WinRT Intellisense IoT - Other Languages', '10.1.19041.1', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('WinRT Intellisense IoT - Other Languages', '10.1.17763.1', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
+  ('WinRT Intellisense IoT - Other Languages', '10.1.19041.1', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('WinRT Intellisense IoT - Other Languages', '10.1.17763.1', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('WinRT Intellisense IoT - Other Languages', '10.1.20279.1001', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('WinRT Intellisense IoT - Other Languages', '10.1.27788.1001', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('WinRT Intellisense IoT - Other Languages', '10.1.26022.1005', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
@@ -313351,9 +313352,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Windows Deployment Customizations', '10.1.27764.1000', 'programs', '', 'Microsoft', '', '', '', '', NULL, NULL),
   ('Windows Deployment Customizations', '10.1.26020.1000', 'programs', '', 'Microsoft', '', '', '', '', NULL, NULL),
   ('Windows Deployment Customizations', '10.1.16299.15', 'programs', '', 'Microsoft', '', '', '', '', NULL, NULL),
-  ('Windows Deployment Customizations', '10.1.25926.1000', 'programs', '', 'Microsoft', '', '', '', '', NULL, NULL),
-  ('Windows Deployment Customizations', '10.1.26085.1', 'programs', '', 'Microsoft', '', '', '', '', NULL, NULL);
+  ('Windows Deployment Customizations', '10.1.25926.1000', 'programs', '', 'Microsoft', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Windows Deployment Customizations', '10.1.26085.1', 'programs', '', 'Microsoft', '', '', '', '', NULL, NULL),
   ('Windows Deployment Customizations', '8.59.25584', 'programs', '', 'Microsoft', '', '', '', '', NULL, NULL),
   ('Windows Deployment Customizations', '10.1.27798.1001', 'programs', '', 'Microsoft', '', '', '', '', NULL, NULL),
   ('Windows Deployment Customizations', '8.100.25984', 'programs', '', 'Microsoft', '', '', '', '', NULL, NULL),
@@ -314352,9 +314353,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Windows Driver Package - Carl Zeiss Microscopy GmbH (usbzss) ZeissCanNode  (11/22/2016 1.0.0.0)', '11/22/2016 1.0.0.0', 'programs', '', 'Carl Zeiss Microscopy GmbH', '', '', '', '', NULL, NULL),
   ('Windows Driver Package - Carl Zeiss Microscopy GmbH USBDevice  (03/16/2015 1.0.000)', '03/16/2015 1.0.000', 'programs', '', 'Carl Zeiss Microscopy GmbH', '', '', '', '', NULL, NULL),
   ('Windows Driver Package - Castles Technology (EZPADBUS) USB  (05/12/2010 1.1.3.0)', '05/12/2010 1.1.3.0', 'programs', '', 'Castles Technology', '', '', '', '', NULL, NULL),
-  ('Windows Driver Package - Castles Technology (EZPADIFD) SmartCardReader  (04/30/2010 1.0.3.0)', '04/30/2010 1.0.3.0', 'programs', '', 'Castles Technology', '', '', '', '', NULL, NULL),
-  ('Windows Driver Package - Castles Technology (EZUSB) SmartCardReader  (03/15/2011 3.2.1.0)', '03/15/2011 3.2.1.0', 'programs', '', 'Castles Technology', '', '', '', '', NULL, NULL);
+  ('Windows Driver Package - Castles Technology (EZPADIFD) SmartCardReader  (04/30/2010 1.0.3.0)', '04/30/2010 1.0.3.0', 'programs', '', 'Castles Technology', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Windows Driver Package - Castles Technology (EZUSB) SmartCardReader  (03/15/2011 3.2.1.0)', '03/15/2011 3.2.1.0', 'programs', '', 'Castles Technology', '', '', '', '', NULL, NULL),
   ('Windows Driver Package - Castles Technology (EZUSB) SmartCardReader  (12/14/2015 3.2.2.0)', '12/14/2015 3.2.2.0', 'programs', '', 'Castles Technology', '', '', '', '', NULL, NULL),
   ('Windows Driver Package - Chord Electronics Ltd. (cdh76864) MEDIA  (01/23/2025 1.0.69.0)', '01/23/2025 1.0.69.0', 'programs', '', 'Chord Electronics Ltd.', '', '', '', '', NULL, NULL),
   ('Windows Driver Package - Chord Electronics Ltd. (cdh76864) MEDIA  (06/07/2017 1.0.62)', '06/07/2017 1.0.62', 'programs', '', 'Chord Electronics Ltd.', '', '', '', '', NULL, NULL),
@@ -315353,9 +315354,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Windows Mobile Extension SDK Contracts', '10.1.22621.1', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Windows Mobile Extension SDK Contracts', '10.1.26100.2454', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Windows Mobile Extension SDK Contracts', '10.1.26100.1742', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Windows Mobile Extension SDK Contracts', '10.1.22621.755', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Windows Mobile Extension SDK Contracts', '10.1.26100.1', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
+  ('Windows Mobile Extension SDK Contracts', '10.1.22621.755', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Windows Mobile Extension SDK Contracts', '10.1.26100.1', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Windows Mobile Extension SDK Contracts', '10.1.19041.1001', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Windows Mobile Extension SDK Contracts', '10.1.22000.194', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Windows Mobile Extension SDK Contracts', '10.1.27699.1002', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
@@ -316354,9 +316355,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Windows Package Manager Source (winget) V2', '2025.410.2224.56', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Windows Package Manager Source (winget) V2', '2024.730.2416.45', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Windows Package Manager Source (winget) V2', '2025.402.2023.48', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Windows Package Manager Source (winget) V2', '2024.903.1857.59', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Windows Package Manager Source (winget) V2', '2025.411.304.40', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
+  ('Windows Package Manager Source (winget) V2', '2024.903.1857.59', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Windows Package Manager Source (winget) V2', '2025.411.304.40', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Windows Package Manager Source (winget) V2', '2025.430.1555.18', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Windows Package Manager Source (winget) V2', '2024.1203.2457.53', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Windows Package Manager Source (winget) V2', '2024.1203.2311.26', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
@@ -317355,9 +317356,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Windows Package Manager Source (winget) V2', '2025.829.826.30', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Windows Package Manager Source (winget) V2', '2025.715.1440.51', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Windows Package Manager Source (winget) V2', '2025.330.2356.35', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Windows Package Manager Source (winget) V2', '2025.829.1518.14', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Windows Package Manager Source (winget) V2', '2025.827.1450.51', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
+  ('Windows Package Manager Source (winget) V2', '2025.829.1518.14', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Windows Package Manager Source (winget) V2', '2025.827.1450.51', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Windows Package Manager Source (winget) V2', '2025.829.1543.41', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Windows Package Manager Source (winget) V2', '2025.829.1831.41', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Windows Package Manager Source (winget) V2', '2025.810.1142.53', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
@@ -318356,9 +318357,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Windows Phone 8.1 Tools for Visual Studio Professionald 2013 - ENU', '12.0.30723', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Windows Phone 8.1-Tools für Visual Studio 2015 - DEU', '14.0.25420', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Windows Phone Common Packaging and Test Tools (NT_x86_fre)', '10.1.14393.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Windows Phone Common Packaging and Test Tools (NT_x86_fre)', '10.1.15063.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Windows Phone Common Packaging and Test Tools (NT_x86_fre)', '10.1.16232.1000', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
+  ('Windows Phone Common Packaging and Test Tools (NT_x86_fre)', '10.1.15063.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Windows Phone Common Packaging and Test Tools (NT_x86_fre)', '10.1.16232.1000', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Windows Phone Driver Kit', '10.1.16232.1000', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Windows Phone Driver Kit', '10.1.14393.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Windows Phone Driver Kit', '10.1.15063.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
@@ -319357,9 +319358,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Windows SDK Non-Versioned Developer Tools', '10.1.15063.0', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Windows SDK Non-Versioned Legacy Tools', '10.1.14393.795', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Windows SDK OnecoreUap Headers arm', '10.1.25972.1000', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Windows SDK OnecoreUap Headers arm', '10.1.25855.1002', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('Windows SDK OnecoreUap Headers arm', '10.1.26022.1005', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
+  ('Windows SDK OnecoreUap Headers arm', '10.1.25855.1002', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Windows SDK OnecoreUap Headers arm', '10.1.26022.1005', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Windows SDK OnecoreUap Headers arm', '10.1.26026.1002', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Windows SDK OnecoreUap Headers arm', '10.1.25900.1002', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('Windows SDK OnecoreUap Headers arm', '10.1.25357.1', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
@@ -320358,9 +320359,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Windows Web Experience Pack', '524.34401.20.0', 'programs', '', 'Microsoft Windows', '', '', '', '', NULL, NULL),
   ('Windows Web Experience Pack', '524.30502.30.0', 'programs', '', 'Microsoft Windows', '', '', '', '', NULL, NULL),
   ('Windows Web Experience Pack', '421.20070.195.0', 'programs', '', 'Microsoft Windows', '', '', '', '', NULL, NULL),
-  ('Windows Web Experience Pack', '525.5100.30.0', 'programs', '', 'Microsoft Windows', '', '', '', '', NULL, NULL),
-  ('Windows Web Experience Pack', '424.1301.170.0', 'programs', '', 'Microsoft Windows', '', '', '', '', NULL, NULL);
+  ('Windows Web Experience Pack', '525.5100.30.0', 'programs', '', 'Microsoft Windows', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Windows Web Experience Pack', '424.1301.170.0', 'programs', '', 'Microsoft Windows', '', '', '', '', NULL, NULL),
   ('Windows Web Experience Pack', '424.1301.270.9', 'programs', '', 'Microsoft Windows', '', '', '', '', NULL, NULL),
   ('Windows Web Experience Pack', '525.12501.20.0', 'programs', '', 'Microsoft Windows', '', '', '', '', NULL, NULL),
   ('Windows Web Experience Pack', '422.33900.0.0', 'programs', '', 'Microsoft Windows', '', '', '', '', NULL, NULL),
@@ -321359,9 +321360,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('XMind ZEN 10.0.0', '10.0.0', 'programs', '', 'XMind Ltd.', '', '', '', '', NULL, NULL),
   ('XMind ZEN 9.0.0-beta4', '9.0.0-beta4', 'programs', '', 'XMind Ltd.', '', '', '', '', NULL, NULL),
   ('XMind version 11.1.2', '11.1.2', 'programs', '', '', '', '', '', '', NULL, NULL),
-  ('XN Dashboard', '1.0.0.1', 'programs', '', 'JGR Optics Inc', '', '', '', '', NULL, NULL),
-  ('XNAT-Desktop-Client 3.2.5', '3.2.5', 'programs', '', 'Washington University in St. Louis', '', '', '', '', NULL, NULL);
+  ('XN Dashboard', '1.0.0.1', 'programs', '', 'JGR Optics Inc', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('XNAT-Desktop-Client 3.2.5', '3.2.5', 'programs', '', 'Washington University in St. Louis', '', '', '', '', NULL, NULL),
   ('XNDashboard', '1.0.0', 'programs', '', 'JGR Optics Inc', '', '', '', '', NULL, NULL),
   ('XNote Stopwatch', '1.68', 'programs', '', 'dnSoft Research Group', '', '', '', '', NULL, NULL),
   ('XNote Stopwatch', '1.63', 'programs', '', 'dnSoft Research Group', '', '', '', '', NULL, NULL),
@@ -322360,9 +322361,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('ZenZefi', '25.21', 'programs', '', 'Mercedes Benz AG', '', '', '', '', NULL, NULL),
   ('ZenZefi', '25.33', 'programs', '', 'Mercedes Benz AG', '', '', '', '', NULL, NULL),
   ('ZenZefi', '25.37', 'programs', '', 'Mercedes Benz AG', '', '', '', '', NULL, NULL),
-  ('Zend Studio 13.6.1 (64-bit)', '13.6.1', 'programs', '', 'Rogue Wave Software, Inc.', '', '', '', '', NULL, NULL),
-  ('Zend Studio 9.0.3', '9.0.3', 'programs', '', 'Zend Technologies Ltd.', '', '', '', '', NULL, NULL);
+  ('Zend Studio 13.6.1 (64-bit)', '13.6.1', 'programs', '', 'Rogue Wave Software, Inc.', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Zend Studio 9.0.3', '9.0.3', 'programs', '', 'Zend Technologies Ltd.', '', '', '', '', NULL, NULL),
   ('Zenless Zone Zero', '2.0.0', 'programs', '', 'COGNOSPHERE PTE. LTD.', '', '', '', '', NULL, NULL),
   ('Zenless Zone Zero', '2.1.0', 'programs', '', 'COGNOSPHERE PTE. LTD.', '', '', '', '', NULL, NULL),
   ('Zenless Zone Zero', '2.2.0', 'programs', '', 'COGNOSPHERE PTE. LTD.', '', '', '', '', NULL, NULL),
@@ -323361,9 +323362,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('connectivity.foundation.java-4.0-core-nu', '14.2.8.3708', 'programs', '', 'SAP BusinessObjects', '', '', '', '', NULL, NULL),
   ('conversation question @ Docs', '1.0', 'programs', '', 'Google\Chrome', '', '', '', '', NULL, NULL),
   ('copytranslator 10.2.3', '10.2.3', 'programs', '', '', '', '', '', '', NULL, NULL),
-  ('copytranslator 11.0.0', '11.0.0', 'programs', '', '', '', '', '', '', NULL, NULL),
-  ('copytranslator 11.0.2', '11.0.2', 'programs', '', '', '', '', '', '', NULL, NULL);
+  ('copytranslator 11.0.0', '11.0.0', 'programs', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('copytranslator 11.0.2', '11.0.2', 'programs', '', '', '', '', '', '', NULL, NULL),
   ('coreutils', '0.1.0', 'programs', '', 'uutils', '', '', '', '', NULL, NULL),
   ('coreutils', '0.2.0', 'programs', '', 'uutils', '', '', '', '', NULL, NULL),
   ('coreutils', '0.2.2', 'programs', '', 'uutils', '', '', '', '', NULL, NULL),
@@ -324362,9 +324363,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('gnuplot 6.0 patchlevel 0', '6.0 patchlevel 0', 'programs', '', 'gnuplot development team', '', '', '', '', NULL, NULL),
   ('gnuplot 6.0 patchlevel 1', '6.0 patchlevel 1', 'programs', '', 'gnuplot development team', '', '', '', '', NULL, NULL),
   ('gnuplot 6.0 patchlevel 3', '6.0 patchlevel 3', 'programs', '', 'gnuplot development team', '', '', '', '', NULL, NULL),
-  ('golangci-lint', '2.5.0', 'programs', '', 'GolangCI', '', '', '', '', NULL, NULL),
-  ('gperf', '3.1', 'programs', '', 'oss-winget', '', '', '', '', NULL, NULL);
+  ('golangci-lint', '2.5.0', 'programs', '', 'GolangCI', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('gperf', '3.1', 'programs', '', 'oss-winget', '', '', '', '', NULL, NULL),
   ('grabcad-fixturemate-plugin', '1.0.9', 'programs', '', 'Stratasys', '', '', '', '', NULL, NULL),
   ('grepWin', '2.0.1232', 'programs', '', 'Stefans Tools', '', '', '', '', NULL, NULL),
   ('grepWin x64', '2.0.1125', 'programs', '', 'Stefans Tools', '', '', '', '', NULL, NULL),
@@ -325363,9 +325364,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('kompose', '1.36.0', 'programs', '', 'The Kubernetes Authors', '', '', '', '', NULL, NULL),
   ('konsole', 'master-53f64bd27', 'programs', '', 'KDE e.V.', '', '', '', '', NULL, NULL),
   ('kuando Busylight for MS Teams', '2.4.10.0', 'programs', '', 'Plenom A/S', '', '', '', '', NULL, NULL),
-  ('kuando Busylight for MS Teams', '2.4.17.0', 'programs', '', 'Plenom A/S', '', '', '', '', NULL, NULL),
-  ('kuando Busylight for MS Teams', '2.4.12.0', 'programs', '', 'Plenom A/S', '', '', '', '', NULL, NULL);
+  ('kuando Busylight for MS Teams', '2.4.17.0', 'programs', '', 'Plenom A/S', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('kuando Busylight for MS Teams', '2.4.12.0', 'programs', '', 'Plenom A/S', '', '', '', '', NULL, NULL),
   ('kuando Busylight for MS Teams 64 Bit', '2.3.4.0', 'programs', '', 'Plenom A/S', '', '', '', '', NULL, NULL),
   ('kuando Busylight for MS Teams 64 Bit', '2.4.10.0', 'programs', '', 'Plenom A/S', '', '', '', '', NULL, NULL),
   ('kuando Busylight for MS Teams 64 Bit', '2.4.17.0', 'programs', '', 'Plenom A/S', '', '', '', '', NULL, NULL),
@@ -326364,9 +326365,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('repoaccess.cvomextendedblock.pbds-4.0-core-nu', '14.2.8.3708', 'programs', '', 'SAP BusinessObjects', '', '', '', '', NULL, NULL),
   ('repoaccess.extendedblockidl.java.shared_classes-4.0-core-nu', '14.2.8.3708', 'programs', '', 'SAP BusinessObjects', '', '', '', '', NULL, NULL),
   ('repoaccess.extensions.ds_excel-4.0-core-32', '14.2.8.3708', 'programs', '', 'SAP BusinessObjects', '', '', '', '', NULL, NULL),
-  ('repoaccess.extensions.ds_excel.java-4.0-core-nu', '14.2.8.3708', 'programs', '', 'SAP BusinessObjects', '', '', '', '', NULL, NULL),
-  ('repoaccess.extensions_cvom-4.0-core-32', '14.2.8.3708', 'programs', '', 'SAP BusinessObjects', '', '', '', '', NULL, NULL);
+  ('repoaccess.extensions.ds_excel.java-4.0-core-nu', '14.2.8.3708', 'programs', '', 'SAP BusinessObjects', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('repoaccess.extensions_cvom-4.0-core-32', '14.2.8.3708', 'programs', '', 'SAP BusinessObjects', '', '', '', '', NULL, NULL),
   ('repoaccess.extensions_cvom.java-4.0-core-nu', '14.2.8.3708', 'programs', '', 'SAP BusinessObjects', '', '', '', '', NULL, NULL),
   ('repoaccess.global.registry-4.0-core-32', '14.2.8.3708', 'programs', '', 'SAP BusinessObjects', '', '', '', '', NULL, NULL),
   ('repoaccess.javasdk_repoaccess-4.0-core-nu', '14.2.8.3708', 'programs', '', 'SAP BusinessObjects', '', '', '', '', NULL, NULL),
@@ -327365,9 +327366,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('vs_clickoncebootstrappermsires', '15.0.27005', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('vs_clickoncebootstrappermsires', '17.1.32113', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('vs_clickoncebootstrappermsires', '17.4.33006', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('vs_clickoncebootstrappermsires', '15.0.26621', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
-  ('vs_clickoncebootstrappermsires', '17.11.34909', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
+  ('vs_clickoncebootstrappermsires', '15.0.26621', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('vs_clickoncebootstrappermsires', '17.11.34909', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('vs_clickoncebootstrappermsires', '17.3.32708', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('vs_clickoncebootstrappermsires', '15.0.26208', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('vs_clickoncebootstrappermsires', '17.11.35004', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
@@ -328366,9 +328367,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('windows_toolscorepkg', '18.0.11004', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('windows_toolscorepkg', '18.0.11101', 'programs', '', 'Microsoft Corporation', '', '', '', '', NULL, NULL),
   ('winiperStateIS', '024.000.0107', 'programs', '', 'Intuit Inc.', '', '', '', '', NULL, NULL),
-  ('wireshark', '3.2.6.287', 'programs', '', 'Ixia', '', '', '', '', NULL, NULL),
-  ('wireshark', '3.2.6.161', 'programs', '', 'Ixia', '', '', '', '', NULL, NULL);
+  ('wireshark', '3.2.6.287', 'programs', '', 'Ixia', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('wireshark', '3.2.6.161', 'programs', '', 'Ixia', '', '', '', '', NULL, NULL),
   ('wireshark', '3.2.6.210', 'programs', '', 'Ixia', '', '', '', '', NULL, NULL),
   ('wireshark', '1.8.3.666', 'programs', '', 'Ixia', '', '', '', '', NULL, NULL),
   ('wixmsi', '3.0.36.0', 'programs', '', 'THX', '', '', '', '', NULL, NULL),
@@ -329367,9 +329368,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('台新銀行股份有限公司晶片元件安裝檔 2.0.0.48', '2.0.0.48', 'programs', '', '', '', '', '', '', NULL, NULL),
   ('各類所得憑單資料電子申報系統', '107.01.20181231', 'programs', '', '關貿網路股份有限公司', '', '', '', '', NULL, NULL),
   ('合作金庫安控元件', '1.0.24.0528', 'programs', '', '合作金庫銀行 Taiwan Cooperative Bank', '', '', '', '', NULL, NULL),
-  ('合作金庫銀行晶片金融卡eATM安控元件', '1,0,0,9', 'programs', '', '合作金庫銀行', '', '', '', '', NULL, NULL),
-  ('合作金庫銀行晶片金融卡安控元件', '5.9.1.5-2', 'programs', '', '合作金庫銀行', '', '', '', '', NULL, NULL);
+  ('合作金庫銀行晶片金融卡eATM安控元件', '1,0,0,9', 'programs', '', '合作金庫銀行', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('合作金庫銀行晶片金融卡安控元件', '5.9.1.5-2', 'programs', '', '合作金庫銀行', '', '', '', '', NULL, NULL),
   ('合成植物打僵尸', '1.0.0.0', 'programs', '', 'www.msn.com', '', '', '', '', NULL, NULL),
   ('同济云盘', '7.0.5.1-5853', 'programs', '', '同济云盘', '', '', '', '', NULL, NULL),
   ('同花顺', '9.30.72', 'programs', '', '浙江核新同花顺网络信息股份有限公司', '', '', '', '', NULL, NULL),
@@ -330368,9 +330369,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('浩辰CAD看图王 - 简体中文', '9.4.0', 'programs', '', 'Gstarsoft Co.,Ltd', '', '', '', '', NULL, NULL),
   ('浩辰CAD看图王 - 简体中文', '9.5.0', 'programs', '', 'Gstarsoft Co.,Ltd', '', '', '', '', NULL, NULL),
   ('海康智存', '3.5.3', 'programs', '', 'Hiksemi', '', '', '', '', NULL, NULL),
-  ('海康智存', '3.7.16', 'programs', '', 'Hiksemi', '', '', '', '', NULL, NULL),
-  ('海通e海通财', '3.64.0.817', 'programs', '', '海通证券股份有限公司', '', '', '', '', NULL, NULL);
+  ('海康智存', '3.7.16', 'programs', '', 'Hiksemi', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('海通e海通财', '3.64.0.817', 'programs', '', '海通证券股份有限公司', '', '', '', '', NULL, NULL),
   ('海通e海通财', '3.58.0.770', 'programs', '', '海通证券股份有限公司', '', '', '', '', NULL, NULL),
   ('海马云电脑 1.1.7', '1.1.7', 'programs', '', 'haimayun', '', '', '', '', NULL, NULL),
   ('海马云电脑 2.3.5', '2.3.5', 'programs', '', 'haimayun', '', '', '', '', NULL, NULL),
@@ -331369,9 +331370,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('讯飞语音助手', '4.2.30.50', 'programs', '', '深圳讯飞互动电子有限公司', '', '', '', '', NULL, NULL),
   ('讯飞语音助手', '4.2.24.14', 'programs', '', '深圳讯飞互动电子有限公司', '', '', '', '', NULL, NULL),
   ('讯飞输入法', '3.0.1734', 'programs', '', '科大讯飞股份有限公司', '', '', '', '', NULL, NULL),
-  ('讯飞输入法', '3.0.1732', 'programs', '', '科大讯飞股份有限公司', '', '', '', '', NULL, NULL),
-  ('讯飞输入法', '3.0.1738', 'programs', '', '科大讯飞股份有限公司', '', '', '', '', NULL, NULL);
+  ('讯飞输入法', '3.0.1732', 'programs', '', '科大讯飞股份有限公司', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('讯飞输入法', '3.0.1738', 'programs', '', '科大讯飞股份有限公司', '', '', '', '', NULL, NULL),
   ('讲课助手-云视睿博版本3.5.35', '3.5.35', 'programs', '', '云视睿博', '', '', '', '', NULL, NULL),
   ('证书助手', '2.2.2.0', 'programs', '', '上海市数字证书认证中心有限公司', '', '', '', '', NULL, NULL),
   ('证书助手', '2.0.3.0', 'programs', '', '上海市数字证书认证中心有限公司', '', '', '', '', NULL, NULL),
@@ -332370,9 +332371,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('FLAML', '2.1.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('FLAML', '2.1.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('FLAML', '2.3.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('FLAML', '2.1.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('FLAML', '2.3.1', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('FLAML', '2.1.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('FLAML', '2.3.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('FLAML', '2.3.4', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('FLAML', '2.3.5', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('FLAML', '2.3.3', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -333371,9 +333372,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('PyQt6-Qt6', '6.4.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('PyQt6-Qt6', '6.8.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('PyQt6-Qt6', '6.4.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('PyQt6-Qt6', '6.6.3', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('PyQt6-Qt6', '6.5.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('PyQt6-Qt6', '6.6.3', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('PyQt6-Qt6', '6.5.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('PyQt6-Qt6', '6.9.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('PyQt6-Qt6', '6.7.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('PyQt6-Qt6', '6.9.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -334372,9 +334373,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('action', '1.4.4', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('action_msgs', '1.2.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('acvl_utils', '0.2.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ad3', '2.2.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('adabelief-pytorch', '0.2.1', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('ad3', '2.2.1', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('adabelief-pytorch', '0.2.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('adabound', '0.0.5', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('adafruit-ampy', '1.1.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('adagio', '0.2.4', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -335373,9 +335374,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('ansible-core', '2.17.5', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('ansible-core', '2.17.4', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('ansible-core', '2.15.6', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ansible-core', '2.18.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ansible-core', '2.14.11', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('ansible-core', '2.18.2', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('ansible-core', '2.14.11', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('ansible-core', '2.11.12', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('ansible-core', '2.16.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('ansible-core', '2.16.6', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -336374,9 +336375,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('audio-diffusion-pytorch', '0.1.3', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('audio-recorder-streamlit', '0.0.10', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('audiocraft', '1.0.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('audiomentations', '0.25.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('audioop-lts', '0.2.1', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('audiomentations', '0.25.1', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('audioop-lts', '0.2.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('audioop-lts', '0.2.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('audioread', '3.0.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('audioread', '2.1.9', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -337375,9 +337376,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('azure-mgmt-eventhub', '2.6.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('azure-mgmt-extendedlocation', '1.0.0b2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('azure-mgmt-extendedlocation', '1.0.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('azure-mgmt-hanaonazure', '0.1.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('azure-mgmt-hdinsight', '9.0.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('azure-mgmt-hanaonazure', '0.1.1', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('azure-mgmt-hdinsight', '9.0.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('azure-mgmt-hdinsight', '9.0.0b3', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('azure-mgmt-hdinsight', '8.0.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('azure-mgmt-hdinsight', '2.2.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -338376,9 +338377,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('boto3', '1.26.81', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('boto3', '1.34.64', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('boto3', '1.28.85', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('boto3', '1.28.38', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('boto3', '1.28.61', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('boto3', '1.28.38', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('boto3', '1.28.61', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('boto3', '1.34.65', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('boto3', '1.26.29', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('boto3', '1.28.24', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -339377,9 +339378,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('botocore', '1.29.144', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('botocore', '1.40.39', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('botocore', '1.35.73', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('botocore', '1.22.4', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('botocore', '1.36.8', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('botocore', '1.22.4', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('botocore', '1.36.8', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('botocore', '1.40.40', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('botocore', '1.12.136', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('botocore', '1.29.160', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -340378,9 +340379,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('clingo', '5.6.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('clint', '0.5.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('clip', '1.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('clip', '0.2.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('clip-anytorch', '2.6.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('clip', '0.2.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('clip-anytorch', '2.6.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('clip-anytorch', '2.5.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('clip-interrogator', '0.6.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('clipboard', '0.0.4', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -341379,9 +341380,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('coverage', '7.4.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('coverage', '6.3.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('coverage', '7.5.4', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('coverage', '7.0.5', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('coverage', '7.3.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('coverage', '7.0.5', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('coverage', '7.3.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('coverage', '6.0.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('coverage', '6.5.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('coverage', '7.2.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -342380,9 +342381,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('databricks-sql-connector', '3.0.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('databricks-sql-connector', '4.1.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('databricks-sql-connector', '2.7.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('databricks-sql-connector', '2.2.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('databricks-sql-connector', '2.6.1', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('databricks-sql-connector', '2.2.1', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('databricks-sql-connector', '2.6.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('databricks-sql-connector', '4.1.3', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('databricks-sql-connector', '3.3.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('databricks-sqlalchemy', '1.0.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -343381,9 +343382,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('dnspython', '2.4.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('dnspython', '2.1.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('dnspython', '2.2.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('dnspython', '2.0.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('dnspython', '2.7.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('dnspython', '2.0.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('dnspython', '2.7.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('dnspython', '2.6.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('dnspython', '2.3.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('dnspython', '1.16.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -344382,9 +344383,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('exceptiongroup', '1.2.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('exceptiongroup', '1.3.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('exceptiongroup', '1.1.3', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('exceptiongroup', '1.1.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('exceptiongroup', '1.1.2', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('exceptiongroup', '1.1.1', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('exceptiongroup', '1.1.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('exceptiongroup', '1.2.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('exceptiongroup', '1.2.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('exceptiongroup', '1.0.0rc8', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -345383,9 +345384,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('fonttools', '4.43.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('fonttools', '4.45.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('fonttools', '4.29.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('fonttools', '4.29.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('fonttools', '4.41.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('fonttools', '4.29.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('fonttools', '4.41.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('fonttools', '4.42.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('fonttools', '4.32.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('fonttools', '4.55.8', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -346384,9 +346385,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('google-api-core', '1.25.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('google-api-core', '2.17.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('google-api-core', '2.23.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('google-api-core', '2.7.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('google-api-core', '2.22.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('google-api-core', '2.7.1', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('google-api-core', '2.22.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('google-api-core', '2.18.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('google-api-core', '2.2.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('google-api-core', '2.10.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -347385,9 +347386,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('groq', '0.4.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('groq', '0.8.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('groq', '0.20.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('groq', '0.22.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('groq', '0.24.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('groq', '0.22.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('groq', '0.24.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('groq', '0.23.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('groq', '0.26.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('groq', '0.13.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -348386,9 +348387,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('huggingface-hub', '0.24.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('huggingface-hub', '0.24.6', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('huggingface-hub', '0.26.3', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('huggingface-hub', '0.25.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('huggingface-hub', '0.27.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('huggingface-hub', '0.25.2', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('huggingface-hub', '0.27.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('huggingface-hub', '0.22.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('huggingface-hub', '0.24.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('huggingface-hub', '0.21.4', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -349387,9 +349388,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('ipython', '7.34.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('ipython', '7.16.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('ipython', '8.17.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ipython', '8.1.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ipython', '5.8.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('ipython', '8.1.1', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('ipython', '5.8.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('ipython', '7.13.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('ipython', '7.19.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('ipython', '8.1.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -350388,9 +350389,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('junitparser', '2.8.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('junitparser', '4.0.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('junitparser', '3.1.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('junitparser', '3.1.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('junos-eznc', '2.5.4', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('junitparser', '3.1.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('junos-eznc', '2.5.4', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('junos-eznc', '2.6.6', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('junos-eznc', '2.6.7', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('junos-eznc', '2.7.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -351389,9 +351390,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('kratosxp', '1.2.52', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('kratosxp', '1.2.54.dev74', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('kratosxp', '1.2.10', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('kratosxp', '1.2.42', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('kratosxp', '1.0.1', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('kratosxp', '1.2.42', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('kratosxp', '1.0.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('kratosxp-vpe', '1.1.3', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('kratosxp-vpe', '1.0.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('kratosxp_jupyterlab', '3.6.7', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -352390,9 +352391,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('langsmith', '0.4.27', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('langtable', '0.0.61', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('langtable', '0.0.68', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('langtable', '0.0.69', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('language-data', '1.0.1', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('langtable', '0.0.69', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('language-data', '1.0.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('language-selector', '0.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('language-tags', '1.2.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('language_data', '1.2.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -353391,9 +353392,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('llama-recipes', '0.0.3', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('llama_cpp_python', '0.2.87', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('llama_cpp_python', '0.2.11', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('llama_cpp_python', '0.2.76', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('llama_cpp_python', '0.3.8', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('llama_cpp_python', '0.2.76', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('llama_cpp_python', '0.3.8', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('llama_cpp_python', '0.2.19+cpuavx2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('llama_cpp_python', '0.2.75', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('llama_cpp_python', '0.2.79', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -354392,9 +354393,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('microsoft-kiota-abstractions', '0.8.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('microsoft-kiota-abstractions', '0.8.6', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('microsoft-kiota-abstractions', '1.6.6', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('microsoft-kiota-abstractions', '1.9.7', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('microsoft-kiota-authentication-azure', '1.0.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('microsoft-kiota-abstractions', '1.9.7', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('microsoft-kiota-authentication-azure', '1.0.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('microsoft-kiota-authentication-azure', '0.2.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('microsoft-kiota-authentication-azure', '0.3.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('microsoft-kiota-authentication-azure', '1.9.4', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -355393,9 +355394,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('mypy', '1.0.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('mypy', '1.18.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('mypy-boto3-apigateway', '1.35.67', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('mypy-boto3-apigateway', '1.38.36', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('mypy-boto3-bedrock-runtime', '1.38.4', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('mypy-boto3-apigateway', '1.38.36', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('mypy-boto3-bedrock-runtime', '1.38.4', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('mypy-boto3-cloudformation', '1.35.41', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('mypy-boto3-cloudformation', '1.34.111', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('mypy-boto3-cloudformation', '1.35.64', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -356394,9 +356395,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('notebook', '6.5.6', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('notebook', '5.7.9', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('notebook', '7.2.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('notebook', '7.0.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('notebook', '6.4.11', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('notebook', '7.0.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('notebook', '6.4.11', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('notebook', '6.5.5', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('notebook', '7.0.3', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('notebook', '7.1.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -357395,9 +357396,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('objsize', '0.7.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('obs-websocket-py', '1.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('obsws-python', '1.7.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('obsws-python', '1.7.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('oci', '2.94.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('obsws-python', '1.7.1', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('oci', '2.94.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('oci', '2.119.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('oci', '2.90.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('oci', '2.112.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -358396,9 +358397,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('opentelemetry-exporter-otlp-proto-http', '1.34.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('opentelemetry-exporter-otlp-proto-http', '1.35.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('opentelemetry-exporter-otlp-proto-http', '1.36.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('opentelemetry-exporter-otlp-proto-http', '1.37.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('opentelemetry-exporter-otlp-proto-http', '1.23.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('opentelemetry-exporter-otlp-proto-http', '1.37.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('opentelemetry-exporter-otlp-proto-http', '1.23.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('opentelemetry-exporter-prometheus', '1.12.0rc1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('opentelemetry-exporter-prometheus', '0.35b0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('opentelemetry-exporter-prometheus', '0.52b1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -359397,9 +359398,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('panda3d-simplepbr', '0.11.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('pandaSDMX', '1.6.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('pandarallel', '1.6.5', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('pandas', '2.2.3', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('pandas', '2.0.3', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('pandas', '2.2.3', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('pandas', '2.0.3', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('pandas', '2.2.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('pandas', '2.3.3', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('pandas', '1.5.3', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -360398,9 +360399,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('pip', '21.2.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('pip', '19.0.3', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('pip', '20.3.4', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('pip', '9.0.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('pip', '19.3.1', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('pip', '9.0.1', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('pip', '19.3.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('pip', '10.0.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('pip', '20.2.4', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('pip', '22.1.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -361399,9 +361400,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('prometheus-client', '0.3.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('prometheus-client', '0.16.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('prometheus-client', '0.18.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('prometheus-client', '0.14.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('prometheus-client', '0.9.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('prometheus-client', '0.14.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('prometheus-client', '0.9.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('prometheus-client', '0.15.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('prometheus-client', '0.6.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('prometheus-client', '0.10.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -362400,9 +362401,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('pycurl', '7.43.0.5', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('pycvvdp', '0.1.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('pycwt', '0.3.0a22', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('pydal', '20250228.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('pydantic', '2.7.1', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('pydal', '20250228.1', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('pydantic', '2.7.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('pydantic', '2.10.3', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('pydantic', '2.7.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('pydantic', '2.6.4', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -363401,9 +363402,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('pymilvus', '2.3.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('pymilvus', '2.3.7', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('pymilvus', '2.5.3', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('pymilvus', '2.5.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('pymilvus', '2.4.4', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('pymilvus', '2.5.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('pymilvus', '2.4.4', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('pymilvus', '2.5.4', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('pymilvus', '2.3.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('pymilvus', '2.4.9', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -364402,9 +364403,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('pyobjc-framework-GameCenter', '7.3', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('pyobjc-framework-GameController', '10.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('pyobjc-framework-GameController', '10.3', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('pyobjc-framework-GameController', '8.5', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('pyobjc-framework-GameController', '10.3.2', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('pyobjc-framework-GameController', '8.5', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('pyobjc-framework-GameController', '10.3.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('pyobjc-framework-GameController', '10.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('pyobjc-framework-GameController', '10.3.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('pyobjc-framework-GameController', '10.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -365403,9 +365404,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('pyobjc-framework-WebKit', '11.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('pyobjc-framework-WebKit', '9.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('pyobjc-framework-WebKit', '11.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('pyobjc-framework-WebKit', '7.3', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('pyobjc-framework-iTunesLibrary', '10.2', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('pyobjc-framework-WebKit', '7.3', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('pyobjc-framework-iTunesLibrary', '10.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('pyobjc-framework-iTunesLibrary', '10.3', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('pyobjc-framework-iTunesLibrary', '8.5', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('pyobjc-framework-iTunesLibrary', '10.3.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -366404,9 +366405,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('python-calamine', '0.3.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python-calamine', '0.2.3', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python-calamine', '0.2.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python-calamine', '0.3.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python-calamine', '0.4.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('python-calamine', '0.3.2', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('python-calamine', '0.4.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python-calamine', '0.5.3', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python-can', '4.0.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python-can', '4.5.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -367405,9 +367406,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('python3-amqp', '5.2.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-anaconda-anon-usage', '0.5.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-anchore-syft', '0.76.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-anchore_syft', '1.18.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-androguard', '3.4.0a1', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('python3-anchore_syft', '1.18.1', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('python3-androguard', '3.4.0a1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-android-backup', '0.2.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-android-test-station-cli', '1.51.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-android-toast', '0.1.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -368406,9 +368407,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('python3-azure-mgmt-core', '1.4.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-azure-mgmt-core', '1.6.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-azure-mgmt-core', '1.3.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-azure-mgmt-cosmosdb', '9.7.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-azure-mgmt-cosmosdb', '9.4.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('python3-azure-mgmt-cosmosdb', '9.7.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('python3-azure-mgmt-cosmosdb', '9.4.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-azure-mgmt-cosmosdb', '0.11.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-azure-mgmt-cosmosdb', '7.0.0b2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-azure-mgmt-cosmosdb', '9.8.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -369407,9 +369408,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('python3-botocore', '1.34.122', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-botocore', '1.34.53', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-botocore', '1.27.36', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-botocore', '1.34.69', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-botocore', '1.34.123', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('python3-botocore', '1.34.69', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('python3-botocore', '1.34.123', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-botocore', '1.31.17', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-botocore', '1.33.8', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-botocore', '1.34.87', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -370408,9 +370409,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('python3-confluent-kafka', '2.5.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-confluent-kafka', '2.0.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-confluent-kafka', '2.8.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-confluent-kafka', '2.5.3', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-confluent-kafka', '2.1.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('python3-confluent-kafka', '2.5.3', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('python3-confluent-kafka', '2.1.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-confluent-kafka', '2.9.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-confluent-kafka', '2.10.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-confluent-kafka', '2.10.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -371409,9 +371410,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('python3-diffusers', '0.16.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-diffusers', '0.15.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-diffusers', '0.35.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-diffusers', '0.28.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-diffusers', '0.14.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('python3-diffusers', '0.28.1', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('python3-diffusers', '0.14.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-diffusers', '0.9.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-diffusers', '0.35.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-dijkstar', '2.6.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -372410,9 +372411,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('python3-fastrlock', '0.8.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-fastrlock', '0.8.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-fastrlock', '0.8.3', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-fastrlock', '0.5', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-fastrlock', '0.8', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('python3-fastrlock', '0.5', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('python3-fastrlock', '0.8', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-fasttext', '0.9.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-fasttext', '0.9.3', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-fastuuid', '0.12.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -373411,9 +373412,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('python3-google-api-python-client', '2.120.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-google-api-python-client', '2.109.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-google-api-python-client', '2.123.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-google-api-python-client', '2.130.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-google-api-python-client', '2.125.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('python3-google-api-python-client', '2.130.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('python3-google-api-python-client', '2.125.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-google-api-python-client', '2.124.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-google-api-python-client', '2.114.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-google-api-python-client', '2.106.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -374412,9 +374413,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('python3-huggingface-hub', '0.28.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-huggingface-hub', '0.29.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-huggingface-hub', '0.27.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-huggingface-hub', '0.16.4', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-huggingface-hub', '0.25.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('python3-huggingface-hub', '0.16.4', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('python3-huggingface-hub', '0.25.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-huggingface-hub', '0.21.4', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-huggingface-hub', '0.19.4', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-huggingface-hub', '0.24.7', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -375413,9 +375414,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('python3-jsbeautifier', '1.15.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-jschema-to-python', '1.2.3', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-jsmin', '3.0.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-json-logging', '1.5.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-json-merge-patch', '0.3.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('python3-json-logging', '1.5.1', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('python3-json-merge-patch', '0.3.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-json-schema-for-humans', '1.3.4', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-json-spec', '0.12.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-json-stream', '2.3.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -376414,9 +376415,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('python3-lark-parser', '0.7.8', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-lark-parser', '0.12.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-lasagne', '0.2.dev1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-laserembeddings', '1.1.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-latex', '0.7.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('python3-laserembeddings', '1.1.2', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('python3-latex', '0.7.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-latex2mathml', '3.77.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-latex2mathml', '3.76.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-latex2sympy2_extended', '1.10.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -377415,9 +377416,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('python3-memray', '1.14.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-memray', '1.15.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-memray', '1.12.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-memray', '1.16.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-memray', '1.17.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('python3-memray', '1.16.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('python3-memray', '1.17.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-memray', '1.17.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-memtop', '1.0.4', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-menuinst', '2.2.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -378416,9 +378417,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('python3-nevergrad', '1.0.12', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-newton', '0.1.3', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-newton-physics', '0.1.1a1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-nexus-rpc', '1.1.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-nfp-cli', '3.0.5', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('python3-nexus-rpc', '1.1.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('python3-nfp-cli', '3.0.5', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-nfp-cli', '3.0.10', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-ngc', '0.21', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-ngc', '0.20', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -379417,9 +379418,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('python3-opencv-python-headless', '4.7.0.68', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-opencv-python-headless', '4.6.0.66', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-opencv-python-headless', '4.8.1.78', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-opencv-python-headless', '4.8.0.76', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-opencv-python-headless', '4.12.0.88', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('python3-opencv-python-headless', '4.8.0.76', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('python3-opencv-python-headless', '4.12.0.88', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-opencv-python-headless', '4.4.0.46', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-opencv-python-headless', '4.5.3.56', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-opencv-python-headless', '4.7.0.72', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -380418,9 +380419,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('python3-pexpect', '4.9.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-pexpect-serial', '0.1.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-pfzy', '0.3.4', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-pg8000', '1.21.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-pgcli', '3.3.1', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('python3-pg8000', '1.21.2', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('python3-pgcli', '3.3.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-pgcli', '4.0.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-pgi', '0.0.11.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-pglast', '5.3', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -381419,9 +381420,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('python3-pyarrow', '20.0.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-pyarrow', '21.0.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-pyarrow', '7.0.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-pyarrow', '6.0.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-pyarrow-hotfix', '0.6', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('python3-pyarrow', '6.0.1', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('python3-pyarrow-hotfix', '0.6', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-pyarrow-hotfix', '0.7', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-pyarrow-stubs', '20.0.0.20250618', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-pyartifactory', '1.12.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -382420,9 +382421,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('python3-pypdf', '5.9.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-pypdf', '5.0.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-pypdf', '4.0.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-pypdf', '6.1.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-pypdf', '4.3.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('python3-pypdf', '6.1.1', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('python3-pypdf', '4.3.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-pypdf', '6.0.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-pypdf2', '3.0.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-pypdf2', '2.11.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -383421,9 +383422,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('python3-pytokens', '0.1.10', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-pytokens', '0.2.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-pytoolconfig', '1.3.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-pytoolconfig', '1.2.5', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-pytoolconfig', '1.2.2', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('python3-pytoolconfig', '1.2.5', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('python3-pytoolconfig', '1.2.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-pytoolconfig', '1.2.6', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-pytools', '2024.1.21', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-pytools', '2024.1.14', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -384422,9 +384423,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('python3-rpds-py', '0.10.6', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-rpds-py', '0.13.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-rpds-py', '0.9.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-rpds-py', '0.10.4', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-rpds-py', '0.24.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('python3-rpds-py', '0.10.4', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('python3-rpds-py', '0.24.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-rpds-py', '0.25.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-rpds-py', '0.25.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-rpds-py', '0.26.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -385423,9 +385424,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('python3-spacy-legacy', '3.0.9', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-spacy-legacy', '3.0.10', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-spacy-loggers', '1.0.5', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-spacy-loggers', '1.0.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-spacy-loggers', '1.0.3', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('python3-spacy-loggers', '1.0.2', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('python3-spacy-loggers', '1.0.3', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-spacy-pkuseg', '0.0.33', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-spacy-transformers', '1.3.4', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-spake2', '0.8', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -386424,9 +386425,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('python3-tensorrt_cu13_libs', '10.13.2.6', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-tensorrt_cu13_libs', '10.13.3.9', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-tensorrt_dispatch', '10.8.0.43', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-tensorrt_dispatch', '10.9.0.34', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-tensorrt_dispatch', '10.11.0.33', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('python3-tensorrt_dispatch', '10.9.0.34', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('python3-tensorrt_dispatch', '10.11.0.33', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-tensorrt_dispatch', '10.4.0b14', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-tensorrt_dispatch', '10.12.0.36', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-tensorrt_dispatch', '10.13.2.6', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -387425,9 +387426,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('python3-treelib', '1.7.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-treelib', '1.8.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-treelite', '4.1.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-treelite', '4.3.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-treelite', '4.4.1', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('python3-treelite', '4.3.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('python3-treelite', '4.4.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-treelite', '2.4.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-treelite-runtime', '2.4.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-treelite-runtime', '3.9.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -388426,9 +388427,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('python3-unsilence', '1.0.9', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-unsloth', '2025.3.18', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-unsloth', '2025.3.19', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-unsloth', '2025.6.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-unsloth_zoo', '2025.3.16', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('python3-unsloth', '2025.6.2', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('python3-unsloth_zoo', '2025.3.16', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-unsloth_zoo', '2025.3.17', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-unsloth_zoo', '2025.6.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-unstructured', '0.11.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -389427,9 +389428,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('python3-yarl', '1.22.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-yarl', '1.10.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-yaspin', '3.1.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-yaspin', '2.1.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('python3-yaspin', '2.2.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('python3-yaspin', '2.1.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('python3-yaspin', '2.2.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-yattag', '1.15.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-ydiff', '1.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('python3-ydiff', '1.4.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -390428,9 +390429,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('rasterio', '1.3.10', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('rasterio', '1.4a2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('rasterio', '1.2.10', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ratelim', '0.1.6', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ratelimit', '2.2.1', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('ratelim', '0.1.6', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('ratelimit', '2.2.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('ratelimiter', '1.2.0.post0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('rauth', '0.7.3', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('raven', '6.10.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -391429,9 +391430,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('ruamel.yaml', '0.17.33', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('ruamel.yaml', '0.16.5', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('ruamel.yaml', '0.18.11', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ruamel.yaml', '0.18.12', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('ruamel.yaml', '0.17.26', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('ruamel.yaml', '0.18.12', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('ruamel.yaml', '0.17.26', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('ruamel.yaml', '0.17.31', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('ruamel.yaml', '0.18.15', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('ruamel.yaml', '0.15.100', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -392430,9 +392431,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('setuptools', '66.1.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('setuptools', '49.2.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('setuptools', '65.4.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('setuptools', '67.1.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('setuptools', '75.8.1', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('setuptools', '67.1.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('setuptools', '75.8.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('setuptools', '44.0.0.post20200106', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('setuptools', '60.9.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('setuptools', '67.6.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -393431,9 +393432,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('sphinx_mdinclude', '0.5.3', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('sphinx_selective_exclude', '1.0.3', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('sphinxawesome-theme', '5.3.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('sphinxcontrib-applehelp', '1.0.7', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('sphinxcontrib-applehelp', '1.0.2', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('sphinxcontrib-applehelp', '1.0.7', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('sphinxcontrib-applehelp', '1.0.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('sphinxcontrib-applehelp', '2.0.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('sphinxcontrib-applehelp', '1.0.8', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('sphinxcontrib-applehelp', '1.0.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -394432,9 +394433,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('table-ocr', '0.2.5', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('tableau-api-lib', '0.1.50', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('tableau-api-lib', '0.1.45', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('tableaudocumentapi', '0.11', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('tableauhyperapi', '0.0.20746', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('tableaudocumentapi', '0.11', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('tableauhyperapi', '0.0.20746', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('tableauhyperapi', '0.0.17360', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('tableauhyperapi', '0.0.21200', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('tableauhyperapi', '0.0.23135', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -395433,9 +395434,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('tinycudann', '1.6', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('tinycudann', '1.5', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('tinydb', '4.8.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('tinydb', '4.5.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('tinydb', '4.8.2', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('tinydb', '4.5.1', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('tinydb', '4.8.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('tinydb', '4.7.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('tinygrad', '0.8.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('tinyhtml5', '2.0.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -396434,9 +396435,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('transformers', '4.19.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('transformers', '4.43.3', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('transformers', '4.33.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('transformers', '4.26.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('transformers', '4.25.1', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('transformers', '4.26.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('transformers', '4.25.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('transformers', '4.27.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('transformers', '4.28.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('transformers', '4.21.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -397435,9 +397436,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('uiautomation', '2.0.21', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('uiautomator', '1.0.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('uiautomator2', '3.2.6', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('uiautomator2', '3.1.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('uiautomator2', '3.4.1', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('uiautomator2', '3.1.0', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('uiautomator2', '3.4.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('ujson', '5.9.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('ujson', '5.10.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('ujson', '5.4.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -398436,9 +398437,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('wandb', '0.19.9', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('wandb', '0.16.5', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('wandb', '0.19.10', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('wandb', '0.19.11', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('wandb', '0.13.6', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('wandb', '0.19.11', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('wandb', '0.13.6', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('wandb', '0.20.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('wandb', '0.21.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('wandb', '0.13.4', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -399437,9 +399438,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('yarl', '1.17.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('yarl', '1.15.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('yarl', '1.4.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('yarl', '1.15.5', 'python_packages', '', '', '', '', '', '', NULL, NULL),
-  ('yarl', '1.6.2', 'python_packages', '', '', '', '', '', '', NULL, NULL);
+  ('yarl', '1.15.5', 'python_packages', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('yarl', '1.6.2', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('yarl', '1.15.3', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('yarl', '1.5.1', 'python_packages', '', '', '', '', '', '', NULL, NULL),
   ('yarl', '1.1.0', 'python_packages', '', '', '', '', '', '', NULL, NULL),
@@ -400438,9 +400439,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('autoconf', '2.72', 'rpm_packages', '', 'Fedora Project', 'noarch', '3.fc41', '', '', NULL, NULL),
   ('autocorr-en', '25.2.5.2', 'rpm_packages', '', 'Fedora Project', 'noarch', '1.fc42', '', '', NULL, NULL),
   ('autocorr-en', '24.8.6.2', 'rpm_packages', '', 'Fedora Project', 'noarch', '1.fc41', '', '', NULL, NULL),
-  ('autocorr-en', '7.3.7.2', 'rpm_packages', '', 'Fedora Project', 'noarch', '2.fc36', '', '', NULL, NULL),
-  ('autocorr-en', '24.8.4.2', 'rpm_packages', '', 'Fedora Project', 'noarch', '2.fc41', '', '', NULL, NULL);
+  ('autocorr-en', '7.3.7.2', 'rpm_packages', '', 'Fedora Project', 'noarch', '2.fc36', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('autocorr-en', '24.8.4.2', 'rpm_packages', '', 'Fedora Project', 'noarch', '2.fc41', '', '', NULL, NULL),
   ('autocorr-en', '24.8.5.2', 'rpm_packages', '', 'Fedora Project', 'noarch', '1.fc41', '', '', NULL, NULL),
   ('autocorr-en', '25.2.3.2', 'rpm_packages', '', 'Fedora Project', 'noarch', '1.fc42', '', '', NULL, NULL),
   ('autocorr-en', '24.8.7.2', 'rpm_packages', '', 'Fedora Project', 'noarch', '2.fc41', '', '', NULL, NULL),
@@ -401439,9 +401440,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('default-fonts-core-sans', '4.1', 'rpm_packages', '', 'Fedora Project', 'noarch', '2.fc41', '', '', NULL, NULL),
   ('default-fonts-core-serif', '4.2', 'rpm_packages', '', 'Fedora Project', 'noarch', '4.fc42', '', '', NULL, NULL),
   ('default-fonts-core-serif', '4.1', 'rpm_packages', '', 'Fedora Project', 'noarch', '2.fc41', '', '', NULL, NULL),
-  ('default-fonts-dv', '4.2', 'rpm_packages', '', 'Fedora Project', 'noarch', '4.fc42', '', '', NULL, NULL),
-  ('default-fonts-dv', '4.1', 'rpm_packages', '', 'Fedora Project', 'noarch', '2.fc41', '', '', NULL, NULL);
+  ('default-fonts-dv', '4.2', 'rpm_packages', '', 'Fedora Project', 'noarch', '4.fc42', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('default-fonts-dv', '4.1', 'rpm_packages', '', 'Fedora Project', 'noarch', '2.fc41', '', '', NULL, NULL),
   ('default-fonts-dz', '4.2', 'rpm_packages', '', 'Fedora Project', 'noarch', '4.fc42', '', '', NULL, NULL),
   ('default-fonts-dz', '4.1', 'rpm_packages', '', 'Fedora Project', 'noarch', '2.fc41', '', '', NULL, NULL),
   ('default-fonts-el', '4.2', 'rpm_packages', '', 'Fedora Project', 'noarch', '4.fc42', '', '', NULL, NULL),
@@ -402440,9 +402441,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('gawk', '5.1.1', 'rpm_packages', '', 'Fedora Project', 'x86_64', '2.fc36', '', '', NULL, NULL),
   ('gawk', '5.3.2', 'rpm_packages', '', 'Fedora Project', 'x86_64', '2.fc43', '', '', NULL, NULL),
   ('gawk-all-langpacks', '5.3.1', 'rpm_packages', '', 'Fedora Project', 'x86_64', '1.fc42', '', '', NULL, NULL),
-  ('gawk-all-langpacks', '5.3.0', 'rpm_packages', '', 'Fedora Project', 'x86_64', '4.fc41', '', '', NULL, NULL),
-  ('gawk-all-langpacks', '5.1.1', 'rpm_packages', '', 'Fedora Project', 'x86_64', '2.fc36', '', '', NULL, NULL);
+  ('gawk-all-langpacks', '5.3.0', 'rpm_packages', '', 'Fedora Project', 'x86_64', '4.fc41', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('gawk-all-langpacks', '5.1.1', 'rpm_packages', '', 'Fedora Project', 'x86_64', '2.fc36', '', '', NULL, NULL),
   ('gawk-all-langpacks', '5.3.2', 'rpm_packages', '', 'Fedora Project', 'x86_64', '2.fc43', '', '', NULL, NULL),
   ('gc', '8.0.6', 'rpm_packages', '', 'Fedora Project', 'x86_64', '3.fc36', '', '', NULL, NULL),
   ('gc', '8.2.6', 'rpm_packages', '', 'Fedora Project', 'x86_64', '2.fc41', '', '', NULL, NULL),
@@ -403441,9 +403442,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('google-noto-sans-nag-mundari-fonts', '20250301', 'rpm_packages', '', 'Fedora Project', 'noarch', '1.fc42', '', '', NULL, NULL),
   ('google-noto-sans-nag-mundari-vf-fonts', '20250301', 'rpm_packages', '', 'Fedora Project', 'noarch', '1.fc42', '', '', NULL, NULL),
   ('google-noto-sans-nandinagari-fonts', '20250301', 'rpm_packages', '', 'Fedora Project', 'noarch', '1.fc42', '', '', NULL, NULL),
-  ('google-noto-sans-new-tai-lue-fonts', '20250301', 'rpm_packages', '', 'Fedora Project', 'noarch', '1.fc42', '', '', NULL, NULL),
-  ('google-noto-sans-new-tai-lue-vf-fonts', '20250301', 'rpm_packages', '', 'Fedora Project', 'noarch', '1.fc42', '', '', NULL, NULL);
+  ('google-noto-sans-new-tai-lue-fonts', '20250301', 'rpm_packages', '', 'Fedora Project', 'noarch', '1.fc42', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('google-noto-sans-new-tai-lue-vf-fonts', '20250301', 'rpm_packages', '', 'Fedora Project', 'noarch', '1.fc42', '', '', NULL, NULL),
   ('google-noto-sans-newa-fonts', '20250301', 'rpm_packages', '', 'Fedora Project', 'noarch', '1.fc42', '', '', NULL, NULL),
   ('google-noto-sans-nko-fonts', '20250301', 'rpm_packages', '', 'Fedora Project', 'noarch', '1.fc42', '', '', NULL, NULL),
   ('google-noto-sans-nko-fonts', '20251001', 'rpm_packages', '', 'Fedora Project', 'noarch', '1.fc43', '', '', NULL, NULL),
@@ -404442,9 +404443,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('icedtea-web', '1.8.8', 'rpm_packages', '', 'Fedora Project', 'x86_64', '8.fc42', '', '', NULL, NULL),
   ('icewm', '1.4.2', 'rpm_packages', '', 'SUSE LLC <https://www.suse.com/>', 'aarch64', '150000.7.18.1', '', '', NULL, NULL),
   ('icewm-default', '1.4.2', 'rpm_packages', '', 'SUSE LLC <https://www.suse.com/>', 'aarch64', '150000.7.18.1', '', '', NULL, NULL),
-  ('icewm-lang', '1.4.2', 'rpm_packages', '', 'SUSE LLC <https://www.suse.com/>', 'noarch', '150000.7.18.1', '', '', NULL, NULL),
-  ('icewm-theme-branding', '1.2.5', 'rpm_packages', '', 'SUSE LLC <https://www.suse.com/>', 'noarch', '150300.5.6.2', '', '', NULL, NULL);
+  ('icewm-lang', '1.4.2', 'rpm_packages', '', 'SUSE LLC <https://www.suse.com/>', 'noarch', '150000.7.18.1', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('icewm-theme-branding', '1.2.5', 'rpm_packages', '', 'SUSE LLC <https://www.suse.com/>', 'noarch', '150300.5.6.2', '', '', NULL, NULL),
   ('icoutils', '0.32.3', 'rpm_packages', '', 'Fedora Project', 'x86_64', '17.fc41', '', '', NULL, NULL),
   ('id3lib', '3.8.3', 'rpm_packages', '', 'Fedora Project', 'x86_64', '60.fc42', '', '', NULL, NULL),
   ('ifplugd', '0.28', 'rpm_packages', '', 'SUSE LLC <https://www.suse.com/>', 'aarch64', '3.17', '', '', NULL, NULL),
@@ -405443,9 +405444,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('kf6-ki18n', '6.19.0', 'rpm_packages', '', 'Fedora Project', 'x86_64', '1.fc42', '', '', NULL, NULL),
   ('kf6-kiconthemes', '6.17.0', 'rpm_packages', '', 'Fedora Project', 'x86_64', '1.fc42', '', '', NULL, NULL),
   ('kf6-kiconthemes', '6.18.0', 'rpm_packages', '', 'Fedora Project', 'x86_64', '1.fc42', '', '', NULL, NULL),
-  ('kf6-kiconthemes', '6.19.0', 'rpm_packages', '', 'Fedora Project', 'x86_64', '1.fc43', '', '', NULL, NULL),
-  ('kf6-kidletime', '6.18.0', 'rpm_packages', '', 'Fedora Project', 'x86_64', '1.fc42', '', '', NULL, NULL);
+  ('kf6-kiconthemes', '6.19.0', 'rpm_packages', '', 'Fedora Project', 'x86_64', '1.fc43', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('kf6-kidletime', '6.18.0', 'rpm_packages', '', 'Fedora Project', 'x86_64', '1.fc42', '', '', NULL, NULL),
   ('kf6-kidletime', '6.19.0', 'rpm_packages', '', 'Fedora Project', 'x86_64', '1.fc43', '', '', NULL, NULL),
   ('kf6-kidletime-x11', '6.18.0', 'rpm_packages', '', 'Fedora Project', 'x86_64', '1.fc42', '', '', NULL, NULL),
   ('kf6-kidletime-x11', '6.19.0', 'rpm_packages', '', 'Fedora Project', 'x86_64', '1.fc43', '', '', NULL, NULL),
@@ -406444,9 +406445,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libcrack2', '2.9.11', 'rpm_packages', '', 'SUSE LLC <https://www.suse.com/>', 'aarch64', '150600.1.90', '', '', NULL, NULL),
   ('libcreaterepo_c0', '0.16.0', 'rpm_packages', '', 'SUSE LLC <https://www.suse.com/>', 'aarch64', '150600.12.4', '', '', NULL, NULL),
   ('libcroco', '0.6.12', 'rpm_packages', '', 'Amazon Linux', 'x86_64', '6.amzn2', '', '', NULL, NULL),
-  ('libcrypt', '2.26', 'rpm_packages', '', 'Amazon Linux', 'x86_64', '64.amzn2.0.3', '', '', NULL, NULL),
-  ('libcrypt1', '4.4.15', 'rpm_packages', '', 'SUSE LLC <https://www.suse.com/>', 'aarch64', '150300.4.7.1', '', '', NULL, NULL);
+  ('libcrypt', '2.26', 'rpm_packages', '', 'Amazon Linux', 'x86_64', '64.amzn2.0.3', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libcrypt1', '4.4.15', 'rpm_packages', '', 'SUSE LLC <https://www.suse.com/>', 'aarch64', '150300.4.7.1', '', '', NULL, NULL),
   ('libcryptsetup12', '2.7.0', 'rpm_packages', '', 'SUSE LLC <https://www.suse.com/>', 'aarch64', '150600.3.3.1', '', '', NULL, NULL),
   ('libcryptui-data', '3.12.2', 'rpm_packages', '', 'SUSE LLC <https://www.suse.com/>', 'aarch64', '150600.21.3', '', '', NULL, NULL),
   ('libcryptui-lang', '3.12.2', 'rpm_packages', '', 'SUSE LLC <https://www.suse.com/>', 'noarch', '150600.21.3', '', '', NULL, NULL),
@@ -407445,9 +407446,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libnghttp2', '1.59.0', 'rpm_packages', '', 'Amazon Linux', 'x86_64', '3.amzn2023.0.1', '', '', NULL, NULL),
   ('libnghttp2', '1.51.0', 'rpm_packages', '', 'Fedora Project', 'x86_64', '1.fc36', '', '', NULL, NULL),
   ('libnghttp2', '1.66.0', 'rpm_packages', '', 'Fedora Project', 'i686', '2.fc43', '', '', NULL, NULL),
-  ('libnghttp2-14', '1.40.0', 'rpm_packages', '', 'SUSE LLC <https://www.suse.com/>', 'aarch64', '150600.23.2', '', '', NULL, NULL),
-  ('libnghttp2-devel', '1.62.1', 'rpm_packages', '', 'Fedora Project', 'x86_64', '2.fc41', '', '', NULL, NULL);
+  ('libnghttp2-14', '1.40.0', 'rpm_packages', '', 'SUSE LLC <https://www.suse.com/>', 'aarch64', '150600.23.2', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libnghttp2-devel', '1.62.1', 'rpm_packages', '', 'Fedora Project', 'x86_64', '2.fc41', '', '', NULL, NULL),
   ('libnghttp2-devel', '1.64.0', 'rpm_packages', '', 'Fedora Project', 'x86_64', '3.fc42', '', '', NULL, NULL),
   ('libnghttp2-devel', '1.66.0', 'rpm_packages', '', 'Fedora Project', 'x86_64', '2.fc43', '', '', NULL, NULL),
   ('libnice', '0.1.22', 'rpm_packages', '', 'Fedora Project', 'x86_64', '5.fc42', '', '', NULL, NULL),
@@ -408446,9 +408447,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('libudev1', '254.27', 'rpm_packages', '', 'SUSE LLC <https://www.suse.com/>', 'aarch64', '150600.4.43.3', '', '', NULL, NULL),
   ('libudfread', '1.1.2', 'rpm_packages', '', 'Fedora Project', 'x86_64', '11.fc42', '', '', NULL, NULL),
   ('libudisks2', '2.10.90', 'rpm_packages', '', 'Fedora Project', 'x86_64', '3.fc42', '', '', NULL, NULL),
-  ('libudisks2', '2.10.1', 'rpm_packages', '', 'Fedora Project', 'x86_64', '6.fc41', '', '', NULL, NULL),
-  ('libudisks2', '2.9.4', 'rpm_packages', '', 'Fedora Project', 'x86_64', '4.fc36', '', '', NULL, NULL);
+  ('libudisks2', '2.10.1', 'rpm_packages', '', 'Fedora Project', 'x86_64', '6.fc41', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('libudisks2', '2.9.4', 'rpm_packages', '', 'Fedora Project', 'x86_64', '4.fc36', '', '', NULL, NULL),
   ('libudisks2', '2.10.91', 'rpm_packages', '', 'Fedora Project', 'x86_64', '1.fc42', '', '', NULL, NULL),
   ('libudisks2', '2.10.2', 'rpm_packages', '', 'Fedora Project', 'x86_64', '1.fc41', '', '', NULL, NULL),
   ('libudisks2-0', '2.9.2', 'rpm_packages', '', 'SUSE LLC <https://www.suse.com/>', 'aarch64', '150400.3.11.1', '', '', NULL, NULL),
@@ -409447,9 +409448,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('mobile-broadband-provider-info', '20240407', 'rpm_packages', '', 'Fedora Project', 'noarch', '3.fc42', '', '', NULL, NULL),
   ('mobile-broadband-provider-info', '20230416', 'rpm_packages', '', 'SUSE LLC <https://www.suse.com/>', 'noarch', '150600.1.2', '', '', NULL, NULL),
   ('mobile-broadband-provider-info', '20210805', 'rpm_packages', '', 'Fedora Project', 'noarch', '2.fc36', '', '', NULL, NULL),
-  ('moby-containerd', '1.7.28', 'rpm_packages', '', 'none', 'x86_64', '1.el8', '', '', NULL, NULL),
-  ('moby-engine', '28.3.2', 'rpm_packages', '', 'Fedora Project', 'x86_64', '1.fc41', '', '', NULL, NULL);
+  ('moby-containerd', '1.7.28', 'rpm_packages', '', 'none', 'x86_64', '1.el8', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('moby-engine', '28.3.2', 'rpm_packages', '', 'Fedora Project', 'x86_64', '1.fc41', '', '', NULL, NULL),
   ('moby-engine', '28.3.3', 'rpm_packages', '', 'Fedora Project', 'x86_64', '1.fc42', '', '', NULL, NULL),
   ('moby-engine-nano', '28.3.2', 'rpm_packages', '', 'Fedora Project', 'noarch', '1.fc41', '', '', NULL, NULL),
   ('moby-engine-nano', '28.3.3', 'rpm_packages', '', 'Fedora Project', 'noarch', '1.fc42', '', '', NULL, NULL),
@@ -410448,9 +410449,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('perl-Business-ISMN', '1.204', 'rpm_packages', '', 'Fedora Project', 'noarch', '2.fc41', '', '', NULL, NULL),
   ('perl-Business-ISSN', '1.005', 'rpm_packages', '', 'Fedora Project', 'noarch', '12.fc41', '', '', NULL, NULL),
   ('perl-Business-ISSN', '1.008', 'rpm_packages', '', 'Fedora Project', 'noarch', '1.fc42', '', '', NULL, NULL),
-  ('perl-CGI', '4.71', 'rpm_packages', '', 'Fedora Project', 'noarch', '1.fc43', '', '', NULL, NULL),
-  ('perl-CPAN', '2.38', 'rpm_packages', '', 'Fedora Project', 'noarch', '3.fc42', '', '', NULL, NULL);
+  ('perl-CGI', '4.71', 'rpm_packages', '', 'Fedora Project', 'noarch', '1.fc43', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('perl-CPAN', '2.38', 'rpm_packages', '', 'Fedora Project', 'noarch', '3.fc42', '', '', NULL, NULL),
   ('perl-CPAN-Changes', '0.400002', 'rpm_packages', '', 'SUSE LLC <https://www.suse.com/>', 'noarch', '1.24', '', '', NULL, NULL),
   ('perl-CPAN-DistnameInfo', '0.12', 'rpm_packages', '', 'Fedora Project', 'noarch', '32.fc42', '', '', NULL, NULL),
   ('perl-CPAN-Meta', '2.150010', 'rpm_packages', '', 'Fedora Project', 'noarch', '511.fc41', '', '', NULL, NULL),
@@ -411449,9 +411450,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('proj-data-fi', '9.4.1', 'rpm_packages', '', 'Fedora Project', 'noarch', '2.fc41', '', '', NULL, NULL),
   ('proj-data-fi', '9.6.2', 'rpm_packages', '', 'Fedora Project', 'noarch', '1.fc42', '', '', NULL, NULL),
   ('proj-data-fo', '9.4.1', 'rpm_packages', '', 'Fedora Project', 'noarch', '2.fc41', '', '', NULL, NULL),
-  ('proj-data-fo', '9.6.2', 'rpm_packages', '', 'Fedora Project', 'noarch', '1.fc42', '', '', NULL, NULL),
-  ('proj-data-fr', '9.4.1', 'rpm_packages', '', 'Fedora Project', 'noarch', '2.fc41', '', '', NULL, NULL);
+  ('proj-data-fo', '9.6.2', 'rpm_packages', '', 'Fedora Project', 'noarch', '1.fc42', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('proj-data-fr', '9.4.1', 'rpm_packages', '', 'Fedora Project', 'noarch', '2.fc41', '', '', NULL, NULL),
   ('proj-data-fr', '9.6.2', 'rpm_packages', '', 'Fedora Project', 'noarch', '1.fc42', '', '', NULL, NULL),
   ('proj-data-hu', '9.6.2', 'rpm_packages', '', 'Fedora Project', 'noarch', '1.fc42', '', '', NULL, NULL),
   ('proj-data-is', '9.4.1', 'rpm_packages', '', 'Fedora Project', 'noarch', '2.fc41', '', '', NULL, NULL),
@@ -412450,9 +412451,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('python3-requests-oauthlib', '1.3.1', 'rpm_packages', '', 'Fedora Project', 'noarch', '10.fc41', '', '', NULL, NULL),
   ('python3-requests-toolbelt', '1.0.0', 'rpm_packages', '', 'Fedora Project', 'noarch', '7.fc41', '', '', NULL, NULL),
   ('python3-resolvelib', '1.0.1', 'rpm_packages', '', 'Fedora Project', 'noarch', '6.fc41', '', '', NULL, NULL),
-  ('python3-rfc3339-validator', '0.1.4', 'rpm_packages', '', 'Fedora Project', 'noarch', '15.fc42', '', '', NULL, NULL),
-  ('python3-rfc3986', '1.5.0', 'rpm_packages', '', 'Fedora Project', 'noarch', '10.fc41', '', '', NULL, NULL);
+  ('python3-rfc3339-validator', '0.1.4', 'rpm_packages', '', 'Fedora Project', 'noarch', '15.fc42', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('python3-rfc3986', '1.5.0', 'rpm_packages', '', 'Fedora Project', 'noarch', '10.fc41', '', '', NULL, NULL),
   ('python3-rfc3986-validator', '0.1.1', 'rpm_packages', '', 'Fedora Project', 'noarch', '18.fc42', '', '', NULL, NULL),
   ('python3-rich', '13.9.4', 'rpm_packages', '', 'Fedora Project', 'noarch', '2.fc42', '', '', NULL, NULL),
   ('python3-rich-toolkit', '0.13.2', 'rpm_packages', '', 'Fedora Project', 'noarch', '2.fc42', '', '', NULL, NULL),
@@ -413451,9 +413452,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('rgb', '1.0.6', 'rpm_packages', '', 'SUSE LLC <https://www.suse.com/>', 'aarch64', '1.22', '', '', NULL, NULL),
   ('rhash', '1.4.4', 'rpm_packages', '', 'Fedora Project', 'x86_64', '2.fc41', '', '', NULL, NULL),
   ('rhash', '1.4.5', 'rpm_packages', '', 'Fedora Project', 'x86_64', '2.fc42', '', '', NULL, NULL),
-  ('rhythmbox', '3.4.8', 'rpm_packages', '', 'Fedora Project', 'x86_64', '2.fc42', '', '', NULL, NULL),
-  ('rhythmbox', '3.4.6', 'rpm_packages', '', 'Fedora Project', 'x86_64', '1.fc36', '', '', NULL, NULL);
+  ('rhythmbox', '3.4.8', 'rpm_packages', '', 'Fedora Project', 'x86_64', '2.fc42', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('rhythmbox', '3.4.6', 'rpm_packages', '', 'Fedora Project', 'x86_64', '1.fc36', '', '', NULL, NULL),
   ('ripgrep', '14.1.1', 'rpm_packages', '', 'Fedora Project', 'x86_64', '1.fc41', '', '', NULL, NULL),
   ('rit-meera-new-fonts', '1.6.2', 'rpm_packages', '', 'Fedora Project', 'noarch', '2.fc42', '', '', NULL, NULL),
   ('rit-meera-new-fonts', '1.4.1', 'rpm_packages', '', 'Fedora Project', 'noarch', '1.fc36', '', '', NULL, NULL),
@@ -414452,9 +414453,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('tcpdump', '4.9.2', 'rpm_packages', '', 'Amazon Linux', 'x86_64', '4.amzn2.1.0.1', '', '', NULL, NULL),
   ('tcpdump', '4.99.1', 'rpm_packages', '', 'Amazon Linux', 'x86_64', '1.amzn2023.0.2', '', '', NULL, NULL),
   ('tcpdump', '4.99.4', 'rpm_packages', '', 'Fedora Project', 'x86_64', '1.fc36', '', '', NULL, NULL),
-  ('tcsh', '6.18.01', 'rpm_packages', '', 'Amazon Linux', 'x86_64', '15.amzn2.0.2', '', '', NULL, NULL),
-  ('tcsh', '6.24.14', 'rpm_packages', '', 'Amazon Linux', 'x86_64', '1.amzn2023', '', '', NULL, NULL);
+  ('tcsh', '6.18.01', 'rpm_packages', '', 'Amazon Linux', 'x86_64', '15.amzn2.0.2', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('tcsh', '6.24.14', 'rpm_packages', '', 'Amazon Linux', 'x86_64', '1.amzn2023', '', '', NULL, NULL),
   ('tcsh', '6.24.13', 'rpm_packages', '', 'Fedora Project', 'x86_64', '1.fc41', '', '', NULL, NULL),
   ('teamd', '1.32', 'rpm_packages', '', 'Fedora Project', 'x86_64', '11.fc42', '', '', NULL, NULL),
   ('teamd', '1.27', 'rpm_packages', '', 'Amazon Linux', 'x86_64', '9.amzn2', '', '', NULL, NULL),
@@ -415453,9 +415454,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('texlive-curve', 'svn20745.1.16', 'rpm_packages', '', 'Fedora Project', 'noarch', '76.fc42', '', '', NULL, NULL),
   ('texlive-curve2e', 'svn65469', 'rpm_packages', '', 'Fedora Project', 'noarch', '76.fc42', '', '', NULL, NULL),
   ('texlive-curves', 'svn45255', 'rpm_packages', '', 'Fedora Project', 'noarch', '76.fc42', '', '', NULL, NULL),
-  ('texlive-custom-bib', 'svn24729.4.33', 'rpm_packages', '', 'Fedora Project', 'noarch', '76.fc42', '', '', NULL, NULL),
-  ('texlive-customdice', 'svn64089', 'rpm_packages', '', 'Fedora Project', 'noarch', '76.fc42', '', '', NULL, NULL);
+  ('texlive-custom-bib', 'svn24729.4.33', 'rpm_packages', '', 'Fedora Project', 'noarch', '76.fc42', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('texlive-customdice', 'svn64089', 'rpm_packages', '', 'Fedora Project', 'noarch', '76.fc42', '', '', NULL, NULL),
   ('texlive-cutwin', 'svn60901', 'rpm_packages', '', 'Fedora Project', 'noarch', '76.fc42', '', '', NULL, NULL),
   ('texlive-cv', 'svn15878.0', 'rpm_packages', '', 'Fedora Project', 'noarch', '76.fc42', '', '', NULL, NULL),
   ('texlive-cv4tw', 'svn34577.0.2', 'rpm_packages', '', 'Fedora Project', 'noarch', '76.fc42', '', '', NULL, NULL),
@@ -416454,9 +416455,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('texlive-iodhbwm', 'svn57773', 'rpm_packages', '', 'Fedora Project', 'noarch', '76.fc42', '', '', NULL, NULL),
   ('texlive-ionumbers', 'svn33457.0.3.3', 'rpm_packages', '', 'Fedora Project', 'noarch', '76.fc42', '', '', NULL, NULL),
   ('texlive-iopart-num', 'svn15878.2.1', 'rpm_packages', '', 'Fedora Project', 'noarch', '76.fc42', '', '', NULL, NULL),
-  ('texlive-ipaex', 'svn61719', 'rpm_packages', '', 'Fedora Project', 'noarch', '76.fc42', '', '', NULL, NULL),
-  ('texlive-ipaex-type1', 'svn47700', 'rpm_packages', '', 'Fedora Project', 'noarch', '76.fc42', '', '', NULL, NULL);
+  ('texlive-ipaex', 'svn61719', 'rpm_packages', '', 'Fedora Project', 'noarch', '76.fc42', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('texlive-ipaex-type1', 'svn47700', 'rpm_packages', '', 'Fedora Project', 'noarch', '76.fc42', '', '', NULL, NULL),
   ('texlive-is-bst', 'svn52623', 'rpm_packages', '', 'Fedora Project', 'noarch', '76.fc42', '', '', NULL, NULL),
   ('texlive-iscram', 'svn45801', 'rpm_packages', '', 'Fedora Project', 'noarch', '76.fc42', '', '', NULL, NULL),
   ('texlive-iso', 'svn15878.2.4', 'rpm_packages', '', 'Fedora Project', 'noarch', '76.fc42', '', '', NULL, NULL),
@@ -417455,9 +417456,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('texlive-pkuthss', 'svn64869', 'rpm_packages', '', 'Fedora Project', 'noarch', '76.fc42', '', '', NULL, NULL),
   ('texlive-pl', 'svn58661', 'rpm_packages', '', 'Fedora Project', 'noarch', '76.fc42', '', '', NULL, NULL),
   ('texlive-placeat', 'svn45145', 'rpm_packages', '', 'Fedora Project', 'noarch', '76.fc42', '', '', NULL, NULL),
-  ('texlive-placeins', 'svn19848.2.2', 'rpm_packages', '', 'Fedora Project', 'noarch', '73.fc41', '', '', NULL, NULL),
-  ('texlive-placeins-plain', 'svn15878.2.0', 'rpm_packages', '', 'Fedora Project', 'noarch', '76.fc42', '', '', NULL, NULL);
+  ('texlive-placeins', 'svn19848.2.2', 'rpm_packages', '', 'Fedora Project', 'noarch', '73.fc41', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('texlive-placeins-plain', 'svn15878.2.0', 'rpm_packages', '', 'Fedora Project', 'noarch', '76.fc42', '', '', NULL, NULL),
   ('texlive-plain', 'svn57963', 'rpm_packages', '', 'Fedora Project', 'noarch', '73.fc41', '', '', NULL, NULL),
   ('texlive-plain-doc-doc', 'svn28424.0', 'rpm_packages', '', 'Fedora Project', 'noarch', '76.fc42', '', '', NULL, NULL),
   ('texlive-plainpkg', 'svn27765.0.4a', 'rpm_packages', '', 'Fedora Project', 'noarch', '76.fc42', '', '', NULL, NULL),
@@ -418456,9 +418457,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('texlive-ucharcat', 'svn38907', 'rpm_packages', '', 'Fedora Project', 'noarch', '73.fc41', '', '', NULL, NULL),
   ('texlive-ucharclasses', 'svn64782', 'rpm_packages', '', 'Fedora Project', 'noarch', '76.fc42', '', '', NULL, NULL),
   ('texlive-ucs', 'svn64114', 'rpm_packages', '', 'Fedora Project', 'noarch', '73.fc41', '', '', NULL, NULL),
-  ('texlive-ucsmonograph', 'svn52698', 'rpm_packages', '', 'Fedora Project', 'noarch', '76.fc42', '', '', NULL, NULL),
-  ('texlive-ucthesis', 'svn15878.3.2', 'rpm_packages', '', 'Fedora Project', 'noarch', '76.fc42', '', '', NULL, NULL);
+  ('texlive-ucsmonograph', 'svn52698', 'rpm_packages', '', 'Fedora Project', 'noarch', '76.fc42', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('texlive-ucthesis', 'svn15878.3.2', 'rpm_packages', '', 'Fedora Project', 'noarch', '76.fc42', '', '', NULL, NULL),
   ('texlive-udes-genie-these', 'svn65039', 'rpm_packages', '', 'Fedora Project', 'noarch', '76.fc42', '', '', NULL, NULL),
   ('texlive-udesoftec', 'svn57866', 'rpm_packages', '', 'Fedora Project', 'noarch', '76.fc42', '', '', NULL, NULL),
   ('texlive-uebungsblatt', 'svn15878.1.5.0', 'rpm_packages', '', 'Fedora Project', 'noarch', '76.fc42', '', '', NULL, NULL),
@@ -419457,9 +419458,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('xcb-util', '0.4.1', 'rpm_packages', '', 'Fedora Project', 'x86_64', '7.fc42', '', '', NULL, NULL),
   ('xcb-util', '0.4.0', 'rpm_packages', '', 'Fedora Project', 'x86_64', '19.fc36', '', '', NULL, NULL),
   ('xcb-util-cursor', '0.1.5', 'rpm_packages', '', 'Fedora Project', 'x86_64', '3.fc42', '', '', NULL, NULL),
-  ('xcb-util-cursor-devel', '0.1.5', 'rpm_packages', '', 'Fedora Project', 'x86_64', '4.fc43', '', '', NULL, NULL),
-  ('xcb-util-devel', '0.4.1', 'rpm_packages', '', 'Fedora Project', 'x86_64', '7.fc42', '', '', NULL, NULL);
+  ('xcb-util-cursor-devel', '0.1.5', 'rpm_packages', '', 'Fedora Project', 'x86_64', '4.fc43', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('xcb-util-devel', '0.4.1', 'rpm_packages', '', 'Fedora Project', 'x86_64', '7.fc42', '', '', NULL, NULL),
   ('xcb-util-errors', '1.0.1', 'rpm_packages', '', 'Fedora Project', 'x86_64', '5.fc42', '', '', NULL, NULL),
   ('xcb-util-errors-devel', '1.0.1', 'rpm_packages', '', 'Fedora Project', 'x86_64', '5.fc42', '', '', NULL, NULL),
   ('xcb-util-image', '0.4.1', 'rpm_packages', '', 'Fedora Project', 'x86_64', '7.fc42', '', '', NULL, NULL),
@@ -420458,9 +420459,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('Night Eye', '5.2.7', 'safari_extensions', '', '', '', '', '', '', NULL, NULL),
   ('Night Eye', '5.1.6', 'safari_extensions', '', '', '', '', '', '', NULL, NULL),
   ('Night Eye', '5.3.3', 'safari_extensions', '', '', '', '', '', '', NULL, NULL),
-  ('Noir', '2025.2.6', 'safari_extensions', '', '', '', '', '', '', NULL, NULL),
-  ('Noir', '2025.1.5', 'safari_extensions', '', '', '', '', '', '', NULL, NULL);
+  ('Noir', '2025.2.6', 'safari_extensions', '', '', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('Noir', '2025.1.5', 'safari_extensions', '', '', '', '', '', '', NULL, NULL),
   ('Noir', '2024.2.1', 'safari_extensions', '', '', '', '', '', '', NULL, NULL),
   ('Noir', '2025.1.4', 'safari_extensions', '', '', '', '', '', '', NULL, NULL),
   ('Noir', '2023.2.5', 'safari_extensions', '', '', '', '', '', '', NULL, NULL),
@@ -421459,9 +421460,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('analysis-services.tmdl', '1.4.1', 'vscode_extensions', '', 'Microsoft', '', '', 'eb94684a-b874-41ba-8f1f-b717313e10bf', '', NULL, NULL),
   ('analytic-signal.preview-html', '1.0.0', 'vscode_extensions', '', 'Analytic Signal Limited', '', '', 'bf03d96d-d7cc-405c-b9ab-133a7cc419eb', '', NULL, NULL),
   ('analytic-signal.preview-mp4', '0.0.1', 'vscode_extensions', '', 'Analytic Signal Limited', '', '', 'e875d04f-b443-438c-bfad-1af12b37df32', '', NULL, NULL),
-  ('analytic-signal.preview-pdf', '1.0.0', 'vscode_extensions', '', 'Analytic Signal Limited', '', '', '22f751e3-e0fe-49d0-af60-1655a92bfbeb', '', NULL, NULL),
-  ('analytic-signal.preview-tiff', '1.0.1', 'vscode_extensions', '', 'Analytic Signal Limited', '', '', 'fa7ab0c9-01a7-4110-9e29-61f4f0b58b8d', '', NULL, NULL);
+  ('analytic-signal.preview-pdf', '1.0.0', 'vscode_extensions', '', 'Analytic Signal Limited', '', '', '22f751e3-e0fe-49d0-af60-1655a92bfbeb', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('analytic-signal.preview-tiff', '1.0.1', 'vscode_extensions', '', 'Analytic Signal Limited', '', '', 'fa7ab0c9-01a7-4110-9e29-61f4f0b58b8d', '', NULL, NULL),
   ('analytic-signal.snippets-plotly', '2.0.4', 'vscode_extensions', '', 'Analytic Signal Limited', '', '', 'ff1b583b-d0e8-4b4a-81e6-d2f4a2c37a3a', '', NULL, NULL),
   ('analytic-signal.snippets-plotly', '2.0.8', 'vscode_extensions', '', 'Analytic Signal Limited', '', '', 'ff1b583b-d0e8-4b4a-81e6-d2f4a2c37a3a', '', NULL, NULL),
   ('analytic-signal.snippets-plotly', '2.1.0', 'vscode_extensions', '', 'Analytic Signal Limited', '', '', '', '', NULL, NULL),
@@ -422460,9 +422461,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('bmuskalla.vscode-tldr', '1.0.0', 'vscode_extensions', '', 'Benjamin Muskalla', '', '', '', '', NULL, NULL),
   ('bnason-nf.findallinfile', '1.2.0', 'vscode_extensions', '', 'Benbuck Nason', '', '', '594d3e65-96bf-407f-b5f4-75c674338544', '', NULL, NULL),
   ('bnavetta.zoterolatex', '0.4.1', 'vscode_extensions', '', 'Ben Navetta', '', '', '403b9edb-ddb3-45a4-875e-043dafb3c644', '', NULL, NULL),
-  ('bobbrow.devcmd', '0.5.1', 'vscode_extensions', '', 'bobbrow', '', '', '4e3f9690-a55a-4c30-b04d-9c9d7e7f24be', '', NULL, NULL),
-  ('bobmagicii.dashyeah', '1.0.3', 'vscode_extensions', '', 'Bob Majdak Jr', '', '', '72b04e2c-db01-4013-a63c-b89ad5d3d83f', '', NULL, NULL);
+  ('bobbrow.devcmd', '0.5.1', 'vscode_extensions', '', 'bobbrow', '', '', '4e3f9690-a55a-4c30-b04d-9c9d7e7f24be', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('bobmagicii.dashyeah', '1.0.3', 'vscode_extensions', '', 'Bob Majdak Jr', '', '', '72b04e2c-db01-4013-a63c-b89ad5d3d83f', '', NULL, NULL),
   ('bobronium.darcula-from-pycharm', '0.8.0', 'vscode_extensions', '', 'Bobronium', '', '', '35afc9db-3e56-4808-b2c3-f3f2ba2262cd', '', NULL, NULL),
   ('bobsparadox.seti-black', '1.0.0', 'vscode_extensions', '', 'bobsparadox', '', '', '41a02070-98e1-46cb-ae70-71cd21973729', '', NULL, NULL),
   ('boceckts.vscode-ssh-cluster-control', '1.0.0', 'vscode_extensions', '', 'Tobias Boceck', '', '', '859ec0a2-56a4-48d9-82d3-b11738e2f785', '', NULL, NULL),
@@ -423461,9 +423462,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('cyrilletuzi.angular-schematics', '6.23.0', 'vscode_extensions', '', 'Cyrille Tuzi', '', '', 'e0b91637-e16b-4a66-b531-4459c494f514', '', NULL, NULL),
   ('cyrilletuzi.angular-schematics', '6.13.1', 'vscode_extensions', '', 'Cyrille Tuzi', '', '', 'e0b91637-e16b-4a66-b531-4459c494f514', '', NULL, NULL),
   ('cyrilletuzi.angular-schematics', '6.16.0', 'vscode_extensions', '', 'Cyrille Tuzi', '', '', 'e0b91637-e16b-4a66-b531-4459c494f514', '', NULL, NULL),
-  ('cyrilletuzi.angular-schematics', '6.13.0', 'vscode_extensions', '', 'Cyrille Tuzi', '', '', 'e0b91637-e16b-4a66-b531-4459c494f514', '', NULL, NULL),
-  ('cyrilletuzi.angular-schematics', '6.17.0', 'vscode_extensions', '', 'Cyrille Tuzi', '', '', 'e0b91637-e16b-4a66-b531-4459c494f514', '', NULL, NULL);
+  ('cyrilletuzi.angular-schematics', '6.13.0', 'vscode_extensions', '', 'Cyrille Tuzi', '', '', 'e0b91637-e16b-4a66-b531-4459c494f514', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('cyrilletuzi.angular-schematics', '6.17.0', 'vscode_extensions', '', 'Cyrille Tuzi', '', '', 'e0b91637-e16b-4a66-b531-4459c494f514', '', NULL, NULL),
   ('cyrilletuzi.angular-schematics', '6.18.0', 'vscode_extensions', '', 'Cyrille Tuzi', '', '', 'e0b91637-e16b-4a66-b531-4459c494f514', '', NULL, NULL),
   ('cyrilletuzi.angular-schematics', '6.21.0', 'vscode_extensions', '', 'Cyrille Tuzi', '', '', 'e0b91637-e16b-4a66-b531-4459c494f514', '', NULL, NULL),
   ('cyrilletuzi.angular-schematics', '6.9.0', 'vscode_extensions', '', 'Cyrille Tuzi', '', '', 'e0b91637-e16b-4a66-b531-4459c494f514', '', NULL, NULL),
@@ -424462,9 +424463,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('efanzh.graphviz-preview', '1.7.5', 'vscode_extensions', '', 'EFanZh', '', '', '', '', NULL, NULL),
   ('efanzh.graphviz-preview', '1.3.3', 'vscode_extensions', '', 'EFanZh', '', '', 'b3aaaed0-c0e2-4e03-9121-e6faa9d7297e', '', NULL, NULL),
   ('effectful.debugger', '2.0.5', 'vscode_extensions', '', 'effectful', '', '', 'c405cb0f-9eb4-4e77-aa83-d67b1bd68788', '', NULL, NULL),
-  ('efforddev.tokyo-panda-theme', '1.12.0', 'vscode_extensions', '', 'effordDev', '', '', '1863d84f-d63e-4a21-b31f-2a758d99095d', '', NULL, NULL),
-  ('efoerster.texlab', '5.23.1', 'vscode_extensions', '', 'Eric Förster', '', '', 'a56bd446-3a54-4cd9-a83a-b386751d915c', '', NULL, NULL);
+  ('efforddev.tokyo-panda-theme', '1.12.0', 'vscode_extensions', '', 'effordDev', '', '', '1863d84f-d63e-4a21-b31f-2a758d99095d', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('efoerster.texlab', '5.23.1', 'vscode_extensions', '', 'Eric Förster', '', '', 'a56bd446-3a54-4cd9-a83a-b386751d915c', '', NULL, NULL),
   ('efokschaner.remote-udp-tunnel-ui', '0.0.5', 'vscode_extensions', '', 'efokschaner', '', '', '524e84fb-9524-4cf6-8e4f-426798ce28ce', '', NULL, NULL),
   ('eg2.tslint', '1.0.47', 'vscode_extensions', '', 'egamma', '', '', '513cf511-3894-4ee2-8c34-13ab83ddfd37', '', NULL, NULL),
   ('eg2.vscode-npm-script', '0.3.29', 'vscode_extensions', '', 'eg2', '', '', 'ae9e3eb0-3357-4cc0-90ee-598d2d384757', '', NULL, NULL),
@@ -425463,9 +425464,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('github.copilot', '1.322.1574', 'vscode_extensions', '', 'GitHub', '', '', '23c4aeee-f844-43cd-b53e-1113e483f1a6', '', NULL, NULL),
   ('github.copilot', '1.323.1587', 'vscode_extensions', '', 'GitHub', '', '', '', '', NULL, NULL),
   ('github.copilot', '1.324.1590', 'vscode_extensions', '', 'GitHub', '', '', '23c4aeee-f844-43cd-b53e-1113e483f1a6', '', NULL, NULL),
-  ('github.copilot', '1.325.0', 'vscode_extensions', '', 'GitHub', '', '', '', '', NULL, NULL),
-  ('github.copilot', '1.325.1592', 'vscode_extensions', '', 'GitHub', '', '', '23c4aeee-f844-43cd-b53e-1113e483f1a6', '', NULL, NULL);
+  ('github.copilot', '1.325.0', 'vscode_extensions', '', 'GitHub', '', '', '', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('github.copilot', '1.325.1592', 'vscode_extensions', '', 'GitHub', '', '', '23c4aeee-f844-43cd-b53e-1113e483f1a6', '', NULL, NULL),
   ('github.copilot', '1.326.0', 'vscode_extensions', '', 'GitHub', '', '', '', '', NULL, NULL),
   ('github.copilot', '1.191.0', 'vscode_extensions', '', 'GitHub', '', '', '23c4aeee-f844-43cd-b53e-1113e483f1a6', '', NULL, NULL),
   ('github.copilot', '1.328.1605', 'vscode_extensions', '', 'GitHub', '', '', '', '', NULL, NULL),
@@ -426464,9 +426465,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('heybourn.headwind', '1.7.0', 'vscode_extensions', '', 'Ryan Heybourn', '', '', '6226e0be-5975-4616-948c-545d562adc1d', '', NULL, NULL),
   ('heybourn.headwind', '2.0.0', 'vscode_extensions', '', 'heybourn', '', '', '6226e0be-5975-4616-948c-545d562adc1d', '', NULL, NULL),
   ('heyimfuzz.banner-comments', '0.4.3', 'vscode_extensions', '', 'daniel-junior-dube', '', '', 'fee1d0b9-7712-44d2-9917-a14c35562f93', '', NULL, NULL),
-  ('heyitschun.ghibli-syntax-themes', '0.2.7', 'vscode_extensions', '', 'heyitschun', '', '', 'f1bef457-c832-4823-9df2-bb0f0be2c542', '', NULL, NULL),
-  ('heyprincesingh.pycache-cleaner', '0.0.4', 'vscode_extensions', '', 'Prince Singh', '', '', '9f25775a-98cb-4f1e-8bed-9a7fb21135a2', '', NULL, NULL);
+  ('heyitschun.ghibli-syntax-themes', '0.2.7', 'vscode_extensions', '', 'heyitschun', '', '', 'f1bef457-c832-4823-9df2-bb0f0be2c542', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('heyprincesingh.pycache-cleaner', '0.0.4', 'vscode_extensions', '', 'Prince Singh', '', '', '9f25775a-98cb-4f1e-8bed-9a7fb21135a2', '', NULL, NULL),
   ('hfac.msdos-theme', '0.1.0', 'vscode_extensions', '', 'hfac', '', '', 'ea25ab2f-7aaa-42df-8bb4-50dd9348e4c5', '', NULL, NULL),
   ('hfac.msdos-theme', '0.1.1', 'vscode_extensions', '', 'hfac', '', '', '', '', NULL, NULL),
   ('hfloveyy.langgraphv', '0.0.8', 'vscode_extensions', '', 'hfloveyy', '', '', '478b3e98-b280-4b69-9d40-9556688c5f55', '', NULL, NULL),
@@ -427465,9 +427466,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('kamransaifullah.pyscript-boilerplate', '0.0.3', 'vscode_extensions', '', 'Kamran Saifullah', '', '', 'f655af5a-e5cd-4b1d-8857-c47aaaac38cc', '', NULL, NULL),
   ('kamyar.firrtl', '0.0.1', 'vscode_extensions', '', 'Kamyar', '', '', '1279457c-03c2-4e3e-b34a-66a150e71c03', '', NULL, NULL),
   ('kandalatj.sourcegraph-preview', '0.1.0', 'vscode_extensions', '', 'TJ Kandala', '', '', 'b4032ce9-e1e8-4e10-8da2-56cb390c84c4', '', NULL, NULL),
-  ('kang-sw.html-css-class-completion-everywhere', '1.21.1', 'vscode_extensions', '', 'kang-sw', '', '', 'd1d47521-a60a-4ef0-9a47-81f106481657', '', NULL, NULL),
-  ('kangping.luaide', '1.5.6', 'vscode_extensions', '', 'kangping', '', '', '72c860b0-860f-4a4e-8d1c-f450c533105d', '', NULL, NULL);
+  ('kang-sw.html-css-class-completion-everywhere', '1.21.1', 'vscode_extensions', '', 'kang-sw', '', '', 'd1d47521-a60a-4ef0-9a47-81f106481657', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('kangping.luaide', '1.5.6', 'vscode_extensions', '', 'kangping', '', '', '72c860b0-860f-4a4e-8d1c-f450c533105d', '', NULL, NULL),
   ('kangping.protobuf', '1.1.6', 'vscode_extensions', '', 'kangping', '', '', '5228abae-ad60-4fc3-a1d5-23c5a778c51a', '', NULL, NULL),
   ('kangping.video', '1.0.5', 'vscode_extensions', '', 'kangping', '', '', '02ed79f1-c1f3-4bc2-92fc-2b6df826b743', '', NULL, NULL),
   ('kanin-020.vscode-proxy-manager', '1.0.2', 'vscode_extensions', '', 'Kanin', '', '', '6e0d4289-151e-489f-a4ee-147dd6b0e198', '', NULL, NULL),
@@ -428466,9 +428467,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('mdgriffith.elm-markup-vscode', '0.1.4', 'vscode_extensions', '', 'mdgriffith', '', '', 'd2961823-0b27-4e01-bcc9-1fda76e44ca7', '', NULL, NULL),
   ('mdickin.markdown-shortcuts', '0.12.0', 'vscode_extensions', '', 'mdickin', '', '', 'a4f91432-1b7d-4acd-b906-76d8ac8ad7e7', '', NULL, NULL),
   ('mdickin.pumlhorse-vscode', '0.5.3', 'vscode_extensions', '', 'mdickin', '', '', '66def33e-7d11-4702-8998-79216fb81bf5', '', NULL, NULL),
-  ('mdrgoncalves.git-change-tracker', '0.0.2', 'vscode_extensions', '', 'mdrgoncalves', '', '', '79f33577-68e5-43bd-9094-777956d983da', '', NULL, NULL),
-  ('mdrsh.lascavo', '0.1.0', 'vscode_extensions', '', 'mdrsh', '', '', '13174c9e-fc23-4efc-976d-0b73bb430a15', '', NULL, NULL);
+  ('mdrgoncalves.git-change-tracker', '0.0.2', 'vscode_extensions', '', 'mdrgoncalves', '', '', '79f33577-68e5-43bd-9094-777956d983da', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('mdrsh.lascavo', '0.1.0', 'vscode_extensions', '', 'mdrsh', '', '', '13174c9e-fc23-4efc-976d-0b73bb430a15', '', NULL, NULL),
   ('mdw.vscode-todo-plus-plus', '4.14.4', 'vscode_extensions', '', 'mdw', '', '', '03bac614-4e63-4c2e-a80f-ce44ec6fd2d0', '', NULL, NULL),
   ('mdziardziel.mlint', '1.0.0', 'vscode_extensions', '', 'Michal', '', '', '53b72d72-52ce-4b17-b290-29481bb31b6e', '', NULL, NULL),
   ('me-dutour-mathieu.vscode-github-actions', '3.0.1', 'vscode_extensions', '', 'Mathieu Dutour', '', '', '8476972c-078a-45ba-8756-b8ce15669cb9', '', NULL, NULL),
@@ -429467,9 +429468,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('ms-ossdata.vscode-pgsql', '1.8.0', 'vscode_extensions', '', 'Microsoft', '', '', '8858d370-3c24-46c7-8c4b-478ed000028e', '', NULL, NULL),
   ('ms-ossdata.vscode-pgsql', '1.10.0', 'vscode_extensions', '', 'Microsoft', '', '', '', '', NULL, NULL),
   ('ms-ossdata.vscode-postgresql', '0.3.0', 'vscode_extensions', '', 'Microsoft', '', '', 'cc4e97b3-c252-4e12-983f-ee5d2101c2cd', 'vscode', NULL, NULL),
-  ('ms-playwright.playwright', '1.1.6', 'vscode_extensions', '', 'Microsoft', '', '', 'f53b1d43-eef4-4909-99ca-56b5fa3e108c', '', NULL, NULL),
-  ('ms-playwright.playwright', '1.1.13', 'vscode_extensions', '', 'Microsoft', '', '', 'f53b1d43-eef4-4909-99ca-56b5fa3e108c', '', NULL, NULL);
+  ('ms-playwright.playwright', '1.1.6', 'vscode_extensions', '', 'Microsoft', '', '', 'f53b1d43-eef4-4909-99ca-56b5fa3e108c', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('ms-playwright.playwright', '1.1.13', 'vscode_extensions', '', 'Microsoft', '', '', 'f53b1d43-eef4-4909-99ca-56b5fa3e108c', '', NULL, NULL),
   ('ms-playwright.playwright', '1.0.22', 'vscode_extensions', '', 'Microsoft', '', '', 'f53b1d43-eef4-4909-99ca-56b5fa3e108c', '', NULL, NULL),
   ('ms-playwright.playwright', '1.1.12', 'vscode_extensions', '', 'Microsoft', '', '', 'f53b1d43-eef4-4909-99ca-56b5fa3e108c', '', NULL, NULL),
   ('ms-playwright.playwright', '1.1.14', 'vscode_extensions', '', 'Microsoft', '', '', '', '', NULL, NULL),
@@ -430468,9 +430469,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('ms-vscode-remote.remote-wsl', '0.66.3', 'vscode_extensions', '', 'Microsoft', '', '', 'f0c5397b-d357-4197-99f0-cb4202f22818', '', NULL, NULL),
   ('ms-vscode-remote.remote-wsl', '0.81.8', 'vscode_extensions', '', 'Microsoft', '', '', 'f0c5397b-d357-4197-99f0-cb4202f22818', '', NULL, NULL),
   ('ms-vscode-remote.remote-wsl', '0.81.4', 'vscode_extensions', '', 'Microsoft', '', '', 'f0c5397b-d357-4197-99f0-cb4202f22818', '', NULL, NULL),
-  ('ms-vscode-remote.remote-wsl', '0.79.5', 'vscode_extensions', '', 'Microsoft', '', '', 'f0c5397b-d357-4197-99f0-cb4202f22818', '', NULL, NULL),
-  ('ms-vscode-remote.remote-wsl', '0.81.0', 'vscode_extensions', '', 'Microsoft', '', '', 'f0c5397b-d357-4197-99f0-cb4202f22818', '', NULL, NULL);
+  ('ms-vscode-remote.remote-wsl', '0.79.5', 'vscode_extensions', '', 'Microsoft', '', '', 'f0c5397b-d357-4197-99f0-cb4202f22818', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('ms-vscode-remote.remote-wsl', '0.81.0', 'vscode_extensions', '', 'Microsoft', '', '', 'f0c5397b-d357-4197-99f0-cb4202f22818', '', NULL, NULL),
   ('ms-vscode-remote.remote-wsl', '0.76.1', 'vscode_extensions', '', 'Microsoft', '', '', 'f0c5397b-d357-4197-99f0-cb4202f22818', '', NULL, NULL),
   ('ms-vscode-remote.remote-wsl', '0.78.4', 'vscode_extensions', '', 'Microsoft', '', '', 'f0c5397b-d357-4197-99f0-cb4202f22818', '', NULL, NULL),
   ('ms-vscode-remote.remote-wsl', '0.75.1', 'vscode_extensions', '', 'Microsoft', '', '', 'f0c5397b-d357-4197-99f0-cb4202f22818', '', NULL, NULL),
@@ -431469,9 +431470,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('nrwl.angular-console', '18.60.4', 'vscode_extensions', '', 'nrwl', '', '', 'd10af6bf-270f-4cf0-b94b-1bea4bda1e2e', '', NULL, NULL),
   ('nrwl.angular-console', '18.61.1', 'vscode_extensions', '', 'nrwl', '', '', 'd10af6bf-270f-4cf0-b94b-1bea4bda1e2e', '', NULL, NULL),
   ('nrwl.angular-console', '18.62.0', 'vscode_extensions', '', 'nrwl', '', '', 'd10af6bf-270f-4cf0-b94b-1bea4bda1e2e', '', NULL, NULL),
-  ('nrwl.angular-console', '18.63.0', 'vscode_extensions', '', 'nrwl', '', '', 'd10af6bf-270f-4cf0-b94b-1bea4bda1e2e', '', NULL, NULL),
-  ('nrwl.angular-console', '18.64.1', 'vscode_extensions', '', 'nrwl', '', '', 'd10af6bf-270f-4cf0-b94b-1bea4bda1e2e', '', NULL, NULL);
+  ('nrwl.angular-console', '18.63.0', 'vscode_extensions', '', 'nrwl', '', '', 'd10af6bf-270f-4cf0-b94b-1bea4bda1e2e', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('nrwl.angular-console', '18.64.1', 'vscode_extensions', '', 'nrwl', '', '', 'd10af6bf-270f-4cf0-b94b-1bea4bda1e2e', '', NULL, NULL),
   ('nrwl.angular-console', '18.65.0', 'vscode_extensions', '', 'nrwl', '', '', 'd10af6bf-270f-4cf0-b94b-1bea4bda1e2e', '', NULL, NULL),
   ('nrwl.angular-console', '18.65.1', 'vscode_extensions', '', 'nrwl', '', '', 'd10af6bf-270f-4cf0-b94b-1bea4bda1e2e', '', NULL, NULL),
   ('nrwl.angular-console', '18.66.1', 'vscode_extensions', '', 'nrwl', '', '', 'd10af6bf-270f-4cf0-b94b-1bea4bda1e2e', '', NULL, NULL),
@@ -432470,9 +432471,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('redhat.java', '1.43.1', 'vscode_extensions', '', 'Red Hat', '', '', '', '', NULL, NULL),
   ('redhat.java', '1.44.0', 'vscode_extensions', '', 'Red Hat', '', '', '', '', NULL, NULL),
   ('redhat.java', '1.45.0', 'vscode_extensions', '', 'Red Hat', '', '', '', '', NULL, NULL),
-  ('redhat.java', '1.43.2025052308', 'vscode_extensions', '', 'Red Hat', '', '', '198a707e-28af-4e84-8610-6e2f628dd12d', '', NULL, NULL),
-  ('redhat.java', '1.46.0', 'vscode_extensions', '', 'Red Hat', '', '', '', '', NULL, NULL);
+  ('redhat.java', '1.43.2025052308', 'vscode_extensions', '', 'Red Hat', '', '', '198a707e-28af-4e84-8610-6e2f628dd12d', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('redhat.java', '1.46.0', 'vscode_extensions', '', 'Red Hat', '', '', '', '', NULL, NULL),
   ('redhat.java', '1.47.2025100908', 'vscode_extensions', '', 'Red Hat', '', '', '', '', NULL, NULL),
   ('redhat.java', '1.45.2025081408', 'vscode_extensions', '', 'redhat', '', '', '198a707e-28af-4e84-8610-6e2f628dd12d', '', NULL, NULL),
   ('redhat.java', '1.47.2025101408', 'vscode_extensions', '', 'Red Hat', '', '', '', '', NULL, NULL),
@@ -433471,9 +433472,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('sapse.sap-ux-help-extension', '1.14.2', 'vscode_extensions', '', 'SAP SE', '', '', '9a1a59dc-6ef7-49cf-a5d0-98e64208a84f', '', NULL, NULL),
   ('sapse.sap-ux-help-extension', '1.17.1', 'vscode_extensions', '', 'SAP SE', '', '', '9a1a59dc-6ef7-49cf-a5d0-98e64208a84f', '', NULL, NULL),
   ('sapse.sap-ux-help-extension', '1.18.0', 'vscode_extensions', '', 'SAP SE', '', '', '9a1a59dc-6ef7-49cf-a5d0-98e64208a84f', '', NULL, NULL),
-  ('sapse.sap-ux-help-extension', '1.18.3', 'vscode_extensions', '', 'SAP SE', '', '', '9a1a59dc-6ef7-49cf-a5d0-98e64208a84f', '', NULL, NULL),
-  ('sapse.sap-ux-help-extension', '1.18.4', 'vscode_extensions', '', 'SAP SE', '', '', '9a1a59dc-6ef7-49cf-a5d0-98e64208a84f', '', NULL, NULL);
+  ('sapse.sap-ux-help-extension', '1.18.3', 'vscode_extensions', '', 'SAP SE', '', '', '9a1a59dc-6ef7-49cf-a5d0-98e64208a84f', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('sapse.sap-ux-help-extension', '1.18.4', 'vscode_extensions', '', 'SAP SE', '', '', '9a1a59dc-6ef7-49cf-a5d0-98e64208a84f', '', NULL, NULL),
   ('sapse.sap-ux-help-extension', '1.18.5', 'vscode_extensions', '', 'SAP SE', '', '', '9a1a59dc-6ef7-49cf-a5d0-98e64208a84f', '', NULL, NULL),
   ('sapse.sap-ux-help-extension', '1.18.6', 'vscode_extensions', '', 'SAP SE', '', '', '9a1a59dc-6ef7-49cf-a5d0-98e64208a84f', '', NULL, NULL),
   ('sapse.sap-ux-help-extension', '1.16.4', 'vscode_extensions', '', 'SAP SE', '', '', '', '', NULL, NULL),
@@ -434472,9 +434473,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('supsugam.react-native-text-watcher', '1.0.3', 'vscode_extensions', '', 'supSugam', '', '', 'c87dee70-00d8-42af-8b8b-6e9d252acf7f', '', NULL, NULL),
   ('surajbarkale.ninja', '0.0.1', 'vscode_extensions', '', 'Suraj Barkale', '', '', 'e32678bf-e609-4703-b498-acfff48e5a0d', '', NULL, NULL),
   ('surendrajat.apklab', '1.7.0', 'vscode_extensions', '', 'Surendrajat', '', '', '2d9a045d-c71e-48d6-9695-73ddaef8118e', '', NULL, NULL),
-  ('surendrajat.apklab', '1.6.1', 'vscode_extensions', '', 'Surendrajat', '', '', '2d9a045d-c71e-48d6-9695-73ddaef8118e', '', NULL, NULL),
-  ('surfer-project.surfer', '0.3.1000903030', 'vscode_extensions', '', 'surfer-project', '', '', '3fe9e437-716f-4029-a3d1-a60b657b6b33', '', NULL, NULL);
+  ('surendrajat.apklab', '1.6.1', 'vscode_extensions', '', 'Surendrajat', '', '', '2d9a045d-c71e-48d6-9695-73ddaef8118e', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('surfer-project.surfer', '0.3.1000903030', 'vscode_extensions', '', 'surfer-project', '', '', '3fe9e437-716f-4029-a3d1-a60b657b6b33', '', NULL, NULL),
   ('suriyagokul.node-js-express-snippets', '2.0.0', 'vscode_extensions', '', 'suriyagokul', '', '', '143fa524-e6f4-4b30-9324-7ebcc800c7d7', '', NULL, NULL),
   ('suryadevelops.react-redux-es7-snippets', '1.0.0', 'vscode_extensions', '', 'suryadevelops', '', '', '285349b0-a0f1-46fa-9074-25afff8a2f1e', '', NULL, NULL),
   ('suvam0451.sleeping-forest-ue4', '0.6.14', 'vscode_extensions', '', 'Debashish Patra', '', '', 'ad855e9e-a12e-42c4-9117-e0effc592351', '', NULL, NULL),
@@ -435473,9 +435474,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('vadimcn.vscode-lldb', '1.11.1', 'vscode_extensions', '', 'Vadim Chugunov', '', '', 'bee31e34-a44b-4a76-9ec2-e9fd1439a0f6', '', NULL, NULL),
   ('vadimcn.vscode-lldb', '1.10.0', 'vscode_extensions', '', 'Vadim Chugunov', '', '', 'bee31e34-a44b-4a76-9ec2-e9fd1439a0f6', '', NULL, NULL),
   ('vadimcn.vscode-lldb', '1.11.0', 'vscode_extensions', '', 'Vadim Chugunov', '', '', 'bee31e34-a44b-4a76-9ec2-e9fd1439a0f6', '', NULL, NULL),
-  ('vadimcn.vscode-lldb', '1.9.2', 'vscode_extensions', '', 'Vadim Chugunov', '', '', 'bee31e34-a44b-4a76-9ec2-e9fd1439a0f6', '', NULL, NULL),
-  ('vadimcn.vscode-lldb', '1.9.1', 'vscode_extensions', '', 'Vadim Chugunov', '', '', 'bee31e34-a44b-4a76-9ec2-e9fd1439a0f6', '', NULL, NULL);
+  ('vadimcn.vscode-lldb', '1.9.2', 'vscode_extensions', '', 'Vadim Chugunov', '', '', 'bee31e34-a44b-4a76-9ec2-e9fd1439a0f6', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('vadimcn.vscode-lldb', '1.9.1', 'vscode_extensions', '', 'Vadim Chugunov', '', '', 'bee31e34-a44b-4a76-9ec2-e9fd1439a0f6', '', NULL, NULL),
   ('vadimcn.vscode-lldb', '1.11.6', 'vscode_extensions', '', 'vadimcn', '', '', '', '', NULL, NULL),
   ('vadimcn.vscode-lldb', '1.11.7', 'vscode_extensions', '', 'Vadim Chugunov', '', '', '', '', NULL, NULL),
   ('vadzimnestsiarenka.helm-template-preview-and-more', '1.2.2', 'vscode_extensions', '', 'Vadzim Nestsiarenka', '', '', 'd8ceb4bb-e868-4f3c-b0f0-0d851d972803', '', NULL, NULL),
@@ -436474,9 +436475,9 @@ INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, re
   ('zeshuaro.vscode-python-poetry', '0.18.28', 'vscode_extensions', '', 'zeshuaro', '', '', 'ad8177d1-0e40-42a1-b51e-6cbae086b46b', '', NULL, NULL),
   ('zeshuaro.vscode-python-poetry', '0.18.29', 'vscode_extensions', '', 'zeshuaro', '', '', 'ad8177d1-0e40-42a1-b51e-6cbae086b46b', '', NULL, NULL),
   ('zeshuaro.vscode-python-poetry', '0.18.30', 'vscode_extensions', '', 'zeshuaro', '', '', 'ad8177d1-0e40-42a1-b51e-6cbae086b46b', '', NULL, NULL),
-  ('zeshuaro.vscode-python-poetry', '0.18.31', 'vscode_extensions', '', 'zeshuaro', '', '', 'ad8177d1-0e40-42a1-b51e-6cbae086b46b', '', NULL, NULL),
-  ('zeshuaro.vscode-python-poetry', '0.18.32', 'vscode_extensions', '', 'zeshuaro', '', '', 'ad8177d1-0e40-42a1-b51e-6cbae086b46b', '', NULL, NULL);
+  ('zeshuaro.vscode-python-poetry', '0.18.31', 'vscode_extensions', '', 'zeshuaro', '', '', 'ad8177d1-0e40-42a1-b51e-6cbae086b46b', '', NULL, NULL);
 INSERT INTO software (name, version, source, bundle_identifier, vendor, arch, release, extension_id, extension_for, application_id, upgrade_code) VALUES
+  ('zeshuaro.vscode-python-poetry', '0.18.32', 'vscode_extensions', '', 'zeshuaro', '', '', 'ad8177d1-0e40-42a1-b51e-6cbae086b46b', '', NULL, NULL),
   ('zeshuaro.vscode-python-poetry', '0.18.33', 'vscode_extensions', '', 'zeshuaro', '', '', 'ad8177d1-0e40-42a1-b51e-6cbae086b46b', '', NULL, NULL),
   ('zeshuaro.vscode-python-poetry', '0.18.34', 'vscode_extensions', '', 'zeshuaro', '', '', 'ad8177d1-0e40-42a1-b51e-6cbae086b46b', '', NULL, NULL),
   ('zeshuaro.vscode-python-poetry', '0.18.35', 'vscode_extensions', '', 'zeshuaro', '', '', 'ad8177d1-0e40-42a1-b51e-6cbae086b46b', '', NULL, NULL),
@@ -436619,5 +436620,5 @@ COMMIT;
 
 
 -- Summary
--- Total software entries: 436137
--- Generated: 2026-01-02 14:58:40 UTC
+-- Total software entries: 436138
+-- Generated: 2026-03-08 16:33:32 UTC
