@@ -69,20 +69,12 @@ func (c *Client) windowsProfileDeletionWarning(
 		return p.Platform == "windows" && !kept
 	})
 
-	switch {
-	case !deletes:
+	if !deletes {
 		return noWarning
-	case appConfig.License == nil || !appConfig.License.IsPremium():
-		// Fleet Free has no fleets to name.
-		return func() {
-			logFn("[!] Some Windows settings from deleted profiles may not be cleanly removed from hosts. Learn more: %s\n",
-				fleet.WindowsProfileRemovalBehaviorURL)
-		}
-	default:
-		return func() {
-			logFn("[!] Fleet %q: some Windows settings from deleted profiles may not be cleanly removed from hosts. Learn more: %s\n",
-				fleetName, fleet.WindowsProfileRemovalBehaviorURL)
-		}
+	}
+	return func() {
+		logFn("[!] Fleet %q: some Windows settings from deleted profiles may not be cleanly removed from hosts. Learn more: %s\n",
+			fleetName, fleet.WindowsProfileRemovalBehaviorURL)
 	}
 }
 

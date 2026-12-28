@@ -358,15 +358,13 @@ func (s *integrationTestSuite) TestPremiumEndpointsWithoutLicense() {
 
 	res = s.Do("PATCH", "/api/v1/fleet/config", json.RawMessage(`{
 		"mdm": { "setup_experience": { "apple_enable_release_device_manually": true } }
-	}`), http.StatusUnprocessableEntity)
-	errMsg = extractServerErrorText(res.Body)
-	require.Contains(t, errMsg, "missing or invalid license")
+	}`), http.StatusOK)
+	res.Body.Close()
 
 	res = s.Do("PATCH", "/api/v1/fleet/config", json.RawMessage(`{
 		"mdm": { "apple_require_hardware_attestation": true }
-	}`), http.StatusUnprocessableEntity)
-	errMsg = extractServerErrorText(res.Body)
-	require.Contains(t, errMsg, "missing or invalid license")
+	}`), http.StatusOK)
+	res.Body.Close()
 
 	res = s.Do("PATCH", "/api/v1/fleet/config", json.RawMessage(`{
 		"mdm": { "windows_mdm_migration_enabled": true }
@@ -374,7 +372,7 @@ func (s *integrationTestSuite) TestPremiumEndpointsWithoutLicense() {
 	// the Windows MDM page shows the reason only for an error under this name
 	licenseErrName, licenseErrReason := extractServerErrorNameReason(res.Body)
 	require.Equal(t, "mdm.windows_mdm_migration_enabled", licenseErrName)
-	require.Contains(t, licenseErrReason, "missing or invalid license")
+	require.Contains(t, licenseErrReason, "Windows MDM is not enabled")
 
 	// list API endpoints requires premium license
 	var listAPIEndpointsResp listAPIEndpointsResponse

@@ -22,7 +22,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/WatchBeam/clock"
 	"github.com/Heretek-AI/noosphere/server"
 	activity_api "github.com/Heretek-AI/noosphere/server/activity/api"
 	"github.com/Heretek-AI/noosphere/server/config"
@@ -38,6 +37,7 @@ import (
 	"github.com/Heretek-AI/noosphere/server/platform/mysql/testing_utils"
 	"github.com/Heretek-AI/noosphere/server/ptr"
 	"github.com/Heretek-AI/noosphere/server/test"
+	"github.com/WatchBeam/clock"
 	"github.com/gocarina/gocsv"
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
@@ -15433,7 +15433,7 @@ func testUpdateHostIssues(t *testing.T, ds *Datastore) {
 			"SELECT host_id, failing_policies_count, critical_vulnerabilities_count, total_issues_count from host_issues ORDER BY host_id",
 		),
 	)
-	nonZeroIssues := make([]issue, 0, 4)
+	nonZeroIssues := make([]issue, 0, 6)
 	for _, hostIssue := range issues {
 		if hostIssue.TotalIssuesCount == 0 {
 			assert.Zero(t, hostIssue.FailingPoliciesCount)
@@ -15442,16 +15442,23 @@ func testUpdateHostIssues(t *testing.T, ds *Datastore) {
 		}
 		nonZeroIssues = append(nonZeroIssues, hostIssue)
 	}
-	assert.Len(t, nonZeroIssues, 4)
+	assert.Len(t, nonZeroIssues, 6)
 	for i, hostIssue := range nonZeroIssues {
-		count := i + 2
-		assert.Equal(t, hosts[count].ID, hostIssue.HostID)
-		assert.Equal(t, uint64(count), hostIssue.FailingPoliciesCount)
-		assert.Zero(t, *hostIssue.CriticalVulnerabilitiesCount)
-		assert.Equal(t, uint64(count), hostIssue.TotalIssuesCount)
+		policiesCount := uint64(i + 2)
+		criticalCount := uint64(0)
+		if i > 1 {
+			criticalCount = uint64(i - 1)
+		}
+		if i > 3 {
+			policiesCount = 0
+		}
+		assert.Equal(t, hosts[i+2].ID, hostIssue.HostID)
+		assert.Equal(t, policiesCount, hostIssue.FailingPoliciesCount)
+		assert.Equal(t, criticalCount, *hostIssue.CriticalVulnerabilitiesCount)
+		assert.Equal(t, policiesCount+criticalCount, hostIssue.TotalIssuesCount)
 	}
 
-	// Test with small batch size and premium license
+	// Test with small batch size
 	ctx = license.NewContext(ctx, &fleet.LicenseInfo{Tier: fleet.TierPremium})
 	insertBatchSizeOrig := hostIssuesInsertBatchSize
 	updateBatchSizeOrig := hostIssuesUpdateFailingPoliciesBatchSize

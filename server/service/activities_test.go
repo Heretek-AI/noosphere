@@ -331,13 +331,14 @@ func TestGetHostActivitiesWebhookSettings(t *testing.T) {
 		return &fleet.HostActivitiesWebhookSettings{Enable: true, DestinationURL: url}
 	}
 
-	t.Run("free tier returns nil without touching the datastore", func(t *testing.T) {
+	t.Run("free tier returns the host's fleet webhook", func(t *testing.T) {
 		ds := newDS([]*fleet.Host{hostInTeam(1, &teamID1)}, map[uint]*fleet.HostActivitiesWebhookSettings{teamID1: enabled("https://example.com")}, nil)
 		svc := &Service{ds: ds}
 		settings, err := svc.GetHostActivitiesWebhookSettings(newLicenseCtx(t, fleet.TierFree), []uint{1})
 		require.NoError(t, err)
-		require.Nil(t, settings)
-		require.False(t, ds.ListHostsLiteByIDsFuncInvoked)
+		require.Len(t, settings, 1)
+		require.Equal(t, "https://example.com", settings[0].DestinationURL)
+		require.True(t, ds.ListHostsLiteByIDsFuncInvoked)
 	})
 
 	t.Run("returns the host's fleet webhook", func(t *testing.T) {

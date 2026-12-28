@@ -45,7 +45,7 @@ func TestVerifyMCPAvailable(t *testing.T) {
 			require.ErrorAs(t, err, &badRequest)
 			assert.Contains(t, badRequest.Message, "server_settings.mcp_disabled")
 		}},
-		{"Fleet Free", free, freeCtx, &fleet.AppConfig{}, nil, func(t *testing.T, err error) { require.ErrorIs(t, err, fleet.ErrMissingLicense) }},
+		{"Fleet Free", free, freeCtx, &fleet.AppConfig{}, nil, func(t *testing.T, err error) { require.NoError(t, err) }},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			ds.AppConfigFunc = func(context.Context) (*fleet.AppConfig, error) { return tc.cfg, tc.cfgErr }

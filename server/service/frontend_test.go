@@ -4,8 +4,8 @@ import (
 	"bytes"
 	"context"
 	"fmt"
-	"github.com/WatchBeam/clock"
 	mockredis "github.com/Heretek-AI/noosphere/server/mock/redis"
+	"github.com/WatchBeam/clock"
 	"io"
 	"log/slog"
 	"net"
@@ -188,7 +188,7 @@ func TestServeEndUserEnrollOTA(t *testing.T) {
 		{name: "MDM enabled", enabled: true, tier: fleet.TierPremium},
 		{name: "MDM disabled, zero-touch only", zeroTouchOnly: true, tier: fleet.TierPremium, wantBlocked: true},
 		{name: "MDM enabled, zero-touch only", enabled: true, zeroTouchOnly: true, tier: fleet.TierPremium, wantBlocked: true},
-		{name: "zero-touch only left on after downgrade to free", enabled: true, zeroTouchOnly: true, tier: fleet.TierFree},
+		{name: "zero-touch only on free tier", enabled: true, zeroTouchOnly: true, tier: fleet.TierFree, wantBlocked: true},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

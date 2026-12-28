@@ -167,21 +167,19 @@ func ApplyStarterLibrary(
 		serverURL, token)
 	configFile.Close()
 
-	// Build the gitops args: global config first, then team configs (premium only).
+	// Build the gitops args: global config first, then team configs.
 	args := []string{"gitops", "--config", configFile.Name(), "-f", filepath.Join(outDir, "default.yml")}
 
-	if appConfig.License != nil && appConfig.License.IsPremium() {
-		fleetDir := filepath.Join(outDir, "fleets")
-		entries, err := os.ReadDir(fleetDir)
-		if err != nil && !os.IsNotExist(err) {
-			return fmt.Errorf("failed to read fleets directory: %w", err)
+	fleetDir := filepath.Join(outDir, "fleets")
+	entries, err := os.ReadDir(fleetDir)
+	if err != nil && !os.IsNotExist(err) {
+		return fmt.Errorf("failed to read fleets directory: %w", err)
+	}
+	for _, entry := range entries {
+		if entry.IsDir() || filepath.Ext(entry.Name()) != ".yml" {
+			continue
 		}
-		for _, entry := range entries {
-			if entry.IsDir() || filepath.Ext(entry.Name()) != ".yml" {
-				continue
-			}
-			args = append(args, "-f", filepath.Join(fleetDir, entry.Name()))
-		}
+		args = append(args, "-f", filepath.Join(fleetDir, entry.Name()))
 	}
 
 	if err := runFleetctl(args); err != nil {

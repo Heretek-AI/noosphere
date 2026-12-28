@@ -1903,13 +1903,15 @@ func (s *integrationTestSuite) TestHostHealth() {
 		Version: soft1.Version,
 	}, hh.HostHealth.VulnerableSoftware[0])
 	assert.Equal(t, 1, hh.HostHealth.FailingPoliciesCount)
-	assert.Nil(t, hh.HostHealth.FailingCriticalPoliciesCount)
+	require.NotNil(t, hh.HostHealth.FailingCriticalPoliciesCount)
+	assert.Equal(t, 0, *hh.HostHealth.FailingCriticalPoliciesCount)
 	assert.Len(t, hh.HostHealth.FailingPolicies, 1)
+	require.NotNil(t, hh.HostHealth.FailingPolicies[0].Critical)
 	assert.Equal(t, &fleet.HostHealthFailingPolicy{
 		ID:         failingPolicy.ID,
 		Name:       failingPolicy.Name,
 		Resolution: failingPolicy.Resolution,
-		Critical:   nil,
+		Critical:   new(false),
 	}, hh.HostHealth.FailingPolicies[0])
 	assert.True(t, *hh.HostHealth.DiskEncryptionEnabled)
 	// Check that the TeamID didn't make it into the response

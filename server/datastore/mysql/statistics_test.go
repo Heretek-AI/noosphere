@@ -623,17 +623,17 @@ func testConditionalAccessStatistics(t *testing.T, ds *Datastore) {
 
 	markStatisticsStale(t, ctx, ds)
 
-	// On Fleet Free (e.g. after a license downgrade/expiry) the leftover
-	// integration row must not be reported as configured.
+	// Conditional access is no longer license-gated: a configured integration is
+	// reported as configured on every tier.
 	freeLicense := &fleet.LicenseInfo{Tier: fleet.TierFree}
 	stats, shouldSend, err = ds.ShouldSendStatistics(license.NewContext(ctx, freeLicense), time.Millisecond, fleetConfig)
 	require.NoError(t, err)
 	assert.True(t, shouldSend)
-	assert.False(t, stats.EntraConditionalAccessConfigured)
+	assert.True(t, stats.EntraConditionalAccessConfigured)
 
 	markStatisticsStale(t, ctx, ds)
 
-	// Google conditional access is configured only with a connected row on Premium.
+	// Google conditional access is configured when a connected row exists.
 	stats, _, err = ds.ShouldSendStatistics(license.NewContext(ctx, premiumLicense), time.Millisecond, fleetConfig)
 	require.NoError(t, err)
 	assert.False(t, stats.GoogleConditionalAccessConfigured)
@@ -649,7 +649,7 @@ func testConditionalAccessStatistics(t *testing.T, ds *Datastore) {
 
 	stats, _, err = ds.ShouldSendStatistics(license.NewContext(ctx, freeLicense), time.Millisecond, fleetConfig)
 	require.NoError(t, err)
-	assert.False(t, stats.GoogleConditionalAccessConfigured)
+	assert.True(t, stats.GoogleConditionalAccessConfigured)
 }
 
 func testFleetMaintainedAppsInUse(t *testing.T, ds *Datastore) {
