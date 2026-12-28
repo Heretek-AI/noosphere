@@ -21,7 +21,6 @@ import (
 	"time"
 
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/contexts/logging"
 	platform_http "github.com/Heretek-AI/noosphere/server/platform/http"
 	platform_logging "github.com/Heretek-AI/noosphere/server/platform/logging"
@@ -884,24 +883,6 @@ func MakeDecoder(
 					"deprecated_fields", fmt.Sprintf("%v", deprecated),
 					"deprecation_warning", fmt.Sprintf("use the updated field names (%s) instead", newNames),
 				)
-			}
-		}
-
-		if !license.IsPremium(ctx) {
-			for _, fp := range fields {
-				if prem, ok := fp.Sf.Tag.Lookup("premium"); ok {
-					val, err := strconv.ParseBool(prem)
-					if err != nil {
-						return nil, err
-					}
-					if val && !fp.V.IsZero() {
-						return nil, &platform_http.BadRequestError{Message: fmt.Sprintf(
-							"option %s requires a premium license",
-							sentFieldName(fp.Sf, rewriter),
-						)}
-					}
-					continue
-				}
 			}
 		}
 

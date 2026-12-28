@@ -1351,28 +1351,51 @@ func TestScriptFleetVariablesValidation(t *testing.T) {
 		})
 	})
 
-	t.Run("free returns license error for any variable", func(t *testing.T) {
-		svc, ctx, _ := newSvc(t, fleet.TierFree)
+	t.Run("free tier handles variables like premium", func(t *testing.T) {
+		svc, ctx, ds := newSvc(t, fleet.TierFree)
 
-		for name, contents := range map[string]string{
-			"supported":   supportedVarContents,
-			"unsupported": unsupportedVarContents,
-		} {
-			t.Run(name, func(t *testing.T) {
-				_, err := svc.RunHostScript(ctx, &fleet.HostScriptRequestPayload{HostID: 1, ScriptContents: contents}, 0)
-				require.ErrorIs(t, err, fleet.ErrMissingLicense)
+		t.Run("run host script", func(t *testing.T) {
+			res, err := svc.RunHostScript(ctx, &fleet.HostScriptRequestPayload{HostID: 1, ScriptContents: supportedVarContents}, 0)
+			require.NoError(t, err)
+			require.Equal(t, supportedVarContents, res.ScriptContents)
 
-				_, err = svc.NewScript(ctx, nil, "test.sh", strings.NewReader(contents))
-				require.ErrorIs(t, err, fleet.ErrMissingLicense)
+			_, err = svc.RunHostScript(ctx, &fleet.HostScriptRequestPayload{HostID: 1, ScriptContents: unsupportedVarContents}, 0)
+			require.ErrorContains(t, err, unsupportedVarErrMsg)
+		})
 
-				_, err = svc.UpdateScript(ctx, 1, strings.NewReader(contents))
-				require.ErrorIs(t, err, fleet.ErrMissingLicense)
+		t.Run("new script", func(t *testing.T) {
+			saved, err := svc.NewScript(ctx, nil, "test.sh", strings.NewReader(supportedVarContents))
+			require.NoError(t, err)
+			require.Equal(t, supportedVarContents, saved.ScriptContents)
 
-				_, err = svc.BatchSetScripts(ctx, nil, nil,
-					[]fleet.ScriptPayload{{Name: "test.sh", ScriptContents: []byte(contents)}}, true)
-				require.ErrorIs(t, err, fleet.ErrMissingLicense)
-			})
-		}
+			_, err = svc.NewScript(ctx, nil, "test.sh", strings.NewReader(unsupportedVarContents))
+			require.ErrorContains(t, err, unsupportedVarErrMsg)
+		})
+
+		t.Run("update script", func(t *testing.T) {
+			saved, err := svc.UpdateScript(ctx, 1, strings.NewReader(supportedVarContents))
+			require.NoError(t, err)
+			require.Equal(t, supportedVarContents, saved.ScriptContents)
+
+			_, err = svc.UpdateScript(ctx, 1, strings.NewReader(unsupportedVarContents))
+			require.ErrorContains(t, err, unsupportedVarErrMsg)
+		})
+
+		t.Run("batch set scripts", func(t *testing.T) {
+			ds.BatchSetScriptsFunc = func(ctx context.Context, tmID *uint, scripts []*fleet.Script) ([]fleet.ScriptResponse, error) {
+				require.Len(t, scripts, 1)
+				require.Equal(t, supportedVarContents, scripts[0].ScriptContents)
+				return []fleet.ScriptResponse{{ID: 1, Name: "test.sh"}}, nil
+			}
+			_, err := svc.BatchSetScripts(ctx, nil, nil,
+				[]fleet.ScriptPayload{{Name: "test.sh", ScriptContents: []byte(supportedVarContents)}}, false)
+			require.NoError(t, err)
+			require.True(t, ds.BatchSetScriptsFuncInvoked)
+
+			_, err = svc.BatchSetScripts(ctx, nil, nil,
+				[]fleet.ScriptPayload{{Name: "test.sh", ScriptContents: []byte(unsupportedVarContents)}}, true)
+			require.ErrorContains(t, err, unsupportedVarErrMsg)
+		})
 
 		t.Run("variable-free scripts still work", func(t *testing.T) {
 			res, err := svc.RunHostScript(ctx, &fleet.HostScriptRequestPayload{HostID: 1, ScriptContents: "echo hello"}, 0)

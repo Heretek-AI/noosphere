@@ -23,7 +23,6 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/cenkalti/backoff/v4"
 	"github.com/Heretek-AI/noosphere/server"
 	activity_api "github.com/Heretek-AI/noosphere/server/activity/api"
 	"github.com/Heretek-AI/noosphere/server/agentws"
@@ -40,6 +39,7 @@ import (
 	"github.com/Heretek-AI/noosphere/server/service/conditional_access_microsoft_proxy"
 	"github.com/Heretek-AI/noosphere/server/service/contract"
 	"github.com/Heretek-AI/noosphere/server/service/osquery_utils"
+	"github.com/cenkalti/backoff/v4"
 	kithttp "github.com/go-kit/kit/transport/http"
 	"github.com/spf13/cast"
 	"golang.org/x/exp/slices"
@@ -3817,13 +3817,6 @@ func (svc *Service) processScriptsForNewlyFailingPolicies(
 func (svc *Service) conditionalAccessConfiguredAndEnabledForTeam(ctx context.Context, hostTeamID *uint) (
 	integration *fleet.ConditionalAccessMicrosoftIntegration, enabledForTeam bool, err error,
 ) {
-	// Conditional access is a Fleet Premium feature. Gate on the current license
-	// tier so that an integration left over from a previous Premium license
-	// (e.g. after a downgrade or expiry) doesn't keep the feature active.
-	if !license.IsPremium(ctx) {
-		return nil, false, nil
-	}
-
 	// Check if the integration is fully configured.
 	integration, err = svc.ds.ConditionalAccessMicrosoftGet(ctx)
 	if err != nil {

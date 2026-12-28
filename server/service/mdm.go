@@ -23,7 +23,6 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/VividCortex/mysqlerr"
 	"github.com/Heretek-AI/noosphere/pkg/certificate"
 	"github.com/Heretek-AI/noosphere/pkg/fleethttp"
 	"github.com/Heretek-AI/noosphere/pkg/optjson"
@@ -35,12 +34,12 @@ import (
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxdb"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
 	hostctx "github.com/Heretek-AI/noosphere/server/contexts/host"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/contexts/logging"
 	"github.com/Heretek-AI/noosphere/server/contexts/viewer"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	platform_http "github.com/Heretek-AI/noosphere/server/platform/http"
 	common_mysql "github.com/Heretek-AI/noosphere/server/platform/mysql"
+	"github.com/VividCortex/mysqlerr"
 
 	"github.com/Heretek-AI/noosphere/server/mdm"
 	"github.com/Heretek-AI/noosphere/server/mdm/android"
@@ -603,16 +602,6 @@ func (svc *Service) enqueueAndroidMDMCommand(ctx context.Context, rawJSON []byte
 		cmdType = "RESET_PASSWORD"
 	}
 
-	if _, ok := androidMDMPremiumCommands[cmdType]; ok {
-		lic, err := svc.License(ctx)
-		if err != nil {
-			return nil, ctxerr.Wrap(ctx, err, "get license")
-		}
-		if !lic.IsPremium() {
-			return nil, fleet.ErrMissingLicense
-		}
-	}
-
 	host := hosts[0]
 
 	// A custom wipe must clear the same validation as the dedicated wipe endpoint. AMAPI
@@ -720,16 +709,6 @@ func (svc *Service) enqueueAppleMDMCommand(ctx context.Context, rawXMLCmd []byte
 		return nil, ctxerr.Wrap(ctx, err, "validate apple mdm command")
 	}
 
-	if appleMDMPremiumCommands[strings.TrimSpace(cmd.Command.RequestType)] {
-		lic, err := svc.License(ctx)
-		if err != nil {
-			return nil, ctxerr.Wrap(ctx, err, "get license")
-		}
-		if !lic.IsPremium() {
-			return nil, fleet.ErrMissingLicense
-		}
-	}
-
 	if err := svc.mdmAppleCommander.EnqueueCommand(ctx, deviceIDs, string(rawXMLCmd)); err != nil {
 		// if at least one UUID enqueued properly, return success, otherwise return
 		// error
@@ -786,16 +765,6 @@ func (svc *Service) enqueueMicrosoftMDMCommand(ctx context.Context, rawXMLCmd []
 
 	if err := fleet.ValidateWindowsMDMCommandID(cmdMsg.CmdID.Value); err != nil {
 		return nil, ctxerr.Wrap(ctx, err, "validate windows mdm command id")
-	}
-
-	if cmdMsg.IsPremium() {
-		lic, err := svc.License(ctx)
-		if err != nil {
-			return nil, ctxerr.Wrap(ctx, err, "get license")
-		}
-		if !lic.IsPremium() {
-			return nil, fleet.ErrMissingLicense
-		}
 	}
 
 	winCmd := &fleet.MDMWindowsCommand{
@@ -1831,9 +1800,6 @@ func validateProfileDeployFlags(ctx context.Context, selfService, hidden bool, i
 	if !selfService && !hidden {
 		return nil
 	}
-	if !license.IsPremium(ctx) {
-		return fleet.NewInvalidArgumentError("self_service", ErrMissingLicense.Error())
-	}
 	if selfService && !isAppleConfigProfile {
 		return fleet.NewInvalidArgumentError("self_service", errPrefix+SelfServiceUnsupportedProfileErrorMsg)
 	}
@@ -2289,13 +2255,6 @@ func (svc *Service) resolveProfileTeam(ctx context.Context, teamID *uint) (uint,
 	if tmID == 0 {
 		return 0, "", nil
 	}
-	lic, err := svc.License(ctx)
-	if err != nil {
-		return 0, "", ctxerr.Wrap(ctx, err, "checking license")
-	}
-	if lic == nil || !lic.IsPremium() {
-		return 0, "", ctxerr.Wrap(ctx, fleet.ErrMissingLicense)
-	}
 	tm, err := svc.EnterpriseOverrides.TeamByIDOrName(ctx, &tmID, nil)
 	if err != nil {
 		return 0, "", ctxerr.Wrap(ctx, err)
@@ -2307,15 +2266,6 @@ func (svc *Service) resolveProfileTeam(ctx context.Context, teamID *uint) (uint,
 // by the labels-only branches of the profile update paths (label scoping is a
 // premium feature, matching the create paths).
 func (svc *Service) checkLabelsOnlyProfileUpdate(ctx context.Context, labelsInclude, labelsExcludeAny []string) error {
-	if len(labelsInclude) > 0 || len(labelsExcludeAny) > 0 {
-		lic, err := svc.License(ctx)
-		if err != nil {
-			return ctxerr.Wrap(ctx, err, "checking license")
-		}
-		if lic == nil || !lic.IsPremium() {
-			return ctxerr.Wrap(ctx, fleet.NewLicenseErrorWithCause(fleet.ConfigProfileLabelScopingPremiumCauseMsg), "checking license for profile label scoping")
-		}
-	}
 	if overlap := fleet.LabelOverlap(labelsInclude, labelsExcludeAny); overlap != "" {
 		return ctxerr.Wrap(ctx, fleet.NewInvalidArgumentError("labels", fmt.Sprintf("label %q cannot appear in both include and exclude lists", overlap)))
 	}
@@ -2428,12 +2378,8 @@ func (svc *Service) parseAndValidateAndroidConfigProfile(ctx context.Context, te
 		return nil, "", ctxerr.Wrap(ctx, err, "check android MDM enabled")
 	}
 
-	lic, _ := license.FromContext(ctx)
 	var teamName string
 	if teamID > 0 {
-		if lic == nil || !lic.IsPremium() {
-			return nil, "", ctxerr.Wrap(ctx, fleet.ErrMissingLicense)
-		}
 		tm, err := svc.EnterpriseOverrides.TeamByIDOrName(ctx, &teamID, nil)
 		if err != nil {
 			return nil, "", ctxerr.Wrap(ctx, err)
@@ -2441,18 +2387,12 @@ func (svc *Service) parseAndValidateAndroidConfigProfile(ctx context.Context, te
 		teamName = tm.Name
 	}
 
-	if len(labelsInclude) > 0 || len(labelsExcludeAny) > 0 {
-		if lic == nil || !lic.IsPremium() {
-			return nil, "", ctxerr.Wrap(ctx, fleet.NewLicenseErrorWithCause(fleet.ConfigProfileLabelScopingPremiumCauseMsg), "checking license for profile label scoping")
-		}
-	}
-
 	cp := fleet.MDMAndroidConfigProfile{
 		TeamID:  &teamID,
 		Name:    profileName,
 		RawJSON: data,
 	}
-	if err := cp.ValidateUserProvided(license.IsPremium(ctx)); err != nil {
+	if err := cp.ValidateUserProvided(true); err != nil {
 		if _, ok := errors.AsType[*fleet.RemovedFleetVariableError](err); ok {
 			return nil, "", ctxerr.Wrap(ctx, err, "validate profile")
 		}
@@ -2925,10 +2865,6 @@ func (svc *Service) BatchSetMDMProfiles(
 		}
 	}
 
-	if len(labels) > 0 && (lic == nil || !lic.IsPremium()) {
-		return ctxerr.Wrap(ctx, fleet.NewLicenseErrorWithCause(fleet.ConfigProfileLabelScopingPremiumCauseMsg), "checking license for profile label scoping")
-	}
-
 	var labelMap map[string]fleet.ConfigurationProfileLabel
 	if !dryRun {
 		labelMap, err = svc.batchValidateProfileLabels(ctx, tmID, labels)
@@ -3374,18 +3310,6 @@ func (svc *Service) authorizeBatchProfiles(ctx context.Context, tmID *uint, tmNa
 		svc.authz.SkipAuthorization(ctx) // so that the error message is not replaced by "forbidden"
 		return nil, nil, ctxerr.Wrap(ctx, fleet.NewInvalidArgumentError("fleet_name", "cannot specify both fleet_id and fleet_name"))
 	}
-	if tmID != nil || tmName != nil {
-		license, _ := license.FromContext(ctx)
-		if !license.IsPremium() {
-			field := "fleet_id"
-			if tmName != nil {
-				field = "fleet_name"
-			}
-			svc.authz.SkipAuthorization(ctx) // so that the error message is not replaced by "forbidden"
-			return nil, nil, ctxerr.Wrap(ctx, fleet.NewInvalidArgumentError(field, ErrMissingLicense.Error()))
-		}
-	}
-
 	// if the team name is provided, load the corresponding team to get its id.
 	// vice-versa, if the id is provided, load it to get the name (required for
 	// the activity).
@@ -3558,7 +3482,7 @@ func getAppleProfiles(
 			}
 		}
 
-		if err := mdmProf.ValidateUserProvided(license.IsPremium(ctx)); err != nil {
+		if err := mdmProf.ValidateUserProvided(true); err != nil {
 			if errors.Is(err, fleet.ErrMissingLicense) {
 				return nil, nil, ctxerr.Wrap(ctx, fleet.NewLicenseErrorWithCause(fmt.Sprintf("Profile %q", prof.Name)))
 			}
@@ -3662,7 +3586,7 @@ func getWindowsProfiles(
 			}
 		}
 
-		if err := mdmProf.ValidateUserProvided(license.IsPremium(ctx)); err != nil {
+		if err := mdmProf.ValidateUserProvided(true); err != nil {
 			if errors.Is(err, fleet.ErrMissingLicense) {
 				return nil, ctxerr.Wrap(ctx, fleet.NewLicenseErrorWithCause(fmt.Sprintf("Profile %q", profile.Name)))
 			}
@@ -3737,7 +3661,7 @@ func getAndroidProfiles(ctx context.Context,
 			}
 		}
 
-		if err := mdmProf.ValidateUserProvided(license.IsPremium(ctx)); err != nil {
+		if err := mdmProf.ValidateUserProvided(true); err != nil {
 			msg := err.Error()
 			return nil, ctxerr.Wrap(ctx,
 				fleet.NewInvalidArgumentError(fmt.Sprintf("profiles[%s]", profile.Name), msg))
@@ -3953,12 +3877,6 @@ func updateDiskEncryptionEndpoint(ctx context.Context, request interface{}, svc 
 func (svc *Service) UpdateMDMDiskEncryption(ctx context.Context, teamID *uint, payload fleet.MDMDiskEncryptionSettingsPayload) error {
 	// TODO(mna): this should all move to the ee package.
 
-	lic, _ := license.FromContext(ctx)
-	if lic == nil || !lic.IsPremium() {
-		svc.authz.SkipAuthorization(ctx) // so that the error message is not replaced by "forbidden"
-		return fleet.ErrMissingLicense
-	}
-
 	// for historical reasons, this uses an Apple-specific struct for authorization.
 	if err := svc.authz.Authorize(ctx, fleet.MDMAppleSettingsPayload{TeamID: teamID}, fleet.ActionWrite); err != nil {
 		return ctxerr.Wrap(ctx, err)
@@ -4010,11 +3928,6 @@ func updateHostNameTemplateEndpoint(ctx context.Context, request any, svc fleet.
 }
 
 func (svc *Service) UpdateMDMHostNameTemplate(ctx context.Context, fleetID *uint, nameTemplate string) error {
-	if !license.IsPremium(ctx) {
-		svc.authz.SkipAuthorization(ctx)
-		return fleet.ErrMissingLicense
-	}
-
 	if err := svc.authz.Authorize(ctx,
 		fleet.MDMAppleSettingsPayload{TeamID: fleetID}, fleet.ActionWrite); err != nil {
 		return ctxerr.Wrap(ctx, err)
@@ -4074,11 +3987,6 @@ func resendHostNameTemplateEndpoint(ctx context.Context, request any, svc fleet.
 }
 
 func (svc *Service) ResendHostNameTemplate(ctx context.Context, hostID uint) error {
-	if !license.IsPremium(ctx) {
-		svc.authz.SkipAuthorization(ctx)
-		return fleet.ErrMissingLicense
-	}
-
 	// Coarse gate before loading the host. We use selective_list (like the profile
 	// resend) so GitOps tokens are admitted here — GitOps manages host name
 	// templates (controls.name_template), so it must also be able to resend.

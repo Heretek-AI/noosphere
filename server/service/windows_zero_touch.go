@@ -11,7 +11,6 @@ import (
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxdb"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
 	hostctx "github.com/Heretek-AI/noosphere/server/contexts/host"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	microsoft_mdm "github.com/Heretek-AI/noosphere/server/mdm/microsoft"
 	"github.com/Heretek-AI/noosphere/server/ptr"
@@ -36,7 +35,7 @@ func (svc *Service) windowsZeroTouchOrbitConfig(ctx context.Context, host *fleet
 
 	// Nobody can sign in without Windows MDM or Premium, so fleetd waits at the sign-in screen. The host stays held, so the sign-in
 	// comes back when both return: fleetd's setup account is already gone, so ending the hold would leave the device with no way in.
-	if zt.Held() && (!appConfig.MDM.WindowsEnabledAndConfigured || !license.IsPremium(ctx)) {
+	if zt.Held() && !appConfig.MDM.WindowsEnabledAndConfigured {
 		return &fleet.OrbitWindowsZeroTouch{Status: fleet.WindowsZeroTouchCanceled}, true, nil
 	}
 

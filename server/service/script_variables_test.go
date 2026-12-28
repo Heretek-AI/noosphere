@@ -456,14 +456,15 @@ func TestExpandScriptHostValues(t *testing.T) {
 		require.Equal(t, onlyUnsupported, expanded)
 	})
 
-	t.Run("variables on free license fail instead of expanding", func(t *testing.T) {
+	t.Run("variables expand without a premium license", func(t *testing.T) {
 		svc, ctx, _ := newSvcAndCtx(fleet.TierFree)
-		expanded, failMsg, err := svc.expandScriptHostValues(ctx, host, "echo $FLEET_VAR_HOST_UUID")
+		body := "echo $FLEET_VAR_HOST_UUID"
+		expanded, failMsg, err := svc.expandScriptHostValues(ctx, host, body)
 		require.NoError(t, err)
-		require.Empty(t, expanded)
-		require.Contains(t, failMsg, "Fleet Premium license")
+		require.Empty(t, failMsg)
+		requireVarsDelivered(t, expanded, body, map[string]string{"HOST_UUID": "ABC-123"})
 
-		// variable-free content is unaffected on free
+		// variable-free content is unaffected
 		expanded, failMsg, err = svc.expandScriptHostValues(ctx, host, "echo hello")
 		require.NoError(t, err)
 		require.Empty(t, failMsg)

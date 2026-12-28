@@ -1182,7 +1182,7 @@ func TestEnqueueWindowsMDMCommand(t *testing.T) {
 					</Target>
 				</Item>
 			</Exec>`, "You can run only a single <Exec> command", ""},
-		{"premium command, non premium license", false, `
+		{"wipe command, non premium license", false, `
 			<Exec>
 				<CmdID>1</CmdID>
 				<Item>
@@ -1190,7 +1190,7 @@ func TestEnqueueWindowsMDMCommand(t *testing.T) {
 						<LocURI>./Device/Vendor/MSFT/RemoteWipe/doWipe</LocURI>
 					</Target>
 				</Item>
-			</Exec>`, "Requires Fleet Premium license", ""},
+			</Exec>`, "", "./Device/Vendor/MSFT/RemoteWipe/doWipe"},
 		{"premium command, premium license", true, `
 			<Exec>
 				<CmdID>1</CmdID>
@@ -1200,7 +1200,7 @@ func TestEnqueueWindowsMDMCommand(t *testing.T) {
 					</Target>
 				</Item>
 			</Exec>`, "", "./Device/Vendor/MSFT/RemoteWipe/doWipe"},
-		// Regression for #48752: a scope-less wipe LocURI (which Windows still executes) must not bypass the premium gate.
+		// Regression for #48752: a scope-less wipe LocURI is still accepted without a license.
 		{"scope-less wipe, non premium license", false, `
 			<Exec>
 				<CmdID>1</CmdID>
@@ -1209,7 +1209,7 @@ func TestEnqueueWindowsMDMCommand(t *testing.T) {
 						<LocURI>Vendor/MSFT/RemoteWipe/doWipe</LocURI>
 					</Target>
 				</Item>
-			</Exec>`, "Requires Fleet Premium license", ""},
+			</Exec>`, "", "Vendor/MSFT/RemoteWipe/doWipe"},
 		{"non-premium command", false, `
 			<Exec>
 				<CmdID>1</CmdID>
@@ -1724,31 +1724,46 @@ func newUpdateMDMConfigProfileRequest(t *testing.T, profileUUID string, fields m
 }
 
 func TestDeleteMDMConfigProfileFreeLicenseTeam(t *testing.T) {
-	// team profiles can survive a premium-to-free downgrade; deletes must
-	// fail with a license error, not panic on the nil EnterpriseOverrides
-	// that free servers never populate.
+	// team profiles can survive a premium-to-free downgrade; deletes work
+	// without a license like any other profile.
 	svc, ctx, ds, _ := setupAppleMDMService(t, &fleet.LicenseInfo{Tier: fleet.TierFree})
+	svc.(validationMiddleware).Service.(*Service).SetEnterpriseOverrides(fleet.EnterpriseOverrides{
+		TeamByIDOrName: func(ctx context.Context, id *uint, name *string) (*fleet.Team, error) {
+			var teamID uint
+			if id != nil {
+				teamID = *id
+			}
+			return &fleet.Team{ID: teamID, Name: "team"}, nil
+		},
+	})
 	ctx = viewer.NewContext(ctx, viewer.Viewer{User: &fleet.User{GlobalRole: new(fleet.RoleAdmin)}})
 	teamID := uint(5)
 
+	ds.DeleteMDMWindowsConfigProfileFunc = func(ctx context.Context, puid string) error { return nil }
 	ds.GetMDMWindowsConfigProfileFunc = func(ctx context.Context, puid string) (*fleet.MDMWindowsConfigProfile, error) {
 		return &fleet.MDMWindowsConfigProfile{ProfileUUID: puid, Name: "Test Profile", TeamID: &teamID}, nil
 	}
 	err := svc.DeleteMDMWindowsConfigProfile(ctx, "w"+uuid.NewString())
-	require.ErrorIs(t, err, fleet.ErrMissingLicense)
+	require.NoError(t, err)
+	require.True(t, ds.DeleteMDMWindowsConfigProfileFuncInvoked)
 
+	ds.DeleteMDMAndroidConfigProfileFunc = func(ctx context.Context, puid string) error { return nil }
 	ds.GetMDMAndroidConfigProfileFunc = func(ctx context.Context, puid string) (*fleet.MDMAndroidConfigProfile, error) {
 		return &fleet.MDMAndroidConfigProfile{ProfileUUID: puid, Name: "Test Profile", TeamID: &teamID}, nil
 	}
 	err = svc.DeleteMDMAndroidConfigProfile(ctx, "g"+uuid.NewString())
-	require.ErrorIs(t, err, fleet.ErrMissingLicense)
+	require.NoError(t, err)
+	require.True(t, ds.DeleteMDMAndroidConfigProfileFuncInvoked)
 
+	ds.DeleteMDMAppleConfigProfileFunc = func(ctx context.Context, puid string) error { return nil }
 	ds.GetMDMAppleConfigProfileFunc = func(ctx context.Context, puid string) (*fleet.MDMAppleConfigProfile, error) {
 		return &fleet.MDMAppleConfigProfile{ProfileUUID: puid, Identifier: "com.fleetdm.test", Name: "Test Profile", TeamID: &teamID}, nil
 	}
 	err = svc.DeleteMDMAppleConfigProfile(ctx, "a"+uuid.NewString())
-	require.ErrorIs(t, err, fleet.ErrMissingLicense)
+	require.NoError(t, err)
+	require.True(t, ds.DeleteMDMAppleConfigProfileFuncInvoked)
 
+	ds.DeleteMDMAppleDeclarationFunc = func(ctx context.Context, duid string) error { return nil }
 	ds.GetMDMAppleDeclarationFunc = func(ctx context.Context, duid string) (*fleet.MDMAppleDeclaration, error) {
 		return &fleet.MDMAppleDeclaration{
 			DeclarationUUID: duid,
@@ -1759,7 +1774,8 @@ func TestDeleteMDMConfigProfileFreeLicenseTeam(t *testing.T) {
 		}, nil
 	}
 	err = svc.DeleteMDMAppleDeclaration(ctx, "d"+uuid.NewString())
-	require.ErrorIs(t, err, fleet.ErrMissingLicense)
+	require.NoError(t, err)
+	require.True(t, ds.DeleteMDMAppleDeclarationFuncInvoked)
 }
 
 func TestUpdateMDMConfigProfileDecodeRequest(t *testing.T) {
@@ -1954,11 +1970,10 @@ func TestUploadWindowsMDMConfigProfileBitLockerLicense(t *testing.T) {
 		name          string
 		tier          string
 		legacySetting bool // the server setting has no effect either way
-		wantLicense   bool
 	}{
 		{name: "allowed on Premium", tier: fleet.TierPremium},
-		{name: "license error on Free", tier: fleet.TierFree, wantLicense: true},
-		{name: "license error on Free with the legacy setting on", tier: fleet.TierFree, legacySetting: true, wantLicense: true},
+		{name: "allowed on Free", tier: fleet.TierFree},
+		{name: "allowed on Free with the legacy setting on", tier: fleet.TierFree, legacySetting: true},
 	}
 
 	for _, c := range cases {
@@ -1971,14 +1986,9 @@ func TestUploadWindowsMDMConfigProfileBitLockerLicense(t *testing.T) {
 			ctx = test.UserContext(ctx, test.UserAdmin)
 
 			_, err := svc.NewMDMWindowsConfigProfile(ctx, 0, "foo", bitLockerProfile, nil, fleet.LabelsIncludeAll, nil, "", false, false)
-			if c.wantLicense {
-				require.ErrorIs(t, err, fleet.ErrMissingLicense)
-				require.False(t, ds.NewMDMWindowsConfigProfileFuncInvoked)
-			} else {
-				require.NoError(t, err)
-				require.True(t, ds.NewMDMWindowsConfigProfileFuncInvoked)
-				require.True(t, storedTargetsBitLocker)
-			}
+			require.NoError(t, err)
+			require.True(t, ds.NewMDMWindowsConfigProfileFuncInvoked)
+			require.True(t, storedTargetsBitLocker)
 		})
 	}
 
@@ -1998,7 +2008,7 @@ func TestUploadWindowsMDMConfigProfileBitLockerLicense(t *testing.T) {
 		require.True(t, storedTargetsBitLocker)
 	})
 
-	t.Run("Free never runs the disk encryption conflict check", func(t *testing.T) {
+	t.Run("Free runs the disk encryption conflict check like Premium", func(t *testing.T) {
 		ds := newDS()
 		ds.ExpandEmbeddedSecretsFunc = func(ctx context.Context, document string) (string, error) {
 			return strings.ReplaceAll(document, "$FLEET_SECRET_BL_NODE", "./Device/Vendor/MSFT/BitLocker/RequireDeviceEncryption"), nil
@@ -2010,13 +2020,10 @@ func TestUploadWindowsMDMConfigProfileBitLockerLicense(t *testing.T) {
 		svc, ctx := newTestServiceWithConfig(t, ds, config.TestConfig(), nil, nil, opts)
 		ctx = test.UserContext(ctx, test.UserAdmin)
 
-		// A secret-supplied target slips past Free's license check (#61979); either way it's never a conflict.
 		_, err := svc.NewMDMWindowsConfigProfile(ctx, 0, "secret", []byte(`<Replace><Item><Target><LocURI>$FLEET_SECRET_BL_NODE</LocURI></Target></Item></Replace>`),
 			nil, fleet.LabelsIncludeAll, nil, "", false, false)
-		if err != nil {
-			require.ErrorIs(t, err, fleet.ErrMissingLicense)
-		}
-		require.False(t, ds.GetConfigEnableDiskEncryptionFuncInvoked)
+		require.NoError(t, err)
+		require.True(t, ds.GetConfigEnableDiskEncryptionFuncInvoked)
 	})
 }
 
@@ -2134,6 +2141,17 @@ func TestMDMBatchSetProfiles(t *testing.T) {
 	ds := new(mock.Store)
 	mockDuplicateStringGroupsExactMatch(ds)
 	svc, ctx := newTestService(t, ds, nil, nil, &TestServerOpts{License: &fleet.LicenseInfo{Tier: fleet.TierPremium}, SkipCreateTestUsers: true})
+	svc.SetEnterpriseOverrides(fleet.EnterpriseOverrides{
+		TeamByIDOrName: func(ctx context.Context, id *uint, name *string) (*fleet.Team, error) {
+			if id != nil {
+				return &fleet.Team{ID: *id, Name: "team"}, nil
+			}
+			if name != nil {
+				return &fleet.Team{ID: 1, Name: *name}, nil
+			}
+			return nil, &notFoundError{}
+		},
+	})
 
 	origAppCfg := &fleet.AppConfig{
 		OrgInfo: fleet.OrgInfo{
@@ -2359,7 +2377,7 @@ func TestMDMBatchSetProfiles(t *testing.T) {
 			ptr.Uint(1),
 			nil,
 			nil,
-			ErrMissingLicense.Error(),
+			"",
 			false,
 			nil,
 		},
@@ -2370,7 +2388,7 @@ func TestMDMBatchSetProfiles(t *testing.T) {
 			nil,
 			ptr.String("team"),
 			nil,
-			ErrMissingLicense.Error(),
+			"",
 			false,
 			nil,
 		},
@@ -2381,7 +2399,7 @@ func TestMDMBatchSetProfiles(t *testing.T) {
 			nil,
 			nil,
 			[]fleet.MDMProfileBatchPayload{{Name: "N1", Contents: mobileconfigForTest("N1", "I1"), SelfService: true}},
-			ErrMissingLicense.Error(),
+			"",
 			false,
 			nil,
 		},
@@ -2392,7 +2410,7 @@ func TestMDMBatchSetProfiles(t *testing.T) {
 			nil,
 			nil,
 			[]fleet.MDMProfileBatchPayload{{Name: "N1", Contents: syncMLForTest("./Foo/Bar"), Hidden: true}},
-			ErrMissingLicense.Error(),
+			"",
 			false,
 			nil,
 		},
@@ -2531,7 +2549,7 @@ func TestMDMBatchSetProfiles(t *testing.T) {
 			nil,
 		},
 		{
-			"FileVault payload requires Premium",
+			"FileVault payload allowed on free",
 			&fleet.User{GlobalRole: ptr.String(fleet.RoleAdmin)},
 			false,
 			nil,
@@ -2573,7 +2591,7 @@ func TestMDMBatchSetProfiles(t *testing.T) {
 			</plist>`, mobileconfig.FleetFileVaultPayloadType)),
 				},
 			},
-			`Profile "foo" requires Fleet Premium license`,
+			"",
 			false,
 			nil,
 		},
@@ -2704,7 +2722,7 @@ func TestMDMBatchSetProfiles(t *testing.T) {
 			nil,
 		},
 		{
-			"premium-only android profile without premium license",
+			"premium-only android profile allowed on free license",
 			&fleet.User{GlobalRole: ptr.String(fleet.RoleAdmin)},
 			false,
 			nil,
@@ -2712,7 +2730,7 @@ func TestMDMBatchSetProfiles(t *testing.T) {
 			[]fleet.MDMProfileBatchPayload{
 				{Name: "systemUpdate", Contents: json.RawMessage([]byte(`{"systemUpdate": {"type": "AUTOMATIC"}}`))},
 			},
-			`Android OS updates ("systemUpdate") is Fleet Premium only.`,
+			"",
 			false,
 			nil,
 		},
@@ -2743,7 +2761,7 @@ func TestMDMBatchSetProfiles(t *testing.T) {
 			nil,
 		},
 		{
-			"profiles with include all labels fails on free license",
+			"profiles with include all labels allowed on free license",
 			&fleet.User{GlobalRole: new(fleet.RoleAdmin)},
 			false,
 			nil,
@@ -2751,12 +2769,12 @@ func TestMDMBatchSetProfiles(t *testing.T) {
 			[]fleet.MDMProfileBatchPayload{
 				{Name: "N1", Contents: mobileconfigForTest("N1", "I1"), LabelsIncludeAll: []string{"a"}},
 			},
-			"Scoping configuration profiles with labels requires Fleet Premium license",
+			"",
 			true,
 			nil,
 		},
 		{
-			"profiles with include any labels fails on free license",
+			"profiles with include any labels allowed on free license",
 			&fleet.User{GlobalRole: new(fleet.RoleAdmin)},
 			false,
 			nil,
@@ -2764,12 +2782,12 @@ func TestMDMBatchSetProfiles(t *testing.T) {
 			[]fleet.MDMProfileBatchPayload{
 				{Name: "N1", Contents: mobileconfigForTest("N1", "I1"), LabelsIncludeAny: []string{"a"}},
 			},
-			"Scoping configuration profiles with labels requires Fleet Premium license",
+			"",
 			true,
 			nil,
 		},
 		{
-			"profiles with exclude labels fails on free license",
+			"profiles with exclude labels allowed on free license",
 			&fleet.User{GlobalRole: new(fleet.RoleAdmin)},
 			false,
 			nil,
@@ -2777,7 +2795,7 @@ func TestMDMBatchSetProfiles(t *testing.T) {
 			[]fleet.MDMProfileBatchPayload{
 				{Name: "N1", Contents: mobileconfigForTest("N1", "I1"), LabelsExcludeAny: []string{"a"}},
 			},
-			"Scoping configuration profiles with labels requires Fleet Premium license",
+			"",
 			true,
 			nil,
 		},
@@ -2870,7 +2888,9 @@ func TestMDMBatchSetProfiles(t *testing.T) {
 			err := svc.BatchSetMDMProfiles(ctx, tt.teamID, tt.teamName, tt.profiles, tt.dryRun, false, nil, nil, false, false)
 			if tt.wantErr == "" {
 				require.NoError(t, err)
-				require.True(t, ds.BatchSetMDMProfilesFuncInvoked)
+				if !tt.dryRun {
+					require.True(t, ds.BatchSetMDMProfilesFuncInvoked)
+				}
 				return
 			}
 			require.Error(t, err)
@@ -2932,6 +2952,7 @@ func TestMDMBatchSetProfilesAppleConfigProfileScopeValidation(t *testing.T) {
 
 func TestMDMBatchSetProfilesDiskEncryptionFree(t *testing.T) {
 	ds := new(mock.Store)
+	mockDuplicateStringGroupsExactMatch(ds)
 	svc, ctx := newTestService(t, ds, nil, nil, &TestServerOpts{License: &fleet.LicenseInfo{Tier: fleet.TierFree}, SkipCreateTestUsers: true})
 	ctx = viewer.NewContext(ctx, viewer.Viewer{User: &fleet.User{GlobalRole: new(fleet.RoleAdmin)}})
 
@@ -2944,6 +2965,9 @@ func TestMDMBatchSetProfilesDiskEncryptionFree(t *testing.T) {
 	ds.GetGroupedCertificateAuthoritiesFunc = func(ctx context.Context, includeSecrets bool) (*fleet.GroupedCertificateAuthorities, error) {
 		return &fleet.GroupedCertificateAuthorities{}, nil
 	}
+	ds.VerifyAppleConfigProfileScopesDoNotConflictFunc = func(ctx context.Context, cps []*fleet.MDMAppleConfigProfile) error {
+		return nil
+	}
 
 	for _, c := range []struct {
 		name    string
@@ -2955,8 +2979,7 @@ func TestMDMBatchSetProfilesDiskEncryptionFree(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			profiles := []fleet.MDMProfileBatchPayload{{Name: "N1", Contents: mobileconfigForTest("N1", "I1")}, c.profile}
 			err := svc.BatchSetMDMProfiles(ctx, nil, nil, profiles, true, false, nil, nil, false, false)
-			require.ErrorIs(t, err, fleet.ErrMissingLicense)
-			require.ErrorContains(t, err, fmt.Sprintf("Profile %q requires Fleet Premium license", c.profile.Name))
+			require.NoError(t, err)
 		})
 	}
 }
@@ -3683,18 +3706,24 @@ func TestResendHostNameTemplate(t *testing.T) {
 		require.False(t, ds.GetHostDeviceNameEnforcementFuncInvoked)
 	})
 
-	t.Run("free tier returns ErrMissingLicense before any authz or DB access", func(t *testing.T) {
+	t.Run("free tier can resend like premium", func(t *testing.T) {
 		freeDS := new(mock.Store)
 		freeSvc, freeCtx := newTestService(t, freeDS, nil, nil, &TestServerOpts{
 			License: &fleet.LicenseInfo{Tier: fleet.TierFree}, SkipCreateTestUsers: true,
 		})
+		failed := fleet.MDMDeliveryFailed
+		freeDS.HostLiteFunc = func(ctx context.Context, hid uint) (*fleet.Host, error) {
+			return &fleet.Host{ID: hid, UUID: "host-uuid-1", Platform: "darwin", TeamID: new(uint(1))}, nil
+		}
+		freeDS.GetHostDeviceNameEnforcementFunc = func(ctx context.Context, hostUUID string) (*fleet.HostDeviceNameEnforcement, error) {
+			return &fleet.HostDeviceNameEnforcement{HostUUID: hostUUID, Status: &failed}, nil
+		}
+		freeDS.ResendHostDeviceNameFunc = func(ctx context.Context, hostUUID string) error { return nil }
 		adminFreeCtx := viewer.NewContext(freeCtx, viewer.Viewer{User: &fleet.User{GlobalRole: new(fleet.RoleAdmin)}})
 
-		err := freeSvc.ResendHostNameTemplate(adminFreeCtx, 1)
-		require.ErrorIs(t, err, fleet.ErrMissingLicense)
-		// The license check short-circuits before loading the host or touching the row.
-		require.False(t, freeDS.HostLiteFuncInvoked)
-		require.False(t, freeDS.ResendHostDeviceNameFuncInvoked)
+		require.NoError(t, freeSvc.ResendHostNameTemplate(adminFreeCtx, 1))
+		require.True(t, freeDS.HostLiteFuncInvoked)
+		require.True(t, freeDS.ResendHostDeviceNameFuncInvoked)
 	})
 }
 
@@ -4133,18 +4162,16 @@ func TestBatchSetMDMProfilesOSUpdates(t *testing.T) {
 			dryRun:   true,
 		},
 		{
-			name:     "rejects Apple OS updates declaration in Fleet free",
-			profiles: []fleet.MDMProfileBatchPayload{appleOSUpdate("apple-os-1", "os-update-1")},
-			freeTier: true,
-			dryRun:   true,
-			wantErr:  "Requires Fleet Premium license",
+			name:      "records Apple OS updates declaration in Fleet free",
+			profiles:  []fleet.MDMProfileBatchPayload{appleOSUpdate("apple-os-1", "os-update-1")},
+			freeTier:  true,
+			wantApple: true,
 		},
 		{
-			name:     "rejects Windows OS updates profile in Fleet free",
-			profiles: []fleet.MDMProfileBatchPayload{windowsOSUpdate("win-os-1", "/Install")},
-			freeTier: true,
-			dryRun:   true,
-			wantErr:  "Requires Fleet Premium license",
+			name:        "records Windows OS updates profile in Fleet free",
+			profiles:    []fleet.MDMProfileBatchPayload{windowsOSUpdate("win-os-1", "/Install")},
+			freeTier:    true,
+			wantWindows: true,
 		},
 		{
 			name:       "rejects escaped Apple OS update declaration when OS updates already configured",
@@ -4153,11 +4180,10 @@ func TestBatchSetMDMProfilesOSUpdates(t *testing.T) {
 			wantErr:    "OS updates are already configured",
 		},
 		{
-			name:     "rejects escaped Apple OS update declaration in Fleet free",
-			profiles: []fleet.MDMProfileBatchPayload{appleEscapedOSUpdate},
-			freeTier: true,
-			dryRun:   true,
-			wantErr:  "Requires Fleet Premium license",
+			name:      "records escaped Apple OS update declaration in Fleet free",
+			profiles:  []fleet.MDMProfileBatchPayload{appleEscapedOSUpdate},
+			freeTier:  true,
+			wantApple: true,
 		},
 		{
 			name:       "rejects Apple OS update declaration alongside a decoy when OS updates already configured",
@@ -4178,11 +4204,10 @@ func TestBatchSetMDMProfilesOSUpdates(t *testing.T) {
 			wantErr:    "OS updates are already configured",
 		},
 		{
-			name:     "rejects escaped Windows OS update profile in Fleet free",
-			profiles: []fleet.MDMProfileBatchPayload{windowsEscapedOSUpdate},
-			freeTier: true,
-			dryRun:   true,
-			wantErr:  "Requires Fleet Premium license",
+			name:        "records escaped Windows OS update profile in Fleet free",
+			profiles:    []fleet.MDMProfileBatchPayload{windowsEscapedOSUpdate},
+			freeTier:    true,
+			wantWindows: true,
 		},
 	}
 
@@ -4197,6 +4222,17 @@ func TestBatchSetMDMProfilesOSUpdates(t *testing.T) {
 				teamID = nil
 			}
 			svc, ctx := newTestService(t, ds, nil, nil, &TestServerOpts{License: license, SkipCreateTestUsers: true})
+			svc.SetEnterpriseOverrides(fleet.EnterpriseOverrides{
+				TeamByIDOrName: func(ctx context.Context, id *uint, name *string) (*fleet.Team, error) {
+					if id != nil {
+						return &fleet.Team{ID: *id, Name: "team1"}, nil
+					}
+					if name != nil {
+						return &fleet.Team{ID: 1, Name: *name}, nil
+					}
+					return nil, &notFoundError{}
+				},
+			})
 
 			ds.AppConfigFunc = func(ctx context.Context) (*fleet.AppConfig, error) {
 				return &fleet.AppConfig{MDM: fleet.MDM{EnabledAndConfigured: true, WindowsEnabledAndConfigured: true, AndroidEnabledAndConfigured: true}}, nil
@@ -4619,6 +4655,17 @@ func TestNewMDMProfilePremiumOnlyAndroid(t *testing.T) {
 
 	ds := new(mock.Store)
 	svc, ctx := newTestService(t, ds, nil, nil, &TestServerOpts{License: &fleet.LicenseInfo{Tier: fleet.TierPremium}, SkipCreateTestUsers: true})
+	svc.SetEnterpriseOverrides(fleet.EnterpriseOverrides{
+		TeamByIDOrName: func(ctx context.Context, id *uint, name *string) (*fleet.Team, error) {
+			if id != nil {
+				return &fleet.Team{ID: *id, Name: "team"}, nil
+			}
+			if name != nil {
+				return &fleet.Team{ID: 1, Name: *name}, nil
+			}
+			return nil, &notFoundError{}
+		},
+	})
 
 	ds.AppConfigFunc = func(ctx context.Context) (*fleet.AppConfig, error) {
 		return &fleet.AppConfig{
@@ -4672,7 +4719,7 @@ func TestNewMDMProfilePremiumOnlyAndroid(t *testing.T) {
 			false,
 			0,
 			`{"systemUpdate": {"type": "AUTOMATIC"}}`,
-			`Couldn't add. Android OS updates ("systemUpdate") is Fleet Premium only.`,
+			"",
 		},
 		{
 			"premium-only android profile with premium license",
@@ -4688,7 +4735,7 @@ func TestNewMDMProfilePremiumOnlyAndroid(t *testing.T) {
 			false,
 			0,
 			`{"playStoreMode": "BLACKLIST"}`,
-			`Couldn't add. Android configuration profile can't include "playStoreMode" setting. Android software management is Fleet Premium only.`,
+			`Couldn't add. Android configuration profile can't include "playStoreMode" setting. To manage Android software, add Play Store apps in Fleet. Learn more: https://fleetdm.com/learn-more-about/android-software`,
 		},
 		{
 			"android software setting with premium license",
@@ -4704,7 +4751,7 @@ func TestNewMDMProfilePremiumOnlyAndroid(t *testing.T) {
 			false,
 			1,
 			`{"screenCaptureDisabled": true}`,
-			"Requires Fleet Premium license",
+			"",
 		},
 		{
 			"android profile with team and premium license",
@@ -4877,17 +4924,15 @@ func TestNewMDMAndroidConfigProfileLicense(t *testing.T) {
 		return svc, ds, ctx
 	}
 
-	t.Run("labels not allowed with free license", func(t *testing.T) {
+	t.Run("labels allowed with free license", func(t *testing.T) {
 		svc, _, ctx := setup(false)
-		_, err := svc.NewMDMAndroidConfigProfile(ctx, 0, "profile1", []byte(`{"screenCaptureDisabled": true}`), nil, fleet.LabelsIncludeAll, []string{"label1"}, "", false, false)
-		require.Error(t, err)
-		require.ErrorIs(t, err, fleet.ErrMissingLicense)
-		require.ErrorContains(t, err, "Scoping configuration profile")
+		profile, err := svc.NewMDMAndroidConfigProfile(ctx, 0, "profile1", []byte(`{"screenCaptureDisabled": true}`), nil, fleet.LabelsIncludeAll, []string{"label1"}, "", false, false)
+		require.NoError(t, err)
+		require.NotNil(t, profile)
 
-		_, err = svc.NewMDMAndroidConfigProfile(ctx, 0, "profile1", []byte(`{"screenCaptureDisabled": true}`), []string{"label1"}, fleet.LabelsIncludeAll, nil, "", false, false)
-		require.Error(t, err)
-		require.ErrorIs(t, err, fleet.ErrMissingLicense)
-		require.ErrorContains(t, err, "Scoping configuration profile")
+		profile, err = svc.NewMDMAndroidConfigProfile(ctx, 0, "profile1", []byte(`{"screenCaptureDisabled": true}`), []string{"label1"}, fleet.LabelsIncludeAll, nil, "", false, false)
+		require.NoError(t, err)
+		require.NotNil(t, profile)
 	})
 
 	t.Run("profile without labels allowed with free license", func(t *testing.T) {
@@ -4917,6 +4962,17 @@ func TestUpdateMDMAndroidConfigProfile(t *testing.T) {
 	setup := func(t *testing.T, lic *fleet.LicenseInfo) (fleet.Service, context.Context, *mock.Store, *TestServerOpts) {
 		// generic MDM service test scaffolding, used across platforms.
 		svc, ctx, ds, opts := setupAppleMDMService(t, lic)
+		svc.SetEnterpriseOverrides(fleet.EnterpriseOverrides{
+			TeamByIDOrName: func(ctx context.Context, id *uint, name *string) (*fleet.Team, error) {
+				if id != nil {
+					return &fleet.Team{ID: *id, Name: fmt.Sprintf("team-%d", *id)}, nil
+				}
+				if name != nil {
+					return &fleet.Team{ID: 1, Name: *name}, nil
+				}
+				return nil, &notFoundError{}
+			},
+		})
 		ctx = viewer.NewContext(ctx, viewer.Viewer{User: &fleet.User{GlobalRole: new(fleet.RoleAdmin)}})
 
 		ds.AppConfigFunc = func(ctx context.Context) (*fleet.AppConfig, error) {
@@ -5134,7 +5190,7 @@ func TestUpdateMDMAndroidConfigProfile(t *testing.T) {
 		assert.ErrorIs(t, err, wantErr)
 	})
 
-	t.Run("labels require a premium license, content-only edits do not", func(t *testing.T) {
+	t.Run("labels and content-only edits work without a premium license", func(t *testing.T) {
 		svc, ctx, ds, _ := setup(t, &fleet.LicenseInfo{Tier: fleet.TierFree})
 		existing := newExistingProfile("Test Profile", 0)
 
@@ -5142,18 +5198,12 @@ func TestUpdateMDMAndroidConfigProfile(t *testing.T) {
 			return existing, nil
 		}
 		ds.UpdateMDMAndroidConfigProfileFunc = func(ctx context.Context, p fleet.MDMAndroidConfigProfile, usesFleetVars []fleet.FleetVarName) (*fleet.MDMAndroidConfigProfile, error) {
-			t.Fatal("should not reach the datastore update")
-			return nil, nil
+			return &p, nil
 		}
 
 		err := svc.UpdateMDMConfigProfile(ctx, existing.ProfileUUID, "", nil, []string{"label1"}, fleet.LabelsIncludeAny, nil, optjson.Slice[byte]{}, nil, nil, nil)
-		require.ErrorIs(t, err, fleet.ErrMissingLicense)
-		require.ErrorContains(t, err, "Scoping configuration profiles with labels requires Fleet Premium license")
+		require.NoError(t, err)
 
-		// content-only edit (no labels) still succeeds on a free license
-		ds.UpdateMDMAndroidConfigProfileFunc = func(ctx context.Context, p fleet.MDMAndroidConfigProfile, usesFleetVars []fleet.FleetVarName) (*fleet.MDMAndroidConfigProfile, error) {
-			return &p, nil
-		}
 		newContent := []byte(`{"screenCaptureDisabled": false}`)
 		err = svc.UpdateMDMConfigProfile(ctx, existing.ProfileUUID, "", newContent, nil, fleet.LabelsIncludeAll, nil, optjson.Slice[byte]{}, nil, nil, nil)
 		require.NoError(t, err)
@@ -5188,10 +5238,7 @@ func TestUpdateMDMAndroidConfigProfile(t *testing.T) {
 		assert.Empty(t, capturedVars)
 	})
 
-	t.Run("team-scoped update on a free license returns a license error", func(t *testing.T) {
-		// team profiles can survive a premium-to-free downgrade; the update
-		// must fail with a license error, not panic on the nil
-		// EnterpriseOverrides that free servers never populate.
+	t.Run("team-scoped update works on a free license", func(t *testing.T) {
 		svc, ctx, ds, _ := setup(t, &fleet.LicenseInfo{Tier: fleet.TierFree})
 		existing := newExistingProfile("Test Profile", 5)
 
@@ -5199,16 +5246,15 @@ func TestUpdateMDMAndroidConfigProfile(t *testing.T) {
 			return existing, nil
 		}
 		ds.UpdateMDMAndroidConfigProfileFunc = func(ctx context.Context, p fleet.MDMAndroidConfigProfile, usesFleetVars []fleet.FleetVarName) (*fleet.MDMAndroidConfigProfile, error) {
-			t.Fatal("should not reach the datastore update")
-			return nil, nil
+			return &p, nil
 		}
 
 		newContent := []byte(`{"screenCaptureDisabled": false}`)
 		err := svc.UpdateMDMConfigProfile(ctx, existing.ProfileUUID, "", newContent, nil, fleet.LabelsIncludeAll, nil, optjson.Slice[byte]{}, nil, nil, nil)
-		require.ErrorIs(t, err, fleet.ErrMissingLicense)
+		require.NoError(t, err)
 
 		err = svc.UpdateMDMConfigProfile(ctx, existing.ProfileUUID, "", nil, []string{"label1"}, fleet.LabelsIncludeAny, nil, optjson.Slice[byte]{}, nil, nil, nil)
-		require.ErrorIs(t, err, fleet.ErrMissingLicense)
+		require.NoError(t, err)
 	})
 
 	t.Run("fails if Android MDM is not configured", func(t *testing.T) {
@@ -6224,28 +6270,56 @@ func TestRunMDMCommandAndroid(t *testing.T) {
 		assert.Equal(t, "REBOOT", act.RequestType)
 	})
 
-	t.Run("premium gating rejects LOCK without license", func(t *testing.T) {
+	t.Run("allows LOCK without license", func(t *testing.T) {
 		ds := setupDS(t)
-		opts := &TestServerOpts{SkipCreateTestUsers: true}
+		androidMock := &mockAndroidService{
+			IssueCustomCommandFunc: func(_ context.Context, _ uint, _ []byte) (*android.MDMAndroidCommand, error) {
+				return &android.MDMAndroidCommand{
+					CommandUUID: "cmd-uuid-lock",
+					CommandType: "LOCK",
+				}, nil
+			},
+		}
+		opts := &TestServerOpts{
+			SkipCreateTestUsers: true,
+			AndroidModule:       androidMock,
+		}
 		svc, ctx := newTestService(t, ds, nil, nil, opts)
 		ctx = test.UserContext(ctx, test.UserAdmin)
+		opts.ActivityMock.NewActivityFunc = func(_ context.Context, _ *activity_api.User, _ activity_api.ActivityDetails) error {
+			return nil
+		}
 
 		encoded := base64.StdEncoding.EncodeToString([]byte(`{"type":"LOCK"}`))
-		_, err := svc.RunMDMCommand(ctx, encoded, []string{androidHost.UUID})
-		require.Error(t, err)
-		require.ErrorIs(t, err, fleet.ErrMissingLicense)
+		result, err := svc.RunMDMCommand(ctx, encoded, []string{androidHost.UUID})
+		require.NoError(t, err)
+		assert.Equal(t, "LOCK", result.RequestType)
 	})
 
-	t.Run("premium gating rejects RESET_PASSWORD without license", func(t *testing.T) {
+	t.Run("allows RESET_PASSWORD without license", func(t *testing.T) {
 		ds := setupDS(t)
-		opts := &TestServerOpts{SkipCreateTestUsers: true}
+		androidMock := &mockAndroidService{
+			IssueCustomCommandFunc: func(_ context.Context, _ uint, _ []byte) (*android.MDMAndroidCommand, error) {
+				return &android.MDMAndroidCommand{
+					CommandUUID: "cmd-uuid-reset",
+					CommandType: "RESET_PASSWORD",
+				}, nil
+			},
+		}
+		opts := &TestServerOpts{
+			SkipCreateTestUsers: true,
+			AndroidModule:       androidMock,
+		}
 		svc, ctx := newTestService(t, ds, nil, nil, opts)
 		ctx = test.UserContext(ctx, test.UserAdmin)
+		opts.ActivityMock.NewActivityFunc = func(_ context.Context, _ *activity_api.User, _ activity_api.ActivityDetails) error {
+			return nil
+		}
 
 		encoded := base64.StdEncoding.EncodeToString([]byte(`{"type":"RESET_PASSWORD"}`))
-		_, err := svc.RunMDMCommand(ctx, encoded, []string{androidHost.UUID})
-		require.Error(t, err)
-		require.ErrorIs(t, err, fleet.ErrMissingLicense)
+		result, err := svc.RunMDMCommand(ctx, encoded, []string{androidHost.UUID})
+		require.NoError(t, err)
+		assert.Equal(t, "RESET_PASSWORD", result.RequestType)
 	})
 
 	t.Run("premium gating allows REBOOT without license", func(t *testing.T) {
@@ -6373,9 +6447,8 @@ func TestRunMDMCommandAndroid(t *testing.T) {
 
 	t.Run("allows WIPE on company-owned and personally-owned hosts", func(t *testing.T) {
 		payloads := []struct {
-			name        string
-			payload     string
-			premiumOnly bool
+			name    string
+			payload string
 		}{
 			{name: "explicit type", payload: `{"type":"WIPE","wipeParams":{}}`},
 			{name: "lowercase type", payload: `{"type":"wipe","wipeParams":{}}`},
@@ -6385,9 +6458,8 @@ func TestRunMDMCommandAndroid(t *testing.T) {
 			// recommend, and wipeReason exists specifically for the BYOD work-profile case.
 			{name: "inferred from wipeParams", payload: `{"wipeParams":{}}`},
 			{name: "inferred with wipeReason", payload: `{"wipeParams":{"wipeReason":{"defaultMessage":"bye"}}}`},
-			// A mismatched type must not skip the wipe validation. LOCK is premium gated, so
-			// it only reaches the wipe check on Premium.
-			{name: "wipeParams under another type", payload: `{"type":"LOCK","wipeParams":{}}`, premiumOnly: true},
+			// A mismatched type must not skip the wipe validation.
+			{name: "wipeParams under another type", payload: `{"type":"LOCK","wipeParams":{}}`},
 		}
 		ownerships := []struct {
 			name             string
@@ -6408,9 +6480,6 @@ func TestRunMDMCommandAndroid(t *testing.T) {
 		for _, tier := range tiers {
 			for _, ownership := range ownerships {
 				for _, tc := range payloads {
-					if tc.premiumOnly && tier.license == nil {
-						continue
-					}
 					t.Run(tier.name+"/"+ownership.name+"/"+tc.name, func(t *testing.T) {
 						ds := setupWipeDS(t, ownership.enrollmentStatus)
 						var issuedJSON []byte
@@ -6585,16 +6654,30 @@ func TestRunMDMCommandAndroid(t *testing.T) {
 		assert.Contains(t, string(capturedJSON), `"type":"reboot"`, "original JSON should be passed to IssueCustomCommand")
 	})
 
-	t.Run("lowercase lock is premium gated", func(t *testing.T) {
+	t.Run("lowercase lock is allowed without license", func(t *testing.T) {
 		ds := setupDS(t)
-		opts := &TestServerOpts{SkipCreateTestUsers: true}
+		androidMock := &mockAndroidService{
+			IssueCustomCommandFunc: func(_ context.Context, _ uint, rawJSON []byte) (*android.MDMAndroidCommand, error) {
+				return &android.MDMAndroidCommand{
+					CommandUUID: "cmd-uuid-lock-lower",
+					CommandType: "LOCK",
+				}, nil
+			},
+		}
+		opts := &TestServerOpts{
+			SkipCreateTestUsers: true,
+			AndroidModule:       androidMock,
+		}
 		svc, ctx := newTestService(t, ds, nil, nil, opts)
 		ctx = test.UserContext(ctx, test.UserAdmin)
+		opts.ActivityMock.NewActivityFunc = func(_ context.Context, _ *activity_api.User, _ activity_api.ActivityDetails) error {
+			return nil
+		}
 
 		encoded := base64.StdEncoding.EncodeToString([]byte(`{"type":"lock"}`))
-		_, err := svc.RunMDMCommand(ctx, encoded, []string{androidHost.UUID})
-		require.Error(t, err)
-		require.ErrorIs(t, err, fleet.ErrMissingLicense)
+		result, err := svc.RunMDMCommand(ctx, encoded, []string{androidHost.UUID})
+		require.NoError(t, err)
+		assert.Equal(t, "LOCK", result.RequestType)
 	})
 
 	t.Run("AMAPI error surfaces as bad request not 500", func(t *testing.T) {
@@ -6997,7 +7080,8 @@ func TestValidateProfileDeployFlags(t *testing.T) {
 	premium := license.NewContext(t.Context(), &fleet.LicenseInfo{Tier: fleet.TierPremium})
 
 	require.NoError(t, validateProfileDeployFlags(free, false, false, true, ""), "false for hidden and self-service on an Apple profile should not fail on free")
-	require.ErrorContains(t, validateProfileDeployFlags(free, false, true, false, ""), ErrMissingLicense.Error(), "hidden on free tier should fail")
+	require.NoError(t, validateProfileDeployFlags(free, true, false, true, ""), "self service should succeed on free")
+	require.NoError(t, validateProfileDeployFlags(free, false, true, false, ""), "hidden should succeed on free")
 	require.NoError(t, validateProfileDeployFlags(premium, true, false, true, ""), "self service on premium tier should succeed")
 	require.NoError(t, validateProfileDeployFlags(premium, false, true, false, ""), "hidden on premium tier should succeed")
 	require.ErrorContains(t, validateProfileDeployFlags(premium, true, false, false, ""), "only supported for .mobileconfig", "self service for non-apple profile should fail")

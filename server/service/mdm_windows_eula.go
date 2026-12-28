@@ -8,7 +8,6 @@ import (
 
 	"github.com/Heretek-AI/noosphere/pkg/markdown"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	"golang.org/x/sync/singleflight"
 )
@@ -31,13 +30,6 @@ type windowsTOSTemplateData struct {
 // lost network connection, so a bad document falls back to the default terms and is logged rather than failing the
 // request.
 func (svc *Service) customWindowsTOSContent(ctx context.Context) template.HTML {
-	// The agreement is a Premium feature; after a downgrade the admin can no longer manage it, so devices must not keep
-	// seeing it either.
-	if !license.IsPremium(ctx) {
-		windowsTOSCache.clear()
-		return ""
-	}
-
 	// The page is unauthenticated, so only the small metadata row is read per request; the document is loaded and
 	// rendered once per upload.
 	meta, err := svc.ds.MDMGetEULAMetadata(ctx, fleet.MDMEULAPlatformWindows)

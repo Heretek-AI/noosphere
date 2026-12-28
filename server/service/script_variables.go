@@ -10,7 +10,6 @@ import (
 
 	"github.com/Heretek-AI/noosphere/server/certs/scep"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/Heretek-AI/noosphere/server/mdm/profiles"
 	"github.com/Heretek-AI/noosphere/server/variables"
@@ -43,12 +42,6 @@ func (svc *Service) expandScriptHostValues(ctx context.Context, host *fleet.Host
 	vitalIDs := fleet.FindCustomHostVitalIDs(contents)
 	if len(fleetVars) == 0 && len(vitalIDs) == 0 {
 		return contents, "", nil
-	}
-
-	// defensive re-check in case variable-bearing content slipped past upload
-	// validation (e.g. saved before validation shipped, or the license expired)
-	if len(fleetVars) > 0 && !license.IsPremium(ctx) {
-		return "", "Fleet couldn't run this script because it uses variables, which require a Fleet Premium license.", nil
 	}
 
 	supported := make([]string, 0, len(fleetVars))

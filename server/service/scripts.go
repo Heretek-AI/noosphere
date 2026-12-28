@@ -16,7 +16,6 @@ import (
 	"github.com/Heretek-AI/noosphere/server/authz"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxdb"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	common_mysql "github.com/Heretek-AI/noosphere/server/platform/mysql"
 )
@@ -111,20 +110,12 @@ func (svc *Service) RunHostScript(ctx context.Context, request *fleet.HostScript
 		return nil, err
 	}
 
-	if request.TeamID > 0 {
-		lic, _ := license.FromContext(ctx)
-		if !lic.IsPremium() {
-			svc.authz.SkipAuthorization(ctx)
-			return nil, fleet.ErrMissingLicense
-		}
-	}
-
 	if request.ScriptContents != "" {
 		if err := fleet.ValidateEmbeddedSecretsAndCustomHostVitals(ctx, svc.ds, []string{request.ScriptContents}); err != nil {
 			svc.authz.SkipAuthorization(ctx)
 			return nil, fleet.NewInvalidArgumentError("script", err.Error())
 		}
-		if err := fleet.ValidateFleetVariablesInScript(request.ScriptContents, license.IsPremium(ctx)); err != nil {
+		if err := fleet.ValidateFleetVariablesInScript(request.ScriptContents, true); err != nil {
 			svc.authz.SkipAuthorization(ctx)
 			return nil, err
 		}
@@ -412,7 +403,7 @@ func (svc *Service) NewScript(ctx context.Context, teamID *uint, name string, r 
 		return nil, fleet.NewInvalidArgumentError("script", err.Error())
 	}
 
-	if err := fleet.ValidateFleetVariablesInScript(script.ScriptContents, license.IsPremium(ctx)); err != nil {
+	if err := fleet.ValidateFleetVariablesInScript(script.ScriptContents, true); err != nil {
 		return nil, err
 	}
 
@@ -619,7 +610,7 @@ func (svc *Service) UpdateScript(ctx context.Context, scriptID uint, r io.Reader
 		return nil, fleet.NewInvalidArgumentError("script", err.Error())
 	}
 
-	if err := fleet.ValidateFleetVariablesInScript(scriptContents, license.IsPremium(ctx)); err != nil {
+	if err := fleet.ValidateFleetVariablesInScript(scriptContents, true); err != nil {
 		return nil, err
 	}
 
@@ -783,7 +774,7 @@ func (svc *Service) BatchSetScripts(ctx context.Context, maybeTmID *uint, maybeT
 		// unlike the embedded secrets validation below, this is a static check,
 		// so it runs before the post-loop dryRun return to surface errors on
 		// gitops dry runs
-		if err := fleet.ValidateFleetVariablesInScript(script.ScriptContents, license.IsPremium(ctx)); err != nil {
+		if err := fleet.ValidateFleetVariablesInScript(script.ScriptContents, true); err != nil {
 			// re-key validation errors on the indexed field, matching the rest
 			// of this loop, so callers can tell which script failed
 			var argErr *fleet.InvalidArgumentError
