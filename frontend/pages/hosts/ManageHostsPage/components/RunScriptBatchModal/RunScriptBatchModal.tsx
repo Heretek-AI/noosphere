@@ -44,8 +44,6 @@ interface IRunScriptBatchModal {
   // `filters` as needed
   filters: Omit<IScriptBatchSupportedFilters, "team_id">;
   teamId: number;
-  // If we are on the free tier, we don't want to apply any kind of team filters (since the feature is Premium only).
-  isFreeTier?: boolean;
   totalFilteredHostsCount: number;
   selectedHostIds: number[];
   onCancel: () => void;
@@ -57,7 +55,6 @@ const RunScriptBatchModal = ({
   totalFilteredHostsCount,
   selectedHostIds,
   teamId,
-  isFreeTier,
   onCancel,
 }: IRunScriptBatchModal) => {
   const [currentTimeUTC, setCurrentTimeUTC] = useState<string>("");
@@ -97,7 +94,7 @@ const RunScriptBatchModal = ({
     IScript[],
     IListScriptsQueryKey[]
   >(
-    [addTeamIdCriteria({ scope: "scripts" }, teamId, isFreeTier)],
+    [addTeamIdCriteria({ scope: "scripts" }, teamId)],
     ({ queryKey }) => {
       return scriptsAPI.getScripts(queryKey[0]);
     },
@@ -147,7 +144,7 @@ const RunScriptBatchModal = ({
       if (runByFilters) {
         body = {
           script_id: script.id,
-          filters: addTeamIdCriteria(filters, teamId, isFreeTier),
+          filters: addTeamIdCriteria(filters, teamId),
         };
       } else {
         body = {
@@ -228,10 +225,9 @@ const RunScriptBatchModal = ({
           info={
             <>
               <CustomLink
-                url={getPathWithQueryParams(
-                  PATHS.CONTROLS_SCRIPTS,
-                  !isFreeTier ? { fleet_id: teamId } : undefined
-                )}
+                url={getPathWithQueryParams(PATHS.CONTROLS_SCRIPTS, {
+                  fleet_id: teamId,
+                })}
                 text="Add a script"
               />{" "}
               to this fleet.
@@ -257,7 +253,6 @@ const RunScriptBatchModal = ({
             onRunScript={(script) => setSelectedScript(script)}
             isUpdating={isUpdating}
             teamId={teamId}
-            isFreeTier={isFreeTier}
             scriptCount={scripts.length}
             setScriptForDetails={setScriptForDetails}
           />

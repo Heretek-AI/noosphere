@@ -69,17 +69,11 @@ interface IRenderOptions {
    * simulate a URL without a platform segment. */
   urlPlatformParam?: string;
   gitOpsModeEnabled?: boolean;
-  isPremiumTier?: boolean;
   mdm?: Partial<IMdmConfig>;
 }
 
 const renderDiskEncryption = (options: IRenderOptions = {}) => {
-  const {
-    teamId = 1,
-    gitOpsModeEnabled = false,
-    isPremiumTier = true,
-    mdm,
-  } = options;
+  const { teamId = 1, gitOpsModeEnabled = false, mdm } = options;
   const urlPlatformParam =
     "urlPlatformParam" in options ? options.urlPlatformParam : "macos";
   const router = createMockRouter();
@@ -88,7 +82,6 @@ const renderDiskEncryption = (options: IRenderOptions = {}) => {
     withBackendMock: true,
     context: {
       app: {
-        isPremiumTier,
         config: createMockConfig({
           gitops: {
             gitops_mode_enabled: gitOpsModeEnabled,
@@ -139,11 +132,13 @@ describe("DiskEncryption", () => {
     mockServer.use(getLabelsSummaryHandler([]));
   });
 
-  it("renders the premium feature message for free tier", () => {
-    renderDiskEncryption({ teamId: 0, isPremiumTier: false });
+  it("renders the disk encryption settings without a license tier", async () => {
+    mockServer.use(createGetDiskEncryptionSummaryHandler());
+    renderDiskEncryption({ teamId: 0 });
 
-    expect(screen.getByText(/Fleet Premium/)).toBeInTheDocument();
-    expect(screen.queryByRole("tab")).toBeNull();
+    expect(await findEnforceCheckbox()).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "macOS" })).toBeInTheDocument();
+    expect(screen.queryByText(/Fleet Premium/)).toBeNull();
   });
 
   it.each([

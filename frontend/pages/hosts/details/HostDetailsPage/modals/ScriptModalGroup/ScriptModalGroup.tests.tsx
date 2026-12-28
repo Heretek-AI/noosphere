@@ -23,7 +23,7 @@ const setup = (onClose: () => void = noop) => {
   const render = createCustomRenderer({
     withBackendMock: true,
     context: {
-      app: { config: createMockConfig(), currentUser, isPremiumTier: true },
+      app: { config: createMockConfig(), currentUser },
     },
   });
   return {

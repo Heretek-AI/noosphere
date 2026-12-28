@@ -160,7 +160,6 @@ describe("HostTableConfig - Host column", () => {
 
   const renderHostCell = (displayName: string) => {
     const hostColumn = generateAvailableTableHeaders({
-      isFreeTier: false,
       isOnlyObserver: false,
     }).find(
       (h) => (h as Column<IHost>).id === "display_name"
@@ -224,7 +223,6 @@ describe.each([
 
   const renderNameCell = (value: string | null) => {
     const column = generateAvailableTableHeaders({
-      isFreeTier: false,
       isOnlyObserver: false,
     }).find((h) => (h as Column<IHost>).id === columnId) as IColumnWithCell;
     const Cell = column.Cell as React.ElementType;
@@ -276,7 +274,6 @@ describe.each([
 describe("HostTableConfig - User email column", () => {
   const getDeviceMappingColumn = () => {
     const columns = generateAvailableTableHeaders({
-      isFreeTier: false,
       isOnlyObserver: false,
     });
     const column = columns.find(
@@ -338,7 +335,6 @@ describe("HostTableConfig - User email column", () => {
 
 describe("HostTableConfig - Serial number column", () => {
   const headers = generateAvailableTableHeaders({
-    isFreeTier: false,
     isOnlyObserver: false,
   });
 
@@ -427,7 +423,6 @@ describe("HostTableConfig - Serial number column", () => {
 describe("HostTableConfig - Disk space available column", () => {
   const renderDiskCell = (platform: HostPlatform, gigsAvailable: number) => {
     const diskColumn = generateAvailableTableHeaders({
-      isFreeTier: false,
       isOnlyObserver: false,
     }).find(
       (h) => (h as Column<IHost>).id === "gigs_disk_space_available"
@@ -464,7 +459,6 @@ describe("HostTableConfig - Disk space available column", () => {
 describe("HostTableConfig - Operating system column", () => {
   const renderOSCell = (osName: string, osVersion: string) => {
     const osColumn = generateAvailableTableHeaders({
-      isFreeTier: false,
       isOnlyObserver: false,
     }).find((h) => (h as Column<IHost>).id === "os_version") as IColumnWithCell;
     const Cell = osColumn.Cell as React.ElementType;
@@ -505,7 +499,6 @@ describe("HostTableConfig - Operating system column", () => {
 describe("HostTableConfig - Status column", () => {
   it("renders '---' with the Windows Autopilot tooltip for a pending Windows host", async () => {
     const statusColumn = generateAvailableTableHeaders({
-      isFreeTier: false,
       isOnlyObserver: false,
     }).find((h) => (h as Column<IHost>).id === "status") as IColumnWithCell;
     const Cell = statusColumn.Cell as React.ElementType;
@@ -536,7 +529,6 @@ describe("HostTableConfig - Status column", () => {
 describe("HostTableConfig - Fleet column", () => {
   it("is sorted and hidden by `fleet_name`, and saved `team_name` settings carry over", () => {
     const ids = generateAvailableTableHeaders({
-      isFreeTier: false,
       isOnlyObserver: false,
     }).map((h) => (h as Column<IHost>).id);
 
@@ -550,7 +542,6 @@ describe("HostTableConfig - Fleet column", () => {
 describe("HostTableConfig - Selection column", () => {
   const getSelectionColumn = () =>
     (generateAvailableTableHeaders({
-      isFreeTier: false,
       isOnlyObserver: false,
     }).find((h) => (h as Column<IHost>).id === "selection") as unknown) as {
       Header: React.ElementType;

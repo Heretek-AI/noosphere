@@ -18,12 +18,10 @@ const renderHostSoftware = ({
   platform,
   query = {},
   isMyDevicePage = false,
-  isPremiumTier = false,
 }: {
   platform: HostPlatform;
   query?: Parameters<typeof parseHostSoftwareQueryParams>[0];
   isMyDevicePage?: boolean;
-  isPremiumTier?: boolean;
 }) => {
   const replace = jest.fn();
   const router = createMockRouter({ replace });
@@ -33,8 +31,6 @@ const renderHostSoftware = ({
       app: {
         isGlobalAdmin: true,
         currentUser: createMockUser(),
-        // The My device page has no app context; it gets the tier as a prop.
-        isPremiumTier: !isMyDevicePage && isPremiumTier,
       },
     },
   });
@@ -47,7 +43,6 @@ const renderHostSoftware = ({
     onShowInventoryVersions: noop,
     isSoftwareEnabled: true,
     isMyDevicePage,
-    isPremiumTier: isMyDevicePage ? isPremiumTier : undefined,
   };
   const result = render(
     <HostSoftware
@@ -342,7 +337,7 @@ describe("HostSoftware", () => {
         expected: {},
       },
       {
-        name: "keeps Premium-only types from the URL",
+        name: "keeps AI types from the URL",
         platform: "ubuntu",
         query: { types: "ai_skill,mcp_server" },
         expected: { source: "ai_skills,mcp_servers" },
@@ -351,7 +346,6 @@ describe("HostSoftware", () => {
       const { replace } = renderHostSoftware({
         platform,
         query,
-        isPremiumTier: true,
       });
 
       await waitFor(() => expect(getHostSoftware).toHaveBeenCalled());
@@ -361,7 +355,7 @@ describe("HostSoftware", () => {
       expect(replace).not.toHaveBeenCalled();
     });
 
-    it("sends ai_tool to the My device endpoint on Premium", async () => {
+    it("sends ai_tool to the My device endpoint", async () => {
       const getDeviceSoftware = jest
         .spyOn(deviceAPI, "getDeviceSoftware")
         .mockResolvedValue(createMockDeviceSoftwareResponse());
@@ -370,7 +364,6 @@ describe("HostSoftware", () => {
         platform: "darwin",
         query: { types: "macos_app", ai_tool: "true" },
         isMyDevicePage: true,
-        isPremiumTier: true,
       });
 
       await waitFor(() => expect(getDeviceSoftware).toHaveBeenCalled());
@@ -396,7 +389,6 @@ describe("HostSoftware", () => {
         const { replace, user } = renderHostSoftware({
           platform: "darwin",
           query,
-          isPremiumTier: true,
         });
 
         await user.click(
@@ -414,13 +406,11 @@ describe("HostSoftware", () => {
     );
 
     it.each([
-      { page: "Host details", isMyDevicePage: false, isPremiumTier: true },
-      { page: "My device", isMyDevicePage: true, isPremiumTier: true },
-      { page: "Host details", isMyDevicePage: false, isPremiumTier: false },
-      { page: "My device", isMyDevicePage: true, isPremiumTier: false },
+      { page: "Host details", isMyDevicePage: false },
+      { page: "My device", isMyDevicePage: true },
     ])(
-      "$page offers the toggle and the AI types only on Premium (Premium: $isPremiumTier)",
-      async ({ isMyDevicePage, isPremiumTier }) => {
+      "$page offers the toggle and the AI types",
+      async ({ isMyDevicePage }) => {
         jest
           .spyOn(deviceAPI, "getDeviceSoftware")
           .mockResolvedValue(createMockDeviceSoftwareResponse());
@@ -428,17 +418,16 @@ describe("HostSoftware", () => {
         const { user } = renderHostSoftware({
           platform: "windows",
           isMyDevicePage,
-          isPremiumTier,
         });
 
         await user.click(
           await screen.findByRole("button", { name: "Add filters" })
         );
-        expect(!!screen.queryByRole("switch", { name: "AI tools" })).toBe(
-          isPremiumTier
-        );
+        expect(
+          screen.getByRole("switch", { name: "AI tools" })
+        ).toBeInTheDocument();
         ["AI CLI tool", "AI skill", "MCP server"].forEach((name) =>
-          expect(!!screen.queryByRole("checkbox", { name })).toBe(isPremiumTier)
+          expect(screen.getByRole("checkbox", { name })).toBeInTheDocument()
         );
       }
     );
@@ -446,7 +435,7 @@ describe("HostSoftware", () => {
     it.each<HostPlatform>(["ios", "ipados", "android", "chrome"])(
       "doesn't offer the toggle on a %s host",
       async (platform) => {
-        const { user } = renderHostSoftware({ platform, isPremiumTier: true });
+        const { user } = renderHostSoftware({ platform });
 
         await user.click(
           await screen.findByRole("button", { name: "Add filters" })
@@ -462,46 +451,39 @@ describe("HostSoftware", () => {
         name: "Host details, ai_tool alone",
         isMyDevicePage: false,
         query: { types: "windows_app", ai_tool: "true" },
+        expectedSource: "programs",
       },
       {
         name: "Host details, with an AI type",
         isMyDevicePage: false,
         query: { types: "windows_app,ai_skill", ai_tool: "true" },
+        expectedSource: "ai_skills,programs",
       },
       {
         name: "My device, ai_tool alone",
         isMyDevicePage: true,
         query: { types: "windows_app", ai_tool: "true" },
+        expectedSource: "programs",
       },
     ])(
-      "drops the AI filters from the URL and the request on Free ($name)",
-      async ({ isMyDevicePage, query }) => {
+      "keeps the AI filters in the URL and the request ($name)",
+      async ({ isMyDevicePage, query, expectedSource }) => {
         const getDeviceSoftware = jest
           .spyOn(deviceAPI, "getDeviceSoftware")
           .mockResolvedValue(createMockDeviceSoftwareResponse());
         const spy = isMyDevicePage ? getDeviceSoftware : getHostSoftware;
 
-        const { replace, rerender } = renderHostSoftware({
+        const { replace } = renderHostSoftware({
           platform: "windows",
           query,
           isMyDevicePage,
         });
 
-        await waitFor(() => expect(replace).toHaveBeenCalledTimes(1));
-        const url = new URL(replace.mock.calls[0][0], "http://fleet");
-        expect(url.searchParams.get("types")).toBe("windows_app");
-        expect(url.searchParams.has("ai_tool")).toBe(false);
-        expect(spy).not.toHaveBeenCalled();
-
-        const nextQuery: Record<string, string> = {};
-        url.searchParams.forEach((value, key) => {
-          nextQuery[key] = value;
-        });
-        rerender(nextQuery);
         await waitFor(() => expect(spy).toHaveBeenCalled());
+        expect(replace).not.toHaveBeenCalled();
         const params = lastCallParams(spy);
-        expect(params.ai_tool).toBeUndefined();
-        expect(params.source).toBe("programs");
+        expect(params.ai_tool).toBe(true);
+        expect(params.source).toBe(expectedSource);
       }
     );
   });

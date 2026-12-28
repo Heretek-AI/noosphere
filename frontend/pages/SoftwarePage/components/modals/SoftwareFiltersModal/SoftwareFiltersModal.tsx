@@ -26,7 +26,7 @@ interface ISoftwareFiltersModalProps {
   onExit: () => void;
   onSubmit: (filters: ISoftwareFilters) => void;
   filters: ISoftwareFilters;
-  isPremiumTier: boolean;
+  isPremiumTier?: boolean;
   /** Types offered in the picker. The picker is hidden when omitted. */
   availableTypes?: readonly ISoftwareType[];
   /** Shows the Premium-only "AI tools" toggle. */
@@ -44,7 +44,7 @@ const SoftwareFiltersModal = ({
   onExit,
   onSubmit,
   filters,
-  isPremiumTier,
+  isPremiumTier = true,
   availableTypes,
   showAiToolFilter = false,
   showVulnerabilityFilters = true,

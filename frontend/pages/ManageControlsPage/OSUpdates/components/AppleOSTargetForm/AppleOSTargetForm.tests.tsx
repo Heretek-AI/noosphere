@@ -12,6 +12,13 @@ const baseUrl = (path: string) => {
   return `/api/latest/fleet${path}`;
 };
 
+const noUpdatesEnforcedOption = () =>
+  screen
+    .getAllByText("No updates enforced")
+    .find(
+      (el) => el.getAttribute("data-testid") === "dropdown-option"
+    ) as HTMLElement;
+
 describe("AppleOSTargetForm", () => {
   let requestBody: any;
   const renderWithBackend = createCustomRenderer({
@@ -140,7 +147,7 @@ describe("AppleOSTargetForm", () => {
     );
 
     await user.click(screen.getByRole("combobox"));
-    await user.click(screen.getByText("No updates enforced"));
+    await user.click(noUpdatesEnforcedOption());
     await user.click(screen.getByRole("button", { name: /Save/i }));
 
     await waitFor(() => {
@@ -224,7 +231,7 @@ describe("AppleOSTargetForm", () => {
 
     // Changing the target dismisses that unsaved input.
     await user.click(screen.getByRole("combobox"));
-    await user.click(screen.getByText("No updates enforced"));
+    await user.click(noUpdatesEnforcedOption());
 
     expect(
       screen.getByRole("checkbox", { name: /update_new_hosts/i })
@@ -347,7 +354,7 @@ describe("AppleOSTargetForm", () => {
     expect(screen.queryByText(/Based on host hardware\./i)).toBeNull();
 
     await user.click(screen.getByRole("combobox"));
-    await user.click(screen.getByText("No updates enforced"));
+    await user.click(noUpdatesEnforcedOption());
     expect(screen.queryByText(/Based on host hardware\./i)).toBeNull();
   });
 
@@ -819,16 +826,12 @@ describe("AppleOSTargetForm", () => {
   });
 
   describe("profile builder link", () => {
-    const renderForm = (
-      isPremiumTier: boolean,
-      defaultMinOsVersion: string,
-      currentTeamId = 2
-    ) => {
-      const renderPremium = createCustomRenderer({
+    const renderForm = (defaultMinOsVersion: string, currentTeamId = 2) => {
+      const renderFormComponent = createCustomRenderer({
         withBackendMock: true,
-        context: { app: { isPremiumTier, config: createMockConfig() } },
+        context: { app: { config: createMockConfig() } },
       });
-      return renderPremium(
+      return renderFormComponent(
         <AppleOSTargetForm
           currentTeamId={currentTeamId}
           applePlatform="ios"
@@ -841,8 +844,8 @@ describe("AppleOSTargetForm", () => {
       );
     };
 
-    it("links to the profile builder with Apple and the current fleet on Premium", () => {
-      renderForm(true, "");
+    it("links to the profile builder with Apple and the current fleet", () => {
+      renderForm("");
 
       expect(
         screen.getByRole("link", { name: "profile builder" })
@@ -855,7 +858,7 @@ describe("AppleOSTargetForm", () => {
     });
 
     it("keeps the No fleet ID in the link", () => {
-      renderForm(true, "", 0);
+      renderForm("", 0);
 
       expect(
         screen.getByRole("link", { name: "profile builder" })
@@ -863,7 +866,7 @@ describe("AppleOSTargetForm", () => {
     });
 
     it("says to use the profile builder instead when no updates are enforced", () => {
-      renderForm(true, "");
+      renderForm("");
 
       expect(
         screen.getByText(/Looking to customize the enforcement time/)
@@ -873,7 +876,7 @@ describe("AppleOSTargetForm", () => {
     });
 
     it("says to select 'No updates enforced' when a version is enforced", () => {
-      renderForm(true, "11.0");
+      renderForm("11.0");
 
       expect(
         screen.getByText(/Looking to customize the enforcement time/)
@@ -882,12 +885,12 @@ describe("AppleOSTargetForm", () => {
       );
     });
 
-    it("does not show the profile builder link on Free", () => {
-      renderForm(false, "");
+    it("shows the profile builder link without a license tier", () => {
+      renderForm("");
 
       expect(
-        screen.queryByRole("link", { name: "profile builder" })
-      ).toBeNull();
+        screen.getByRole("link", { name: "profile builder" })
+      ).toBeInTheDocument();
     });
   });
 });

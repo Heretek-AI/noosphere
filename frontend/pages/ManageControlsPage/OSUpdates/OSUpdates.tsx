@@ -3,7 +3,6 @@ import { useQuery } from "react-query";
 import { InjectedRouter } from "react-router";
 
 import PageDescription from "components/PageDescription";
-import PremiumFeatureMessage from "components/PremiumFeatureMessage";
 import SectionHeader from "components/SectionHeader";
 import Spinner from "components/Spinner";
 import { AppContext } from "context/app";
@@ -50,13 +49,9 @@ interface IOSUpdates {
 }
 
 const OSUpdates = ({ router, teamIdForApi, queryParams }: IOSUpdates) => {
-  const {
-    isPremiumTier,
-    isGlobalAdmin,
-    isTeamAdmin,
-    config,
-    setConfig,
-  } = useContext(AppContext);
+  const { isGlobalAdmin, isTeamAdmin, config, setConfig } = useContext(
+    AppContext
+  );
 
   const [
     selectedPlatformTab,
@@ -87,15 +82,6 @@ const OSUpdates = ({ router, teamIdForApi, queryParams }: IOSUpdates) => {
       select: (data) => data.fleet,
     }
   );
-
-  // Not premium shows premium message
-  if (!isPremiumTier) {
-    return (
-      <PremiumFeatureMessage
-        className={`${baseClass}__premium-feature-message`}
-      />
-    );
-  }
 
   if (!config || isLoadingConfig || isLoadingTeam || isFetchingTeamConfig) {
     return <Spinner />;

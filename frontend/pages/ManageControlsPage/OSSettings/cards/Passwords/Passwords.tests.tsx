@@ -17,7 +17,6 @@ const renderCard = (currentTeamId: number, recoveryLockEnabled = false) => {
     withBackendMock: true,
     context: {
       app: {
-        isPremiumTier: true,
         config: {
           mdm: {
             enabled_and_configured: true,

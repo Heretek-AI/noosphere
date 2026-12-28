@@ -80,7 +80,7 @@ export const toApiSortBy = (sortBy: ISortOption[]): ISortOption[] =>
     };
   });
 
-export const hostSelectStatuses = (isPremiumTier: boolean) => {
+export const hostSelectStatuses = () => {
   const baseStatuses = [
     {
       disabled: false,
@@ -129,7 +129,7 @@ export const hostSelectStatuses = (isPremiumTier: boolean) => {
       helpText: "Hosts pending enrollment.",
     },
   ];
-  return [...baseStatuses, ...(isPremiumTier ? premiumStatuses : [])];
+  return [...baseStatuses, ...premiumStatuses];
 };
 
 export const OS_SETTINGS_FILTER_OPTIONS = [

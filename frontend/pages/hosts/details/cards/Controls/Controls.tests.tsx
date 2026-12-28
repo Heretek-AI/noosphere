@@ -558,7 +558,6 @@ describe("Controls card", () => {
       const { user } = renderControls({
         ...selfServiceProps,
         isDeviceUser: true,
-        isPremiumTier: true,
         controls: [{ ...installed, hidden: true }],
       });
       await user.click(
@@ -571,7 +570,6 @@ describe("Controls card", () => {
       const { user } = renderControls({
         ...selfServiceProps,
         isDeviceUser: true,
-        isPremiumTier: true,
         controls: [{ ...installed, hidden: true }],
       });
       await user.hover(screen.getByText("Show hidden profiles"));
@@ -600,7 +598,6 @@ describe("Controls card", () => {
       const { user } = renderControls({
         ...selfServiceProps,
         isDeviceUser: true,
-        isPremiumTier: true,
         controls: [{ ...installed, hidden: true }],
       });
       expect(screen.queryAllByText("Opted in")).toHaveLength(0);
@@ -625,22 +622,22 @@ describe("Controls card", () => {
       )
     ).toBeInTheDocument();
   });
-  it("hides the hidden profile toggle on fleet free", async () => {
+  it("shows the hidden profile toggle without a license tier", async () => {
     renderControls({
       isDeviceUser: true,
-      isPremiumTier: false,
       isMacOSHost: true,
-      controls: [control({ profile_uuid: "a", status: "verified" })],
+      controls: [
+        control({ profile_uuid: "a", status: "verified", hidden: true }),
+      ],
     });
     expect(
-      screen.queryByRole("switch", { name: "Show hidden profiles" })
-    ).not.toBeInTheDocument();
+      screen.getByRole("switch", { name: "Show hidden profiles" })
+    ).toBeInTheDocument();
   });
 
   it("shows the hidden profile toggle for other platforms", async () => {
     renderControls({
       isDeviceUser: true,
-      isPremiumTier: true,
       isMacOSHost: false,
       controls: [
         control({ profile_uuid: "w", status: "verified", hidden: true }),
@@ -654,7 +651,6 @@ describe("Controls card", () => {
   it("hides the hidden profile toggle when no profiles are hidden", async () => {
     renderControls({
       isDeviceUser: true,
-      isPremiumTier: true,
       isMacOSHost: true,
       controls: [control({ profile_uuid: "a", status: "verified" })],
     });

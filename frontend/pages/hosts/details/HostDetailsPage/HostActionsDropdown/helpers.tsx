@@ -32,7 +32,6 @@ const DEFAULT_OPTIONS = [
     label: "Transfer",
     value: "transfer",
     disabled: false,
-    premiumOnly: true,
   },
   {
     label: "Live report",
@@ -109,7 +108,6 @@ const DEFAULT_OPTIONS = [
 interface IHostActionConfigOptions {
   hostPlatform: string;
   hostCpuType: string;
-  isPremiumTier: boolean;
   isGlobalAdmin: boolean;
   isGlobalMaintainer: boolean;
   isGlobalObserver: boolean;
@@ -153,16 +151,13 @@ interface IHostActionConfigOptions {
 
 const canTransferTeam = (config: IHostActionConfigOptions) => {
   const {
-    isPremiumTier,
     isGlobalAdmin,
     isGlobalMaintainer,
     isGlobalTechnician,
     isPrimoMode,
   } = config;
   return (
-    isPremiumTier &&
-    (isGlobalAdmin || isGlobalMaintainer || isGlobalTechnician) &&
-    !isPrimoMode
+    (isGlobalAdmin || isGlobalMaintainer || isGlobalTechnician) && !isPrimoMode
   );
 };
 
@@ -200,7 +195,6 @@ const canQueryHost = ({ hostPlatform }: IHostActionConfigOptions) => {
 };
 
 const canLockHost = ({
-  isPremiumTier,
   hostPlatform,
   isMacMdmEnabledAndConfigured,
   isAndroidMdmEnabledAndConfigured,
@@ -236,7 +230,6 @@ const canLockHost = ({
     isEnrolledInMdm;
 
   return (
-    isPremiumTier &&
     (hostPlatform === "windows" ||
       isLinuxLike(hostPlatform) ||
       isLockableMacOSDevice ||
@@ -247,7 +240,6 @@ const canLockHost = ({
 };
 
 const canWipeHost = ({
-  isPremiumTier,
   isGlobalAdmin,
   isGlobalMaintainer,
   isTeamAdmin,
@@ -285,11 +277,7 @@ const canWipeHost = ({
     isEnrolledInMdm &&
     isAndroidCOBO(hostMdmEnrollmentStatus);
 
-  // Wipe is a Fleet Premium feature for macOS, Windows, Linux and iOS/iPadOS, but is available on Fleet Free for
-  // Android (COBO) hosts. canWipeAndroid is already gated to Android COBO, so OR-ing it with isPremiumTier keeps the
-  // other platforms Premium-only.
   return (
-    (isPremiumTier || canWipeAndroid) &&
     !isPersonalIosOrIpadosDevice &&
     (isLinuxLike(hostPlatform) || canWipeWindowsOrAppleOS || canWipeAndroid) &&
     (isGlobalAdmin || isGlobalMaintainer || isTeamAdmin || isTeamMaintainer)
@@ -301,7 +289,6 @@ const canResetHost = (config: IHostActionConfigOptions) =>
   isWindows(config.hostPlatform) && canWipeHost(config);
 
 const canUnlock = ({
-  isPremiumTier,
   isGlobalAdmin,
   isGlobalMaintainer,
   isTeamAdmin,
@@ -332,7 +319,6 @@ const canUnlock = ({
     hostMdmDeviceStatus === "locked";
 
   return (
-    isPremiumTier &&
     !isAndroid(hostPlatform) &&
     isValidState &&
     (isGlobalAdmin || isGlobalMaintainer || isTeamAdmin || isTeamMaintainer) &&
@@ -342,7 +328,6 @@ const canUnlock = ({
 
 const canDeleteHost = (config: IHostActionConfigOptions) => {
   const {
-    isPremiumTier,
     isGlobalAdmin,
     isGlobalMaintainer,
     isGlobalTechnician,
@@ -355,22 +340,18 @@ const canDeleteHost = (config: IHostActionConfigOptions) => {
     isGlobalMaintainer ||
     isTeamAdmin ||
     isTeamMaintainer ||
-    // Technician is a Premium-only role, but its sessions outlive a downgrade to Free.
-    (isPremiumTier && (isGlobalTechnician || isTeamTechnician))
+    isGlobalTechnician ||
+    isTeamTechnician
   );
 };
 
 const canShowDiskEncryption = (config: IHostActionConfigOptions) => {
   const {
-    isPremiumTier,
     isConnectedToFleetMdm,
     isEncryptionKeyAvailable,
     isEncryptionKeyArchived,
     hostPlatform,
   } = config;
-  if (!isPremiumTier) {
-    return false;
-  }
   if (isNonQueryablePlatform(hostPlatform)) {
     return false;
   }
@@ -388,16 +369,12 @@ const canShowDiskEncryption = (config: IHostActionConfigOptions) => {
 
 const canShowRecoveryLockPassword = (config: IHostActionConfigOptions) => {
   const {
-    isPremiumTier,
     isConnectedToFleetMdm,
     hostPlatform,
     hostCpuType,
     isRecoveryLockPasswordEnabled,
     recoveryLockPasswordAvailable,
   } = config;
-  if (!isPremiumTier) {
-    return false;
-  }
   if (hostPlatform !== "darwin") {
     return false;
   }
@@ -416,13 +393,11 @@ const canShowRecoveryLockPassword = (config: IHostActionConfigOptions) => {
 
 const canShowManagedAccount = (config: IHostActionConfigOptions) => {
   const {
-    isPremiumTier,
     isConnectedToFleetMdm,
     hostPlatform,
     hostMdmEnrollmentStatus,
     isManagedLocalAccountEnabled,
   } = config;
-  if (!isPremiumTier) return false;
   if (hostPlatform !== "darwin" && hostPlatform !== "windows") return false;
   if (!isConnectedToFleetMdm) return false;
   // Automatic device enrollment is an Apple ADE concept. On Windows the account is created by fleetd after any MDM
@@ -446,17 +421,12 @@ const canShowManagedAccount = (config: IHostActionConfigOptions) => {
 
 const canReleaseFromAB = (config: IHostActionConfigOptions) => {
   const {
-    isPremiumTier,
     hostMdmEnrollmentStatus,
     isAppleBusinessEnabledAndConfigured,
     isGlobalAdmin,
     isTeamAdmin,
     hostPlatform,
   } = config;
-
-  if (!isPremiumTier) {
-    return false;
-  }
 
   if (!isAppleBusinessEnabledAndConfigured) {
     return false;
@@ -487,7 +457,6 @@ const canReleaseFromAB = (config: IHostActionConfigOptions) => {
 };
 
 const canViewUnlockPin = (config: IHostActionConfigOptions) =>
-  config.isPremiumTier &&
   isAndroid(config.hostPlatform) &&
   !!config.unlockPinAvailable &&
   // Same rule as Clear passcode: hide while a Lock, Unenroll, Wipe or Clear
@@ -499,10 +468,6 @@ const canViewUnlockPin = (config: IHostActionConfigOptions) =>
     config.isTeamMaintainer);
 
 const canClearPasscode = (config: IHostActionConfigOptions) => {
-  if (!config.isPremiumTier) {
-    return false;
-  }
-
   const isAdminOrMaintainer =
     config.isGlobalAdmin ||
     config.isGlobalMaintainer ||

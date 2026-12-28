@@ -375,8 +375,6 @@ export const useTeamIdParam = ({
     availableTeams,
     currentTeam: contextTeam,
     currentUser,
-    isFreeTier,
-    isPremiumTier,
     setCurrentTeam: setContextTeam,
     config,
   } = useContext(AppContext);
@@ -446,14 +444,7 @@ export const useTeamIdParam = ({
 
   // reconcile router location and redirect to default team as applicable
   let isRouteOk = false;
-  if (isFreeTier) {
-    // free tier should never have fleet_id param, so change to "All teams"
-    if (query.fleet_id) {
-      handleTeamChange(-1); // -1 because all pages on Free actually function as if on "All teams", even when not supported e.g. Controls
-    } else {
-      isRouteOk = true;
-    }
-  } else if (isPremiumTier && userTeams?.length && defaultTeam) {
+  if (userTeams?.length && defaultTeam) {
     if (
       shouldRedirectToDefaultTeam({
         includeAllTeams,

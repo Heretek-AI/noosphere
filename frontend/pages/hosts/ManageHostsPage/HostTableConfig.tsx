@@ -838,37 +838,18 @@ const defaultHiddenColumns = [
 
 /**
  * Will generate a host table column configuration based off of the current user
- * permissions and license tier of fleet they are on.
+ * permissions.
  */
 const generateAvailableTableHeaders = ({
-  isFreeTier = true,
   isOnlyObserver = true,
   teamId,
 }: {
-  isFreeTier: boolean | undefined;
   isOnlyObserver: boolean | undefined;
   teamId?: number;
 }): IHostTableColumnConfig[] => {
   return allHostTableHeaders(teamId).reduce(
     (columns: Column<IHost>[], currentColumn: Column<IHost>) => {
-      // skip over column headers that are not shown in free observer tier
-      if (isFreeTier) {
-        if (
-          isOnlyObserver &&
-          ["selection", "fleet_name"].includes(currentColumn.id || "")
-        ) {
-          return columns;
-          // skip over column headers that are not shown in free admin/maintainer
-        }
-        if (
-          currentColumn.id === "fleet_name" ||
-          currentColumn.id === "mdm.server_url" ||
-          currentColumn.id === "mdm.enrollment_status"
-        ) {
-          return columns;
-        }
-      } else if (isOnlyObserver && currentColumn.id === "selection") {
-        // In premium tier, we want to check user role to enable/disable select column
+      if (isOnlyObserver && currentColumn.id === "selection") {
         return columns;
       }
 
@@ -884,18 +865,15 @@ const generateAvailableTableHeaders = ({
  */
 const generateVisibleTableColumns = ({
   hiddenColumns,
-  isFreeTier = true,
   isOnlyObserver = true,
   teamId,
 }: {
   hiddenColumns: string[];
-  isFreeTier: boolean | undefined;
   isOnlyObserver: boolean | undefined;
   teamId?: number;
 }): IHostTableColumnConfig[] => {
   // remove columns set as hidden by the user.
   return generateAvailableTableHeaders({
-    isFreeTier,
     isOnlyObserver,
     teamId,
   }).filter((column) => {

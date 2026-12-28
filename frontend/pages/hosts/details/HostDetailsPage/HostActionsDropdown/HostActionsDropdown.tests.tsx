@@ -14,11 +14,10 @@ import HostActionsDropdown from "./HostActionsDropdown";
 
 describe("Host Actions Dropdown", () => {
   describe("Transfer action", () => {
-    it("renders the Transfer action when on premium tier and the user is a global admin", async () => {
+    it("renders the Transfer action when the user is a global admin", async () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isGlobalAdmin: true,
             currentUser: createMockUser(),
           },
@@ -41,11 +40,10 @@ describe("Host Actions Dropdown", () => {
       expect(screen.getByText("Transfer")).toBeInTheDocument();
     });
 
-    it("renders the Transfer action when on premium tier and the user is a global maintainer", async () => {
+    it("renders the Transfer action when the user is a global maintainer", async () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isGlobalMaintainer: true,
             currentUser: createMockUser(),
           },
@@ -68,11 +66,10 @@ describe("Host Actions Dropdown", () => {
       expect(screen.getByText("Transfer")).toBeInTheDocument();
     });
 
-    it("renders the Transfer action when on premium tier and the user is a global technician", async () => {
+    it("renders the Transfer action when the user is a global technician", async () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isGlobalTechnician: true,
             currentUser: createMockUser(),
           },
@@ -99,7 +96,6 @@ describe("Host Actions Dropdown", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isTeamTechnician: true,
             currentUser: createMockUser(),
           },
@@ -244,7 +240,6 @@ describe("Host Actions Dropdown", () => {
         context: {
           app: {
             isGlobalAdmin: true,
-            isPremiumTier: true,
             currentUser: createMockUser(),
           },
         },
@@ -709,7 +704,6 @@ describe("Host Actions Dropdown", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isGlobalTechnician: true,
             currentUser: createMockUser({ global_role: "technician" }),
           },
@@ -736,7 +730,6 @@ describe("Host Actions Dropdown", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             currentUser: createMockUser({
               fleets: [createMockTeam({ id: 1, role: "technician" })],
             }),
@@ -764,7 +757,6 @@ describe("Host Actions Dropdown", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             currentUser: createMockUser({
               fleets: [createMockTeam({ id: 1, role: "technician" })],
             }),
@@ -788,11 +780,10 @@ describe("Host Actions Dropdown", () => {
       expect(screen.queryByText("Delete")).not.toBeInTheDocument();
     });
 
-    it("does not render when the user is a global technician on Fleet Free", async () => {
+    it("renders the Delete action for a global technician", async () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: false,
             isGlobalTechnician: true,
             currentUser: createMockUser({ global_role: "technician" }),
           },
@@ -812,14 +803,13 @@ describe("Host Actions Dropdown", () => {
 
       await user.click(screen.getByText("Actions"));
 
-      expect(screen.queryByText("Delete")).not.toBeInTheDocument();
+      expect(screen.getByText("Delete")).toBeInTheDocument();
     });
 
-    it("does not render when the user is a technician on the host's fleet on Fleet Free", async () => {
+    it("renders the Delete action for a technician on the host's fleet", async () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: false,
             currentUser: createMockUser({
               fleets: [createMockTeam({ id: 1, role: "technician" })],
             }),
@@ -840,7 +830,7 @@ describe("Host Actions Dropdown", () => {
 
       await user.click(screen.getByText("Actions"));
 
-      expect(screen.queryByText("Delete")).not.toBeInTheDocument();
+      expect(screen.getByText("Delete")).toBeInTheDocument();
     });
 
     it("does not render when the user is a global observer", async () => {
@@ -875,7 +865,6 @@ describe("Host Actions Dropdown", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isMacMdmEnabledAndConfigured: true,
             isGlobalAdmin: true,
             currentUser: createMockUser(),
@@ -905,7 +894,6 @@ describe("Host Actions Dropdown", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isMacMdmEnabledAndConfigured: true,
             isGlobalAdmin: true,
             currentUser: createMockUser(),
@@ -947,7 +935,6 @@ describe("Host Actions Dropdown", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isMacMdmEnabledAndConfigured: true,
             isGlobalAdmin: true,
             currentUser: createMockUser(),
@@ -977,7 +964,6 @@ describe("Host Actions Dropdown", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isMacMdmEnabledAndConfigured: true,
             isGlobalAdmin: true,
             currentUser: createMockUser(),
@@ -1007,7 +993,6 @@ describe("Host Actions Dropdown", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isMacMdmEnabledAndConfigured: true,
             isGlobalAdmin: true,
             currentUser: createMockUser(),
@@ -1043,7 +1028,6 @@ describe("Host Actions Dropdown", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isGlobalAdmin: true,
             currentUser: createMockUser(),
           },
@@ -1077,7 +1061,6 @@ describe("Host Actions Dropdown", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isMacMdmEnabledAndConfigured: true,
             isGlobalAdmin: true,
             currentUser: createMockUser(),
@@ -1107,7 +1090,6 @@ describe("Host Actions Dropdown", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isMacMdmEnabledAndConfigured: true,
             isGlobalAdmin: true,
             currentUser: createMockUser(),
@@ -1137,7 +1119,6 @@ describe("Host Actions Dropdown", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isMacMdmEnabledAndConfigured: true,
             isGlobalAdmin: true,
             currentUser: createMockUser(),
@@ -1167,7 +1148,6 @@ describe("Host Actions Dropdown", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isMacMdmEnabledAndConfigured: true,
             isGlobalAdmin: true,
             currentUser: createMockUser(),
@@ -1197,7 +1177,6 @@ describe("Host Actions Dropdown", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isMacMdmEnabledAndConfigured: false,
             isWindowsMdmEnabledAndConfigured: true,
             isGlobalAdmin: true,
@@ -1228,7 +1207,6 @@ describe("Host Actions Dropdown", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isMacMdmEnabledAndConfigured: true,
             isGlobalAdmin: true,
             currentUser: createMockUser(),
@@ -1272,7 +1250,6 @@ describe("Host Actions Dropdown", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isMacMdmEnabledAndConfigured: true,
             isGlobalAdmin: true,
             currentUser: createMockUser(),
@@ -1307,7 +1284,6 @@ describe("Host Actions Dropdown", () => {
         const render = createCustomRenderer({
           context: {
             app: {
-              isPremiumTier: true,
               isMacMdmEnabledAndConfigured: true,
               isGlobalAdmin: true,
               currentUser: createMockUser(),
@@ -1345,7 +1321,6 @@ describe("Host Actions Dropdown", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isMacMdmEnabledAndConfigured: true,
             isWindowsMdmEnabledAndConfigured: false,
             isGlobalAdmin: true,
@@ -1376,7 +1351,6 @@ describe("Host Actions Dropdown", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isMacMdmEnabledAndConfigured: false,
             isWindowsMdmEnabledAndConfigured: true,
             isGlobalAdmin: true,
@@ -1407,7 +1381,6 @@ describe("Host Actions Dropdown", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isMacMdmEnabledAndConfigured: true,
             isGlobalAdmin: true,
             currentUser: createMockUser(),
@@ -1453,7 +1426,6 @@ describe("Host Actions Dropdown", () => {
       isConnectedToFleetMdm = true,
       hostMdmDeviceStatus = "unlocked",
       hostMdmEnrollmentStatus = "On (automatic)",
-      isPremiumTier = true,
       isGlobalAdmin = true,
       isGlobalMaintainer = false,
       isGlobalObserver = false,
@@ -1465,7 +1437,6 @@ describe("Host Actions Dropdown", () => {
       isConnectedToFleetMdm?: boolean;
       hostMdmDeviceStatus?: HostMdmDeviceStatusUIState;
       hostMdmEnrollmentStatus?: MdmEnrollmentStatus;
-      isPremiumTier?: boolean;
       isGlobalAdmin?: boolean;
       isGlobalMaintainer?: boolean;
       isGlobalObserver?: boolean;
@@ -1475,7 +1446,6 @@ describe("Host Actions Dropdown", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier,
             isMacMdmEnabledAndConfigured: true,
             isWindowsMdmEnabledAndConfigured,
             isGlobalAdmin,
@@ -1508,6 +1478,14 @@ describe("Host Actions Dropdown", () => {
         .getAllByText(/^(Wipe|Reset)$/)
         .map((el) => el.textContent);
       expect(labels).toEqual(["Wipe", "Reset"]);
+    });
+
+    it("renders without a license tier", async () => {
+      const { user } = renderDropdown({});
+
+      await user.click(screen.getByText("Actions"));
+
+      expect(screen.getByText("Reset")).toBeInTheDocument();
     });
 
     it.each([
@@ -1549,7 +1527,6 @@ describe("Host Actions Dropdown", () => {
         name: "a Windows host not enrolled in MDM",
         props: { hostMdmEnrollmentStatus: "Off" as const },
       },
-      { name: "Fleet Free", props: { isPremiumTier: false } },
       {
         name: "a global observer",
         props: { isGlobalAdmin: false, isGlobalObserver: true },
@@ -1898,7 +1875,6 @@ describe("Host Actions Dropdown", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isGlobalAdmin: true,
             isMacMdmEnabledAndConfigured: true,
             currentUser: createMockUser(),
@@ -1937,7 +1913,6 @@ describe("Host Actions Dropdown", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isGlobalAdmin: true,
             isMacMdmEnabledAndConfigured: true,
             currentUser: createMockUser(),
@@ -1978,7 +1953,6 @@ describe("Host Actions Dropdown", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isGlobalAdmin: true,
             isMacMdmEnabledAndConfigured: true,
             currentUser: createMockUser(),
@@ -2023,7 +1997,6 @@ describe("Host Actions Dropdown", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isGlobalAdmin: true,
             isMacMdmEnabledAndConfigured: true,
             currentUser: createMockUser(),
@@ -2055,7 +2028,6 @@ describe("Host Actions Dropdown", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isGlobalAdmin: true,
             isAndroidMdmEnabledAndConfigured: true,
             currentUser: createMockUser(),
@@ -2096,7 +2068,6 @@ describe("Host Actions Dropdown", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isGlobalAdmin: true,
             isAndroidMdmEnabledAndConfigured: true,
             currentUser: createMockUser(),
@@ -2132,11 +2103,10 @@ describe("Host Actions Dropdown", () => {
       expect(screen.queryByText("Run script")).not.toBeInTheDocument();
     });
 
-    it("shows Wipe for a COBO Android host on Fleet Free (Android Wipe is not Premium-gated)", async () => {
+    it("shows Wipe, Lock, and Clear passcode for a COBO Android host", async () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: false,
             isGlobalAdmin: true,
             isAndroidMdmEnabledAndConfigured: true,
             currentUser: createMockUser(),
@@ -2159,18 +2129,15 @@ describe("Host Actions Dropdown", () => {
 
       await user.click(screen.getByText("Actions"));
 
-      // Android (COBO) Wipe is available on Fleet Free.
-      expect(screen.queryByText("Wipe")).toBeInTheDocument();
-      // Lock and Clear passcode remain Premium-only, so they should not appear on Free tier.
-      expect(screen.queryByText("Lock")).not.toBeInTheDocument();
-      expect(screen.queryByText("Clear passcode")).not.toBeInTheDocument();
+      expect(screen.getByText("Wipe")).toBeInTheDocument();
+      expect(screen.getByText("Lock")).toBeInTheDocument();
+      expect(screen.getByText("Clear passcode")).toBeInTheDocument();
     });
 
     it("does NOT show Wipe for an Android host with enrollment status 'On (manual)' (Wipe requires COBO; allow-list, not negative check)", async () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isGlobalAdmin: true,
             isAndroidMdmEnabledAndConfigured: true,
             currentUser: createMockUser(),
@@ -2204,7 +2171,6 @@ describe("Host Actions Dropdown", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isGlobalAdmin: true,
             isAndroidMdmEnabledAndConfigured: false,
             currentUser: createMockUser(),
@@ -2278,7 +2244,6 @@ describe("Host Actions Dropdown", () => {
         const render = createCustomRenderer({
           context: {
             app: {
-              isPremiumTier: true,
               isGlobalAdmin: true,
               isAndroidMdmEnabledAndConfigured: true,
               currentUser: createMockUser(),
@@ -2329,7 +2294,6 @@ describe("Host Actions Dropdown", () => {
           context: {
             app: {
               isMacMdmEnabledAndConfigured: true,
-              isPremiumTier: true,
               isGlobalAdmin: true,
               currentUser: createMockUser(),
             },
@@ -2370,7 +2334,6 @@ describe("Host Actions Dropdown", () => {
           context: {
             app: {
               isMacMdmEnabledAndConfigured: true,
-              isPremiumTier: true,
               isGlobalAdmin: true,
               currentUser: createMockUser(),
             },
@@ -2414,7 +2377,6 @@ describe("Host Actions Dropdown", () => {
         context: {
           app: {
             isGlobalAdmin: true,
-            isPremiumTier: true,
             currentUser: createMockUser(),
           },
         },
@@ -2450,7 +2412,6 @@ describe("Host Actions Dropdown", () => {
         context: {
           app: {
             isGlobalAdmin: true,
-            isPremiumTier: true,
             currentUser: createMockUser(),
           },
         },
@@ -2483,7 +2444,6 @@ describe("Host Actions Dropdown", () => {
         context: {
           app: {
             isGlobalAdmin: true,
-            isPremiumTier: true,
             currentUser: createMockUser(),
           },
         },
@@ -2516,7 +2476,6 @@ describe("Host Actions Dropdown", () => {
         context: {
           app: {
             isGlobalAdmin: true,
-            isPremiumTier: true,
             currentUser: createMockUser(),
           },
         },
@@ -2548,7 +2507,6 @@ describe("Host Actions Dropdown", () => {
         context: {
           app: {
             isGlobalAdmin: true,
-            isPremiumTier: true,
             currentUser: createMockUser(),
           },
         },
@@ -2580,7 +2538,6 @@ describe("Host Actions Dropdown", () => {
         context: {
           app: {
             isGlobalAdmin: true,
-            isPremiumTier: true,
             currentUser: createMockUser(),
           },
         },
@@ -2622,7 +2579,6 @@ describe("Host Actions Dropdown", () => {
         context: {
           app: {
             isGlobalAdmin: true,
-            isPremiumTier: true,
             currentUser: createMockUser(),
           },
         },
@@ -2653,7 +2609,6 @@ describe("Host Actions Dropdown", () => {
         context: {
           app: {
             isGlobalObserver: true,
-            isPremiumTier: true,
             currentUser: createMockUser(),
           },
         },
@@ -2684,7 +2639,6 @@ describe("Host Actions Dropdown", () => {
         context: {
           app: {
             isTeamObserver: true,
-            isPremiumTier: true,
             currentUser: createMockUser(),
           },
         },
@@ -2715,7 +2669,6 @@ describe("Host Actions Dropdown", () => {
         context: {
           app: {
             isGlobalAdmin: true,
-            isPremiumTier: true,
             currentUser: createMockUser(),
           },
         },
@@ -2747,7 +2700,6 @@ describe("Host Actions Dropdown", () => {
         context: {
           app: {
             isGlobalAdmin: true,
-            isPremiumTier: true,
             currentUser: createMockUser(),
           },
         },
@@ -2779,7 +2731,6 @@ describe("Host Actions Dropdown", () => {
         context: {
           app: {
             isGlobalAdmin: true,
-            isPremiumTier: true,
             currentUser: createMockUser(),
           },
         },
@@ -2812,7 +2763,6 @@ describe("Host Actions Dropdown", () => {
         context: {
           app: {
             isGlobalAdmin: true,
-            isPremiumTier: true,
             currentUser: createMockUser(),
           },
         },
@@ -2842,7 +2792,6 @@ describe("Host Actions Dropdown", () => {
         context: {
           app: {
             isGlobalAdmin: true,
-            isPremiumTier: true,
             currentUser: createMockUser(),
           },
         },
@@ -2872,7 +2821,6 @@ describe("Host Actions Dropdown", () => {
         context: {
           app: {
             isGlobalAdmin: true,
-            isPremiumTier: true,
             currentUser: createMockUser(),
           },
         },
@@ -2899,12 +2847,11 @@ describe("Host Actions Dropdown", () => {
       ).not.toBeInTheDocument();
     });
 
-    it("hides the action on free tier", async () => {
+    it("shows the action without a license tier", async () => {
       const render = createCustomRenderer({
         context: {
           app: {
             isGlobalAdmin: true,
-            isPremiumTier: false,
             currentUser: createMockUser(),
           },
         },
@@ -2926,9 +2873,7 @@ describe("Host Actions Dropdown", () => {
 
       await user.click(screen.getByText("Actions"));
 
-      expect(
-        screen.queryByText("Show managed account")
-      ).not.toBeInTheDocument();
+      expect(screen.getByText("Show managed account")).toBeInTheDocument();
     });
 
     it("disables the action with 'still being created' tooltip when status is pending", async () => {
@@ -2936,7 +2881,6 @@ describe("Host Actions Dropdown", () => {
         context: {
           app: {
             isGlobalAdmin: true,
-            isPremiumTier: true,
             currentUser: createMockUser(),
           },
         },
@@ -2976,7 +2920,6 @@ describe("Host Actions Dropdown", () => {
         context: {
           app: {
             isGlobalAdmin: true,
-            isPremiumTier: true,
             currentUser: createMockUser(),
           },
         },
@@ -3016,7 +2959,6 @@ describe("Host Actions Dropdown", () => {
         context: {
           app: {
             isGlobalAdmin: true,
-            isPremiumTier: true,
             currentUser: createMockUser(),
           },
         },
@@ -3060,7 +3002,6 @@ describe("Host Actions Dropdown", () => {
         context: {
           app: {
             isGlobalAdmin: true,
-            isPremiumTier: true,
             currentUser: createMockUser(),
           },
         },
@@ -3098,7 +3039,6 @@ describe("Host Actions Dropdown", () => {
         context: {
           app: {
             isGlobalAdmin: true,
-            isPremiumTier: true,
             currentUser: createMockUser(),
           },
         },
@@ -3132,7 +3072,6 @@ describe("Host Actions Dropdown", () => {
         context: {
           app: {
             isGlobalAdmin: true,
-            isPremiumTier: true,
             currentUser: createMockUser(),
           },
         },
@@ -3165,7 +3104,6 @@ describe("Host Actions Dropdown", () => {
         context: {
           app: {
             isGlobalAdmin: true,
-            isPremiumTier: true,
             isMacMdmEnabledAndConfigured: true,
             currentUser: createMockUser(),
           },
@@ -3246,7 +3184,6 @@ describe("Host Actions Dropdown", () => {
         const render = createCustomRenderer({
           context: {
             app: {
-              isPremiumTier: true,
               isMacMdmEnabledAndConfigured: true,
               isAndroidMdmEnabledAndConfigured: true,
               isGlobalTechnician,
@@ -3287,7 +3224,6 @@ describe("Host Actions Dropdown", () => {
         context: {
           app: {
             isGlobalAdmin: true,
-            isPremiumTier: true,
             isMacMdmEnabledAndConfigured: true,
             currentUser: createMockUser(),
           },
@@ -3317,7 +3253,6 @@ describe("Host Actions Dropdown", () => {
         context: {
           app: {
             isGlobalAdmin: true,
-            isPremiumTier: true,
             isMacMdmEnabledAndConfigured: false,
             currentUser: createMockUser(),
           },
@@ -3342,12 +3277,11 @@ describe("Host Actions Dropdown", () => {
       expect(screen.queryByText("Clear passcode")).not.toBeInTheDocument();
     });
 
-    it("is hidden on Fleet free", async () => {
+    it("shows the action without a license tier", async () => {
       const render = createCustomRenderer({
         context: {
           app: {
             isGlobalAdmin: true,
-            isPremiumTier: false,
             isMacMdmEnabledAndConfigured: true,
             currentUser: createMockUser(),
           },
@@ -3369,7 +3303,7 @@ describe("Host Actions Dropdown", () => {
 
       await user.click(screen.getByText("Actions"));
 
-      expect(screen.queryByText("Clear passcode")).not.toBeInTheDocument();
+      expect(screen.getByText("Clear passcode")).toBeInTheDocument();
     });
 
     it.each<[HostMdmDeviceStatusUIState, string]>([
@@ -3387,7 +3321,6 @@ describe("Host Actions Dropdown", () => {
           context: {
             app: {
               isGlobalAdmin: true,
-              isPremiumTier: true,
               isMacMdmEnabledAndConfigured: true,
               currentUser: createMockUser(),
             },
@@ -3428,7 +3361,6 @@ describe("Host Actions Dropdown", () => {
       context: {
         app: {
           isGlobalAdmin: true,
-          isPremiumTier: true,
           currentUser: createMockUser(),
           config: { mdm: { apple_business_enabled_and_configured: true } },
         },
@@ -3468,7 +3400,6 @@ describe("Host Actions Dropdown", () => {
         context: {
           app: {
             isGlobalAdmin: true,
-            isPremiumTier: true,
             currentUser: createMockUser(),
             config: { mdm: { apple_business_enabled_and_configured: true } },
           },
@@ -3502,7 +3433,6 @@ describe("Host Actions Dropdown", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             currentUser: createMockUser({
               fleets: [createMockTeam({ id: teamID, role: "admin" })],
             }),
@@ -3539,7 +3469,6 @@ describe("Host Actions Dropdown", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             currentUser: createMockUser({
               fleets: [createMockTeam({ id: 2, role: "admin" })],
             }),
@@ -3576,7 +3505,6 @@ describe("Host Actions Dropdown", () => {
         context: {
           app: {
             isGlobalAdmin: true,
-            isPremiumTier: true,
             currentUser: createMockUser(),
             config: { mdm: { apple_business_enabled_and_configured: false } },
           },
@@ -3694,14 +3622,12 @@ describe("Host Actions Dropdown", () => {
     const renderDropdown = async ({
       currentUser = createMockUser({ global_role: "admin" }),
       hostTeamId = null,
-      isPremiumTier = true,
       hostPlatform = "android",
       unlockPinAvailable,
       hostMdmDeviceStatus = "unlocked",
     }: {
       currentUser?: ReturnType<typeof createMockUser>;
       hostTeamId?: number | null;
-      isPremiumTier?: boolean;
       hostPlatform?: string;
       unlockPinAvailable?: boolean;
       hostMdmDeviceStatus?: HostMdmDeviceStatusUIState;
@@ -3709,7 +3635,6 @@ describe("Host Actions Dropdown", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier,
             isAndroidMdmEnabledAndConfigured: true,
             isMacMdmEnabledAndConfigured: true,
             isGlobalAdmin: currentUser.global_role === "admin",
@@ -3802,9 +3727,9 @@ describe("Host Actions Dropdown", () => {
       expect(screen.queryByText("View unlock PIN")).not.toBeInTheDocument();
     });
 
-    it("hides the action on Fleet Free", async () => {
-      await renderDropdown({ unlockPinAvailable: true, isPremiumTier: false });
-      expect(screen.queryByText("View unlock PIN")).not.toBeInTheDocument();
+    it("shows the action without a license tier", async () => {
+      await renderDropdown({ unlockPinAvailable: true });
+      expect(screen.getByText("View unlock PIN")).toBeInTheDocument();
     });
 
     it.each<UserRole>(["observer", "observer_plus", "technician"])(

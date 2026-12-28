@@ -111,7 +111,7 @@ const WindowsTargetForm = ({
   refetchAppConfig,
   refetchTeamConfig,
 }: IWindowsTargetFormProps) => {
-  const { config, isPremiumTier } = useContext(AppContext);
+  const { config } = useContext(AppContext);
   const gitOpsModeEnabled = config?.gitops.gitops_mode_enabled;
 
   const [isSaving, setIsSaving] = useState(false);
@@ -196,20 +196,18 @@ const WindowsTargetForm = ({
         onChange={handleChange("gracePeriodDays")}
         onBlur={handleBlur}
       />{" "}
-      {isPremiumTier && (
-        <p className={`${baseClass}__profile-builder-note`}>
-          Looking to customize active hours or deployment rings? Leave these
-          settings empty, and instead use the{" "}
-          <CustomLink
-            url={getPathWithQueryParams(PATHS.CONTROLS_CUSTOM_SETTINGS_NEW, {
-              fleet_id: currentTeamId,
-              platform: "windows",
-            })}
-            text="profile builder"
-          />
-          .
-        </p>
-      )}
+      <p className={`${baseClass}__profile-builder-note`}>
+        Looking to customize active hours or deployment rings? Leave these
+        settings empty, and instead use the{" "}
+        <CustomLink
+          url={getPathWithQueryParams(PATHS.CONTROLS_CUSTOM_SETTINGS_NEW, {
+            fleet_id: currentTeamId,
+            platform: "windows",
+          })}
+          text="profile builder"
+        />
+        .
+      </p>
       <div className="button-wrap">
         <GitOpsModeTooltipWrapper
           position="right"

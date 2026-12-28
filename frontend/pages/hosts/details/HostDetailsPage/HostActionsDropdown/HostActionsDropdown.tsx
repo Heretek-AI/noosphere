@@ -73,7 +73,6 @@ const HostActionsDropdown = ({
   unlockPinAvailable,
 }: IHostActionsDropdownProps) => {
   const {
-    isPremiumTier = false,
     isGlobalAdmin = false,
     isGlobalMaintainer = false,
     isGlobalTechnician = false,
@@ -101,7 +100,6 @@ const HostActionsDropdown = ({
   const options = generateHostActionOptions({
     hostPlatform,
     hostCpuType,
-    isPremiumTier,
     isGlobalAdmin,
     isGlobalMaintainer,
     isGlobalObserver,

@@ -53,8 +53,7 @@ export const canShowMyDeviceButton = (
   host: Pick<IHost, "fleet_desktop_version" | "mdm" | "uuid"> & {
     platform: string;
   },
-  fleetDesktopSSOEnabled: boolean,
-  isPremiumTier: boolean
+  fleetDesktopSSOEnabled: boolean
 ) => {
   // Android, ChromeOS, and tvOS have no My device page, so the link would only
   // lead to an error. GET /hosts/:id/device_url rejects Android and ChromeOS
@@ -72,10 +71,6 @@ export const canShowMyDeviceButton = (
   }
   if (isIPadOrIPhone(host.platform)) {
     if (fleetDesktopSSOEnabled) {
-      return false;
-    }
-    // The iOS/iPadOS page is only the self-service list, a Premium feature.
-    if (!isPremiumTier) {
       return false;
     }
     // The URL is built from the UUID, which a host assigned in Apple Business
@@ -107,23 +102,19 @@ export const hasReportedVitals = (host: Pick<IHost, "detail_updated_at">) =>
 // Kept out of HostDetailsPage: each &&/|| there adds to rules-of-hooks' path
 // count, which that component is already at the limit of.
 export const getCanManageSelfServiceProfiles = (
-  isPremiumTier: boolean | undefined,
   isMacOSHost: boolean,
   canResendProfiles: boolean
-) => !!isPremiumTier && isMacOSHost && canResendProfiles;
+) => isMacOSHost && canResendProfiles;
 
 // Matches the server's host_ai_session policy: AI sessions can hold secrets in
 // commands and their arguments.
 export const canViewHostAISessions = ({
-  isPremiumTier,
   currentUser,
   host,
 }: {
-  isPremiumTier: boolean | undefined;
   currentUser: IUser | null;
   host: Pick<IHost, "platform" | "fleet_id"> | undefined;
 }) =>
-  !!isPremiumTier &&
   !!host &&
   (isMacOS(host.platform) ||
     isWindows(host.platform) ||

@@ -33,14 +33,16 @@ describe("HostNameTemplate card", () => {
     jest.restoreAllMocks();
   });
 
-  it("renders the PremiumFeatureMessage on Free tier", () => {
-    mockServer.use(teamHandler());
+  it("renders the host name template form without a license tier", async () => {
+    mockServer.use(teamHandler("iPad $FLEET_VAR_HOST_HARDWARE_SERIAL"));
     const render = createCustomRenderer({
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier: false,
-          config: { mdm: { enabled_and_configured: true } },
+          config: {
+            mdm: { enabled_and_configured: true },
+            gitops: { gitops_mode_enabled: false },
+          },
         },
       },
     });
@@ -48,9 +50,11 @@ describe("HostNameTemplate card", () => {
     render(<HostNameTemplate {...baseProps} />);
 
     expect(
-      screen.getByText("This feature is included in Fleet Premium.")
+      await screen.findByDisplayValue("iPad $FLEET_VAR_HOST_HARDWARE_SERIAL")
     ).toBeInTheDocument();
-    expect(screen.queryByDisplayValue(/./)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("This feature is included in Fleet Premium.")
+    ).not.toBeInTheDocument();
   });
 
   it("renders the MDM-not-configured empty state", () => {
@@ -59,7 +63,6 @@ describe("HostNameTemplate card", () => {
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier: true,
           config: { mdm: { enabled_and_configured: false } },
         },
       },
@@ -79,7 +82,6 @@ describe("HostNameTemplate card", () => {
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier: true,
           config: {
             mdm: { enabled_and_configured: true },
             gitops: { gitops_mode_enabled: false },
@@ -103,7 +105,6 @@ describe("HostNameTemplate card", () => {
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier: true,
           config: {
             mdm: {
               enabled_and_configured: true,
@@ -151,7 +152,6 @@ describe("HostNameTemplate card", () => {
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier: true,
           setConfig: jest.fn(),
           config: {
             mdm: { enabled_and_configured: true, name_template: "" },
@@ -201,7 +201,6 @@ describe("HostNameTemplate card", () => {
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier: true,
           config: {
             mdm: {
               enabled_and_configured: true,
@@ -241,7 +240,6 @@ describe("HostNameTemplate card", () => {
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier: true,
           config: {
             mdm: { enabled_and_configured: true },
             gitops: { gitops_mode_enabled: false },
@@ -301,7 +299,6 @@ describe("HostNameTemplate card", () => {
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier: true,
           config: {
             mdm: { enabled_and_configured: true },
             gitops: { gitops_mode_enabled: false },
@@ -335,7 +332,6 @@ describe("HostNameTemplate card", () => {
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier: true,
           config: {
             mdm: { enabled_and_configured: true },
             gitops: { gitops_mode_enabled: false },
@@ -367,7 +363,6 @@ describe("HostNameTemplate card", () => {
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier: true,
           config: {
             mdm: { enabled_and_configured: true },
             gitops: { gitops_mode_enabled: false },
@@ -396,7 +391,6 @@ describe("HostNameTemplate card", () => {
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier: true,
           config: {
             mdm: { enabled_and_configured: true },
             gitops: {

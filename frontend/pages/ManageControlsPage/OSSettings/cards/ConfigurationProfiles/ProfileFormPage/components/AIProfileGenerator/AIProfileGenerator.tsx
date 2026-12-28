@@ -38,7 +38,8 @@ const baseClass = "ai-profile-generator";
 // The API's limit, counted in characters as it counts them.
 export const MAX_INSTRUCTIONS_LENGTH = 2000;
 
-const OS_SETTINGS_LEARN_MORE_URL = "https://heretek-ai.github.io/noosphere-site/os-settings";
+const OS_SETTINGS_LEARN_MORE_URL =
+  "https://heretek-ai.github.io/noosphere-site/os-settings";
 const LIMIT_LEARN_MORE_URL = `${LEARN_MORE_ABOUT_BASE_LINK}/build-configuration-profiles-with-ai`;
 
 // The arrow overlaps the default offset, leaving no gap above the button.
@@ -221,7 +222,6 @@ interface IAIProfileGeneratorProps {
   router: InjectedRouter;
   teamId: number;
   teamName?: string;
-  isPremiumTier: boolean;
   gitOpsModeEnabled: boolean;
   listPath: string;
   /** Where Create manually and the timeout go. */
@@ -236,7 +236,6 @@ const AIProfileGenerator = ({
   router,
   teamId,
   teamName,
-  isPremiumTier,
   gitOpsModeEnabled,
   listPath,
   manualLocation,
@@ -280,8 +279,7 @@ const AIProfileGenerator = ({
     generation.generate({
       instructions: instructions.trim(),
       platform,
-      // as the upload does: left out for Unassigned and on Free
-      fleetId: isPremiumTier && teamId > 0 ? teamId : undefined,
+      fleetId: teamId > 0 ? teamId : undefined,
     });
   };
 
@@ -349,7 +347,6 @@ const AIProfileGenerator = ({
           router={router}
           teamId={teamId}
           teamName={teamName}
-          isPremiumTier={isPremiumTier}
           gitOpsModeEnabled={gitOpsModeEnabled}
           listPath={listPath}
           generated={{
@@ -438,9 +435,7 @@ const AIProfileGenerator = ({
           <ProfileBottomBar
             targetType={targets.targetType}
             fleetName={teamName}
-            onEditTargets={
-              isPremiumTier ? () => setShowEditTargetsModal(true) : undefined
-            }
+            onEditTargets={() => setShowEditTargetsModal(true)}
             submitButton={<Button disabled>Add profile</Button>}
           />
         </div>
@@ -451,7 +446,7 @@ const AIProfileGenerator = ({
     return (
       <div className={baseClass}>
         <h1>Add profile</h1>
-        {isPremiumTier && teamName && (
+        {teamName && (
           <p className={`${baseClass}__fleet`}>
             Adding profile for <b>{teamName}</b>.
           </p>

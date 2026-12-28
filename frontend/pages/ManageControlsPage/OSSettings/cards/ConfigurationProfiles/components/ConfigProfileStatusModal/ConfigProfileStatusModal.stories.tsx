@@ -50,7 +50,6 @@ const meta: Meta<typeof ConfigProfileStatusModal> = {
   decorators: [
     (Story) => {
       const appContextValue = {
-        isPremiumTier: true,
         config: createMockConfig({
           mdm: {
             enabled_and_configured: true,

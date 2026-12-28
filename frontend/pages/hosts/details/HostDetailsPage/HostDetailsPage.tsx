@@ -341,7 +341,6 @@ const HostDetailsPage = ({
     isGlobalMaintainer,
     isGlobalTechnician,
     isTeamMaintainerOrTeamAdmin,
-    isPremiumTier = false,
     isOnlyObserver,
     filteredHostsPath,
     currentTeam,
@@ -554,7 +553,7 @@ const HostDetailsPage = ({
     Error,
     ITeam[]
   >("teams", () => teamAPI.loadAll(), {
-    enabled: !!hostIdFromURL && !!isPremiumTier,
+    enabled: !!hostIdFromURL,
     retry: false,
     select: (data: ILoadTeamsResponse) => data.fleets,
   });
@@ -745,7 +744,6 @@ const HostDetailsPage = ({
   );
 
   const showAISessionsCard = canViewHostAISessions({
-    isPremiumTier,
     currentUser,
     host,
   });
@@ -1003,16 +1001,14 @@ const HostDetailsPage = ({
       router.push({
         pathname: PATHS.POLICY_DETAILS(policy.id),
         // Inherited policies have no fleet, so keep the host's fleet, or No
-        // fleet (0) for an unassigned host. Free tier has no fleets.
+        // fleet (0) for an unassigned host.
         query: {
-          fleet_id: isPremiumTier
-            ? policy.fleet_id ?? host?.fleet_id ?? 0
-            : undefined,
+          fleet_id: policy.fleet_id ?? host?.fleet_id ?? 0,
         },
         state: { hostSearch: host?.display_name },
       });
     },
-    [router, isPremiumTier, host?.fleet_id, host?.display_name]
+    [router, host?.fleet_id, host?.display_name]
   );
 
   const toggleBootstrapPackageModal = useCallback(() => {
@@ -1837,7 +1833,7 @@ const HostDetailsPage = ({
   // commands is authorized like sending them (mdm_command write), which
   // differs from the unified queue's cancel_host_activity and is free to
   // diverge.
-  const canCancelMDMCommands = isPremiumTier && isAdminOrMaintainer;
+  const canCancelMDMCommands = isAdminOrMaintainer;
 
   // Technicians can open /controls but can't add anything once there — both
   // configuration profiles and the script library hide their add actions for
@@ -1860,7 +1856,6 @@ const HostDetailsPage = ({
       isHostTeamTechnician);
 
   const canManageSelfServiceProfiles = getCanManageSelfServiceProfiles(
-    isPremiumTier,
     isMacOSHost,
     canResendProfiles
   );
@@ -1871,11 +1866,7 @@ const HostDetailsPage = ({
   // no Fleet Desktop (so no token, and no page to load) or wiped.
   const canViewMyDeviceLink =
     isGlobalAdmin &&
-    canShowMyDeviceButton(
-      host,
-      config?.fleet_desktop.sso_enabled ?? false,
-      isPremiumTier
-    );
+    canShowMyDeviceButton(host, config?.fleet_desktop.sso_enabled ?? false);
 
   const canEditCustomHostVitals =
     isGlobalAdmin ||
@@ -1883,7 +1874,6 @@ const HostDetailsPage = ({
     isHostTeamAdmin ||
     isHostTeamMaintainer;
 
-  const showSoftwareLibraryTab = isPremiumTier;
   const softwareLibraryUnsupportedState = getSoftwareLibraryUnsupportedState(
     host.platform
   );
@@ -1897,101 +1887,69 @@ const HostDetailsPage = ({
   const renderSoftwareCard = () => {
     return (
       <div className={`${baseClass}__software-card`}>
-        {showSoftwareLibraryTab ? (
-          <>
-            <TabList>
-              <Tab>
-                <TabText>Inventory</TabText>
-              </Tab>
-              <Tab>
-                <TabText>Library</TabText>
-              </Tab>
-            </TabList>
-            <TabPanel className={`${baseClass}__software-inventory-tab-panel`}>
-              <SoftwareInventoryCard
-                id={host.id}
-                platform={host.platform}
-                softwareUpdatedAt={host.software_updated_at}
-                isSoftwareEnabled={featuresConfig?.enable_software_inventory}
-                router={router}
-                queryParams={{
-                  ...parseHostSoftwareQueryParams(location.query),
-                  include_available_for_install: false,
-                }}
-                pathname={location.pathname}
-                onShowInventoryVersions={
-                  onSetSelectedHostSWForInventoryVersions
-                }
-                hostTeamId={host.fleet_id || 0}
-                hostMdmEnrollmentStatus={host.mdm.enrollment_status}
-              />
-              {isMacOSHost && macadmins?.munki?.version && (
-                <MunkiIssuesCard
-                  isLoading={isLoadingHost}
-                  munkiIssues={macadmins.munki_issues}
-                  deviceType={host?.platform === "darwin" ? "macos" : ""}
-                />
-              )}
-            </TabPanel>
-            <TabPanel>
-              {softwareLibraryUnsupportedState ? (
-                <EmptyState {...softwareLibraryUnsupportedState} />
-              ) : (
-                <SoftwareLibraryCard
-                  id={host.id}
-                  platform={host.platform}
-                  hostDisplayName={host?.display_name || ""}
-                  softwareUpdatedAt={host.software_updated_at}
-                  hostScriptsEnabled={host.scripts_enabled || false}
-                  isSoftwareEnabled={featuresConfig?.enable_software_inventory}
-                  router={router}
-                  queryParams={{
-                    // Types and AI tools filter the Inventory tab only.
-                    ...omit(parseHostSoftwareQueryParams(location.query), [
-                      "types",
-                      "ai_tool",
-                    ]),
-                    available_for_install: true,
-                  }}
-                  pathname={location.pathname}
-                  onShowInventoryVersions={
-                    onSetSelectedHostSWForInventoryVersions
-                  }
-                  hostTeamId={host.fleet_id || 0}
-                  hostName={host.display_name}
-                  hostMDMEnrolled={host.mdm.connected_to_fleet}
-                  isHostOnline={host.status === "online"}
-                  refetchHostDetails={refetchHostDetails}
-                  isHostDetailsPolling={showRefetchSpinner}
-                />
-              )}
-            </TabPanel>
-          </>
-        ) : (
-          <div className={`${baseClass}__software-inventory-tab-panel`}>
-            <SoftwareInventoryCard
+        <TabList>
+          <Tab>
+            <TabText>Inventory</TabText>
+          </Tab>
+          <Tab>
+            <TabText>Library</TabText>
+          </Tab>
+        </TabList>
+        <TabPanel className={`${baseClass}__software-inventory-tab-panel`}>
+          <SoftwareInventoryCard
+            id={host.id}
+            platform={host.platform}
+            softwareUpdatedAt={host.software_updated_at}
+            isSoftwareEnabled={featuresConfig?.enable_software_inventory}
+            router={router}
+            queryParams={{
+              ...parseHostSoftwareQueryParams(location.query),
+              include_available_for_install: false,
+            }}
+            pathname={location.pathname}
+            onShowInventoryVersions={onSetSelectedHostSWForInventoryVersions}
+            hostTeamId={host.fleet_id || 0}
+            hostMdmEnrollmentStatus={host.mdm.enrollment_status}
+          />
+          {isMacOSHost && macadmins?.munki?.version && (
+            <MunkiIssuesCard
+              isLoading={isLoadingHost}
+              munkiIssues={macadmins.munki_issues}
+              deviceType={host?.platform === "darwin" ? "macos" : ""}
+            />
+          )}
+        </TabPanel>
+        <TabPanel>
+          {softwareLibraryUnsupportedState ? (
+            <EmptyState {...softwareLibraryUnsupportedState} />
+          ) : (
+            <SoftwareLibraryCard
               id={host.id}
               platform={host.platform}
+              hostDisplayName={host?.display_name || ""}
               softwareUpdatedAt={host.software_updated_at}
+              hostScriptsEnabled={host.scripts_enabled || false}
               isSoftwareEnabled={featuresConfig?.enable_software_inventory}
               router={router}
               queryParams={{
-                ...parseHostSoftwareQueryParams(location.query),
-                include_available_for_install: false,
+                // Types and AI tools filter the Inventory tab only.
+                ...omit(parseHostSoftwareQueryParams(location.query), [
+                  "types",
+                  "ai_tool",
+                ]),
+                available_for_install: true,
               }}
               pathname={location.pathname}
               onShowInventoryVersions={onSetSelectedHostSWForInventoryVersions}
               hostTeamId={host.fleet_id || 0}
+              hostName={host.display_name}
+              hostMDMEnrolled={host.mdm.connected_to_fleet}
+              isHostOnline={host.status === "online"}
+              refetchHostDetails={refetchHostDetails}
+              isHostDetailsPolling={showRefetchSpinner}
             />
-            {isMacOSHost && macadmins?.munki?.version && (
-              <MunkiIssuesCard
-                isLoading={isLoadingHost}
-                munkiIssues={macadmins.munki_issues}
-                deviceType={host?.platform === "darwin" ? "macos" : ""}
-              />
-            )}
-          </div>
-        )}
+          )}
+        </TabPanel>
       </div>
     );
   };
@@ -2040,7 +1998,6 @@ const HostDetailsPage = ({
                 <HostSummaryCard
                   summaryData={summaryData}
                   bootstrapPackageData={bootstrapPackageData}
-                  isPremiumTier={isPremiumTier}
                   showPatchDeadline
                   toggleBootstrapPackageModal={toggleBootstrapPackageModal}
                   toggleOnlineHistoryModal={toggleOnlineHistoryModal}
@@ -2373,7 +2330,6 @@ const HostDetailsPage = ({
               platform={host.platform}
               hostId={host.id}
               canRotateKey={
-                isPremiumTier &&
                 isAdminOrMaintainer &&
                 host.mdm.encryption_key_available &&
                 !isPersonalEnrollment(host.mdm.enrollment_status)
@@ -2672,7 +2628,6 @@ const HostDetailsPage = ({
         </>
         {showUpdateEndUserModal && (
           <UpdateEndUserModal
-            isPremiumTier={isPremiumTier}
             endUsers={host.end_users ?? []}
             onUpdate={onUpdateEndUser}
             isUpdating={isUpdating}
@@ -2723,7 +2678,6 @@ const HostDetailsPage = ({
             hostId={host.id}
             depProfileError={host.mdm.dep_profile_error}
             enrollmentStatus={host.mdm.enrollment_status}
-            isPremiumTier={isPremiumTier}
             platform={host.platform}
             lastMDMCheckIn={host.last_mdm_checked_in_at}
             connectedToFleet={host.mdm.connected_to_fleet}

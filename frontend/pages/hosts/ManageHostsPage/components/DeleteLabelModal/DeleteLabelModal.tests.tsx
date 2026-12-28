@@ -12,13 +12,9 @@ const baseProps = {
 };
 
 describe("DeleteLabelModal", () => {
-  it("warns about configuration profiles, software targets, and reports/policies on premium tier", () => {
+  it("warns about configuration profiles, software targets, and reports/policies", () => {
     const render = createCustomRenderer({
-      context: {
-        app: {
-          isPremiumTier: true,
-        },
-      },
+      context: { app: {} },
     });
 
     render(<DeleteLabelModal {...baseProps} />);
@@ -34,25 +30,21 @@ describe("DeleteLabelModal", () => {
     ).toBeInTheDocument();
   });
 
-  it("does not show premium warnings on free tier", () => {
+  it("shows the label warnings without a license tier", () => {
     const render = createCustomRenderer({
-      context: {
-        app: {
-          isPremiumTier: false,
-        },
-      },
+      context: { app: {} },
     });
 
     render(<DeleteLabelModal {...baseProps} />);
 
     expect(
-      screen.queryByText(/used in custom software targets/i)
-    ).not.toBeInTheDocument();
+      screen.getByText(/used in custom software targets/i)
+    ).toBeInTheDocument();
     expect(
-      screen.queryByText(/targeted in a configuration profile/i)
-    ).not.toBeInTheDocument();
+      screen.getByText(/targeted in a configuration profile/i)
+    ).toBeInTheDocument();
     expect(
-      screen.queryByText(/reports and policies that target this label/i)
-    ).not.toBeInTheDocument();
+      screen.getByText(/reports and policies that target this label/i)
+    ).toBeInTheDocument();
   });
 });

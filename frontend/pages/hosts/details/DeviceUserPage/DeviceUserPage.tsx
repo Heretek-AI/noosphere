@@ -110,18 +110,12 @@ const getRetryAfterSeconds = (e: unknown): number | undefined => {
 
 const fullWidthCardClass = `${baseClass}__card--full-width`;
 
-const PREMIUM_TAB_PATHS = [
+const TAB_PATHS = [
   PATHS.DEVICE_USER_DETAILS_SELF_SERVICE,
   PATHS.DEVICE_USER_DETAILS,
   PATHS.DEVICE_USER_DETAILS_CONTROLS,
   PATHS.DEVICE_USER_DETAILS_SOFTWARE,
   PATHS.DEVICE_USER_DETAILS_POLICIES,
-] as const;
-
-const FREE_TAB_PATHS = [
-  PATHS.DEVICE_USER_DETAILS,
-  PATHS.DEVICE_USER_DETAILS_CONTROLS,
-  PATHS.DEVICE_USER_DETAILS_SOFTWARE,
 ] as const;
 
 const DEFAULT_CERTIFICATES_PAGE_SIZE = 10;
@@ -422,7 +416,6 @@ const DeviceUserPage = ({
 
   const {
     host,
-    license,
     org_logo_url_dark_mode: orgLogoUrlDarkMode = "",
     org_logo_url_light_mode: orgLogoUrlLightMode = "",
     org_contact_url: orgContactURL = "",
@@ -430,7 +423,6 @@ const DeviceUserPage = ({
     self_service: hasSelfService = false,
   } = dupDetails || {};
   const orgLogoURL = darkMode ? orgLogoUrlDarkMode : orgLogoUrlLightMode;
-  const isPremiumTier = license?.tier === "premium";
   const diskEncryptionSetting = host?.mdm.os_settings?.disk_encryption;
   const needsBitLockerPIN =
     diskEncryptionSetting?.action_required === "create_pin";
@@ -469,8 +461,7 @@ const DeviceUserPage = ({
     (host.mdm.enrollment_status === "Off" ||
       host.mdm.enrollment_status === null);
 
-  const checkForSetupExperienceSoftware =
-    isSetupExperienceSoftwareEnabledPlatform && isPremiumTier;
+  const checkForSetupExperienceSoftware = isSetupExperienceSoftwareEnabledPlatform;
 
   // Memoized so the table keeps a stable `data` reference across renders.
   const controls = useMemo(
@@ -503,7 +494,7 @@ const DeviceUserPage = ({
     () => deviceUserAPI.getSetupExperienceStatuses({ token: deviceAuthToken }),
     {
       ...DEFAULT_USE_QUERY_OPTIONS,
-      enabled: checkForSetupExperienceSoftware, // this can only become true once the above `dupResponse` is defined by its associated API call response, ensuring this call only fires once the frontend knows if this is a Fleet Premium instance
+      enabled: checkForSetupExperienceSoftware, // this can only become true once the above `dupResponse` is defined by its associated API call response
       refetchInterval: (data) =>
         shouldPollSetupStatus(data, onSignInScreen) ? 5000 : false, // refetch every 5s until finished
       refetchIntervalInBackground: true,
@@ -758,13 +749,7 @@ const DeviceUserPage = ({
         hasControls: controls.length > 0,
       });
 
-    // TODO: We should probably have a standard way to handle this on all pages. Do we want to show
-    // a premium-only message in the case that a user tries direct navigation to a premium-only page
-    // or silently redirect as below?
-    let tabPaths = (isPremiumTier
-      ? PREMIUM_TAB_PATHS
-      : FREE_TAB_PATHS
-    ).map((t) => t(deviceAuthToken));
+    let tabPaths = TAB_PATHS.map((t) => t(deviceAuthToken));
     if (!hasSelfService) {
       tabPaths = tabPaths.filter((path) => !path.includes("self-service"));
     }
@@ -939,7 +924,7 @@ const DeviceUserPage = ({
               onSelect={(i) => router.push(tabPaths[i])}
             >
               <TabList>
-                {isPremiumTier && isSoftwareEnabled && hasSelfService && (
+                {isSoftwareEnabled && hasSelfService && (
                   <Tab>
                     <TabText>Self service</TabText>
                   </Tab>
@@ -959,15 +944,13 @@ const DeviceUserPage = ({
                     <TabText>Software</TabText>
                   </Tab>
                 )}
-                {isPremiumTier && (
-                  <Tab>
-                    <TabText count={failingPoliciesCount} countVariant="alert">
-                      Policies
-                    </TabText>
-                  </Tab>
-                )}
+                <Tab>
+                  <TabText count={failingPoliciesCount} countVariant="alert">
+                    Policies
+                  </TabText>
+                </Tab>
               </TabList>
-              {isPremiumTier && isSoftwareEnabled && hasSelfService && (
+              {isSoftwareEnabled && hasSelfService && (
                 <TabPanel>
                   <SelfService
                     contactUrl={orgContactURL}
@@ -989,7 +972,6 @@ const DeviceUserPage = ({
                   className={fullWidthCardClass}
                   summaryData={deviceSummaryData}
                   bootstrapPackageData={bootstrapPackageData}
-                  isPremiumTier={isPremiumTier}
                 />
                 <VitalsCard
                   className={fullWidthCardClass}
@@ -1034,10 +1016,7 @@ const DeviceUserPage = ({
                     resendRequest={resendProfile}
                     onProfileResent={refetchDupDetails}
                     isMacOSHost={host.platform === "darwin"}
-                    canManageSelfServiceProfiles={
-                      isPremiumTier && host.platform === "darwin"
-                    }
-                    isPremiumTier={isPremiumTier}
+                    canManageSelfServiceProfiles={host.platform === "darwin"}
                     installRequest={installProfile}
                     uninstallRequest={uninstallProfile}
                     router={router}
@@ -1053,7 +1032,6 @@ const DeviceUserPage = ({
                     pathname={location.pathname}
                     queryParams={parseHostSoftwareQueryParams(location.query)}
                     isMyDevicePage
-                    isPremiumTier={isPremiumTier}
                     platform={host.platform}
                     hostTeamId={host.fleet_id || 0}
                     isSoftwareEnabled={isSoftwareEnabled}
@@ -1061,29 +1039,25 @@ const DeviceUserPage = ({
                   />
                 </TabPanel>
               )}
-              {isPremiumTier && (
-                <TabPanel>
-                  <PoliciesCard
-                    policies={displayedPolicies}
-                    isLoading={isDupDetailsPreviousData}
-                    deviceUser
-                    showHiddenPolicies={showHiddenPolicies}
-                    hasHiddenPolicies={!!host?.issues?.hidden_policies_count}
-                    onToggleShowHiddenPolicies={() =>
-                      setShowHiddenPolicies((current) => !current)
-                    }
-                    togglePolicyDetailsModal={togglePolicyDetailsModal}
-                    closePolicyDetailsModal={onCancelPolicyDetailsModal}
-                    hostPlatform={host?.platform || ""}
-                    conditionalAccessEnabled={
-                      globalConfig?.features?.enable_conditional_access
-                    }
-                    conditionalAccessBypassed={
-                      host?.conditional_access_bypassed
-                    }
-                  />
-                </TabPanel>
-              )}
+              <TabPanel>
+                <PoliciesCard
+                  policies={displayedPolicies}
+                  isLoading={isDupDetailsPreviousData}
+                  deviceUser
+                  showHiddenPolicies={showHiddenPolicies}
+                  hasHiddenPolicies={!!host?.issues?.hidden_policies_count}
+                  onToggleShowHiddenPolicies={() =>
+                    setShowHiddenPolicies((current) => !current)
+                  }
+                  togglePolicyDetailsModal={togglePolicyDetailsModal}
+                  closePolicyDetailsModal={onCancelPolicyDetailsModal}
+                  hostPlatform={host?.platform || ""}
+                  conditionalAccessEnabled={
+                    globalConfig?.features?.enable_conditional_access
+                  }
+                  conditionalAccessBypassed={host?.conditional_access_bypassed}
+                />
+              </TabPanel>
             </Tabs>
           </TabNav>
           {showEnrollMdmModal && host.dep_assigned_to_fleet ? (

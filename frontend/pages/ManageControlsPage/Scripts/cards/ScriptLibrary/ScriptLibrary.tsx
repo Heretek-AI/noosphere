@@ -45,9 +45,7 @@ const ScriptLibrary = ({ router, teamId, location }: IScriptLibraryProps) => {
     ? parseInt(location.query.page, 10)
     : DEFAULT_PAGE;
 
-  const { isPremiumTier, isGlobalTechnician, isTeamTechnician } = useContext(
-    AppContext
-  );
+  const { isGlobalTechnician, isTeamTechnician } = useContext(AppContext);
 
   const isTechnician = isGlobalTechnician || isTeamTechnician;
 
@@ -100,7 +98,7 @@ const ScriptLibrary = ({ router, teamId, location }: IScriptLibraryProps) => {
 
   // pagination controls
   const path = PATHS.CONTROLS_SCRIPTS_LIBRARY;
-  const queryString = isPremiumTier ? `?fleet_id=${teamId}&` : "?";
+  const queryString = `?fleet_id=${teamId}&`;
   const onPrevPage = useCallback(() => {
     router.push(path.concat(`${queryString}page=${currentPage - 1}`));
   }, [router, path, currentPage, queryString]);

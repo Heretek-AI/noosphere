@@ -48,7 +48,7 @@ describe("Certificates tab-header", () => {
     const render = createCustomRenderer({
       withBackendMock: true,
       context: {
-        app: { isPremiumTier: true, config: androidMdmConfig },
+        app: { config: androidMdmConfig },
       },
     });
 
@@ -59,24 +59,22 @@ describe("Certificates tab-header", () => {
     ).toBeInTheDocument();
   });
 
-  it("hides Add certificate on Fleet Free", async () => {
-    mockServer.use(emptyCertsHandler, emptyCAHandler);
+  it("shows Add certificate when Android MDM and a custom SCEP CA are configured without a license tier", async () => {
+    mockServer.use(emptyCertsHandler, scepCAHandler);
 
     const render = createCustomRenderer({
       withBackendMock: true,
       context: {
-        app: { isPremiumTier: false, config: androidMdmConfig },
+        app: { config: androidMdmConfig },
       },
     });
 
     render(<Certificates {...baseProps} />);
 
-    // Wait for the tab-header (description always renders) then verify no
-    // Add certificate button.
-    expect(await screen.findByText(/Deploy certificates/i)).toBeInTheDocument();
+    expect(await screen.findByText("No certificates")).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: /Add certificate$/i })
-    ).not.toBeInTheDocument();
+      screen.getAllByRole("button", { name: /Add certificate$/i })
+    ).toHaveLength(2);
   });
 
   it("hides Add certificate when no custom SCEP CA is configured", async () => {
@@ -85,7 +83,7 @@ describe("Certificates tab-header", () => {
     const render = createCustomRenderer({
       withBackendMock: true,
       context: {
-        app: { isPremiumTier: true, config: androidMdmConfig },
+        app: { config: androidMdmConfig },
       },
     });
 
@@ -100,13 +98,13 @@ describe("Certificates tab-header", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("shows Add certificate when premium + Android MDM + custom SCEP CA", async () => {
+  it("shows Add certificate when Android MDM and a custom SCEP CA are configured", async () => {
     mockServer.use(emptyCertsHandler, scepCAHandler);
 
     const render = createCustomRenderer({
       withBackendMock: true,
       context: {
-        app: { isPremiumTier: true, config: androidMdmConfig },
+        app: { config: androidMdmConfig },
       },
     });
 
