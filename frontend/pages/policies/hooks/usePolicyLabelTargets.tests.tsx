@@ -44,7 +44,6 @@ const buildWrapper = (appOverrides: Partial<IAppContext>) => {
 
 const premiumWrapper = (appOverrides: Partial<IAppContext> = {}) =>
   buildWrapper({
-    isPremiumTier: true,
     currentTeam: createMockTeamSummary(),
     ...appOverrides,
   });
@@ -90,7 +89,7 @@ describe("usePolicyLabelTargets", () => {
     const summarySpy = jest.spyOn(labelsAPI, "summary");
 
     const { result } = renderHook(() => usePolicyLabelTargets(), {
-      wrapper: buildWrapper({ isPremiumTier: true, currentTeam: undefined }),
+      wrapper: buildWrapper({ currentTeam: undefined }),
     });
 
     expect(summarySpy).not.toHaveBeenCalled();

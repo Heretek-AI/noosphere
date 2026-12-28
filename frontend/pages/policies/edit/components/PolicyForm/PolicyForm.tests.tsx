@@ -80,25 +80,25 @@ describe("PolicyForm - component", () => {
     resetAiAutofillData: jest.fn(),
   };
 
-  it("should not show the target selector in the free tier", async () => {
+  it("shows the target selector when the query has no labels", async () => {
+    mockServer.use(labelSummariesHandler);
+
     const render = createCustomRenderer({
       withBackendMock: true,
       context: {
         app: {
           currentUser: createMockUser(),
           config: createMockConfig(),
-          isPremiumTier: false,
         },
       },
     });
 
     render(<PolicyForm {...defaultProps} />);
 
-    // Wait for any queries (that should not be happening) to finish.
-    await new Promise((resolve) => setTimeout(resolve, 500));
-
-    // Check that the target selector is not present.
-    expect(screen.queryByText("All hosts")).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByLabelText("All hosts")).toBeInTheDocument();
+      expect(screen.getByLabelText("Custom")).toBeInTheDocument();
+    });
   });
 
   it("caps the policy name input at 255 characters in edit mode", () => {
@@ -108,7 +108,6 @@ describe("PolicyForm - component", () => {
         app: {
           currentUser: createMockUser(),
           config: createMockConfig(),
-          isPremiumTier: false,
         },
       },
     });
@@ -118,14 +117,13 @@ describe("PolicyForm - component", () => {
     expect(screen.getByLabelText("Name")).toHaveAttribute("maxlength", "255");
   });
 
-  it("hides patch options in the free tier", () => {
+  it("shows patch options for a patch policy", () => {
     const render = createCustomRenderer({
       withBackendMock: true,
       context: {
         app: {
           currentUser: createMockUser(),
           config: createMockConfig(),
-          isPremiumTier: false,
         },
       },
     });
@@ -141,8 +139,8 @@ describe("PolicyForm - component", () => {
     );
 
     expect(
-      screen.queryByRole("radiogroup", { name: "Patch options" })
-    ).not.toBeInTheDocument();
+      screen.getByRole("radiogroup", { name: "Patch options" })
+    ).toBeInTheDocument();
   });
 
   describe("in premium tier", () => {
@@ -184,7 +182,6 @@ describe("PolicyForm - component", () => {
             currentUser: createMockUser(),
             isGlobalAdmin: true,
             isOnGlobalTeam: true,
-            isPremiumTier: true,
             config: createMockConfig(),
           },
         },
@@ -316,7 +313,6 @@ describe("PolicyForm - component", () => {
             isGlobalAdmin: true,
             isGlobalMaintainer: false,
             isOnGlobalTeam: true,
-            isPremiumTier: true,
             isSandboxMode: false,
             config: createMockConfig(),
           },
@@ -388,7 +384,6 @@ describe("PolicyForm - component", () => {
             isGlobalAdmin: true,
             isGlobalMaintainer: false,
             isOnGlobalTeam: true,
-            isPremiumTier: true,
             isSandboxMode: false,
             config: createMockConfig(),
           },
@@ -468,7 +463,6 @@ describe("PolicyForm - component", () => {
             isGlobalAdmin: true,
             isGlobalMaintainer: false,
             isOnGlobalTeam: true,
-            isPremiumTier: true,
             isSandboxMode: false,
             config: createMockConfig(),
           },
@@ -544,7 +538,6 @@ describe("PolicyForm - component", () => {
             isGlobalAdmin: true,
             isGlobalMaintainer: false,
             isOnGlobalTeam: true,
-            isPremiumTier: true,
             isSandboxMode: false,
             config: createMockConfig(),
           },
@@ -629,7 +622,6 @@ describe("PolicyForm - component", () => {
             isGlobalAdmin: true,
             isGlobalMaintainer: false,
             isOnGlobalTeam: true,
-            isPremiumTier: true,
             isSandboxMode: false,
             config: createMockConfig(),
           },
@@ -686,7 +678,6 @@ describe("PolicyForm - component", () => {
             isGlobalAdmin: true,
             isGlobalMaintainer: false,
             isOnGlobalTeam: true,
-            isPremiumTier: true,
             isSandboxMode: false,
             config: createMockConfig(),
           },
@@ -749,7 +740,6 @@ describe("PolicyForm - component", () => {
             isGlobalAdmin: true,
             isGlobalMaintainer: false,
             isOnGlobalTeam: true,
-            isPremiumTier: true,
             isSandboxMode: false,
             config: createMockConfig({
               server_settings: {
@@ -810,7 +800,6 @@ describe("PolicyForm - component", () => {
             isGlobalAdmin: true,
             isGlobalMaintainer: false,
             isOnGlobalTeam: true,
-            isPremiumTier: true,
             isSandboxMode: false,
             config: createMockConfig(),
           },
@@ -854,7 +843,6 @@ describe("PolicyForm - component", () => {
               currentTeam: createMockTeamSummary(),
               isGlobalAdmin: true,
               isOnGlobalTeam: true,
-              isPremiumTier: true,
               config: createMockConfig(),
             },
             policy: {
@@ -1075,7 +1063,6 @@ describe("PolicyForm - component", () => {
             isGlobalAdmin: true,
             isGlobalMaintainer: false,
             isOnGlobalTeam: true,
-            isPremiumTier: true,
             isSandboxMode: false,
             config: createMockConfig(),
           },
@@ -1509,7 +1496,7 @@ describe("PolicyForm - component", () => {
   });
 
   describe("renderPolicyFleetName", () => {
-    it("does not render anything on free tier", () => {
+    it("renders the fleet name regardless of license tier", () => {
       const render = createCustomRenderer({
         withBackendMock: true,
         context: {
@@ -1520,9 +1507,7 @@ describe("PolicyForm - component", () => {
             isGlobalAdmin: true,
             isGlobalMaintainer: false,
             isOnGlobalTeam: true,
-            isPremiumTier: false,
             isSandboxMode: false,
-            isFreeTier: true,
             config: createMockConfig(),
           },
           policy: {
@@ -1550,7 +1535,8 @@ describe("PolicyForm - component", () => {
 
       render(<PolicyForm {...defaultProps} />);
 
-      expect(screen.queryByText(/policy for/i)).not.toBeInTheDocument();
+      expect(screen.getByText(/Editing policy for/i)).toBeInTheDocument();
+      expect(screen.getByText("All fleets")).toBeInTheDocument();
     });
 
     it("shows 'Editing policy' when existing policy and user has save permissions", () => {
@@ -1565,9 +1551,7 @@ describe("PolicyForm - component", () => {
             isGlobalMaintainer: false,
             isTeamMaintainerOrTeamAdmin: false,
             isOnGlobalTeam: true,
-            isPremiumTier: true,
             isSandboxMode: false,
-            isFreeTier: false,
             config: createMockConfig(),
           },
           policy: {
@@ -1623,9 +1607,7 @@ describe("PolicyForm - component", () => {
             isGlobalMaintainer: false,
             isTeamMaintainerOrTeamAdmin: false,
             isOnGlobalTeam: true,
-            isPremiumTier: true,
             isSandboxMode: false,
-            isFreeTier: false,
             config: createMockConfig(),
           },
           policy: {
@@ -1679,9 +1661,7 @@ describe("PolicyForm - component", () => {
             isGlobalMaintainer: false,
             isTeamMaintainerOrTeamAdmin: false,
             isOnGlobalTeam: true,
-            isPremiumTier: true,
             isSandboxMode: false,
-            isFreeTier: false,
             config: createMockConfig(),
           },
           policy: {

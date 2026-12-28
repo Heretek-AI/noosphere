@@ -31,10 +31,7 @@ import {
 } from "interfaces/software";
 import { API_NO_TEAM_ID } from "interfaces/team";
 import { getDisplayedSoftwareName } from "pages/SoftwarePage/helpers";
-import {
-  formatMdmCommandNameForActivityItem,
-  PREMIUM_ONLY_DETAIL_ACTIVITIES,
-} from "utilities/activityHelpers";
+import { formatMdmCommandNameForActivityItem } from "utilities/activityHelpers";
 import {
   formatScriptNameForActivityItem,
   getPerformanceImpactDescription,
@@ -83,22 +80,17 @@ const getProfilesPlatformDisplayName = (
 };
 
 const getProfileMessageSuffix = (
-  isPremiumTier: boolean,
   platform: "apple" | "windows" | "android",
   teamName?: string | null
 ) => {
   const platformDisplayName = getProfilesPlatformDisplayName(platform);
-  let messageSuffix = <>all {platformDisplayName} hosts</>;
-  if (isPremiumTier) {
-    messageSuffix = teamName ? (
-      <>
-        {platformDisplayName} hosts assigned to the <b>{teamName}</b> fleet
-      </>
-    ) : (
-      <>unassigned {platformDisplayName} hosts</>
-    );
-  }
-  return messageSuffix;
+  return teamName ? (
+    <>
+      {platformDisplayName} hosts assigned to the <b>{teamName}</b> fleet
+    </>
+  ) : (
+    <>unassigned {platformDisplayName} hosts</>
+  );
 };
 
 const getHostTeamAssignmentSuffix = (teamName?: string | null) => {
@@ -114,12 +106,10 @@ const getHostTeamAssignmentSuffix = (teamName?: string | null) => {
 
 const getEditedProfileMessage = (
   activity: IActivity,
-  isPremiumTier: boolean,
   platform: "apple" | "windows" | "android"
 ) => {
   const profileName = activity.details?.profile_name;
   const suffix = getProfileMessageSuffix(
-    isPremiumTier,
     platform,
     activity.details?.fleet_name
   );
@@ -372,41 +362,37 @@ const TAGGED_TEMPLATES = {
       </>
     );
   },
-  userChangedGlobalRole: (activity: IActivity, isPremiumTier: boolean) => {
+  userChangedGlobalRole: (activity: IActivity) => {
     const { user_email, role, jit } = activity.details || {};
 
     if (isPassiveRoleActivity(activity)) {
       return (
         <>
-          was assigned the <b>{role}</b> role
-          {isPremiumTier && " for all fleets"}
+          was assigned the <b>{role}</b> role for all fleets
           {jit && " via just-in-time (JIT) provisioning"}.
         </>
       );
     }
     return (
       <>
-        changed <b>{user_email}</b> to <b>{role}</b>
-        {isPremiumTier && " for all fleets"}.
+        changed <b>{user_email}</b> to <b>{role}</b> for all fleets.
       </>
     );
   },
-  userDeletedGlobalRole: (activity: IActivity, isPremiumTier: boolean) => {
+  userDeletedGlobalRole: (activity: IActivity) => {
     const { user_email, role, jit } = activity.details || {};
 
     if (isPassiveRoleActivity(activity)) {
       return (
         <>
-          was removed as <b>{role}</b>
-          {isPremiumTier && " for all fleets"}
+          was removed as <b>{role}</b> for all fleets
           {jit && " via just-in-time (JIT) provisioning"}.
         </>
       );
     }
     return (
       <>
-        removed <b>{user_email}</b> as <b>{role}</b>
-        {isPremiumTier && " for all fleets"}.
+        removed <b>{user_email}</b> as <b>{role}</b> for all fleets.
       </>
     );
   },
@@ -840,7 +826,7 @@ const TAGGED_TEMPLATES = {
       </>
     );
   },
-  createdAppleOSProfile: (activity: IActivity, isPremiumTier: boolean) => {
+  createdAppleOSProfile: (activity: IActivity) => {
     const profileName = activity.details?.profile_name;
     return (
       <>
@@ -853,17 +839,11 @@ const TAGGED_TEMPLATES = {
         ) : (
           <>a configuration profile</>
         )}{" "}
-        to{" "}
-        {getProfileMessageSuffix(
-          isPremiumTier,
-          "apple",
-          activity.details?.fleet_name
-        )}
-        .
+        to {getProfileMessageSuffix("apple", activity.details?.fleet_name)}.
       </>
     );
   },
-  deletedAppleOSProfile: (activity: IActivity, isPremiumTier: boolean) => {
+  deletedAppleOSProfile: (activity: IActivity) => {
     const profileName = activity.details?.profile_name;
     return (
       <>
@@ -876,20 +856,14 @@ const TAGGED_TEMPLATES = {
         ) : (
           <>a configuration profile</>
         )}{" "}
-        from{" "}
-        {getProfileMessageSuffix(
-          isPremiumTier,
-          "apple",
-          activity.details?.fleet_name
-        )}
-        .
+        from {getProfileMessageSuffix("apple", activity.details?.fleet_name)}.
       </>
     );
   },
-  editedAppleOSProfile: (activity: IActivity, isPremiumTier: boolean) => {
-    return getEditedProfileMessage(activity, isPremiumTier, "apple");
+  editedAppleOSProfile: (activity: IActivity) => {
+    return getEditedProfileMessage(activity, "apple");
   },
-  createdAndroidProfile: (activity: IActivity, isPremiumTier: boolean) => {
+  createdAndroidProfile: (activity: IActivity) => {
     const profileName = activity.details?.profile_name;
     return (
       <>
@@ -902,17 +876,11 @@ const TAGGED_TEMPLATES = {
         ) : (
           <>a configuration profile</>
         )}{" "}
-        to{" "}
-        {getProfileMessageSuffix(
-          isPremiumTier,
-          "android",
-          activity.details?.fleet_name
-        )}
-        .
+        to {getProfileMessageSuffix("android", activity.details?.fleet_name)}.
       </>
     );
   },
-  deletedAndroidProfile: (activity: IActivity, isPremiumTier: boolean) => {
+  deletedAndroidProfile: (activity: IActivity) => {
     const profileName = activity.details?.profile_name;
     return (
       <>
@@ -925,30 +893,20 @@ const TAGGED_TEMPLATES = {
         ) : (
           <>a configuration profile</>
         )}{" "}
-        from{" "}
-        {getProfileMessageSuffix(
-          isPremiumTier,
-          "android",
-          activity.details?.fleet_name
-        )}
-        .
+        from {getProfileMessageSuffix("android", activity.details?.fleet_name)}.
       </>
     );
   },
-  editedAndroidProfile: (activity: IActivity, isPremiumTier: boolean) => {
-    return getEditedProfileMessage(activity, isPremiumTier, "android");
+  editedAndroidProfile: (activity: IActivity) => {
+    return getEditedProfileMessage(activity, "android");
   },
-  editedAndroidCertificate: (activity: IActivity, isPremiumTier: boolean) => {
+  editedAndroidCertificate: (activity: IActivity) => {
     return (
       <>
         {" "}
         edited certificate templates for{" "}
-        {getProfileMessageSuffix(
-          isPremiumTier,
-          "android",
-          activity.details?.fleet_name
-        )}{" "}
-        via fleetctl.
+        {getProfileMessageSuffix("android", activity.details?.fleet_name)} via
+        fleetctl.
       </>
     );
   },
@@ -991,7 +949,7 @@ const TAGGED_TEMPLATES = {
       <> edited a certificate authority.</>
     );
   },
-  createdWindowsProfile: (activity: IActivity, isPremiumTier: boolean) => {
+  createdWindowsProfile: (activity: IActivity) => {
     const profileName = activity.details?.profile_name;
     return (
       <>
@@ -1004,17 +962,11 @@ const TAGGED_TEMPLATES = {
         ) : (
           <>a configuration profile</>
         )}{" "}
-        to{" "}
-        {getProfileMessageSuffix(
-          isPremiumTier,
-          "windows",
-          activity.details?.fleet_name
-        )}
-        .
+        to {getProfileMessageSuffix("windows", activity.details?.fleet_name)}.
       </>
     );
   },
-  deletedWindowsProfile: (activity: IActivity, isPremiumTier: boolean) => {
+  deletedWindowsProfile: (activity: IActivity) => {
     const profileName = activity.details?.profile_name;
     return (
       <>
@@ -1027,18 +979,12 @@ const TAGGED_TEMPLATES = {
         ) : (
           <>a configuration profile</>
         )}{" "}
-        from{" "}
-        {getProfileMessageSuffix(
-          isPremiumTier,
-          "windows",
-          activity.details?.fleet_name
-        )}
-        .
+        from {getProfileMessageSuffix("windows", activity.details?.fleet_name)}.
       </>
     );
   },
-  editedWindowsProfile: (activity: IActivity, isPremiumTier: boolean) => {
-    return getEditedProfileMessage(activity, isPremiumTier, "windows");
+  editedWindowsProfile: (activity: IActivity) => {
+    return getEditedProfileMessage(activity, "windows");
   },
   editedDiskEncryptionSettings: (activity: IActivity) => {
     // this activity's platform detail is "macos" | "windows" | "linux" — the
@@ -1563,42 +1509,30 @@ const TAGGED_TEMPLATES = {
       </>
     );
   },
-  createdDeclarationProfile: (activity: IActivity, isPremiumTier: boolean) => {
+  createdDeclarationProfile: (activity: IActivity) => {
     return (
       <>
         {" "}
         added declaration (DDM) profile <b>
           {activity.details?.profile_name}
         </b>{" "}
-        to{" "}
-        {getProfileMessageSuffix(
-          isPremiumTier,
-          "apple",
-          activity.details?.fleet_name
-        )}
-        .
+        to {getProfileMessageSuffix("apple", activity.details?.fleet_name)}.
       </>
     );
   },
-  deletedDeclarationProfile: (activity: IActivity, isPremiumTier: boolean) => {
+  deletedDeclarationProfile: (activity: IActivity) => {
     return (
       <>
         {" "}
         removed declaration (DDM) profile{" "}
         <b>{activity.details?.profile_name}</b> from{" "}
-        {getProfileMessageSuffix(
-          isPremiumTier,
-          "apple",
-          activity.details?.fleet_name
-        )}
-        .
+        {getProfileMessageSuffix("apple", activity.details?.fleet_name)}.
       </>
     );
   },
-  editedDeclarationProfile: (activity: IActivity, isPremiumTier: boolean) => {
+  editedDeclarationProfile: (activity: IActivity) => {
     const profileName = activity.details?.profile_name;
     const suffix = getProfileMessageSuffix(
-      isPremiumTier,
       "apple",
       activity.details?.fleet_name
     );
@@ -2690,9 +2624,9 @@ const TAGGED_TEMPLATES = {
       </>
     );
   },
-  editedEnrollSecrets: (activity: IActivity, isPremiumTier: boolean) => {
+  editedEnrollSecrets: (activity: IActivity) => {
     let { fleet_name } = activity.details || {};
-    if (isPremiumTier && !fleet_name) {
+    if (!fleet_name) {
       fleet_name = "Unassigned";
     }
     const postFix = fleet_name ? (
@@ -2832,7 +2766,7 @@ const TAGGED_TEMPLATES = {
   },
 };
 
-const getDetail = (activity: IActivity, isPremiumTier: boolean) => {
+const getDetail = (activity: IActivity) => {
   switch (activity.type) {
     case ActivityType.LiveQuery: {
       return TAGGED_TEMPLATES.liveQueryActivityTemplate(activity);
@@ -2877,10 +2811,10 @@ const getDetail = (activity: IActivity, isPremiumTier: boolean) => {
       return TAGGED_TEMPLATES.deletedHost(activity);
     }
     case ActivityType.UserChangedGlobalRole: {
-      return TAGGED_TEMPLATES.userChangedGlobalRole(activity, isPremiumTier);
+      return TAGGED_TEMPLATES.userChangedGlobalRole(activity);
     }
     case ActivityType.UserDeletedGlobalRole: {
-      return TAGGED_TEMPLATES.userDeletedGlobalRole(activity, isPremiumTier);
+      return TAGGED_TEMPLATES.userDeletedGlobalRole(activity);
     }
     case ActivityType.UserChangedFleetRole: {
       return TAGGED_TEMPLATES.userChangedTeamRole(activity);
@@ -2969,25 +2903,25 @@ const getDetail = (activity: IActivity, isPremiumTier: boolean) => {
       );
     }
     case ActivityType.CreatedAppleOSProfile: {
-      return TAGGED_TEMPLATES.createdAppleOSProfile(activity, isPremiumTier);
+      return TAGGED_TEMPLATES.createdAppleOSProfile(activity);
     }
     case ActivityType.DeletedAppleOSProfile: {
-      return TAGGED_TEMPLATES.deletedAppleOSProfile(activity, isPremiumTier);
+      return TAGGED_TEMPLATES.deletedAppleOSProfile(activity);
     }
     case ActivityType.EditedAppleOSProfile: {
-      return TAGGED_TEMPLATES.editedAppleOSProfile(activity, isPremiumTier);
+      return TAGGED_TEMPLATES.editedAppleOSProfile(activity);
     }
     case ActivityType.CreatedAndroidProfile: {
-      return TAGGED_TEMPLATES.createdAndroidProfile(activity, isPremiumTier);
+      return TAGGED_TEMPLATES.createdAndroidProfile(activity);
     }
     case ActivityType.DeletedAndroidProfile: {
-      return TAGGED_TEMPLATES.deletedAndroidProfile(activity, isPremiumTier);
+      return TAGGED_TEMPLATES.deletedAndroidProfile(activity);
     }
     case ActivityType.EditedAndroidProfile: {
-      return TAGGED_TEMPLATES.editedAndroidProfile(activity, isPremiumTier);
+      return TAGGED_TEMPLATES.editedAndroidProfile(activity);
     }
     case ActivityType.EditedAndroidCertificate: {
-      return TAGGED_TEMPLATES.editedAndroidCertificate(activity, isPremiumTier);
+      return TAGGED_TEMPLATES.editedAndroidCertificate(activity);
     }
     case ActivityType.ResentCertificate: {
       return TAGGED_TEMPLATES.resentCertificate(activity);
@@ -3033,13 +2967,13 @@ const getDetail = (activity: IActivity, isPremiumTier: boolean) => {
       );
     }
     case ActivityType.CreatedWindowsProfile: {
-      return TAGGED_TEMPLATES.createdWindowsProfile(activity, isPremiumTier);
+      return TAGGED_TEMPLATES.createdWindowsProfile(activity);
     }
     case ActivityType.DeletedWindowsProfile: {
-      return TAGGED_TEMPLATES.deletedWindowsProfile(activity, isPremiumTier);
+      return TAGGED_TEMPLATES.deletedWindowsProfile(activity);
     }
     case ActivityType.EditedWindowsProfile: {
-      return TAGGED_TEMPLATES.editedWindowsProfile(activity, isPremiumTier);
+      return TAGGED_TEMPLATES.editedWindowsProfile(activity);
     }
     case ActivityType.EditedDiskEncryptionSettings: {
       return TAGGED_TEMPLATES.editedDiskEncryptionSettings(activity);
@@ -3168,19 +3102,13 @@ const getDetail = (activity: IActivity, isPremiumTier: boolean) => {
       return TAGGED_TEMPLATES.failedReset(activity);
     }
     case ActivityType.CreatedDeclarationProfile: {
-      return TAGGED_TEMPLATES.createdDeclarationProfile(
-        activity,
-        isPremiumTier
-      );
+      return TAGGED_TEMPLATES.createdDeclarationProfile(activity);
     }
     case ActivityType.DeletedDeclarationProfile: {
-      return TAGGED_TEMPLATES.deletedDeclarationProfile(
-        activity,
-        isPremiumTier
-      );
+      return TAGGED_TEMPLATES.deletedDeclarationProfile(activity);
     }
     case ActivityType.EditedDeclarationProfile: {
-      return TAGGED_TEMPLATES.editedDeclarationProfile(activity, isPremiumTier);
+      return TAGGED_TEMPLATES.editedDeclarationProfile(activity);
     }
     case ActivityType.ResentConfigurationProfile: {
       return TAGGED_TEMPLATES.resentConfigProfile(activity);
@@ -3415,7 +3343,7 @@ const getDetail = (activity: IActivity, isPremiumTier: boolean) => {
       return TAGGED_TEMPLATES.deletedCert(activity);
     }
     case ActivityType.EditedEnrollSecrets: {
-      return TAGGED_TEMPLATES.editedEnrollSecrets(activity, isPremiumTier);
+      return TAGGED_TEMPLATES.editedEnrollSecrets(activity);
     }
     case ActivityType.AddedMicrosoftEntraTenant: {
       return TAGGED_TEMPLATES.addedMicrosoftEntraTenant(activity);
@@ -3473,7 +3401,6 @@ const getDetail = (activity: IActivity, isPremiumTier: boolean) => {
 
 interface IActivityItemProps {
   activity: IActivity;
-  isPremiumTier: boolean;
 
   /** A handler for handling clicking on the details of an activity. Not all
    * activites have more details so this is optional. An example of additional
@@ -3484,12 +3411,9 @@ interface IActivityItemProps {
 
 const GlobalActivityItem = ({
   activity,
-  isPremiumTier,
   onDetailsClick = noop,
 }: IActivityItemProps) => {
-  const hasDetails =
-    ACTIVITIES_WITH_DETAILS.has(activity.type) &&
-    (isPremiumTier || !PREMIUM_ONLY_DETAIL_ACTIVITIES.has(activity.type));
+  const hasDetails = ACTIVITIES_WITH_DETAILS.has(activity.type);
 
   const renderActivityPrefix = () => {
     const DEFAULT_ACTOR_DISPLAY = (
@@ -3564,7 +3488,7 @@ const GlobalActivityItem = ({
       className={baseClass}
     >
       {renderActivityPrefix()}
-      {getDetail(activity, isPremiumTier)}
+      {getDetail(activity)}
     </ActivityItem>
   );
 };

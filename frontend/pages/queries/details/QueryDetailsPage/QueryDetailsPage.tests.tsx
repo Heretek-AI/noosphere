@@ -89,10 +89,6 @@ const createProps = (hostId?: number) => ({
 const baseAppContext = {
   isGlobalAdmin: true,
   isOnGlobalTeam: true,
-  // Free tier short-circuits useTeamIdParam's redirect logic when no fleet_id is set,
-  // keeping the test focused on backPath() rather than team reconciliation.
-  isFreeTier: true,
-  isPremiumTier: false,
   currentUser: createMockUser({ global_role: "admin" }),
   config: createMockConfig(),
   availableTeams: [],

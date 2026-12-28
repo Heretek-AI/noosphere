@@ -128,7 +128,6 @@ const ManagePolicyPage = ({
     isGlobalAdmin,
     isGlobalMaintainer,
     isOnGlobalTeam,
-    isPremiumTier,
     config: globalConfigFromContext,
     setConfig,
     setFilteredPoliciesPath,
@@ -352,7 +351,7 @@ const ManagePolicyPage = ({
     ],
     ({ queryKey }) => policiesAPI.loadAll(queryKey[0]),
     {
-      enabled: isRouteOk && isPremiumTier && !isAllTeamsSelected,
+      enabled: isRouteOk && !isAllTeamsSelected,
       select: (data: ILoadAllPoliciesResponse) => data.policies || [],
       refetchOnWindowFocus: false,
     }
@@ -375,7 +374,7 @@ const ManagePolicyPage = ({
     ],
     ({ queryKey }) => policiesAPI.getCount(queryKey[0]),
     {
-      enabled: isRouteOk && isPremiumTier && !isAllTeamsSelected,
+      enabled: isRouteOk && !isAllTeamsSelected,
       keepPreviousData: true,
       refetchOnWindowFocus: false,
       retry: 1,
@@ -402,7 +401,7 @@ const ManagePolicyPage = ({
     ],
     ({ queryKey }) => policiesAPI.getCount(queryKey[0]),
     {
-      enabled: isRouteOk && isPremiumTier && !isAllTeamsSelected,
+      enabled: isRouteOk && !isAllTeamsSelected,
       keepPreviousData: true,
       refetchOnWindowFocus: false,
       retry: 1,
@@ -790,48 +789,46 @@ const ManagePolicyPage = ({
     );
   };
 
-  const renderAutomationFilter = isPremiumTier
-    ? () => {
-        // Hide dropdown only on errors
-        if (policiesErrors) {
-          return null;
-        }
+  const renderAutomationFilter = () => {
+    // Hide dropdown only on errors
+    if (policiesErrors) {
+      return null;
+    }
 
-        const policiesCount = isAllTeamsSelected
-          ? globalPoliciesCount
-          : teamPoliciesCountMergeInherited;
-        const isTrulyEmpty =
-          (policiesCount ?? 0) === 0 &&
-          searchQuery === "" &&
-          !automationFilter &&
-          !targetedPlatformParam;
+    const policiesCount = isAllTeamsSelected
+      ? globalPoliciesCount
+      : teamPoliciesCountMergeInherited;
+    const isTrulyEmpty =
+      (policiesCount ?? 0) === 0 &&
+      searchQuery === "" &&
+      !automationFilter &&
+      !targetedPlatformParam;
 
-        const validAutomationTypesForTeam = getValidAutomationTypesForTeam(
-          teamIdForApi
-        );
-        const optionsForTeam = automationFilterOptions.filter(
-          (opt) =>
-            opt.value === "all" ||
-            (validAutomationTypesForTeam as string[]).includes(opt.value)
-        );
+    const validAutomationTypesForTeam = getValidAutomationTypesForTeam(
+      teamIdForApi
+    );
+    const optionsForTeam = automationFilterOptions.filter(
+      (opt) =>
+        opt.value === "all" ||
+        (validAutomationTypesForTeam as string[]).includes(opt.value)
+    );
 
-        return (
-          <DropdownWrapper
-            className={`${baseClass}__filter-automation-dropdown`}
-            name="filter-by-automation"
-            value={getSelectedFilterOption()}
-            onChange={onChangeAutomationFilter}
-            placeholder="Filter by automation"
-            options={optionsForTeam}
-            variant="table-filter"
-            isDisabled={isTrulyEmpty}
-          />
-        );
-      }
-    : undefined;
+    return (
+      <DropdownWrapper
+        className={`${baseClass}__filter-automation-dropdown`}
+        name="filter-by-automation"
+        value={getSelectedFilterOption()}
+        onChange={onChangeAutomationFilter}
+        placeholder="Filter by automation"
+        options={optionsForTeam}
+        variant="table-filter"
+        isDisabled={isTrulyEmpty}
+      />
+    );
+  };
 
   const renderMainTable = () => {
-    if (!isRouteOk || (isPremiumTier && !userTeams)) {
+    if (!isRouteOk || !userTeams) {
       return <PageLoadingSpinner />;
     }
     if (isAllTeamsSelected) {
@@ -849,7 +846,6 @@ const ManagePolicyPage = ({
           canAddOrDeletePolicies={canAddOrDeletePolicies}
           hasPoliciesToDelete={hasPoliciesToDelete}
           currentTeam={currentTeamSummary}
-          isPremiumTier={isPremiumTier}
           renderPoliciesCount={() =>
             renderPoliciesCountAndLastUpdated(
               globalPoliciesCount,
@@ -902,7 +898,6 @@ const ManagePolicyPage = ({
               displayedTeamPolicies
             )
           }
-          isPremiumTier={isPremiumTier}
           count={teamPoliciesCountMergeInherited || 0}
           searchQuery={searchQuery}
           sortHeader={sortHeader}
@@ -934,7 +929,6 @@ const ManagePolicyPage = ({
     );
     if (!hasPoliciesToAutomate) {
       const tipContent =
-        isPremiumTier &&
         currentTeamId !== APP_CONTEXT_ALL_TEAMS_ID &&
         !globalConfigFromContext?.partnerships?.enable_primo ? (
           <div className={`${baseClass}__header__tooltip`}>
@@ -966,7 +960,7 @@ const ManagePolicyPage = ({
   }
 
   const renderHeader = () => {
-    if (isPremiumTier && !isPrimoMode) {
+    if (!isPrimoMode) {
       if ((userTeams && userTeams.length > 1) || isOnGlobalTeam) {
         return (
           <FleetsDropdown

@@ -132,14 +132,13 @@ const testTeamQueries = testRawTeamQueries.map(enhanceQuery);
 const renderAsPremiumGlobalAdmin = createCustomRenderer({
   context: {
     app: {
-      isPremiumTier: true,
       isGlobalAdmin: true,
       currentUser: createMockUser(),
     },
   },
 });
 describe("QueriesTable", () => {
-  it("Renders the page-wide empty state when no reports are present (free tier)", () => {
+  it("Renders the page-wide empty state for all fleets when no reports are present", () => {
     const render = createCustomRenderer({
       context: {
         app: {
@@ -163,7 +162,9 @@ describe("QueriesTable", () => {
 
     testData.forEach((tableProps) => {
       render(<QueriesTable {...tableProps} />);
-      expect(screen.getByText("No reports yet")).toBeInTheDocument();
+      expect(
+        screen.getByText("No reports apply to all fleets")
+      ).toBeInTheDocument();
       expect(screen.queryByText("Interval")).toBeNull();
       expect(screen.getByPlaceholderText("Search by name")).toBeDisabled();
     });
@@ -179,7 +180,6 @@ describe("QueriesTable", () => {
         isLoading: false,
         onDeleteQueryClick: jest.fn(),
         currentTeamId: undefined,
-        isPremiumTier: true,
       },
     ];
 
@@ -202,7 +202,6 @@ describe("QueriesTable", () => {
         curTeamScopeQueriesPresent: true,
         isLoading: false,
         onDeleteQueryClick: jest.fn(),
-        isPremiumTier: true,
         currentTeamId: 1,
       },
     ];
@@ -219,7 +218,6 @@ describe("QueriesTable", () => {
     const render = createCustomRenderer({
       context: {
         app: {
-          isPremiumTier: true,
           isGlobalAdmin: true,
           currentUser: createMockUser(),
           config: { partnerships: { enable_primo: true } },
@@ -236,7 +234,6 @@ describe("QueriesTable", () => {
         isLoading={false}
         onDeleteQueryClick={jest.fn()}
         currentTeamId={undefined}
-        isPremiumTier
       />
     );
 
@@ -250,7 +247,6 @@ describe("QueriesTable", () => {
     const render = createCustomRenderer({
       context: {
         app: {
-          isPremiumTier: true,
           isGlobalAdmin: true,
           currentUser: createMockUser(),
           config: { partnerships: { enable_primo: true } },
@@ -267,7 +263,6 @@ describe("QueriesTable", () => {
         isLoading={false}
         onDeleteQueryClick={jest.fn()}
         currentTeamId={1}
-        isPremiumTier
       />
     );
 

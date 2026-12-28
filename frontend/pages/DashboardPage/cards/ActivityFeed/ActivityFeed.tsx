@@ -72,7 +72,6 @@ const baseClass = "activity-feed";
 interface IActvityCardProps {
   setShowActivityFeedTitle: (showActivityFeedTitle: boolean) => void;
   setRefetchActivities: (refetch: () => void) => void;
-  isPremiumTier: boolean;
   router: InjectedRouter;
 }
 
@@ -125,7 +124,6 @@ const generateDateFilter = (dateFilter: string) => {
 const ActivityFeed = ({
   setShowActivityFeedTitle,
   setRefetchActivities,
-  isPremiumTier,
   router,
 }: IActvityCardProps): JSX.Element => {
   // Pages are tracked by their first activity rather than a page number.
@@ -555,7 +553,6 @@ const ActivityFeed = ({
             {activities?.slice(0, pageSize).map((activity) => (
               <GlobalActivityItem
                 activity={activity}
-                isPremiumTier={isPremiumTier}
                 onDetailsClick={handleDetailsClick}
                 key={activity.id}
               />

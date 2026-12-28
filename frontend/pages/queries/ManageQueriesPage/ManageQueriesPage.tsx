@@ -95,7 +95,6 @@ const ManageQueriesPage = ({
     isOnGlobalTeam,
     setFilteredQueriesPath,
     filteredQueriesPath,
-    isPremiumTier,
     config,
   } = useContext(AppContext);
   const { setLastEditedQueryBody, setSelectedQueryTargetsByType } = useContext(
@@ -277,7 +276,7 @@ const ManageQueriesPage = ({
   }, [refetchQueries, selectedQueryIds, toggleDeleteQueryModal]);
 
   const renderHeader = () => {
-    if (isPremiumTier && userTeams && !config?.partnerships?.enable_primo) {
+    if (userTeams && !config?.partnerships?.enable_primo) {
       if (userTeams.length > 1 || isOnGlobalTeam) {
         return (
           <FleetsDropdown
@@ -324,7 +323,6 @@ const ManageQueriesPage = ({
         router={router}
         queryParams={location.query}
         currentTeamId={teamIdForApi}
-        isPremiumTier={isPremiumTier}
       />
     );
   };

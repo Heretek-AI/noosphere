@@ -65,7 +65,6 @@ describe("SaveNewQueryModal", () => {
         app: {
           currentUser: createMockUser(),
           config: createMockConfig(),
-          isPremiumTier: false,
         },
       },
     });
@@ -91,7 +90,6 @@ describe("SaveNewQueryModal", () => {
         app: {
           currentUser: createMockUser(),
           config: createMockConfig(),
-          isPremiumTier: false,
         },
       },
     });
@@ -114,7 +112,6 @@ describe("SaveNewQueryModal", () => {
         app: {
           currentUser: createMockUser(),
           config: createMockConfig(),
-          isPremiumTier: false,
         },
       },
     });
@@ -131,7 +128,6 @@ describe("SaveNewQueryModal", () => {
         app: {
           currentUser: createMockUser(),
           config: createMockConfig(),
-          isPremiumTier: false,
         },
       },
     });
@@ -150,7 +146,6 @@ describe("SaveNewQueryModal", () => {
         app: {
           currentUser: createMockUser(),
           config: createMockConfig(),
-          isPremiumTier: false,
         },
       },
     });
@@ -170,7 +165,6 @@ describe("SaveNewQueryModal", () => {
         app: {
           currentUser: createMockUser(),
           config: createMockConfig(),
-          isPremiumTier: false,
         },
       },
     });
@@ -183,25 +177,27 @@ describe("SaveNewQueryModal", () => {
     expect(screen.getByRole("switch")).not.toBeChecked();
   });
 
-  it("should not show the target selector in the free tier", async () => {
+  it("shows the target selector when the query has no labels", async () => {
+    mockServer.use(labelSummariesHandler);
+
     const render = createCustomRenderer({
       withBackendMock: true,
       context: {
         app: {
           currentUser: createMockUser(),
+          currentTeam: createMockTeam(),
           config: createMockConfig(),
-          isPremiumTier: false,
         },
       },
     });
 
     render(<SaveNewQueryModal {...defaultProps} />);
 
-    // Wait for any queries (that should not be happening) to finish.
-    await new Promise((resolve) => setTimeout(resolve, 500));
-
-    // Check that the target selector is not present.
-    expect(screen.queryByText("All hosts")).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByLabelText("All hosts")).toBeInTheDocument();
+      expect(screen.getByLabelText("Custom")).toBeInTheDocument();
+      expect(screen.getByLabelText("All hosts")).toBeChecked();
+    });
   });
 
   it("surfaces an inline platforms error on Save click when none are selected", async () => {
@@ -214,7 +210,6 @@ describe("SaveNewQueryModal", () => {
           isGlobalAdmin: true,
           isGlobalMaintainer: false,
           isOnGlobalTeam: true,
-          isPremiumTier: false,
           isSandboxMode: false,
           config: createMockConfig(),
         },
@@ -266,7 +261,6 @@ describe("SaveNewQueryModal", () => {
           isGlobalAdmin: true,
           isGlobalMaintainer: false,
           isOnGlobalTeam: true,
-          isPremiumTier: false,
           isSandboxMode: false,
           config: createMockConfig(),
         },
@@ -294,7 +288,6 @@ describe("SaveNewQueryModal", () => {
           isGlobalAdmin: true,
           isGlobalMaintainer: false,
           isOnGlobalTeam: true,
-          isPremiumTier: true,
           isSandboxMode: false,
           config: createMockConfig(),
         },

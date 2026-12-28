@@ -125,7 +125,7 @@ const usePolicyLabelTargets = ({
   excludeAny,
   excludeAll,
 }: IUsePolicyLabelTargetsArgs = {}): IUsePolicyLabelTargets => {
-  const { isPremiumTier, currentTeam } = useContext(AppContext);
+  const { currentTeam } = useContext(AppContext);
 
   const [selectedTargetType, setSelectedTargetType] = useState<TargetType>(
     "All hosts"
@@ -144,7 +144,7 @@ const usePolicyLabelTargets = ({
     () => labelsAPI.summary(currentTeam?.id, true),
     {
       ...DEFAULT_USE_QUERY_OPTIONS,
-      enabled: isPremiumTier && !!currentTeam,
+      enabled: !!currentTeam,
       staleTime: 10000,
       select: (res) => getCustomLabels(res.labels),
     }

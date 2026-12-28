@@ -89,12 +89,9 @@ interface IDashboardProps {
 
 const DashboardPage = ({ router, location }: IDashboardProps): JSX.Element => {
   const { pathname } = location;
-  const {
-    isGlobalAdmin,
-    isGlobalMaintainer,
-    isPremiumTier,
-    isOnGlobalTeam,
-  } = useContext(AppContext);
+  const { isGlobalAdmin, isGlobalMaintainer, isOnGlobalTeam } = useContext(
+    AppContext
+  );
 
   const {
     currentTeamId,
@@ -187,7 +184,6 @@ const DashboardPage = ({ router, location }: IDashboardProps): JSX.Element => {
     Error,
     ITeam[]
   >(["teams"], () => teamsAPI.loadAll(), {
-    enabled: !!isPremiumTier,
     select: (data: ILoadTeamsResponse) =>
       data.fleets.sort((a, b) => sortUtils.caseInsensitiveAsc(a.name, b.name)),
   });
@@ -414,11 +410,10 @@ const DashboardPage = ({ router, location }: IDashboardProps): JSX.Element => {
         },
         { status: "Off", hosts: unenrolled_hosts_count },
       ];
-      isPremiumTier &&
-        statusData.push({
-          status: "Pending",
-          hosts: pending_hosts_count || 0,
-        });
+      statusData.push({
+        status: "Pending",
+        hosts: pending_hosts_count || 0,
+      });
       setMdmStatusData(statusData);
       setMdmSolutions(mobile_device_management_solution);
       setShowMdmCard(true);
@@ -526,7 +521,6 @@ const DashboardPage = ({ router, location }: IDashboardProps): JSX.Element => {
     children: (
       <ActivityFeed
         setShowActivityFeedTitle={setShowActivityFeedTitle}
-        isPremiumTier={isPremiumTier || false}
         setRefetchActivities={setRefetchActivities}
         router={router}
       />
@@ -622,7 +616,7 @@ const DashboardPage = ({ router, location }: IDashboardProps): JSX.Element => {
   };
 
   const renderDashboardHeader = () => {
-    if (isPremiumTier && !config?.partnerships?.enable_primo) {
+    if (!config?.partnerships?.enable_primo) {
       if (userTeams) {
         if (userTeams.length > 1 || isOnGlobalTeam) {
           return (
@@ -691,7 +685,7 @@ const DashboardPage = ({ router, location }: IDashboardProps): JSX.Element => {
   const showActivity = !isAnyTeamSelected && !!isOnGlobalTeam;
 
   const gridLayout = getDashboardGridLayout({
-    showExposure: !!isPremiumTier,
+    showExposure: true,
     showSoftware,
     showActivity,
   });

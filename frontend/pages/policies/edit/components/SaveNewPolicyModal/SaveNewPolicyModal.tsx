@@ -17,7 +17,6 @@ import Icon from "components/Icon";
 import Modal from "components/Modal";
 import { TargetLabelSelector } from "components/TargetLabelSelector";
 import TooltipWrapper from "components/TooltipWrapper";
-import { AppContext } from "context/app";
 import { PolicyContext } from "context/policy";
 import useDeepEffect from "hooks/useDeepEffect";
 import { IPlatformSelector } from "hooks/usePlatformSelector";
@@ -93,7 +92,6 @@ const SaveNewPolicyModal = ({
   fleetName,
   router,
 }: ISaveNewPolicyModalProps): JSX.Element => {
-  const { isPremiumTier } = useContext(AppContext);
   const {
     lastEditedQueryName,
     lastEditedQueryDescription,
@@ -216,10 +214,8 @@ const SaveNewPolicyModal = ({
       platform: newPlatformString,
       critical: lastEditedQueryCritical,
     };
-    if (isPremiumTier) {
-      Object.assign(payload, getLabelsPayload());
-      payload.hidden = lastEditedQueryHidden;
-    }
+    Object.assign(payload, getLabelsPayload());
+    payload.hidden = lastEditedQueryHidden;
 
     if (automations?.isDirty) {
       Object.assign(payload, automations.policyUpdate);
@@ -353,16 +349,14 @@ const SaveNewPolicyModal = ({
           disabled={disableForm}
         />
         {platformSelector.render(platformError)}
-        {isPremiumTier && (
-          <TargetLabelSelector
-            {...selectorProps}
-            className={`${baseClass}__target`}
-            emptyStateDescription={POLICY_TARGET_EMPTY_STATE_DESCRIPTION}
-            onAddLabel={() => router.push(PATHS.LABEL_NEW_DYNAMIC)}
-            disableOptions={disableForm}
-            labelsError={labelsError}
-          />
-        )}
+        <TargetLabelSelector
+          {...selectorProps}
+          className={`${baseClass}__target`}
+          emptyStateDescription={POLICY_TARGET_EMPTY_STATE_DESCRIPTION}
+          onAddLabel={() => router.push(PATHS.LABEL_NEW_DYNAMIC)}
+          disableOptions={disableForm}
+          labelsError={labelsError}
+        />
         <PolicyAutomationsFields
           ref={automationsRef}
           policy={newPolicyStub}
@@ -374,48 +368,44 @@ const SaveNewPolicyModal = ({
           selectedPlatforms={platformSelector.getSelectedPlatforms()}
           onConditionalAccessChange={setConditionalAccessOn}
         />
-        {isPremiumTier && (
-          <div className="critical-checkbox-wrapper">
-            <Checkbox
-              name="critical-policy"
-              onChange={(value: boolean) => setLastEditedQueryCritical(value)}
-              value={lastEditedQueryCritical}
-              disabled={disableForm}
+        <div className="critical-checkbox-wrapper">
+          <Checkbox
+            name="critical-policy"
+            onChange={(value: boolean) => setLastEditedQueryCritical(value)}
+            value={lastEditedQueryCritical}
+            disabled={disableForm}
+          >
+            <TooltipWrapper
+              tipContent={
+                <>
+                  If automations are turned on, this information is included. If
+                  Okta conditional access is configured, end users can never
+                  bypass critical policies.
+                </>
+              }
             >
-              <TooltipWrapper
-                tipContent={
-                  <>
-                    If automations are turned on, this information is included.
-                    If Okta conditional access is configured, end users can
-                    never bypass critical policies.
-                  </>
-                }
-              >
-                Critical
-              </TooltipWrapper>
-            </Checkbox>
-          </div>
-        )}
-        {isPremiumTier && (
-          <div className="hidden-checkbox-wrapper">
-            <Checkbox
-              name="hidden-policy"
-              onChange={(value: boolean) => setLastEditedQueryHidden(value)}
-              value={lastEditedQueryHidden}
-              disabled={disableForm || conditionalAccessOn}
+              Critical
+            </TooltipWrapper>
+          </Checkbox>
+        </div>
+        <div className="hidden-checkbox-wrapper">
+          <Checkbox
+            name="hidden-policy"
+            onChange={(value: boolean) => setLastEditedQueryHidden(value)}
+            value={lastEditedQueryHidden}
+            disabled={disableForm || conditionalAccessOn}
+          >
+            <TooltipWrapper
+              tipContent={
+                conditionalAccessOn
+                  ? "This setting is not compatible with the conditional access automation."
+                  : "Does not require action from the end user and is hidden in Fleet Desktop."
+              }
             >
-              <TooltipWrapper
-                tipContent={
-                  conditionalAccessOn
-                    ? "This setting is not compatible with the conditional access automation."
-                    : "Does not require action from the end user and is hidden in Fleet Desktop."
-                }
-              >
-                Hide from end user
-              </TooltipWrapper>
-            </Checkbox>
-          </div>
-        )}
+              Hide from end user
+            </TooltipWrapper>
+          </Checkbox>
+        </div>
         <div className="modal-cta-wrap">
           <Button
             type="submit"

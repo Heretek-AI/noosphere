@@ -215,8 +215,8 @@ const PolicyDetailsPage = ({
 
   const disabledLiveQuery = config?.server_settings.live_reporting_disabled;
 
-  // Captured on mount: a fleet redirect (e.g. dropping fleet_id on Free tier)
-  // replaces the location and loses its state. The host's name only filters
+  // Captured on mount: a fleet redirect replaces the location and loses its
+  // state. The host's name only filters
   // the runs of a policy with an automation; a policy without one has none.
   const [hostSearch, setHostSearch] = useState(location.state?.hostSearch);
   const searchQuery =

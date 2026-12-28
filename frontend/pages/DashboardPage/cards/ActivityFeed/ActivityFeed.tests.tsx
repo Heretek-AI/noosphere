@@ -31,7 +31,6 @@ describe("Activity Feed", () => {
       <ActivityFeed
         setShowActivityFeedTitle={noop}
         setRefetchActivities={noop}
-        isPremiumTier
         router={createMockRouter()}
       />
     );
@@ -53,7 +52,6 @@ describe("Activity Feed", () => {
       <ActivityFeed
         setShowActivityFeedTitle={noop}
         setRefetchActivities={noop}
-        isPremiumTier
         router={createMockRouter()}
       />
     );
@@ -76,7 +74,6 @@ describe("Activity Feed", () => {
       <ActivityFeed
         setShowActivityFeedTitle={noop}
         setRefetchActivities={noop}
-        isPremiumTier
         router={createMockRouter()}
       />
     );
@@ -98,7 +95,6 @@ describe("Activity Feed", () => {
       <ActivityFeed
         setShowActivityFeedTitle={noop}
         setRefetchActivities={noop}
-        isPremiumTier
         router={createMockRouter()}
       />
     );
@@ -121,7 +117,6 @@ describe("Activity Feed", () => {
           <ActivityFeed
             setShowActivityFeedTitle={setShowActivityFeedTitle}
             setRefetchActivities={noop}
-            isPremiumTier
             router={createMockRouter()}
           />
         </QueryClientProvider>

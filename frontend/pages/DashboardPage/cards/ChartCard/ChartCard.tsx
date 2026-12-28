@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { useQuery } from "react-query";
 import { SingleValue } from "react-select-5";
 
@@ -9,7 +9,6 @@ import { CustomOptionType } from "components/forms/fields/DropdownWrapper/Dropdo
 import Icon from "components/Icon";
 import Spinner from "components/Spinner";
 import TooltipWrapper from "components/TooltipWrapper";
-import { AppContext } from "context/app";
 import {
   IDataSet,
   IFormattedDataPoint,
@@ -105,7 +104,6 @@ const ChartCard = ({
   filterDefaults,
   metric,
 }: IChartCardProps): JSX.Element => {
-  // Falls back to "uptime" via getDataset when the CVE dataset isn't available (non-Premium).
   const [selectedMetric, setSelectedMetric] = useState<string>(metric || "cve");
   const [showFilterModal, setShowFilterModal] = useState(false);
   const [initialTab, setInitialTab] = useState<ChartFilterTab>("hosts");
@@ -129,8 +127,7 @@ const ChartCard = ({
     setShowFilterModal(true);
   };
 
-  const { isPremiumTier } = useContext(AppContext);
-
+  const severityDefault = severityDefaultSentence(initialChartFilters);
   const DATASETS: IDataSet[] = [
     {
       name: "uptime",
@@ -152,14 +149,7 @@ const ChartCard = ({
         `${value.toLocaleString()} host${value === 1 ? "" : "s"} online`,
       relativeScale: true,
     },
-  ];
-
-  const getDataset = (name: string): IDataSet =>
-    DATASETS.find((ds) => ds.name === name) || DATASETS[0];
-
-  if (isPremiumTier) {
-    const severityDefault = severityDefaultSentence(initialChartFilters);
-    DATASETS.push({
+    {
       name: "cve",
       label: "Vulnerability exposure",
       defaultChartType: "line",
@@ -180,8 +170,11 @@ const ChartCard = ({
         `${value.toLocaleString()} host${value === 1 ? "" : "s"}`,
       theme: "red",
       relativeScale: true,
-    });
-  }
+    },
+  ];
+
+  const getDataset = (name: string): IDataSet =>
+    DATASETS.find((ds) => ds.name === name) || DATASETS[0];
 
   const DATASET_OPTIONS: CustomOptionType[] = DATASETS.map((ds) => ({
     label: ds.label,

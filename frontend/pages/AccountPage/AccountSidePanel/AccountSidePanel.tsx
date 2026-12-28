@@ -35,7 +35,7 @@ const AccountSidePanel = ({
   onChangePassword,
   onGetApiToken,
 }: IAccountSidePanelProps): JSX.Element => {
-  const { isPremiumTier, config } = useContext(AppContext);
+  const { config } = useContext(AppContext);
   const [versionData, setVersionData] = useState<IVersionResponse>();
   const [themeMode, setThemeModeState] = useState<ThemeMode>(() =>
     getThemeMode()
@@ -133,27 +133,25 @@ const AccountSidePanel = ({
           onChange={onThemeSelect}
         />
       </div>
-      {isPremiumTier && (
-        <DataSet
-          title="Fleets"
-          value={
-            teamNames.length > 1 ? (
-              <TooltipWrapper
-                tipContent={tooltipTextWithLineBreaks(teamNames)}
-                underline={false}
-                showArrow
-                position="top"
-                tipOffset={10}
-                fixedPositionStrategy
-              >
-                {teamsText}
-              </TooltipWrapper>
-            ) : (
-              teamsText
-            )
-          }
-        />
-      )}
+      <DataSet
+        title="Fleets"
+        value={
+          teamNames.length > 1 ? (
+            <TooltipWrapper
+              tipContent={tooltipTextWithLineBreaks(teamNames)}
+              underline={false}
+              showArrow
+              position="top"
+              tipOffset={10}
+              fixedPositionStrategy
+            >
+              {teamsText}
+            </TooltipWrapper>
+          ) : (
+            teamsText
+          )
+        }
+      />
       <DataSet
         title="Role"
         value={
@@ -178,7 +176,7 @@ const AccountSidePanel = ({
           )
         }
       />
-      {isPremiumTier && config && (
+      {config && (
         <DataSet
           title="License expiration date"
           value={readableDate(config.license.expiration)}

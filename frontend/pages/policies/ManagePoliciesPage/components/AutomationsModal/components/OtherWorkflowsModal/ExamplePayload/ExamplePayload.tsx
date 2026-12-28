@@ -1,6 +1,5 @@
-import React, { useContext } from "react";
+import React from "react";
 
-import { AppContext } from "context/app";
 import { IPolicyWebhookPreviewPayload } from "interfaces/policy";
 import { syntaxHighlight } from "utilities/helpers";
 
@@ -19,8 +18,6 @@ interface IExamplePayload {
 }
 
 const ExamplePayload = (): JSX.Element => {
-  const { isFreeTier } = useContext(AppContext);
-
   const json: IExamplePayload = {
     timestamp: "0000-00-00T00:00:00Z",
     policy: {
@@ -49,10 +46,6 @@ const ExamplePayload = (): JSX.Element => {
       },
     ],
   };
-  if (isFreeTier) {
-    delete json.policy.critical;
-  }
-
   return (
     <div className={baseClass}>
       <pre>POST https://server.com/example</pre>

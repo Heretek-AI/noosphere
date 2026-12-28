@@ -48,6 +48,10 @@ const mockRouter = createMockRouter();
 const mockLocation = createMockLocation();
 
 describe("EditQueryForm - component", () => {
+  beforeEach(() => {
+    mockServer.use(labelSummariesHandler);
+  });
+
   it.each([false, true])(
     "marks live runs as editor-originated (observer=%s)",
     async (isGlobalObserver) => {
@@ -58,7 +62,6 @@ describe("EditQueryForm - component", () => {
             currentUser: createMockUser(),
             isGlobalObserver,
             isGlobalAdmin: !isGlobalObserver,
-            isPremiumTier: false,
             isOnGlobalTeam: true,
             config: createMockConfig(),
           },
@@ -144,7 +147,6 @@ describe("EditQueryForm - component", () => {
           isGlobalAdmin: true,
           isGlobalMaintainer: false,
           isOnGlobalTeam: true,
-          isPremiumTier: false,
           isSandboxMode: false,
           config: createMockConfig(),
         },
@@ -173,7 +175,7 @@ describe("EditQueryForm - component", () => {
       />
     );
 
-    const saveButton = screen.getByRole("button", { name: "Save" });
+    const saveButton = await screen.findByRole("button", { name: "Save" });
     expect(saveButton).toBeEnabled();
     await user.click(saveButton);
     expect(screen.getByText("Enter a report name")).toBeInTheDocument();
@@ -211,7 +213,6 @@ describe("EditQueryForm - component", () => {
           isGlobalAdmin: true,
           isGlobalMaintainer: false,
           isOnGlobalTeam: true,
-          isPremiumTier: false,
           isSandboxMode: false,
           config: createMockConfig(),
         },
@@ -279,7 +280,6 @@ describe("EditQueryForm - component", () => {
           isGlobalAdmin: false,
           isGlobalMaintainer: false,
           isOnGlobalTeam: true,
-          isPremiumTier: false,
           isSandboxMode: false,
           config: createMockConfig(),
         },
@@ -314,7 +314,7 @@ describe("EditQueryForm - component", () => {
     ).toBeInTheDocument();
   });
 
-  it("caps the report name input at 255 characters in edit mode", () => {
+  it("caps the report name input at 255 characters in edit mode", async () => {
     const render = createCustomRenderer({
       withBackendMock: true,
       context: {
@@ -345,7 +345,6 @@ describe("EditQueryForm - component", () => {
           isGlobalAdmin: true,
           isGlobalMaintainer: false,
           isOnGlobalTeam: true,
-          isPremiumTier: false,
           isSandboxMode: false,
           config: createMockConfig(),
         },
@@ -374,7 +373,10 @@ describe("EditQueryForm - component", () => {
       />
     );
 
-    expect(screen.getByLabelText("Name")).toHaveAttribute("maxlength", "255");
+    expect(await screen.findByLabelText("Name")).toHaveAttribute(
+      "maxlength",
+      "255"
+    );
   });
 
   it("neither toggles automations nor navigates when Enter is pressed in the name field", async () => {
@@ -409,7 +411,6 @@ describe("EditQueryForm - component", () => {
           isGlobalAdmin: true,
           isGlobalMaintainer: false,
           isOnGlobalTeam: true,
-          isPremiumTier: false,
           isSandboxMode: false,
           config: createMockConfig(),
         },
@@ -437,7 +438,7 @@ describe("EditQueryForm - component", () => {
         setShowConfirmSaveChangesModal={jest.fn()}
       />
     );
-    const nameInput = screen.getByLabelText("Name");
+    const nameInput = await screen.findByLabelText("Name");
 
     await user.type(nameInput, "{Enter}");
 
@@ -480,7 +481,6 @@ describe("EditQueryForm - component", () => {
           isGlobalAdmin: true,
           isGlobalMaintainer: false,
           isOnGlobalTeam: true,
-          isPremiumTier: false,
           isSandboxMode: false,
           config: createMockConfig({
             server_settings: {
@@ -514,7 +514,9 @@ describe("EditQueryForm - component", () => {
       />
     );
 
-    expect(screen.getByRole("button", { name: "Live report" })).toBeDisabled();
+    expect(
+      await screen.findByRole("button", { name: "Live report" })
+    ).toBeDisabled();
 
     await user.hover(screen.getByRole("button", { name: "Live report" }));
 
@@ -556,7 +558,6 @@ describe("EditQueryForm - component", () => {
           isGlobalAdmin: true,
           isGlobalMaintainer: false,
           isOnGlobalTeam: true,
-          isPremiumTier: false,
           isSandboxMode: false,
           config: createMockConfig(),
         },
@@ -586,9 +587,9 @@ describe("EditQueryForm - component", () => {
     );
 
     // Find the interval dropdown
-    const intervalDropdown = screen
-      .getByText("Interval")
-      .closest(".form-field--dropdown") as HTMLElement;
+    const intervalDropdown = (await screen.findByText("Interval")).closest(
+      ".form-field--dropdown"
+    ) as HTMLElement;
     expect(intervalDropdown).toBeInTheDocument();
 
     // Check if the interval is set to "Never"
@@ -610,7 +611,7 @@ describe("EditQueryForm - component", () => {
     expect(warningIcon).toBeInTheDocument();
   });
 
-  it("should not show the target selector in the free tier", async () => {
+  it("shows the target selector when the query has no labels", async () => {
     mockServer.use(labelSummariesHandler);
     const render = createCustomRenderer({
       withBackendMock: true,
@@ -642,7 +643,6 @@ describe("EditQueryForm - component", () => {
           isGlobalAdmin: true,
           isGlobalMaintainer: false,
           isOnGlobalTeam: true,
-          isPremiumTier: false,
           isSandboxMode: false,
           config: createMockConfig(),
         },
@@ -671,11 +671,11 @@ describe("EditQueryForm - component", () => {
       />
     );
 
-    // Wait for any queries (that should not be happening) to finish.
-    await new Promise((resolve) => setTimeout(resolve, 500));
-
-    // Check that the target selector is not present.
-    expect(screen.queryByText("All hosts")).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByLabelText("All hosts")).toBeInTheDocument();
+      expect(screen.getByLabelText("Custom")).toBeInTheDocument();
+      expect(screen.getByLabelText("All hosts")).toBeChecked();
+    });
   });
 
   // TODO: Consider testing save button is disabled for a sql error
@@ -713,7 +713,6 @@ describe("EditQueryForm - component", () => {
           isGlobalAdmin: true,
           isGlobalMaintainer: false,
           isOnGlobalTeam: true,
-          isPremiumTier: true,
           isSandboxMode: false,
           config: createMockConfig(),
         },
@@ -900,7 +899,7 @@ describe("EditQueryForm - component", () => {
       mockServer.use(labelSummariesHandler);
     });
 
-    it("does not render anything on free tier", async () => {
+    it("renders the fleet name regardless of license tier", async () => {
       const render = createCustomRenderer({
         withBackendMock: true,
         context: {
@@ -915,8 +914,6 @@ describe("EditQueryForm - component", () => {
             isGlobalMaintainer: false,
             isObserverPlus: false,
             isAnyTeamObserverPlus: false,
-            isPremiumTier: false,
-            isFreeTier: true,
             config: createMockConfig(),
           },
         },
@@ -926,12 +923,10 @@ describe("EditQueryForm - component", () => {
         <EditQueryForm {...baseProps} currentTeamName="Engineering team" />
       );
 
-      // wait for spinner to go away
-      await waitFor(() => {
-        expect(screen.queryByTestId("spinner")).not.toBeInTheDocument();
-      });
-
-      expect(screen.queryByText(/report for/i)).not.toBeInTheDocument();
+      expect(
+        await screen.findByText(/Editing report for/i)
+      ).toBeInTheDocument();
+      expect(screen.getByText("Engineering team")).toBeInTheDocument();
     });
 
     it("does not render anything when currentTeamName is missing", async () => {
@@ -949,8 +944,6 @@ describe("EditQueryForm - component", () => {
             isGlobalMaintainer: false,
             isObserverPlus: false,
             isAnyTeamObserverPlus: false,
-            isPremiumTier: true,
-            isFreeTier: false,
             config: createMockConfig(),
           },
         },
@@ -958,11 +951,7 @@ describe("EditQueryForm - component", () => {
 
       render(<EditQueryForm {...baseProps} currentTeamName={undefined} />);
 
-      // wait for spinner to go away
-      await waitFor(() => {
-        expect(screen.queryByTestId("spinner")).not.toBeInTheDocument();
-      });
-
+      await screen.findByRole("heading", { name: "Edit report" });
       expect(screen.queryByText(/report for/i)).not.toBeInTheDocument();
     });
 
@@ -981,8 +970,6 @@ describe("EditQueryForm - component", () => {
             isGlobalMaintainer: false,
             isObserverPlus: false,
             isAnyTeamObserverPlus: false,
-            isPremiumTier: true,
-            isFreeTier: false,
             config: createMockConfig(),
           },
         },
@@ -992,12 +979,9 @@ describe("EditQueryForm - component", () => {
         <EditQueryForm {...baseProps} currentTeamName="Engineering team" />
       );
 
-      // wait for spinner to go away
-      await waitFor(() => {
-        expect(screen.queryByTestId("spinner")).not.toBeInTheDocument();
-      });
-
-      expect(screen.getByText(/Editing report for/i)).toBeInTheDocument();
+      expect(
+        await screen.findByText(/Editing report for/i)
+      ).toBeInTheDocument();
       expect(screen.getByText("Engineering team")).toBeInTheDocument();
     });
 
@@ -1016,8 +1000,6 @@ describe("EditQueryForm - component", () => {
             isGlobalMaintainer: false,
             isObserverPlus: false,
             isAnyTeamObserverPlus: false,
-            isPremiumTier: true,
-            isFreeTier: false,
             config: createMockConfig(),
           },
         },
@@ -1032,7 +1014,9 @@ describe("EditQueryForm - component", () => {
         expect(screen.queryByTestId("spinner")).not.toBeInTheDocument();
       });
 
-      expect(screen.getByText(/Viewing report for/i)).toBeInTheDocument();
+      expect(
+        await screen.findByText(/Viewing report for/i)
+      ).toBeInTheDocument();
       expect(screen.getByText("Engineering team")).toBeInTheDocument();
     });
 
@@ -1055,8 +1039,6 @@ describe("EditQueryForm - component", () => {
             isGlobalMaintainer: false,
             isObserverPlus: false,
             isAnyTeamObserverPlus: false,
-            isPremiumTier: true,
-            isFreeTier: false,
             config: createMockConfig(),
           },
         },
@@ -1101,8 +1083,6 @@ describe("EditQueryForm - component", () => {
             isGlobalMaintainer: false,
             isObserverPlus: true, // can run, but no save perms
             isAnyTeamObserverPlus: false,
-            isPremiumTier: true,
-            isFreeTier: false,
             config: createMockConfig(),
           },
         },
