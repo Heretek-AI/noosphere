@@ -69,7 +69,7 @@ const SoftwareVersionDetailsPage = ({
   router,
   location,
 }: ISoftwareTitleDetailsPageProps) => {
-  const { isPremiumTier, isOnGlobalTeam, config } = useContext(AppContext);
+  const { isOnGlobalTeam, config } = useContext(AppContext);
   const handlePageError = useErrorHandler();
 
   const versionId = parseInt(routeParams.id, 10);
@@ -163,7 +163,7 @@ const SoftwareVersionDetailsPage = ({
 
     return (
       <>
-        {isPremiumTier && !config?.partnerships?.enable_primo && (
+        {!config?.partnerships?.enable_primo && (
           <TeamsHeader
             isOnGlobalTeam={isOnGlobalTeam}
             currentTeamId={currentTeamId}

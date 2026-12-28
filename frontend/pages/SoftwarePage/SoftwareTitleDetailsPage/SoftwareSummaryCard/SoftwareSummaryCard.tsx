@@ -1,11 +1,10 @@
 /** software/titles/:id > First section */
 
-import React, { useContext, useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { InjectedRouter } from "react-router";
 
 import Card from "components/Card";
 import Chip from "components/Chip";
-import { AppContext } from "context/app";
 import { useSoftwareInstaller } from "hooks/useSoftwareInstallerMeta";
 import {
   formatSoftwareType,
@@ -86,7 +85,6 @@ const SoftwareSummaryCard = ({
   canActivateMultiplePackages = false,
   canActivateMultipleVersions = false,
 }: ISoftwareSummaryCard) => {
-  const { isPremiumTier } = useContext(AppContext);
   const installerResult = useSoftwareInstaller(softwareTitle);
 
   const [showEditIconModal, setShowEditIconModal] = useState(false);
@@ -364,19 +362,17 @@ const SoftwareSummaryCard = ({
   } = installerResult.meta;
 
   const fleetMaintainedAppSlug =
-    isPremiumTier &&
-    isFleetMaintainedApp &&
-    "fleet_maintained_app_slug" in softwareInstaller
+    isFleetMaintainedApp && "fleet_maintained_app_slug" in softwareInstaller
       ? softwareInstaller.fleet_maintained_app_slug
       : undefined;
   const appStoreId =
-    isPremiumTier && isAppleVpp && "app_store_id" in softwareInstaller
+    isAppleVpp && "app_store_id" in softwareInstaller
       ? softwareInstaller.app_store_id
       : undefined;
-  const googlePlayId =
-    isPremiumTier && !isAndroidPlayStoreWebApp ? androidPlayStoreId : undefined;
-  const msStoreId =
-    isPremiumTier && isMsStoreApp ? installerResult?.meta.msStoreId : undefined;
+  const googlePlayId = !isAndroidPlayStoreWebApp
+    ? androidPlayStoreId
+    : undefined;
+  const msStoreId = isMsStoreApp ? installerResult?.meta.msStoreId : undefined;
 
   const canEditAppearance = canManageSoftware;
   const canEditSoftware = canManageSoftware && !isAndroidPlayStoreApp;
@@ -384,11 +380,9 @@ const SoftwareSummaryCard = ({
   const canEditConfiguration =
     canManageSoftware &&
     ((isAndroidPlayStoreApp && !isAndroidPlayStoreWebApp) || isIosOrIpadosApp);
-  const canDeploySoftware =
-    canManageSoftware && isFleetMaintainedApp && !!isPremiumTier;
-  /** Versions / pin is a Premium-only Fleet-maintained app feature */
-  const canManageVersions =
-    canManageSoftware && isFleetMaintainedApp && !!isPremiumTier;
+  const canDeploySoftware = canManageSoftware && isFleetMaintainedApp;
+  /** Versions / pin is a Fleet-maintained app feature */
+  const canManageVersions = canManageSoftware && isFleetMaintainedApp;
   const softwareInstallerOnTeam = hasValidTeamId && softwareInstaller;
 
   const onClickEditAppearance = () => setShowEditIconModal(true);
@@ -449,9 +443,7 @@ const SoftwareSummaryCard = ({
           fleetMaintainedAppSlug={fleetMaintainedAppSlug}
           appStoreId={appStoreId}
           vppToken={
-            isPremiumTier && isAppleVpp
-              ? firstAppStoreApp?.vpp_token ?? undefined
-              : undefined
+            isAppleVpp ? firstAppStoreApp?.vpp_token ?? undefined : undefined
           }
           googlePlayId={googlePlayId}
           msStoreId={msStoreId}

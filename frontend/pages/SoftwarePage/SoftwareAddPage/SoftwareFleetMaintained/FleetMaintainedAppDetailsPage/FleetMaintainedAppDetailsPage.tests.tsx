@@ -26,7 +26,7 @@ describe("FleetMaintainedAppDetailsPage", () => {
   it("adds the FMA before creating its patch policy", async () => {
     const render = createCustomRenderer({
       withBackendMock: true,
-      context: { app: { isPremiumTier: true } },
+      context: { app: {} },
     });
     const router = createMockRouter();
     const { user } = render(
@@ -74,7 +74,7 @@ describe("FleetMaintainedAppDetailsPage", () => {
     mockServer.use(getPatchDeadlineSettingsHandler());
     const render = createCustomRenderer({
       withBackendMock: true,
-      context: { app: { isPremiumTier: true } },
+      context: { app: {} },
     });
     const { user } = render(
       <FleetMaintainedAppDetailsPage
@@ -119,7 +119,7 @@ describe("FleetMaintainedAppDetailsPage", () => {
     );
     const render = createCustomRenderer({
       withBackendMock: true,
-      context: { app: { isPremiumTier: true } },
+      context: { app: {} },
     });
     const router = createMockRouter();
     const { user } = render(
@@ -155,7 +155,7 @@ describe("FleetMaintainedAppDetailsPage", () => {
     });
     const render = createCustomRenderer({
       withBackendMock: true,
-      context: { app: { isPremiumTier: true } },
+      context: { app: {} },
     });
     render(
       <FleetMaintainedAppDetailsPage

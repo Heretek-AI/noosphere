@@ -148,7 +148,7 @@ const SoftwareOSDetailsPage = ({
   router,
   location,
 }: ISoftwareOSDetailsPageProps) => {
-  const { isPremiumTier, isOnGlobalTeam, config } = useContext(AppContext);
+  const { isOnGlobalTeam, config } = useContext(AppContext);
   const handlePageError = useErrorHandler();
 
   const osVersionIdFromURL = parseInt(routeParams.id, 10);
@@ -240,7 +240,7 @@ const SoftwareOSDetailsPage = ({
 
     return (
       <>
-        {isPremiumTier && !config?.partnerships?.enable_primo && (
+        {!config?.partnerships?.enable_primo && (
           <TeamsHeader
             isOnGlobalTeam={isOnGlobalTeam}
             currentTeamId={currentTeamId}

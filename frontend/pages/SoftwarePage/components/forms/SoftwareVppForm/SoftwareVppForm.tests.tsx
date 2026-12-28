@@ -84,7 +84,6 @@ describe("SoftwareVppForm", () => {
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier: true,
           isGlobalAdmin: true,
           config: createMockConfig({
             gitops: {

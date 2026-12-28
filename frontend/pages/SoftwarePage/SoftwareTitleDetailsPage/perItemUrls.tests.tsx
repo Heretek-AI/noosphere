@@ -74,11 +74,10 @@ const expectOnlyRequest = (method: string, pathname: string) => {
   expect(req.body).not.toMatch(/installer_id|version_id/);
 };
 
-const premiumRender = createCustomRenderer({
+const renderWithConfig = createCustomRenderer({
   withBackendMock: true,
   context: {
     app: {
-      isPremiumTier: true,
       isGlobalAdmin: true,
       config: createMockConfig({
         gitops: {
@@ -102,7 +101,7 @@ describe("per-item software URLs", () => {
   });
 
   it("EditSoftwareModal PATCHes a package by its package id", async () => {
-    const { user } = premiumRender(
+    const { user } = renderWithConfig(
       <EditSoftwareModal
         softwareId={5}
         teamId={1}
@@ -125,7 +124,7 @@ describe("per-item software URLs", () => {
   });
 
   it("EditSoftwareModal PATCHes an App Store app by its version id", async () => {
-    const { user } = premiumRender(
+    const { user } = renderWithConfig(
       <EditSoftwareModal
         softwareId={5}
         teamId={1}
@@ -148,7 +147,7 @@ describe("per-item software URLs", () => {
   });
 
   it("EditConfigurationModal PATCHes an in-house app by its package id", async () => {
-    const { user } = premiumRender(
+    const { user } = renderWithConfig(
       <EditConfigurationModal
         softwareId={6}
         teamId={1}
@@ -165,7 +164,7 @@ describe("per-item software URLs", () => {
   });
 
   it("EditConfigurationModal PATCHes a Google Play app by its version id", async () => {
-    const { user } = premiumRender(
+    const { user } = renderWithConfig(
       <EditConfigurationModal
         softwareId={6}
         teamId={1}
@@ -185,7 +184,7 @@ describe("per-item software URLs", () => {
   });
 
   it("VersionsModal PATCHes the FMA pin by its package id", async () => {
-    const { user } = premiumRender(
+    const { user } = renderWithConfig(
       <VersionsModal
         softwareTitle={createMockSoftwareTitle({
           packages: [
@@ -225,7 +224,7 @@ describe("per-item software URLs", () => {
   });
 
   it("EditAutoUpdateConfigModal PATCHes the first App Store version", async () => {
-    const { user } = premiumRender(
+    const { user } = renderWithConfig(
       <EditAutoUpdateConfigModal
         softwareTitle={createMockSoftwareTitleDetails({
           id: 8,
@@ -243,7 +242,7 @@ describe("per-item software URLs", () => {
   });
 
   it("EditVersionModal PATCHes the edited version by its id", async () => {
-    const { user } = premiumRender(
+    const { user } = renderWithConfig(
       <EditVersionModal
         softwareId={9}
         teamId={1}
@@ -261,7 +260,7 @@ describe("per-item software URLs", () => {
   });
 
   it("EditIconModal saves the display name through the first package's URL", async () => {
-    const { user } = premiumRender(
+    const { user } = renderWithConfig(
       <EditIconModal
         softwareId={10}
         teamIdForApi={1}
@@ -289,7 +288,7 @@ describe("per-item software URLs", () => {
   });
 
   it("EditIconModal saves the display name through the first App Store version's URL", async () => {
-    const { user } = premiumRender(
+    const { user } = renderWithConfig(
       <EditIconModal
         softwareId={10}
         teamIdForApi={1}
@@ -317,7 +316,7 @@ describe("per-item software URLs", () => {
   });
 
   it("DeleteSoftwareModal DELETEs a package by its package id", async () => {
-    const { user } = premiumRender(
+    const { user } = renderWithConfig(
       <DeleteSoftwareModal
         softwareId={11}
         teamId={1}
@@ -334,7 +333,7 @@ describe("per-item software URLs", () => {
   });
 
   it("DeleteSoftwareModal DELETEs an App Store app by its version id", async () => {
-    const { user } = premiumRender(
+    const { user } = renderWithConfig(
       <DeleteSoftwareModal
         softwareId={11}
         teamId={1}

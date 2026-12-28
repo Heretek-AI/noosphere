@@ -26,10 +26,9 @@ interface ISoftwareFiltersModalProps {
   onExit: () => void;
   onSubmit: (filters: ISoftwareFilters) => void;
   filters: ISoftwareFilters;
-  isPremiumTier: boolean;
   /** Types offered in the picker. The picker is hidden when omitted. */
   availableTypes?: readonly ISoftwareType[];
-  /** Shows the Premium-only "AI tools" toggle. */
+  /** Shows the "AI tools" toggle. */
   showAiToolFilter?: boolean;
   /** Shows the vulnerable software toggle and its KEV and severity options. */
   showVulnerabilityFilters?: boolean;
@@ -44,7 +43,6 @@ const SoftwareFiltersModal = ({
   onExit,
   onSubmit,
   filters,
-  isPremiumTier,
   availableTypes,
   showAiToolFilter = false,
   showVulnerabilityFilters = true,
@@ -175,7 +173,7 @@ const SoftwareFiltersModal = ({
             onChange={setSelectedTypes}
           />
         )}
-        {isPremiumTier && showAiToolFilter && (
+        {showAiToolFilter && (
           <Slider
             value={aiToolFilterEnabled}
             onChange={() => setAiToolFilterEnabled(!aiToolFilterEnabled)}
@@ -192,7 +190,7 @@ const SoftwareFiltersModal = ({
             activeText="Vulnerable software"
           />
         )}
-        {showVulnerabilityFilters && isPremiumTier && (
+        {showVulnerabilityFilters && (
           <>
             <div className={`${baseClass}__kev`}>
               <h3 className={`${baseClass}__section-title`}>

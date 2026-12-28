@@ -58,7 +58,6 @@ const renderModal = ({ gitOpsModeEnabled = false } = {}) => {
             exceptions: { labels: false, software: false, secrets: true },
           },
         }),
-        isFreeTier: false,
       },
     },
   });

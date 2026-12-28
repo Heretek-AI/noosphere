@@ -61,11 +61,8 @@ describe("Software Summary Card", () => {
   });
 
   describe("IDs", () => {
-    const renderPremium = createCustomRenderer({
-      context: { app: { isPremiumTier: true, isGlobalAdmin: true } },
-    });
-    const renderFree = createCustomRenderer({
-      context: { app: { isPremiumTier: false, isGlobalAdmin: true } },
+    const renderWithAdmin = createCustomRenderer({
+      context: { app: { isGlobalAdmin: true } },
     });
     const fmaTitle = () =>
       createMockSoftwareTitle({
@@ -93,15 +90,15 @@ describe("Software Summary Card", () => {
         />
       );
 
-    it("shows the Fleet-maintained app slug on Premium", () => {
-      renderCard(renderPremium, fmaTitle());
+    it("shows the Fleet-maintained app slug", () => {
+      renderCard(renderWithAdmin, fmaTitle());
       expect(screen.getByText("Fleet-maintained app slug")).toBeInTheDocument();
       expect(screen.getByText("zoom/darwin")).toBeInTheDocument();
     });
 
-    it("shows the App Store ID for Apple VPP apps on Premium", () => {
+    it("shows the App Store ID for Apple VPP apps", () => {
       renderCard(
-        renderPremium,
+        renderWithAdmin,
         createMockSoftwareTitle({
           packages: null,
           app_store_apps: [createMockAppStoreAppVersionIos()],
@@ -112,9 +109,9 @@ describe("Software Summary Card", () => {
       expect(screen.queryByText("Google Play ID")).not.toBeInTheDocument();
     });
 
-    it("shows the Google Play ID for Android apps on Premium", () => {
+    it("shows the Google Play ID for Android apps", () => {
       renderCard(
-        renderPremium,
+        renderWithAdmin,
         createMockSoftwareTitle({
           packages: null,
           app_store_apps: [createMockAppStoreAppVersionAndroid()],
@@ -127,7 +124,7 @@ describe("Software Summary Card", () => {
 
     it("hides the Google Play ID for Android web apps", () => {
       renderCard(
-        renderPremium,
+        renderWithAdmin,
         createMockSoftwareTitle({
           packages: null,
           app_store_apps: [
@@ -142,7 +139,7 @@ describe("Software Summary Card", () => {
 
     it("shows 'Web app (Android)' type and no Versions for Android web apps", () => {
       renderCard(
-        renderPremium,
+        renderWithAdmin,
         createMockSoftwareTitle({
           source: "android_apps",
           packages: null,
@@ -159,7 +156,7 @@ describe("Software Summary Card", () => {
 
     it("shows no GitOps IDs for custom packages", () => {
       renderCard(
-        renderPremium,
+        renderWithAdmin,
         createMockSoftwareTitle({
           packages: [createMockSoftwarePackage()],
         })
@@ -171,12 +168,10 @@ describe("Software Summary Card", () => {
       expect(screen.queryByText("Google Play ID")).not.toBeInTheDocument();
     });
 
-    it("hides the Fleet-maintained app slug on Fleet Free", () => {
-      renderCard(renderFree, fmaTitle());
-      expect(
-        screen.queryByText("Fleet-maintained app slug")
-      ).not.toBeInTheDocument();
-      expect(screen.queryByText("zoom/darwin")).not.toBeInTheDocument();
+    it("shows the Fleet-maintained app slug without license flags", () => {
+      renderCard(renderWithAdmin, fmaTitle());
+      expect(screen.getByText("Fleet-maintained app slug")).toBeInTheDocument();
+      expect(screen.getByText("zoom/darwin")).toBeInTheDocument();
     });
   });
 
@@ -184,7 +179,6 @@ describe("Software Summary Card", () => {
     const render = createCustomRenderer({
       context: {
         app: {
-          isPremiumTier: true,
           isGlobalAdmin: true,
           config: {
             gitops: {
@@ -401,7 +395,7 @@ describe("Software Summary Card", () => {
       expect(options).not.toContain("Edit configuration");
     });
 
-    it("adds Versions after Deploy for a Premium Fleet-maintained app", async () => {
+    it("adds Versions after Deploy for a Fleet-maintained app", async () => {
       const { user } = render(
         <SoftwareSummaryCard
           softwareTitle={createMockSoftwareTitle({
@@ -430,23 +424,8 @@ describe("Software Summary Card", () => {
       expect(versionsIdx).toBe(deployIdx + 1);
     });
 
-    it("hides Versions option on Fleet Free even for a Fleet-maintained app", async () => {
-      const freeRender = createCustomRenderer({
-        context: {
-          app: {
-            isPremiumTier: false,
-            isGlobalAdmin: true,
-            config: {
-              gitops: {
-                gitops_mode_enabled: false,
-                repository_url: "",
-              },
-            },
-          },
-        },
-      });
-
-      const { user } = freeRender(
+    it("shows Versions and Deploy for a Fleet-maintained app without license gating", async () => {
+      const { user } = render(
         <SoftwareSummaryCard
           softwareTitle={createMockSoftwareTitle({
             packages: [
@@ -466,8 +445,8 @@ describe("Software Summary Card", () => {
       );
 
       const options = await getDropdownOptions(user);
-      expect(options).not.toContain("Versions");
-      expect(options).not.toContain("Deploy");
+      expect(options).toContain("Versions");
+      expect(options).toContain("Deploy");
     });
 
     it("hides the Actions dropdown (and therefore Versions) for non-FMA custom installers", () => {
@@ -501,7 +480,6 @@ describe("Software Summary Card", () => {
       const gitopsRender = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isGlobalAdmin: true,
             config: {
               gitops: {
@@ -543,7 +521,6 @@ describe("Software Summary Card", () => {
       const gitopsRender = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isGlobalAdmin: true,
             config: {
               gitops: {
@@ -619,7 +596,6 @@ describe("Software Summary Card", () => {
       const observerRender = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isGlobalObserver: true,
             config: {
               gitops: {
@@ -661,7 +637,6 @@ describe("Software Summary Card", () => {
     const render = createCustomRenderer({
       context: {
         app: {
-          isPremiumTier: true,
           isGlobalAdmin: true,
           config: {
             gitops: {
@@ -1132,7 +1107,6 @@ describe("Software Summary Card", () => {
         withBackendMock: true,
         context: {
           app: {
-            isPremiumTier: true,
             isGlobalAdmin: true,
             config: {
               gitops: {

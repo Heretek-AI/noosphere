@@ -11,9 +11,8 @@ import SoftwareLibrarySettingsPage from "./SoftwareLibrarySettingsPage";
 
 const mockTeam = createMockTeamSummary({ id: 1, name: "Workstations" });
 
-const premiumAdminContext = {
+const adminContext = {
   app: {
-    isPremiumTier: true,
     isGlobalAdmin: true,
     currentUser: createMockUser({ global_role: "admin" }),
     availableTeams: [mockTeam],
@@ -42,14 +41,16 @@ const buildLocation = ({ section, extraQuery = "" }: ILocationOpts = {}) => {
 describe("SoftwareLibrarySettingsPage", () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it("renders the premium gate on Fleet Free", () => {
+  it("renders the library settings without a license gate", async () => {
+    mockServer.use(emptySelfServiceCategoriesHandler);
     const render = createCustomRenderer({
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier: false,
           isGlobalAdmin: true,
           currentUser: createMockUser({ global_role: "admin" }),
+          availableTeams: [mockTeam],
+          setCurrentTeam: jest.fn(),
         },
       },
     });
@@ -57,24 +58,19 @@ describe("SoftwareLibrarySettingsPage", () => {
     render(
       <SoftwareLibrarySettingsPage
         router={createMockRouter()}
-        location={buildLocation()}
-        params={{}}
+        location={buildLocation({ section: "categories" })}
+        params={{ section: "categories" }}
       />
     );
 
     expect(
-      screen.getByText("This feature is included in Fleet Premium.")
-    ).toBeInTheDocument();
-    // Fleet Free has no concept of fleets. The dropdown trigger (the only
-    // button with aria-expanded) must be hidden, and a static page title
-    // takes its place.
-    expect(
-      screen.queryByRole("button", { expanded: false })
+      screen.queryByText("This feature is included in Fleet Premium.")
     ).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { expanded: false })).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", {
-        level: 1,
-        name: "Software library settings",
+      await screen.findByRole("heading", {
+        level: 2,
+        name: "Self-service categories",
       })
     ).toBeInTheDocument();
   });
@@ -84,7 +80,7 @@ describe("SoftwareLibrarySettingsPage", () => {
     const router = createMockRouter();
     const render = createCustomRenderer({
       withBackendMock: true,
-      context: premiumAdminContext,
+      context: adminContext,
     });
 
     render(
@@ -108,7 +104,7 @@ describe("SoftwareLibrarySettingsPage", () => {
     const router = createMockRouter();
     const render = createCustomRenderer({
       withBackendMock: true,
-      context: premiumAdminContext,
+      context: adminContext,
     });
 
     render(
@@ -134,7 +130,7 @@ describe("SoftwareLibrarySettingsPage", () => {
     mockServer.use(emptySelfServiceCategoriesHandler);
     const render = createCustomRenderer({
       withBackendMock: true,
-      context: premiumAdminContext,
+      context: adminContext,
     });
 
     render(
@@ -154,7 +150,7 @@ describe("SoftwareLibrarySettingsPage", () => {
     mockServer.use(emptySelfServiceCategoriesHandler);
     const render = createCustomRenderer({
       withBackendMock: true,
-      context: premiumAdminContext,
+      context: adminContext,
     });
 
     render(
@@ -165,7 +161,7 @@ describe("SoftwareLibrarySettingsPage", () => {
       />
     );
 
-    // The fleet dropdown renders on Premium.
+    // The fleet dropdown renders for the selected fleet.
     expect(screen.getByRole("button", { expanded: false })).toBeInTheDocument();
 
     // The nav item and the section header both read "Self-service categories",

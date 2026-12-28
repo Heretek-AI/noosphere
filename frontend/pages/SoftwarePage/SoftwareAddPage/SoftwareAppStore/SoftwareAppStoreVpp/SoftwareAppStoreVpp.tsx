@@ -8,7 +8,6 @@ import CustomLink from "components/CustomLink";
 import DataError from "components/DataError";
 import EmptyState from "components/EmptyState";
 import DropdownWrapper from "components/forms/fields/DropdownWrapper";
-import PremiumFeatureMessage from "components/PremiumFeatureMessage";
 import Spinner from "components/Spinner";
 import { notify } from "components/ToastNotification";
 import { AppContext } from "context/app";
@@ -164,7 +163,6 @@ const SoftwareAppStoreVpp = ({
   router,
 }: ISoftwareAppStoreProps) => {
   const {
-    isPremiumTier,
     isGlobalAdmin,
     isOnGlobalTeam,
     isMacMdmEnabledAndConfigured,
@@ -206,7 +204,6 @@ const SoftwareAppStoreVpp = ({
 
     {
       ...DEFAULT_USE_QUERY_OPTIONS,
-      enabled: isPremiumTier,
       staleTime: 10000,
     }
   );
@@ -295,12 +292,6 @@ const SoftwareAppStoreVpp = ({
   };
 
   const renderContent = () => {
-    if (!isPremiumTier) {
-      return (
-        <PremiumFeatureMessage className={`${baseClass}__premium-message`} />
-      );
-    }
-
     // VPP needs Apple MDM; a token uploaded before MDM was turned off must not be used.
     if (!isMacMdmEnabledAndConfigured) {
       return (

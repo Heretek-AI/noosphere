@@ -1,10 +1,8 @@
-import React, { useContext, useState } from "react";
+import React, { useState } from "react";
 import { useQuery } from "react-query";
 import { InjectedRouter } from "react-router";
 
-import PremiumFeatureMessage from "components/PremiumFeatureMessage";
 import { notify } from "components/ToastNotification";
-import { AppContext } from "context/app";
 import { ILabelSummary } from "interfaces/label";
 import SoftwareMsStoreForm, {
   ISoftwareMsStoreFormData,
@@ -28,8 +26,6 @@ const SoftwareAppStoreMsStore = ({
   currentTeamId,
   router,
 }: ISoftwareAppStoreMsStoreProps) => {
-  const { isPremiumTier } = useContext(AppContext);
-
   const [isLoading, setIsLoading] = useState(false);
 
   const {
@@ -44,7 +40,6 @@ const SoftwareAppStoreMsStore = ({
         .then((res) => getCustomLabels(res.labels)),
     {
       ...DEFAULT_USE_QUERY_OPTIONS,
-      enabled: !!isPremiumTier,
       staleTime: 10000,
     }
   );
@@ -87,12 +82,6 @@ const SoftwareAppStoreMsStore = ({
   };
 
   const renderContent = () => {
-    if (!isPremiumTier) {
-      return (
-        <PremiumFeatureMessage className={`${baseClass}__premium-message`} />
-      );
-    }
-
     return (
       <div className={`${baseClass}__content`}>
         <SoftwareMsStoreForm

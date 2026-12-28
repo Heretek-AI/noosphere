@@ -40,7 +40,7 @@ const buildProps = (
 describe("VersionFormFields — Windows store branch", () => {
   it("hides Configuration editor and Auto updates for Windows store apps", () => {
     const render = createCustomRenderer({
-      context: { app: { isPremiumTier: true } },
+      context: { app: {} },
     });
     render(<VersionFormFields {...buildProps()} />);
 
@@ -51,7 +51,7 @@ describe("VersionFormFields — Windows store branch", () => {
 
   it("shows the Self-service slider and the Advanced options reveal for Windows", () => {
     const render = createCustomRenderer({
-      context: { app: { isPremiumTier: true } },
+      context: { app: {} },
     });
     render(<VersionFormFields {...buildProps()} />);
 
@@ -66,7 +66,7 @@ describe("VersionFormFields — Windows store branch", () => {
 
   it("reveals all four script/query editors when Advanced options opens", async () => {
     const render = createCustomRenderer({
-      context: { app: { isPremiumTier: true } },
+      context: { app: {} },
     });
     const { user } = render(<VersionFormFields {...buildProps()} />);
 
@@ -85,7 +85,7 @@ describe("VersionFormFields — Windows store branch", () => {
     // withBackendMock provides the QueryClient the hook needs.
     const render = createCustomRenderer({
       withBackendMock: true,
-      context: { app: { isPremiumTier: true } },
+      context: { app: {} },
     });
     const selfServiceOnFormData: IVersionFormData = {
       ...DEFAULT_VERSION_FORM_DATA,

@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import React from "react";
 
 import createMockUser from "__mocks__/userMock";
@@ -126,7 +126,9 @@ describe("Software Vulnerabilities table", () => {
       screen.getByText("No items match the current search criteria")
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Expecting to see vulnerabilities? Check back later.")
+      screen.getByText(
+        "Try removing the exploited vulnerabilities filter to expand your search."
+      )
     ).toBeInTheDocument();
     expect(screen.queryByText("Vulnerability")).toBeNull();
   });
@@ -259,11 +261,10 @@ describe("Software Vulnerabilities table", () => {
     expect(screen.queryByText("Vulnerability")).toBeNull();
   });
 
-  it("Renders premium columns", () => {
+  it("Renders all vulnerability columns", () => {
     const render = createCustomRenderer({
       context: {
         app: {
-          isPremiumTier: true,
           isGlobalAdmin: true,
           currentUser: createMockUser(),
         },
@@ -293,11 +294,10 @@ describe("Software Vulnerabilities table", () => {
     expect(screen.getByText("Hosts")).toBeInTheDocument();
   });
 
-  it("Does not render premium only columns and disables exploited vulnerabilities dropdown", async () => {
+  it("Renders all columns and enables the exploited vulnerabilities dropdown", async () => {
     const render = createCustomRenderer({
       context: {
         app: {
-          isPremiumTier: false,
           isGlobalAdmin: true,
           currentUser: createMockUser(),
         },
@@ -320,29 +320,23 @@ describe("Software Vulnerabilities table", () => {
     );
 
     expect(screen.getByText("Vulnerability")).toBeInTheDocument();
-    expect(screen.queryByText("Severity")).not.toBeInTheDocument();
-    expect(
-      screen.queryByText("Probability of exploit")
-    ).not.toBeInTheDocument();
-    expect(screen.queryByText("Published")).not.toBeInTheDocument();
+    expect(screen.getByText("Severity")).toBeInTheDocument();
+    expect(screen.getByText("Probability of exploit")).toBeInTheDocument();
+    expect(screen.getByText("Published")).toBeInTheDocument();
     expect(screen.getByText("Detected")).toBeInTheDocument();
     expect(screen.getByText("Hosts")).toBeInTheDocument();
 
     await user.click(screen.getByText("All vulnerabilities"));
 
+    const exploitedOption = screen.getByText("Exploited vulnerabilities")
+      .parentElement?.parentElement?.parentElement;
+    expect(exploitedOption).not.toHaveClass(
+      "react-select__option--is-disabled"
+    );
+
+    await user.hover(screen.getByText("Exploited vulnerabilities"));
     expect(
-      screen.getByText("Exploited vulnerabilities").parentElement?.parentElement
-        ?.parentElement
-    ).toHaveClass("react-select__option--is-disabled");
-
-    await waitFor(() => {
-      waitFor(() => {
-        user.hover(screen.getByText("Exploited vulnerabilities"));
-      });
-
-      expect(
-        screen.getByText(/Available in Fleet Premium./i)
-      ).toBeInTheDocument();
-    });
+      screen.queryByText(/Available in Fleet Premium./i)
+    ).not.toBeInTheDocument();
   });
 });

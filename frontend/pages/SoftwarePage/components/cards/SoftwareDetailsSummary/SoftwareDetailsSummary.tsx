@@ -92,7 +92,7 @@ export const buildActionOptions = ({
     });
   }
 
-  // Show versions option only for Fleet-maintained apps on Premium. Stays
+  // Show versions option only for Fleet-maintained apps. Stays
   // clickable in gitops mode — the modal itself disables Save with the gitops
   // tooltip, matching the in-row Latest/Pinned badge behavior.
   if (canManageVersions) {
@@ -141,7 +141,7 @@ interface ISoftwareDetailsSummaryProps {
   onClickEditSoftware?: () => void;
   /** Displays Deploy CTA for Fleet-maintained apps. */
   onClickDeploy?: () => void;
-  /** Displays Versions CTA to open the versions / pin modal (Premium FMA only) */
+  /** Displays Versions CTA to open the versions / pin modal (FMA only) */
   onClickVersions?: () => void;
   /** undefined unless previewing icon, in which case is string or null */
   /** Displays an edit CTA to edit the software's icon

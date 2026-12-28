@@ -1,14 +1,11 @@
-import React, { useContext } from "react";
+import React from "react";
 
 import Button from "components/buttons/Button";
 import CustomLink from "components/CustomLink";
 import Modal from "components/Modal";
-import { AppContext } from "context/app";
 import { IIntegrationType } from "interfaces/integration";
 
-import JiraPreview from "../../../../../assets/images/jira-vuln-software-preview-400x517@2x.png";
 import JiraPreviewPremium from "../../../../../assets/images/jira-vuln-software-preview-premium-400x517@2x.png";
-import ZendeskPreview from "../../../../../assets/images/zendesk-vuln-software-preview-400x455@2x.png";
 import ZendeskPreviewPremium from "../../../../../assets/images/zendesk-vuln-software-preview-premium-400x455@2x.png";
 
 const baseClass = "preview-ticket-modal";
@@ -22,17 +19,16 @@ const PreviewTicketModal = ({
   onCancel,
   integrationType,
 }: IPreviewTicketModalProps): JSX.Element => {
-  const { isPremiumTier } = useContext(AppContext);
   const screenshot =
     integrationType === "jira" ? (
       <img
-        src={isPremiumTier ? JiraPreviewPremium : JiraPreview}
+        src={JiraPreviewPremium}
         alt="Jira ticket"
         className={`${baseClass}__jira-screenshot`}
       />
     ) : (
       <img
-        src={isPremiumTier ? ZendeskPreviewPremium : ZendeskPreview}
+        src={ZendeskPreviewPremium}
         alt="Zendesk ticket"
         className={`${baseClass}__zendesk-screenshot`}
       />

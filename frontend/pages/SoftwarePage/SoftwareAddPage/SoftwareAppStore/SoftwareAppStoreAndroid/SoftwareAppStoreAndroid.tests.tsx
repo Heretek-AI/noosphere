@@ -21,7 +21,6 @@ describe("SoftwareAppStoreAndroid", () => {
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier: true,
           isGlobalAdmin: true,
           isAndroidMdmEnabledAndConfigured: false,
         },
@@ -44,7 +43,6 @@ describe("SoftwareAppStoreAndroid", () => {
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier: true,
           isGlobalAdmin: false,
           isAndroidMdmEnabledAndConfigured: false,
         },
@@ -81,7 +79,6 @@ describe("SoftwareAppStoreAndroid", () => {
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier: true,
           isGlobalAdmin: true,
           isAndroidMdmEnabledAndConfigured: true,
         },
@@ -120,7 +117,6 @@ describe("SoftwareAppStoreAndroid", () => {
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier: true,
           isGlobalAdmin: true,
           isAndroidMdmEnabledAndConfigured: true,
         },
@@ -156,7 +152,6 @@ describe("SoftwareAppStoreAndroid", () => {
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier: true,
           isGlobalAdmin: true,
           isAndroidMdmEnabledAndConfigured: true,
         },
@@ -200,7 +195,6 @@ describe("SoftwareAppStoreAndroid", () => {
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier: true,
           isGlobalAdmin: true,
           isAndroidMdmEnabledAndConfigured: true,
         },
