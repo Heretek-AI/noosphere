@@ -18,7 +18,6 @@ const buildCommandsItems = (
     canAddConfigurationProfile,
     config,
     isTechnician,
-    isPremiumTier,
     isPrimoMode,
     isDarkMode,
     withTeamId,
@@ -80,9 +79,9 @@ const buildCommandsItems = (
       onAction: onViewSoftware,
       opensPickerPage: true,
     },
-    // View software library — Premium-only and hidden on "All fleets" since
-    // libraries are per-fleet.
-    ...(isPremiumTier && hasTeamOrUnassigned
+    // View software library — hidden on "All fleets" since libraries are
+    // per-fleet.
+    ...(hasTeamOrUnassigned
       ? [
           {
             id: "view-software-library",
@@ -218,15 +217,13 @@ const buildCommandsItems = (
                 },
               ]
             : []),
-          // Software add actions require Premium + a team or unassigned
-          // (not "All fleets"). Each destination page renders a
-          // <PremiumFeatureMessage /> in Free. Also gated on
-          // `canAddSoftware` which mirrors SoftwarePage's "Add software"
-          // button — global admin/maintainer or admin/maintainer of the
-          // CURRENT team (not any team). Excludes technicians and
-          // cross-team admins/maintainers who would otherwise pass the
-          // broad `canWrite` check above.
-          ...(isPremiumTier && hasTeamOrUnassigned && canAddSoftware
+          // Software add actions require a team or unassigned
+          // (not "All fleets"). Also gated on `canAddSoftware` which mirrors
+          // SoftwarePage's "Add software" button — global admin/maintainer
+          // or admin/maintainer of the CURRENT team (not any team).
+          // Excludes technicians and cross-team admins/maintainers who would
+          // otherwise pass the broad `canWrite` check above.
+          ...(hasTeamOrUnassigned && canAddSoftware
             ? [
                 {
                   id: "add-fleet-maintained-app",
@@ -376,7 +373,7 @@ const buildCommandsItems = (
                 // or global maintainer only — team admins/maintainers and
                 // technicians (all `canWrite`) can't actually create one,
                 // so hide the palette entry rather than route them to a
-                // read-only page. Not Premium-gated.
+                // read-only page.
                 ...(canEditCustomVariable
                   ? [
                       {
@@ -501,10 +498,10 @@ const buildCommandsItems = (
                     "create user",
                   ],
                 },
-                // Add fleet — Premium-only, hidden in Primo Mode, and
-                // hidden in GitOps Mode (ManageFleetsPage disables the
-                // primary action in all three states).
-                ...(isPremiumTier && !isPrimoMode && !isGitOpsMode
+                // Add fleet — hidden in Primo Mode and hidden in GitOps
+                // Mode (ManageFleetsPage disables the primary action in
+                // both states).
+                ...(!isPrimoMode && !isGitOpsMode
                   ? [
                       {
                         id: "create-fleet",

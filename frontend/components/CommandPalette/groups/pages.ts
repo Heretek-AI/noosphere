@@ -8,12 +8,7 @@ const buildPagesItems = (
   ctx: ICommandPaletteContext,
   derived: IDerivedContext
 ): ICommandItem[] => {
-  const {
-    canAccessControls,
-    canAccessSettings,
-    isPremiumTier,
-    withTeamId,
-  } = ctx;
+  const { canAccessControls, canAccessSettings, withTeamId } = ctx;
   const {
     hasTeamOrUnassigned,
     switchesFromUnassigned,
@@ -51,11 +46,8 @@ const buildPagesItems = (
         "computers",
       ],
     },
-    // Hidden on Free: /controls redirects to OS updates, which renders
-    // <PremiumFeatureMessage /> on Free. Free users still reach the
-    // tier-free Controls sub-pages via their own palette entries
-    // (OS settings, Scripts, Variables).
-    ...(canAccessControls && hasTeamOrUnassigned && isPremiumTier
+    // Controls pages require a selected fleet or Unassigned.
+    ...(canAccessControls && hasTeamOrUnassigned
       ? [
           {
             id: "controls-page",

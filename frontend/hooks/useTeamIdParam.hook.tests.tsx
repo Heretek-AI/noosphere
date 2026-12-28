@@ -14,7 +14,6 @@ describe("useTeamIdParam", () => {
       ...initialState,
       currentUser: createMockUser({ global_role: "observer_plus" }),
       availableTeams: [{ id: 0, name: "Unassigned" }],
-      isPremiumTier: true,
       isFreeTier: false,
     };
 

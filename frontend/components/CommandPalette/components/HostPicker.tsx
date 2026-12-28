@@ -15,8 +15,8 @@ const HOST_SEARCH_LIMIT = 50;
 interface IHostPickerProps {
   search: string;
   /** When true, render the host's team in a third column. Caller is
-   *  responsible for enforcing premium-tier + non-Primo (single-fleet
-   *  installs have nothing meaningful to show in the team column). */
+   *  responsible for enforcing non-Primo (single-fleet installs have
+   *  nothing meaningful to show in the team column). */
   showTeamColumn?: boolean;
   onSelect: (hostId: number) => void;
   /** Fires when the results list identity changes, with the cmdk value of

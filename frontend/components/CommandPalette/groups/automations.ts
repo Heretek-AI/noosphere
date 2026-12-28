@@ -14,7 +14,6 @@ const buildAutomationsItems = (
     canManagePolicyAutomations,
     canManageReportAutomations,
     canManageHostActivityAutomations,
-    isPremiumTier,
     hasTeamSelected,
     isPrimoMode,
     withTeamId,
@@ -63,12 +62,10 @@ const buildAutomationsItems = (
       : []),
 
     // Manage automations — host activities (per-fleet setting on the Hosts
-    // page; Premium, admins). Only surfaced when a specific fleet or "No
+    // page; admins). Only surfaced when a specific fleet or "No
     // fleet" is selected: withTeamId adds no fleet_id on "All fleets", where
     // the destination shows the option disabled.
-    ...(canManageHostActivityAutomations &&
-    isPremiumTier &&
-    (hasTeamSelected || isUnassigned)
+    ...(canManageHostActivityAutomations && (hasTeamSelected || isUnassigned)
       ? [
           {
             id: "manage-host-activity-automations",

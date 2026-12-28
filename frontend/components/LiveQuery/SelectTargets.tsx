@@ -127,7 +127,7 @@ const SelectTargets = ({
   queryTeamId,
 }: ISelectTargetsProps): JSX.Element => {
   const isMountedRef = useRef(false);
-  const { isPremiumTier, isOnGlobalTeam, currentUser } = useContext(AppContext);
+  const { isOnGlobalTeam, currentUser } = useContext(AppContext);
 
   const [labels, setLabels] = useState<ILabelsByType | null>(null);
   const [searchTextHosts, setSearchTextHosts] = useState("");
@@ -156,7 +156,6 @@ const SelectTargets = ({
     () => teamsAPI.loadAll(),
     {
       select: (data) => data.fleets,
-      enabled: isPremiumTier,
       staleTime: STALE_TIME, // TODO: confirm
     }
   );

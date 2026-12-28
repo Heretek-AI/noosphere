@@ -24,11 +24,10 @@ const urlLocation = {
 };
 
 describe("SiteTopNav - component", () => {
-  it("renders correct navigation for free global admin", () => {
+  it("renders correct navigation for global admin", () => {
     const render = createCustomRenderer({
       context: {
         app: {
-          isPremiumTier: false,
           isGlobalAdmin: true,
         },
       },
@@ -51,11 +50,10 @@ describe("SiteTopNav - component", () => {
     expect(screen.getByText(/policies/i)).toBeInTheDocument();
   });
 
-  it("renders correct navigation for free global maintainer", () => {
+  it("renders correct navigation for global maintainer", () => {
     const render = createCustomRenderer({
       context: {
         app: {
-          isPremiumTier: false,
           isGlobalMaintainer: true,
         },
       },
@@ -81,12 +79,10 @@ describe("SiteTopNav - component", () => {
     expect(screen.getByText(/policies/i)).toBeInTheDocument();
   });
 
-  it("renders correct navigation for free global observer", () => {
+  it("renders correct navigation for global observer", () => {
     const render = createCustomRenderer({
       context: {
-        app: {
-          isPremiumTier: false,
-        },
+        app: {},
       },
     });
 
@@ -111,11 +107,10 @@ describe("SiteTopNav - component", () => {
     expect(screen.queryByText(/controls/i)).not.toBeInTheDocument();
   });
 
-  it("renders correct navigation for premium global admin", () => {
+  it("renders correct navigation for global admin with role context", () => {
     const render = createCustomRenderer({
       context: {
         app: {
-          isPremiumTier: true,
           isGlobalAdmin: true,
         },
       },
@@ -138,11 +133,10 @@ describe("SiteTopNav - component", () => {
     expect(screen.getByText(/policies/i)).toBeInTheDocument();
   });
 
-  it("renders correct navigation for premium global maintainer", () => {
+  it("renders correct navigation for global maintainer with role context", () => {
     const render = createCustomRenderer({
       context: {
         app: {
-          isPremiumTier: true,
           isGlobalMaintainer: true,
         },
       },
@@ -168,12 +162,10 @@ describe("SiteTopNav - component", () => {
     expect(screen.getByText(/policies/i)).toBeInTheDocument();
   });
 
-  it("renders correct navigation for premium global observer", () => {
+  it("renders correct navigation for global observer with role context", () => {
     const render = createCustomRenderer({
       context: {
-        app: {
-          isPremiumTier: true,
-        },
+        app: {},
       },
     });
 
@@ -198,11 +190,10 @@ describe("SiteTopNav - component", () => {
     expect(screen.queryByText(/controls/i)).not.toBeInTheDocument();
   });
 
-  it("renders correct navigation for premium team admin", () => {
+  it("renders correct navigation for team admin", () => {
     const render = createCustomRenderer({
       context: {
         app: {
-          isPremiumTier: true,
           isAnyTeamAdmin: true,
         },
       },
@@ -228,11 +219,10 @@ describe("SiteTopNav - component", () => {
     expect(screen.getByText(/policies/i)).toBeInTheDocument();
   });
 
-  it("renders correct navigation for premium team maintainer", () => {
+  it("renders correct navigation for team maintainer", () => {
     const render = createCustomRenderer({
       context: {
         app: {
-          isPremiumTier: true,
           isAnyTeamMaintainer: true,
         },
       },
@@ -258,12 +248,10 @@ describe("SiteTopNav - component", () => {
     expect(screen.getByText(/policies/i)).toBeInTheDocument();
   });
 
-  it("renders correct navigation for premium team observer", () => {
+  it("renders correct navigation for team observer", () => {
     const render = createCustomRenderer({
       context: {
-        app: {
-          isPremiumTier: true,
-        },
+        app: {},
       },
     });
 

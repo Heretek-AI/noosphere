@@ -805,7 +805,7 @@ describe("SoftwareInstallDetailsModal", () => {
       mockServer.resetHandlers();
     });
 
-    it("renders the Fleet Premium upsell when the results request returns 402", async () => {
+    it("renders an error without a license upsell when the results request returns 402", async () => {
       mockServer.use(getSoftwareInstallResultHandlerPremiumRequired);
       const renderWithServer = createCustomRenderer({ withBackendMock: true });
 
@@ -821,12 +821,11 @@ describe("SoftwareInstallDetailsModal", () => {
         await screen.findByText("Couldn't get install details.")
       ).toBeInTheDocument();
       expect(
-        screen.getByText(/This feature is included in Fleet Premium/i)
-      ).toBeInTheDocument();
-      expect(screen.getByRole("link", { name: /Learn more/i })).toHaveAttribute(
-        "href",
-        "https://heretek-ai.github.io/noosphere-site/upgrade"
-      );
+        screen.queryByText(/This feature is included in Fleet Premium/i)
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("link", { name: /Learn more/i })
+      ).not.toBeInTheDocument();
     });
   });
 

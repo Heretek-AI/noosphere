@@ -40,7 +40,6 @@ import Pending from "./Pending";
 import Pin from "./Pin";
 import Plus from "./Plus";
 import Policy from "./Policy";
-import PremiumFeature from "./PremiumFeature";
 import Profile from "./Profile";
 import Query from "./Query";
 import Refresh from "./Refresh";
@@ -125,7 +124,6 @@ export const ICON_MAP = {
   tvos: tvOS,
   tvOS,
   android: Android,
-  "premium-feature": PremiumFeature,
   profile: Profile,
   download: Download,
   upload: Upload,

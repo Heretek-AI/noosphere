@@ -16,14 +16,12 @@ const ENTITY_NOUN: Record<LabelScopeEntity, string> = {
 
 interface IGetCustomTargetOptionsArgs {
   entity: LabelScopeEntity;
-  isPremiumTier: boolean | undefined;
 }
 
 // getCustomTargetOptions returns the label-scope options for the "Custom"
 // target dropdown.
 export const getCustomTargetOptions = ({
   entity,
-  isPremiumTier,
 }: IGetCustomTargetOptionsArgs): IDropdownOption[] => {
   const noun = ENTITY_NOUN[entity];
   const includeAny: LabelScope = "labelsIncludeAny";
@@ -40,9 +38,7 @@ export const getCustomTargetOptions = ({
       ),
       disabled: false,
     },
-  ];
-  if (isPremiumTier) {
-    options.push({
+    {
       value: includeAll,
       label: "Include all",
       helpText: (
@@ -51,8 +47,8 @@ export const getCustomTargetOptions = ({
         </>
       ),
       disabled: false,
-    });
-  }
+    },
+  ];
   if (entity === "policy") {
     options.push({
       value: excludeAny,

@@ -100,7 +100,6 @@ const CommandPalette = (): JSX.Element | null => {
     isAnyTeamObserverPlus,
     isGlobalObserver,
     isTeamObserver,
-    isPremiumTier,
     isMacMdmEnabledAndConfigured,
     isWindowsMdmEnabledAndConfigured,
     isAndroidMdmEnabledAndConfigured,
@@ -180,7 +179,7 @@ const CommandPalette = (): JSX.Element | null => {
   // observers viewing their own scope.
   const isViewerObserverInScope = !!isGlobalObserver || !!isTeamObserver;
 
-  // Primo Mode is a single-fleet premium installation. The fleet switcher
+  // Primo Mode is a single-fleet installation. The fleet switcher
   // should be hidden, fleet creation disabled, and All-fleets-only commands
   // need to surface for the user's single fleet.
   const isPrimoMode = !!config?.partnerships?.enable_primo;
@@ -274,10 +273,7 @@ const CommandPalette = (): JSX.Element | null => {
   );
 
   const canSwitchFleet =
-    isPremiumTier &&
-    !isPrimoMode &&
-    !!availableTeams &&
-    availableTeams.length > 1;
+    !isPrimoMode && !!availableTeams && availableTeams.length > 1;
 
   // Display label for the fleet switcher button — falls back to the
   // "All fleets" sentinel when no specific team is selected. Used in
@@ -457,7 +453,6 @@ const CommandPalette = (): JSX.Element | null => {
         canAddConfigurationProfile,
         isAdminOrMaintainer,
         isTechnician,
-        isPremiumTier,
         isPrimoMode,
         isDarkMode: isDarkModeActive,
         isMacMdmEnabledAndConfigured,
@@ -496,7 +491,6 @@ const CommandPalette = (): JSX.Element | null => {
       canAddConfigurationProfile,
       isAdminOrMaintainer,
       isTechnician,
-      isPremiumTier,
       isPrimoMode,
       isDarkModeActive,
       isMacMdmEnabledAndConfigured,
@@ -990,7 +984,7 @@ const CommandPalette = (): JSX.Element | null => {
         {page === "view-host" && (
           <HostPicker
             search={search}
-            showTeamColumn={!!isPremiumTier && !isPrimoMode}
+            showTeamColumn={!isPrimoMode}
             onSelect={handleSelectHost}
             onResultsChange={handlePickerResultsChange}
           />
@@ -1025,7 +1019,6 @@ const CommandPalette = (): JSX.Element | null => {
           <PolicyPicker
             search={search}
             currentTeam={currentTeam}
-            isPremiumTier={!!isPremiumTier}
             onSelect={handleSelectPolicy}
             onResultsChange={handlePickerResultsChange}
           />

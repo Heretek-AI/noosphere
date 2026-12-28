@@ -57,7 +57,6 @@ const adminRender = createCustomRenderer({
       isAnyTeamMaintainer: false,
       isGlobalTechnician: false,
       isAnyTeamTechnician: false,
-      isPremiumTier: true,
       isMacMdmEnabledAndConfigured: true,
       isWindowsMdmEnabledAndConfigured: true,
       isAndroidMdmEnabledAndConfigured: false,
@@ -90,7 +89,6 @@ const observerRender = createCustomRenderer({
       isAnyTeamMaintainer: false,
       isGlobalTechnician: false,
       isAnyTeamTechnician: false,
-      isPremiumTier: true,
       isMacMdmEnabledAndConfigured: true,
       isWindowsMdmEnabledAndConfigured: true,
       isAndroidMdmEnabledAndConfigured: false,
@@ -642,7 +640,6 @@ describe("CommandPalette", () => {
               isAnyTeamTechnician: true,
               isTeamMaintainer: false,
               ...currentFleetRoles,
-              isPremiumTier: true,
               isNoAccess: false,
               isOnlyObserver: false,
               availableTeams: [

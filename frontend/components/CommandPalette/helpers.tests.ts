@@ -39,7 +39,6 @@ const BASE_CONTEXT: ICommandPaletteContext = {
   canAddConfigurationProfile: true,
   isAdminOrMaintainer: true,
   isTechnician: false,
-  isPremiumTier: true,
   isMacMdmEnabledAndConfigured: true,
   isWindowsMdmEnabledAndConfigured: true,
   isAndroidMdmEnabledAndConfigured: false,
@@ -260,7 +259,7 @@ describe("CommandPalette helpers", () => {
       expect(ids).not.toContain("android-zero-touch");
     });
 
-    it("shows Microsoft Graph on premium regardless of whether Windows MDM is on", () => {
+    it("shows Microsoft Graph regardless of whether Windows MDM is on", () => {
       // The Autopilot sync only reads the tenant's registry, so the credential is useful before Windows MDM is on.
       const windowsMdmOff = buildPaletteItems({
         ...BASE_CONTEXT,
@@ -797,113 +796,111 @@ describe("CommandPalette helpers", () => {
     });
   });
 
-  describe("Fleet Free (isPremiumTier: false)", () => {
-    // Mirror production state on Free: AppContext never sets currentTeam
-    // (no team picker exists), so hasTeamSelected stays false. The
-    // derivation treats Free as team-or-unassigned regardless.
-    const FREE_CONTEXT = {
+  describe("unlocked features (no license tier gating)", () => {
+    const TEAM_CONTEXT = {
       ...BASE_CONTEXT,
-      isPremiumTier: false,
-      hasTeamSelected: false as const,
-      currentTeam: undefined,
+      hasTeamSelected: true as const,
+      currentTeam: { id: 1, name: "Engineering" },
     };
 
-    it("hides all software-add commands", () => {
-      const ids = buildPaletteItems(FREE_CONTEXT).map((i) => i.id);
-      expect(ids).not.toContain("add-fleet-maintained-app");
-      expect(ids).not.toContain("add-vpp-app");
-      expect(ids).not.toContain("add-android-app-store-app");
-      expect(ids).not.toContain("add-custom-package");
+    it("surfaces all software-add commands", () => {
+      const ids = buildPaletteItems(TEAM_CONTEXT).map((i) => i.id);
+      expect(ids).toContain("add-fleet-maintained-app");
+      expect(ids).toContain("add-vpp-app");
+      expect(ids).toContain("add-android-app-store-app");
+      expect(ids).toContain("add-custom-package");
     });
 
-    it("hides the Setup Experience parent and all its sub-items", () => {
-      const ids = buildPaletteItems(FREE_CONTEXT).map((i) => i.id);
-      expect(ids).not.toContain("controls-setup-experience");
-      // Sub-items live under controls-setup-experience.subItems; absence
-      // of the parent is sufficient.
+    it("surfaces the Setup Experience parent and all its sub-items", () => {
+      const items = buildPaletteItems(TEAM_CONTEXT);
+      const setupExperience = items.find(
+        (i) => i.id === "controls-setup-experience"
+      );
+      expect(setupExperience).toBeDefined();
+      expect(setupExperience?.subItems?.map((s) => s.id)).toEqual(
+        expect.arrayContaining([
+          "controls-users",
+          "controls-bootstrap-package",
+          "controls-install-software",
+          "controls-setup-assistant",
+        ])
+      );
     });
 
-    it("hides Disk encryption, Certificates, Passwords, and Host names OS-settings sub-items", () => {
-      const osSettings = buildPaletteItems(FREE_CONTEXT).find(
+    it("surfaces Disk encryption, Certificates, Passwords, and Host names OS-settings sub-items", () => {
+      const osSettings = buildPaletteItems(TEAM_CONTEXT).find(
         (i) => i.id === "controls-os-settings"
       );
       const subIds = osSettings?.subItems?.map((s) => s.id) ?? [];
-      expect(subIds).not.toContain("controls-disk-encryption");
-      expect(subIds).not.toContain("controls-certificates");
-      expect(subIds).not.toContain("controls-passwords");
-      expect(subIds).not.toContain("controls-host-name-template");
-      // Configuration profiles is not premium-gated; keep it.
+      expect(subIds).toContain("controls-disk-encryption");
+      expect(subIds).toContain("controls-certificates");
+      expect(subIds).toContain("controls-passwords");
+      expect(subIds).toContain("controls-host-name-template");
       expect(subIds).toContain("controls-custom-settings");
     });
 
-    it("hides MDM AB and VPP commands", () => {
-      const ids = buildPaletteItems(FREE_CONTEXT).map((i) => i.id);
-      expect(ids).not.toContain("add-abm");
-      expect(ids).not.toContain("edit-abm");
-      expect(ids).not.toContain("add-vpp");
-      expect(ids).not.toContain("edit-vpp");
+    it("surfaces MDM AB and VPP commands", () => {
+      const ids = buildPaletteItems(TEAM_CONTEXT).map((i) => i.id);
+      expect(ids).toContain("edit-abm");
+      expect(ids).toContain("add-vpp");
     });
 
-    it("hides Android zero-touch, whose page paywalls on Free", () => {
+    it("surfaces Android zero-touch once Android MDM is configured", () => {
       const ids = buildPaletteItems({
-        ...FREE_CONTEXT,
+        ...TEAM_CONTEXT,
         isAndroidMdmEnabledAndConfigured: true,
       }).map((i) => i.id);
-      expect(ids).not.toContain("android-zero-touch");
+      expect(ids).toContain("android-zero-touch");
     });
 
-    it("hides the Microsoft Graph command, whose page paywalls on Free", () => {
-      const ids = buildPaletteItems(FREE_CONTEXT).map((i) => i.id);
-      expect(ids).not.toContain("edit-microsoft-graph");
+    it("surfaces the Microsoft Graph command", () => {
+      const ids = buildPaletteItems(TEAM_CONTEXT).map((i) => i.id);
+      expect(ids).toContain("edit-microsoft-graph");
     });
 
-    it("hides premium integrations settings sub-items", () => {
-      const integrations = buildPaletteItems(FREE_CONTEXT).find(
+    it("surfaces integrations settings sub-items", () => {
+      const integrations = buildPaletteItems(TEAM_CONTEXT).find(
         (i) => i.id === "settings-integrations"
       );
       const subIds = integrations?.subItems?.map((s) => s.id) ?? [];
-      expect(subIds).not.toContain("settings-int-calendars");
-      expect(subIds).not.toContain("settings-int-change-management");
-      expect(subIds).not.toContain("settings-int-certificate-authorities");
-      expect(subIds).not.toContain("add-certificate-authority");
-      expect(subIds).not.toContain("settings-int-conditional-access");
+      expect(subIds).toContain("settings-int-calendars");
+      expect(subIds).toContain("settings-int-change-management");
+      expect(subIds).toContain("settings-int-certificate-authorities");
+      expect(subIds).toContain("add-certificate-authority");
+      expect(subIds).toContain("settings-int-conditional-access");
     });
 
-    it("hides settings-fleets, create-fleet, and view-software-library", () => {
-      const ids = buildPaletteItems(FREE_CONTEXT).map((i) => i.id);
-      expect(ids).not.toContain("settings-fleets");
-      expect(ids).not.toContain("create-fleet");
-      expect(ids).not.toContain("view-software-library");
+    it("surfaces settings-fleets, create-fleet, and view-software-library", () => {
+      const ids = buildPaletteItems(TEAM_CONTEXT).map((i) => i.id);
+      expect(ids).toContain("settings-fleets");
+      expect(ids).toContain("create-fleet");
+      expect(ids).toContain("view-software-library");
     });
 
-    it("hides the Controls page link (lands on OS updates premium wall on Free)", () => {
-      // /controls redirects to the first permitted tab, which is OS
-      // updates — a premium-walled page on Free. Free users still reach
-      // the tier-free Controls sub-pages via their own palette entries
-      // (OS settings, Scripts, Variables).
-      const ids = buildPaletteItems(FREE_CONTEXT).map((i) => i.id);
-      expect(ids).not.toContain("controls-page");
+    it("surfaces the Controls page link", () => {
+      const ids = buildPaletteItems(TEAM_CONTEXT).map((i) => i.id);
+      expect(ids).toContain("controls-page");
     });
 
-    it("hides OS updates, SSO end-users, and Identity provider (each renders <PremiumFeatureMessage /> on Free)", () => {
-      const items = buildPaletteItems(FREE_CONTEXT);
+    it("surfaces OS updates, SSO end-users, and Identity provider", () => {
+      const items = buildPaletteItems(TEAM_CONTEXT);
       const ids = items.map((i) => i.id);
-      expect(ids).not.toContain("controls-os-updates");
+      expect(ids).toContain("controls-os-updates");
       const integrations = items.find((i) => i.id === "settings-integrations");
       const subIds = integrations?.subItems?.map((s) => s.id) ?? [];
-      expect(subIds).not.toContain("settings-int-sso-end-users");
-      expect(subIds).not.toContain("settings-int-identity-provider");
+      expect(subIds).toContain("settings-int-sso-end-users");
+      expect(subIds).toContain("settings-int-identity-provider");
     });
 
-    it("surfaces Free-available Controls items: OS settings, Scripts, Variables", () => {
-      const ids = buildPaletteItems(FREE_CONTEXT).map((i) => i.id);
+    it("surfaces Controls items: OS settings, Scripts, Variables", () => {
+      const ids = buildPaletteItems(TEAM_CONTEXT).map((i) => i.id);
       expect(ids).toContain("controls-os-settings");
       expect(ids).toContain("controls-scripts");
       expect(ids).toContain("controls-variables");
     });
 
-    it("surfaces Free-available Controls sub-items: Configuration profiles, Script library, Script batch progress", () => {
-      const items = buildPaletteItems(FREE_CONTEXT);
+    it("surfaces Controls sub-items: Configuration profiles, Script library, Script batch progress", () => {
+      const items = buildPaletteItems(TEAM_CONTEXT);
       const osSettingsSubIds =
         items
           .find((i) => i.id === "controls-os-settings")
@@ -923,8 +920,8 @@ describe("CommandPalette helpers", () => {
       expect(variablesSubIds).toContain("controls-custom-host-vitals");
     });
 
-    it("surfaces Add script on Free (script library is Free-available)", () => {
-      const ids = buildPaletteItems(FREE_CONTEXT).map((i) => i.id);
+    it("surfaces Add script", () => {
+      const ids = buildPaletteItems(TEAM_CONTEXT).map((i) => i.id);
       expect(ids).toContain("add-script");
     });
   });
