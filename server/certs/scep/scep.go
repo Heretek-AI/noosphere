@@ -130,7 +130,7 @@ type SCEPConfigService struct {
 var _ fleet.SCEPConfigService = (*SCEPConfigService)(nil)
 
 // NewSCEPConfigService creates a SCEP configuration service.
-func NewSCEPConfigService(logger *slog.Logger, timeout *time.Duration) *SCEPConfigService {
+func NewSCEPConfigService(logger *slog.Logger, timeout *time.Duration) fleet.SCEPConfigService {
 	return &SCEPConfigService{Timeout: timeout, logger: logger}
 }
 

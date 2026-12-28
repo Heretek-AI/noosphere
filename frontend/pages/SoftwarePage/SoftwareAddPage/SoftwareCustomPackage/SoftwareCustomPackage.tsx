@@ -6,7 +6,6 @@ import CustomLink from "components/CustomLink";
 import DataError from "components/DataError";
 import FileProgressModal from "components/FileProgressModal";
 import InfoBanner from "components/InfoBanner";
-import PremiumFeatureMessage from "components/PremiumFeatureMessage";
 import Spinner from "components/Spinner";
 import { notify } from "components/ToastNotification";
 import { AppContext } from "context/app";
@@ -58,7 +57,7 @@ const SoftwareCustomPackage = ({
   isSidePanelOpen,
   setSidePanelOpen,
 }: ISoftwarePackageProps) => {
-  const { isPremiumTier, config } = useContext(AppContext);
+  const { config } = useContext(AppContext);
   const queryClient = useQueryClient();
   const { gitOpsModeEnabled } = useGitOpsMode("software");
 
@@ -85,7 +84,6 @@ const SoftwareCustomPackage = ({
         .then((res) => getCustomLabels(res.labels)),
     {
       ...DEFAULT_USE_QUERY_OPTIONS,
-      enabled: isPremiumTier,
     }
   );
 
@@ -202,12 +200,6 @@ const SoftwareCustomPackage = ({
       </>
     );
   };
-
-  if (!isPremiumTier) {
-    return (
-      <PremiumFeatureMessage className={`${baseClass}__premium-message`} />
-    );
-  }
 
   return <div className={baseClass}>{renderContent()}</div>;
 };

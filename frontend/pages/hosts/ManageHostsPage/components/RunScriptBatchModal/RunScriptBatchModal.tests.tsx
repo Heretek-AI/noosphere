@@ -144,7 +144,6 @@ describe("RunScriptBatchModal", () => {
     runByFilters: false,
     filters: { team_id: 1, status: "" },
     teamId: 1,
-    isFreeTier: false,
     totalFilteredHostsCount: 2,
     selectedHostIds: [1, 2],
     onCancel: () => null,

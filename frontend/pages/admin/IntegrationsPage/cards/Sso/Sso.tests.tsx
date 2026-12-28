@@ -10,7 +10,7 @@ import Sso from "./Sso";
 
 const createTestRenderer = () =>
   createCustomRenderer({
-    context: { app: { isPremiumTier: true } },
+    context: { app: {} },
   });
 
 const renderSso = (subsection = "fleet-users", gitOpsModeEnabled = false) => {
@@ -25,7 +25,6 @@ const renderSso = (subsection = "fleet-users", gitOpsModeEnabled = false) => {
         gitops: { ...config.gitops, gitops_mode_enabled: gitOpsModeEnabled },
       }}
       handleSubmit={handleSubmit}
-      isPremiumTier
       isUpdatingSettings={false}
       router={router}
       subsection={subsection}
@@ -161,7 +160,6 @@ describe("Sso - Fleet users", () => {
       <Sso
         appConfig={createMockConfig()}
         handleSubmit={handleSubmit}
-        isPremiumTier
         isUpdatingSettings={false}
         router={({ push: noop } as unknown) as InjectedRouter}
         subsection="fleet-users"

@@ -36,7 +36,7 @@ func TestContainsFDEVileVaultOptionsPayload(t *testing.T) {
 			contains: false,
 		},
 		{
-			// Fleet Free keeps accepting it; only DiskEncryptionPayloads counts it.
+			// Only DiskEncryptionPayloads counts this option.
 			name: "com.apple.MCX payload with dontAllowFDEEnable option",
 			in: getFileVaultOptionsPayload(FDEFileVaultOptionsPayload{
 				PayloadType:        FleetCustomSettingsPayloadType,
@@ -126,12 +126,11 @@ func TestDiskEncryptionPayloads(t *testing.T) {
 		payload        FDEFileVaultOptionsPayload
 		diskEncryption bool
 		escrow         bool
-		freeRejects    bool
 	}{
-		{name: "FileVault2", payload: FDEFileVaultOptionsPayload{PayloadType: FleetFileVaultPayloadType}, diskEncryption: true, freeRejects: true},
-		{name: "escrow", payload: FDEFileVaultOptionsPayload{PayloadType: FleetRecoveryKeyEscrowPayloadType}, diskEncryption: true, escrow: true, freeRejects: true},
+		{name: "FileVault2", payload: FDEFileVaultOptionsPayload{PayloadType: FleetFileVaultPayloadType}, diskEncryption: true},
+		{name: "escrow", payload: FDEFileVaultOptionsPayload{PayloadType: FleetRecoveryKeyEscrowPayloadType}, diskEncryption: true, escrow: true},
 		{name: "MCX with dontAllowFDEEnable", payload: FDEFileVaultOptionsPayload{PayloadType: FleetCustomSettingsPayloadType, DontAllowFDEEnable: new(true)}, diskEncryption: true},
-		{name: "MCX with DestroyFVKeyOnStandby", payload: FDEFileVaultOptionsPayload{PayloadType: FleetCustomSettingsPayloadType, DestroyFVKeyOnStandby: new(false)}, diskEncryption: true, freeRejects: true},
+		{name: "MCX with DestroyFVKeyOnStandby", payload: FDEFileVaultOptionsPayload{PayloadType: FleetCustomSettingsPayloadType, DestroyFVKeyOnStandby: new(false)}, diskEncryption: true},
 		{name: "MCX with only dontAllowFDEDisable", payload: FDEFileVaultOptionsPayload{PayloadType: FleetCustomSettingsPayloadType}},
 		{name: "unrelated payload", payload: FDEFileVaultOptionsPayload{PayloadType: "com.apple.security.scep"}},
 	}
@@ -143,13 +142,7 @@ func TestDiskEncryptionPayloads(t *testing.T) {
 			assert.Equal(t, tc.diskEncryption, diskEncryption)
 			assert.Equal(t, tc.escrow, escrow)
 
-			// Free rejects a subset of what the conflict checks count: it still accepts dontAllowFDEEnable.
-			if tc.freeRejects {
-				require.ErrorIs(t, mc.ScreenPayloads(false), ErrDiskEncryptionPayload)
-			} else {
-				require.NotErrorIs(t, mc.ScreenPayloads(false), ErrDiskEncryptionPayload)
-			}
-			require.NotErrorIs(t, mc.ScreenPayloads(true), ErrDiskEncryptionPayload)
+			require.NoError(t, mc.ScreenPayloads())
 		})
 	}
 
@@ -169,7 +162,7 @@ func TestDiskEncryptionPayloadsWithCertificateDataVariable(t *testing.T) {
 			diskEncryption, _, err := mc.DiskEncryptionPayloads()
 			require.NoError(t, err)
 			require.True(t, diskEncryption)
-			require.NoError(t, mc.ScreenPayloads(false)) // Free still accepts dontAllowFDEEnable
+			require.NoError(t, mc.ScreenPayloads()) // dontAllowFDEEnable is accepted
 		})
 	}
 }
@@ -225,8 +218,7 @@ func TestFileVaultOptionsOnlyReadFromMCXPayloads(t *testing.T) {
 			require.NoError(t, err)
 			assert.False(t, destroyFVKey)
 
-			require.NoError(t, tc.mc.ScreenPayloads(false))
-			require.NoError(t, tc.mc.ScreenPayloads(true))
+			require.NoError(t, tc.mc.ScreenPayloads())
 		})
 	}
 
@@ -234,6 +226,6 @@ func TestFileVaultOptionsOnlyReadFromMCXPayloads(t *testing.T) {
 		mc := profile(payload(FleetCustomSettingsPayloadType, "22222222-2222-2222-2222-222222222222", stringOptions))
 		_, _, err := mc.DiskEncryptionPayloads()
 		require.Error(t, err)
-		require.Error(t, mc.ScreenPayloads(false))
+		require.NoError(t, mc.ScreenPayloads())
 	})
 }

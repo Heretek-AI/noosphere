@@ -9,7 +9,6 @@ import DataError from "components/DataError";
 import EmptyState from "components/EmptyState";
 import Checkbox from "components/forms/fields/Checkbox";
 import GitOpsModeTooltipWrapper from "components/GitOpsModeTooltipWrapper";
-import PremiumFeatureMessage from "components/PremiumFeatureMessage";
 import SectionHeader from "components/SectionHeader";
 import Spinner from "components/Spinner";
 import TabNav from "components/TabNav";
@@ -106,7 +105,6 @@ const DiskEncryption = ({
   urlPlatformParam,
 }: IDiskEncryptionProps) => {
   const {
-    isPremiumTier,
     config,
     setConfig,
     isTeamTechnician,
@@ -478,7 +476,7 @@ const DiskEncryption = ({
   return (
     <div className={baseClass}>
       <SectionHeader title="Disk encryption" alignLeftHeaderVertically />
-      {isPremiumTier ? renderContent() : <PremiumFeatureMessage />}
+      {renderContent()}
     </div>
   );
 };

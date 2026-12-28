@@ -3,7 +3,7 @@ import paths from "router/paths";
 import { ICommandItem, ICommandPaletteContext } from "../helpers";
 
 const buildSettingsItems = (ctx: ICommandPaletteContext): ICommandItem[] => {
-  const { canAccessSettings, isPremiumTier, isPrimoMode } = ctx;
+  const { canAccessSettings, isPrimoMode } = ctx;
 
   // Settings — global admins only
   if (!canAccessSettings) return [];
@@ -126,28 +126,23 @@ const buildSettingsItems = (ctx: ICommandPaletteContext): ICommandItem[] => {
             "entra",
           ],
         },
-        // Calendars and Change management are Premium-only.
-        ...(isPremiumTier
-          ? [
-              {
-                id: "settings-int-calendars",
-                label: "Calendar events",
-                path: paths.ADMIN_INTEGRATIONS_CALENDARS,
-                keywords: [
-                  "google calendar api",
-                  "google workspace",
-                  "service account",
-                  "events",
-                ],
-              },
-              {
-                id: "settings-int-change-management",
-                label: "Change management",
-                path: paths.ADMIN_INTEGRATIONS_CHANGE_MANAGEMENT,
-                keywords: ["workflow", "gitops mode"],
-              },
-            ]
-          : []),
+        {
+          id: "settings-int-calendars",
+          label: "Calendar events",
+          path: paths.ADMIN_INTEGRATIONS_CALENDARS,
+          keywords: [
+            "google calendar api",
+            "google workspace",
+            "service account",
+            "events",
+          ],
+        },
+        {
+          id: "settings-int-change-management",
+          label: "Change management",
+          path: paths.ADMIN_INTEGRATIONS_CHANGE_MANAGEMENT,
+          keywords: ["workflow", "gitops mode"],
+        },
         {
           id: "settings-int-fpsso",
           label: "Account provisioning",
@@ -160,92 +155,70 @@ const buildSettingsItems = (ctx: ICommandPaletteContext): ICommandItem[] => {
           path: paths.ADMIN_INTEGRATIONS_SSO_FLEET_USERS,
           keywords: ["saml", "idp", "admin", "login"],
         },
-        // End-users SSO tab renders <PremiumFeatureMessage /> on Free —
-        // hide the entry on Free.
-        ...(isPremiumTier
-          ? [
-              {
-                id: "settings-int-sso-end-users",
-                label: "Single sign-on (SSO) for end users",
-                path: paths.ADMIN_INTEGRATIONS_SSO_END_USERS,
-                keywords: ["saml", "idp", "device user", "login"],
-              },
-            ]
-          : []),
-        // Certificate authorities pages are Premium-only.
-        ...(isPremiumTier
-          ? [
-              {
-                id: "settings-int-certificate-authorities",
-                label: "Certificate authorities",
-                path: paths.ADMIN_INTEGRATIONS_CERTIFICATE_AUTHORITIES,
-                keywords: [
-                  "scep",
-                  "est",
-                  "digicert",
-                  "ejbca",
-                  "ndes",
-                  "smallstep",
-                  "ca",
-                  "cert",
-                ],
-              },
-              {
-                id: "add-certificate-authority",
-                label: "Add certificate authority",
-                path: paths.ADMIN_INTEGRATIONS_CERTIFICATE_AUTHORITIES,
-                keywords: [
-                  "scep",
-                  "est",
-                  "digicert",
-                  "ejbca",
-                  "ndes",
-                  "smallstep",
-                  "pki",
-                  "create certificate authority",
-                  "new certificate authority",
-                  "create ca",
-                  "new ca",
-                ],
-              },
-            ]
-          : []),
-        // IdentityProviderSection renders <PremiumFeatureMessage /> on
-        // Free — hide the entry on Free.
-        ...(isPremiumTier
-          ? [
-              {
-                id: "settings-int-identity-provider",
-                label: "User mapping",
-                path: paths.ADMIN_INTEGRATIONS_IDENTITY_PROVIDER,
-                keywords: ["okta", "entra", "azure ad", "directory", "ldap"],
-              },
-            ]
-          : []),
+        {
+          id: "settings-int-sso-end-users",
+          label: "Single sign-on (SSO) for end users",
+          path: paths.ADMIN_INTEGRATIONS_SSO_END_USERS,
+          keywords: ["saml", "idp", "device user", "login"],
+        },
+        {
+          id: "settings-int-certificate-authorities",
+          label: "Certificate authorities",
+          path: paths.ADMIN_INTEGRATIONS_CERTIFICATE_AUTHORITIES,
+          keywords: [
+            "scep",
+            "est",
+            "digicert",
+            "ejbca",
+            "ndes",
+            "smallstep",
+            "ca",
+            "cert",
+          ],
+        },
+        {
+          id: "add-certificate-authority",
+          label: "Add certificate authority",
+          path: paths.ADMIN_INTEGRATIONS_CERTIFICATE_AUTHORITIES,
+          keywords: [
+            "scep",
+            "est",
+            "digicert",
+            "ejbca",
+            "ndes",
+            "smallstep",
+            "pki",
+            "create certificate authority",
+            "new certificate authority",
+            "create ca",
+            "new ca",
+          ],
+        },
+        {
+          id: "settings-int-identity-provider",
+          label: "User mapping",
+          path: paths.ADMIN_INTEGRATIONS_IDENTITY_PROVIDER,
+          keywords: ["okta", "entra", "azure ad", "directory", "ldap"],
+        },
         {
           id: "settings-int-host-status-webhook",
           label: "Host status alerts",
           path: paths.ADMIN_INTEGRATIONS_HOST_STATUS_WEBHOOK,
           keywords: ["offline", "missing hosts", "notification", "alerts"],
         },
-        // Conditional access is Premium-only.
-        ...(isPremiumTier
-          ? [
-              {
-                id: "settings-int-conditional-access",
-                label: "Conditional access",
-                path: paths.ADMIN_INTEGRATIONS_CONDITIONAL_ACCESS,
-                keywords: [
-                  "okta",
-                  "entra",
-                  "intune",
-                  "google",
-                  "context-aware access",
-                  "zero trust",
-                ],
-              },
-            ]
-          : []),
+        {
+          id: "settings-int-conditional-access",
+          label: "Conditional access",
+          path: paths.ADMIN_INTEGRATIONS_CONDITIONAL_ACCESS,
+          keywords: [
+            "okta",
+            "entra",
+            "intune",
+            "google",
+            "context-aware access",
+            "zero trust",
+          ],
+        },
       ],
     },
 
@@ -257,9 +230,9 @@ const buildSettingsItems = (ctx: ICommandPaletteContext): ICommandItem[] => {
       path: paths.ADMIN_USERS,
       keywords: ["accounts", "admins", "invite"],
     },
-    // Fleets settings tab — Premium-only, and hidden in Primo Mode
-    // (single-fleet installs don't expose fleet management).
-    ...(isPremiumTier && !isPrimoMode
+    // Fleets settings tab — hidden in Primo Mode (single-fleet installs
+    // don't expose fleet management).
+    ...(!isPrimoMode
       ? [
           {
             id: "settings-fleets",

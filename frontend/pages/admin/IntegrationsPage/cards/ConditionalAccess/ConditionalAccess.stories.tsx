@@ -36,11 +36,10 @@ export default meta;
 type Story = StoryObj<typeof ConditionalAccess>;
 
 export const NotConfigured: Story = {
-  name: "Not configured (premium tier)",
+  name: "Not configured",
   decorators: [
     (Story) => {
       const appContextValue = {
-        isPremiumTier: true,
         config: createMockConfig({
           conditional_access: {
             microsoft_entra_tenant_id: "",
@@ -72,7 +71,6 @@ export const EntraConfigured: Story = {
   decorators: [
     (Story) => {
       const appContextValue = {
-        isPremiumTier: true,
         config: createMockConfig({
           conditional_access: {
             microsoft_entra_tenant_id: "abcd-1234-efgh-5678",
@@ -104,7 +102,6 @@ export const OktaConfigured: Story = {
   decorators: [
     (Story) => {
       const appContextValue = {
-        isPremiumTier: true,
         config: createMockConfig({
           conditional_access: {
             microsoft_entra_tenant_id: "",
@@ -138,7 +135,6 @@ export const BothConfigured: Story = {
   decorators: [
     (Story) => {
       const appContextValue = {
-        isPremiumTier: true,
         config: createMockConfig({
           conditional_access: {
             microsoft_entra_tenant_id: "abcd-1234-efgh-5678",
@@ -151,29 +147,6 @@ export const BothConfigured: Story = {
               "-----BEGIN CERTIFICATE-----\nMIIC...\n-----END CERTIFICATE-----",
           },
         }),
-        setConfig: () => {
-          // Mock function for stories
-        },
-      };
-
-      return (
-        <CustomQueryClientProvider client={queryClient}>
-          <AppContext.Provider value={appContextValue as any}>
-            <Story />
-          </AppContext.Provider>
-        </CustomQueryClientProvider>
-      );
-    },
-  ],
-};
-
-export const FreeTier: Story = {
-  name: "Free tier (premium feature)",
-  decorators: [
-    (Story) => {
-      const appContextValue = {
-        isPremiumTier: false,
-        config: createMockConfig({}),
         setConfig: () => {
           // Mock function for stories
         },

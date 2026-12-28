@@ -14,6 +14,8 @@ import (
 	"github.com/Heretek-AI/noosphere/pkg/removednames"
 	"golang.org/x/text/unicode/norm"
 
+	"github.com/Heretek-AI/noosphere/server"
+	"github.com/Heretek-AI/noosphere/server/authz"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 )
@@ -48,11 +50,10 @@ func listTeamsEndpoint(ctx context.Context, request interface{}, svc fleet.Servi
 }
 
 func (svc *Service) ListTeams(ctx context.Context, opt fleet.ListOptions) ([]*fleet.Team, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return nil, fleet.ErrMissingLicense
+	if err := svc.authz.Authorize(ctx, &fleet.Team{}, fleet.ActionRead); err != nil {
+		return nil, err
+	}
+	return svc.ds.ListTeams(ctx, fleet.TeamFilter{User: authz.UserFromContext(ctx)}, opt)
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -108,11 +109,17 @@ func getTeamEndpoint(ctx context.Context, request interface{}, svc fleet.Service
 }
 
 func (svc *Service) GetTeam(ctx context.Context, tid uint) (*fleet.Team, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return nil, fleet.ErrMissingLicense
+	if err := svc.authz.Authorize(ctx, &fleet.Team{ID: tid}, fleet.ActionRead); err != nil {
+		return nil, err
+	}
+	if tid == 0 {
+		cfg, err := svc.ds.DefaultTeamConfig(ctx)
+		if err != nil {
+			return nil, err
+		}
+		return &fleet.Team{ID: 0, Name: fleet.DisplayNameNoTeam, Config: *cfg}, nil
+	}
+	return svc.ds.TeamWithExtras(ctx, tid)
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -141,11 +148,17 @@ func createTeamEndpoint(ctx context.Context, request interface{}, svc fleet.Serv
 }
 
 func (svc *Service) NewTeam(ctx context.Context, p fleet.TeamPayload) (*fleet.Team, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return nil, fleet.ErrMissingLicense
+	if err := svc.authz.Authorize(ctx, &fleet.Team{}, fleet.ActionWrite); err != nil {
+		return nil, err
+	}
+	team := &fleet.Team{}
+	if p.Name != nil {
+		team.Name = *p.Name
+	}
+	if p.Description != nil {
+		team.Description = *p.Description
+	}
+	return svc.ds.NewTeam(ctx, team)
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -202,11 +215,20 @@ func modifyTeamEndpoint(ctx context.Context, request interface{}, svc fleet.Serv
 }
 
 func (svc *Service) ModifyTeam(ctx context.Context, id uint, payload fleet.TeamPayload) (*fleet.Team, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return nil, fleet.ErrMissingLicense
+	if err := svc.authz.Authorize(ctx, &fleet.Team{ID: id}, fleet.ActionWrite); err != nil {
+		return nil, err
+	}
+	team, err := svc.ds.TeamWithExtras(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if payload.Name != nil {
+		team.Name = *payload.Name
+	}
+	if payload.Description != nil {
+		team.Description = *payload.Description
+	}
+	return svc.ds.SaveTeam(ctx, team)
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -233,11 +255,10 @@ func deleteTeamEndpoint(ctx context.Context, request interface{}, svc fleet.Serv
 }
 
 func (svc *Service) DeleteTeam(ctx context.Context, tid uint) error {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return fleet.ErrMissingLicense
+	if err := svc.authz.Authorize(ctx, &fleet.Team{}, fleet.ActionWrite); err != nil {
+		return err
+	}
+	return svc.ds.DeleteTeam(ctx, tid)
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -323,12 +344,142 @@ func applyTeamSpecsEndpoint(ctx context.Context, request interface{}, svc fleet.
 	return applyTeamSpecsResponse{TeamIDsByName: idsByName}, nil
 }
 
-func (svc Service) ApplyTeamSpecs(ctx context.Context, _ []*fleet.TeamSpec, _ fleet.ApplyTeamSpecOptions) (map[string]uint, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
+func (svc *Service) ApplyTeamSpecs(ctx context.Context, specs []*fleet.TeamSpec, opts fleet.ApplyTeamSpecOptions) (map[string]uint, error) {
+	var config *fleet.AppConfig
+	getConfig := func() (*fleet.AppConfig, error) {
+		if config == nil {
+			var err error
+			config, err = svc.ds.AppConfig(ctx)
+			if err != nil {
+				return nil, ctxerr.Wrap(ctx, err, "get app config")
+			}
+		}
+		return config, nil
+	}
 
-	return nil, fleet.ErrMissingLicense
+	idsByName := make(map[string]uint, len(specs))
+	var activityTeams []fleet.TeamActivityDetail
+
+	for _, spec := range specs {
+		if spec == nil {
+			continue
+		}
+
+		// Try the global team write first, then fall back to a team-scoped
+		// authorization check once the team is resolved. Authorization is
+		// always marked checked so middleware does not report a missing check
+		// when the datastore lookup below fails.
+		globalErr := svc.authz.Authorize(ctx, &fleet.Team{}, fleet.ActionWrite)
+
+		team, err := svc.ds.TeamByName(ctx, spec.Name)
+		isNew := false
+		if err != nil {
+			if !fleet.IsNotFound(err) {
+				return nil, err
+			}
+			if globalErr != nil {
+				return nil, globalErr
+			}
+			isNew = true
+		} else {
+			if err := svc.authz.Authorize(ctx, &fleet.Team{ID: team.ID}, fleet.ActionWrite); err != nil {
+				return nil, err
+			}
+		}
+
+		if isNew {
+			if _, err := svc.ds.TeamConflictsWithName(ctx, spec.Name, 0); err != nil {
+				return nil, err
+			}
+		}
+
+		var secrets []*fleet.EnrollSecret
+		if spec.Secrets != nil {
+			secrets = make([]*fleet.EnrollSecret, 0, len(*spec.Secrets))
+			for _, s := range *spec.Secrets {
+				available, err := svc.ds.IsEnrollSecretAvailable(ctx, s.Secret, isNew, nil)
+				if err != nil {
+					return nil, err
+				}
+				if !available {
+					return nil, ctxerr.Wrap(ctx, fleet.NewInvalidArgumentError("secrets", "a provided global enroll secret is already being used"))
+				}
+				ss := s
+				secrets = append(secrets, &ss)
+			}
+		}
+
+		if isNew {
+			if spec.Secrets == nil {
+				secret, err := server.GenerateRandomText(fleet.EnrollSecretDefaultLength)
+				if err != nil {
+					return nil, err
+				}
+				secrets = []*fleet.EnrollSecret{{Secret: secret}}
+			}
+
+			var features fleet.Features
+			if spec.Features == nil {
+				cfg, err := getConfig()
+				if err != nil {
+					return nil, err
+				}
+				features = cfg.Features
+			} else {
+				features.ApplyDefaultsForNewInstalls()
+				if err := json.Unmarshal(*spec.Features, &features); err != nil {
+					return nil, ctxerr.Wrap(ctx, err, "unmarshal team features")
+				}
+			}
+			if opts.DryRun {
+				idsByName[spec.Name] = 0
+				continue
+			}
+			team = &fleet.Team{
+				Name:    spec.Name,
+				Secrets: secrets,
+				Config: fleet.TeamConfig{
+					Features: features,
+				},
+			}
+			created, err := svc.ds.NewTeam(ctx, team)
+			if err != nil {
+				return nil, err
+			}
+			idsByName[spec.Name] = created.ID
+			activityTeams = append(activityTeams, fleet.TeamActivityDetail{ID: created.ID, Name: spec.Name})
+			continue
+		}
+
+		if spec.Features != nil {
+			var features fleet.Features
+			if err := json.Unmarshal(*spec.Features, &features); err != nil {
+				return nil, ctxerr.Wrap(ctx, err, "unmarshal team features")
+			}
+			team.Config.Features = features
+		}
+		if spec.Secrets != nil {
+			team.Secrets = secrets
+		}
+		if opts.DryRun {
+			idsByName[spec.Name] = team.ID
+			continue
+		}
+		saved, err := svc.ds.SaveTeam(ctx, team)
+		if err != nil {
+			return nil, err
+		}
+		idsByName[spec.Name] = team.ID
+		activityTeams = append(activityTeams, fleet.TeamActivityDetail{ID: team.ID, Name: spec.Name})
+		_ = saved
+	}
+
+	if !opts.DryRun && len(activityTeams) > 0 {
+		if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), fleet.ActivityTypeAppliedSpecTeam{Teams: activityTeams}); err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "create activity for applied team specs")
+		}
+	}
+	return idsByName, nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -355,11 +506,23 @@ func modifyTeamAgentOptionsEndpoint(ctx context.Context, request interface{}, sv
 }
 
 func (svc *Service) ModifyTeamAgentOptions(ctx context.Context, id uint, teamOptions json.RawMessage, applyOptions fleet.ApplySpecOptions) (*fleet.Team, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return nil, fleet.ErrMissingLicense
+	if err := svc.authz.Authorize(ctx, &fleet.Team{ID: id}, fleet.ActionWrite); err != nil {
+		return nil, err
+	}
+	team, err := svc.ds.TeamWithExtras(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if len(teamOptions) > 0 {
+		opts := teamOptions
+		team.Config.AgentOptions = &opts
+		if !applyOptions.DryRun {
+			if _, err := svc.ds.SaveTeam(ctx, team); err != nil {
+				return nil, err
+			}
+		}
+	}
+	return team, nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -386,11 +549,10 @@ func listTeamUsersEndpoint(ctx context.Context, request interface{}, svc fleet.S
 }
 
 func (svc *Service) ListTeamUsers(ctx context.Context, teamID uint, opt fleet.ListOptions) ([]*fleet.User, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return nil, fleet.ErrMissingLicense
+	if err := svc.authz.Authorize(ctx, &fleet.Team{ID: teamID}, fleet.ActionRead); err != nil {
+		return nil, err
+	}
+	return svc.ds.ListUsers(ctx, fleet.UserListOptions{ListOptions: opt, TeamID: teamID})
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -415,11 +577,13 @@ func addTeamUsersEndpoint(ctx context.Context, request interface{}, svc fleet.Se
 }
 
 func (svc *Service) AddTeamUsers(ctx context.Context, teamID uint, users []fleet.TeamUser) (*fleet.Team, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return nil, fleet.ErrMissingLicense
+	if err := svc.authz.Authorize(ctx, &fleet.Team{ID: teamID}, fleet.ActionWriteMembers); err != nil {
+		return nil, err
+	}
+	if _, err := svc.ds.UpdateTeamUsers(ctx, teamID, users, nil); err != nil {
+		return nil, err
+	}
+	return svc.ds.TeamWithExtras(ctx, teamID)
 }
 
 func deleteTeamUsersEndpoint(ctx context.Context, request interface{}, svc fleet.Service) (fleet.Errorer, error) {
@@ -432,11 +596,17 @@ func deleteTeamUsersEndpoint(ctx context.Context, request interface{}, svc fleet
 }
 
 func (svc *Service) DeleteTeamUsers(ctx context.Context, teamID uint, users []fleet.TeamUser) (*fleet.Team, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return nil, fleet.ErrMissingLicense
+	if err := svc.authz.Authorize(ctx, &fleet.Team{ID: teamID}, fleet.ActionWriteMembers); err != nil {
+		return nil, err
+	}
+	removeIDs := make([]uint, 0, len(users))
+	for _, u := range users {
+		removeIDs = append(removeIDs, u.ID)
+	}
+	if _, err := svc.ds.UpdateTeamUsers(ctx, teamID, nil, removeIDs); err != nil {
+		return nil, err
+	}
+	return svc.ds.TeamWithExtras(ctx, teamID)
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -465,11 +635,10 @@ func teamEnrollSecretsEndpoint(ctx context.Context, request interface{}, svc fle
 }
 
 func (svc *Service) TeamEnrollSecrets(ctx context.Context, teamID uint) ([]*fleet.EnrollSecret, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return nil, fleet.ErrMissingLicense
+	if err := svc.authz.Authorize(ctx, &fleet.Team{ID: teamID}, fleet.ActionRead); err != nil {
+		return nil, err
+	}
+	return svc.ds.TeamEnrollSecrets(ctx, teamID)
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -492,11 +661,19 @@ func modifyTeamEnrollSecretsEndpoint(ctx context.Context, request interface{}, s
 }
 
 func (svc *Service) ModifyTeamEnrollSecrets(ctx context.Context, teamID uint, secrets []fleet.EnrollSecret) ([]*fleet.EnrollSecret, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return nil, fleet.ErrMissingLicense
+	if err := svc.authz.Authorize(ctx, &fleet.EnrollSecret{TeamID: &teamID}, fleet.ActionWrite); err != nil {
+		return nil, err
+	}
+	enrollSecrets := make([]*fleet.EnrollSecret, 0, len(secrets))
+	for i := range secrets {
+		s := secrets[i]
+		s.TeamID = &teamID
+		enrollSecrets = append(enrollSecrets, &s)
+	}
+	if err := svc.ds.ApplyEnrollSecrets(ctx, &teamID, enrollSecrets); err != nil {
+		return nil, err
+	}
+	return enrollSecrets, nil
 }
 
 // removedFleetName returns the error reason when name is "No team", or "All teams" for a caller that accepts "All fleets".

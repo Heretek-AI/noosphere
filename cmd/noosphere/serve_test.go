@@ -249,7 +249,7 @@ func TestMaybeSendStatisticsSkipsIfNotConfigured(t *testing.T) {
 	assert.False(t, called)
 }
 
-func TestMaybeSendStatisticsSendsIfNotConfiguredForPremium(t *testing.T) {
+func TestMaybeSendStatisticsSkipsIfAnalyticsDisabledForPremium(t *testing.T) {
 	ds := new(mock.Store)
 
 	fleetConfig := config.FleetConfig{Osquery: config.OsqueryConfig{DetailUpdateInterval: 1 * time.Hour}}
@@ -273,10 +273,10 @@ func TestMaybeSendStatisticsSendsIfNotConfiguredForPremium(t *testing.T) {
 
 	ds.RecordStatisticsSentFunc = func(ctx context.Context) error { return nil }
 
-	ctx := license.NewContext(context.Background(), &fleet.LicenseInfo{Tier: fleet.TierPremium})
+	ctx := license.NewContext(context.Background(), &fleet.LicenseInfo{Tier: fleet.TierPremium, AllowDisableTelemetry: true})
 	err := trySendStatistics(ctx, ds, fleet.StatisticsFrequency, ts.URL, fleetConfig, slog.Default())
 	require.NoError(t, err)
-	assert.True(t, called)
+	assert.False(t, called)
 }
 
 func TestAutomationsSchedule(t *testing.T) {
@@ -1748,17 +1748,18 @@ func TestInitLicense(t *testing.T) {
 		license, err := initLicense(cfg, true, false)
 		require.NoError(t, err)
 		require.NotNil(t, license)
-		assert.True(t, license.IsPremium())
 		assert.False(t, license.IsExpired())
+		assert.Equal(t, fleet.TierPremium, license.Tier)
 		assert.NotEmpty(t, cfg.License.Key, "dev license should populate the config key")
 	})
 
-	t.Run("dev expired license", func(t *testing.T) {
+	t.Run("dev expired license is still non-expiring", func(t *testing.T) {
 		cfg := &config.FleetConfig{}
 		license, err := initLicense(cfg, false, true)
 		require.NoError(t, err)
 		require.NotNil(t, license)
-		assert.True(t, license.IsExpired())
+		assert.False(t, license.IsExpired())
+		assert.Equal(t, fleet.TierPremium, license.Tier)
 		assert.NotEmpty(t, cfg.License.Key, "dev expired license should populate the config key")
 	})
 
@@ -1767,7 +1768,8 @@ func TestInitLicense(t *testing.T) {
 		license, err := initLicense(cfg, false, false)
 		require.NoError(t, err)
 		require.NotNil(t, license)
-		assert.Equal(t, fleet.TierFree, license.Tier)
+		assert.Equal(t, fleet.TierPremium, license.Tier)
+		assert.False(t, license.IsExpired())
 		assert.Empty(t, cfg.License.Key)
 	})
 }

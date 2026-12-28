@@ -481,54 +481,15 @@ Rules:
 
 System/transport errors (server failures, timeouts, network errors — things the user can't fix by editing a field) render as toasts, not inline, and use a different register: **what happened + what to do**. Example: `Couldn't save your changes. Try again in a few minutes.` This is the one place periods appear (two sentences). Field-specific server errors — e.g. `"email already taken"` per [Server-side errors](#server-side-errors) — stay in the verb + object register.
 
-## Tier modes
+## Primo mode
 
-The UI changes shape in two licensing-related modes. Both can be active at the same time on a Premium Primo tenant, so most gates need to consider them independently:
+Noosphere is FOSS and all features are available in every installation; there is no license-tier gating or upsell UI. Primo mode is the deployment mode that changes the UI shape:
 
-- **Fleet Free** — the free tier. Many features are hidden, paywalled with `<PremiumFeatureMessage />`, or restricted. Flag: `!isPremiumTier` (the context value is `true` for Premium / Enterprise, `false` for Free, so the Free check is the negation).
-- **Primo mode** — a single-fleet Premium installation for partner deployments. The fleet switcher is hidden, fleet creation is disabled, and empty-state copy collapses. Flag: `isPrimoMode` (derived from `config.partnerships.enable_primo`).
+- **Primo mode** — a single-fleet installation for partner deployments. The fleet switcher is hidden, fleet creation is disabled, and empty-state copy collapses. Flag: `isPrimoMode` (derived from `config.partnerships.enable_primo`).
 
-Both flags can be true simultaneously (a Premium Primo tenant), and `isPrimoMode` is computed locally per-component, not in `AppContext` — see Gotchas. `frontend/components/CommandPalette/` is the canonical reference for handling both flags in tandem.
+`isPrimoMode` is computed locally per-component, not in `AppContext` — see Gotchas. `frontend/components/CommandPalette/` is the canonical reference for handling Primo and GitOps modes together.
 
-### Fleet Free
-
-#### How to check
-
-```tsx
-const { isPremiumTier } = useContext(AppContext);
-if (!isPremiumTier) {
-  // Fleet Free behavior
-}
-```
-
-`isPremiumTier` is derived from `config.license.tier === "premium"` in `utilities/permissions/permissions.ts` and set once during `AppContext` initialization — `true` for Premium / Enterprise, `false` for Free. **The Free check is the negation, `!isPremiumTier`.** Tests inject the value via the `app` context override.
-
-#### Patterns
-
-**Early-return paywall** — for full-page premium features. Use `<PremiumFeatureMessage />` (`components/PremiumFeatureMessage/`); don't roll your own:
-
-```tsx
-if (!isPremiumTier) {
-  return <PremiumFeatureMessage />;
-}
-// render the feature
-```
-
-**Conditional list inclusion** via array spread — for items in palettes, menus, tables, etc.:
-
-```tsx
-...(isPremiumTier
-  ? [{ id: "add-fleet-maintained-app", label: "Add Fleet-maintained app", ... }]
-  : [])
-```
-
-For other patterns (conditional props on sub-components, React Query `enabled` to defer premium-only fetches, hidden table columns), see `frontend/components/CommandPalette/` and `pages/hosts/details/cards/Software/` as the canonical catalogs.
-
-### Primo mode
-
-Primo mode is a partnership mode (`partnerships.enable_primo`) that provides a single-fleet experience. It hides fleet creation, defaults to the "Unassigned" fleet context, and simplifies empty states. It can be active at the same time as Fleet Free *or* Premium, and at the same time as GitOps mode — these all affect different things.
-
-#### How to check
+### How to check
 
 ```tsx
 const { config } = useContext(AppContext);
@@ -537,12 +498,12 @@ const isPrimoMode = config?.partnerships?.enable_primo || false;
 
 There's also a `PRIMO_TOOLTIP` constant in `utilities/constants.tsx` for disabled tooltips.
 
-#### What it affects
+### What it affects
 
 - **"Create fleet" button**: disabled on ManageFleetsPage
 - **Fleet switcher**: hidden (both the page `FleetsDropdown` header and the command palette fleet picker)
 - **Selected fleet**: `useTeamIdParam` defaults to "Unassigned" instead of "All fleets"
-- **Empty states**: skip the fleet-scoped copy premium normally shows, falling back to the generic header that free tier already uses (e.g., "No policies yet" instead of "No policies for this fleet" or "No policies apply to all fleets")
+- **Empty states**: skip the fleet-scoped copy normally shown, falling back to the generic header (e.g., "No policies yet" instead of "No policies for this fleet" or "No policies apply to all fleets")
 - **User form**: fleets dropdown disabled
 - **Software automations**: accessible from "Unassigned" (normally only from "All fleets")
 
@@ -580,25 +541,25 @@ const disabledTooltip = isPrimoMode ? PRIMO_TOOLTIP : null;
 
 `RevealButton` is the exception — it accepts `disabledTooltipContent` directly.
 
-### Testing both modes
+### Testing Primo mode and GitOps mode
 
-Mock the flag in the test context (`isPremiumTier: false` for Free; `config: createMockConfig({ partnerships: { enable_primo: true } })` for Primo) and assert presence / absence. The established structure (from `CommandPalette/helpers.tests.ts`) is a top-level `describe` block per mode. Add at least one assertion per gate the feature touches.
+Set the flag in the test context (`config: createMockConfig({ partnerships: { enable_primo: true } })` for Primo) and assert presence / absence. The established structure (from `CommandPalette/helpers.tests.ts`) is a top-level `describe` block per mode. Add at least one assertion per gate the feature touches.
 
 ### Gotchas
 
 1. **`isPrimoMode` is not in AppContext.** Every component derives it from `config?.partnerships?.enable_primo`. If your refactor moves code out of a component that already had `config` in scope, you'll lose the Primo gate silently.
-2. **Both flags can be true.** A Premium Primo tenant. Gates that test only one (e.g., `if (!isPremiumTier) hide` or `if (isPrimoMode) hide`) are usually incomplete.
-3. **Dual-gated UI is common.** Table columns, picker columns, and entity selectors often gate on `isPremiumTier && !isPrimoMode` — premium-only AND multi-fleet-only. If your feature falls in either bucket, the dual gate is probably the right shape.
+2. **Primo and GitOps modes can combine.** Gates that test only one (e.g., `if (isPrimoMode) hide` or `if (isGitOpsMode) hide`) are usually incomplete.
+3. **Dual-gated UI is common.** Table columns, picker columns, and entity selectors often gate on `!isPrimoMode` alongside GitOps checks. If your feature touches fleet management or repository-driven config, consider both gates.
 4. **`useTeamIdParam` defaults change in Primo.** "Unassigned" instead of "All fleets" for the global default. If your code reads `currentTeamId === -1` to mean "all fleets selected," that path won't fire in Primo.
 
-### How tier modes differ from GitOps mode
+### How Primo mode differs from GitOps mode
 
-| | Fleet Free | Primo mode | GitOps mode |
-|---|---|---|---|
-| Purpose | Free vs Premium feature gating | Single-fleet UI for partners | Repository-driven config management |
-| Config | `license.tier !== "premium"` (i.e., `!isPremiumTier`) | `partnerships.enable_primo` | `gitops.gitops_mode_enabled` |
-| Main effect | Paywall (`<PremiumFeatureMessage />`) | Disables fleet creation, defaults to "Unassigned" | Disables manual editing |
-| Component | Conditional checks + paywall | Conditional checks on the flag | `GitOpsModeTooltipWrapper` |
+| | Primo mode | GitOps mode |
+|---|---|---|
+| Purpose | Single-fleet UI for partners | Repository-driven config management |
+| Config | `partnerships.enable_primo` | `gitops.gitops_mode_enabled` |
+| Main effect | Disables fleet creation, defaults to "Unassigned" | Disables manual editing |
+| Component | Conditional checks on the flag | `GitOpsModeTooltipWrapper` |
 
 ## React hooks
 
@@ -660,14 +621,14 @@ initialized. View currently working contexts in the [context directory](../conte
 
 ```typescript
 // Consuming a context — destructure what you need from useContext
-const { currentUser, isPremiumTier } = useContext(AppContext);
+const { currentUser } = useContext(AppContext);
 ```
 
 ### Context catalog
 
 | Context | Purpose | Use this when |
 |---|---|---|
-| `AppContext` | Global app state: current user, config, team selection, role flags, license info | You need user identity, permissions, feature flags, or the active fleet |
+| `AppContext` | Global app state: current user, config, team selection, role flags | You need user identity, permissions, feature flags, or the active fleet |
 | `PolicyContext` | In-progress policy editing state: name, query, resolution, platform, labels | You're on the policy edit/create flow and need to persist form state across steps |
 | `QueryContext` | In-progress report editing state: name, query body, frequency, targets, logging | You're on the report edit/create flow and need to persist form state across steps |
 | `RoutingContext` | Stores a redirect location for post-auth navigation | You need to redirect the user after login (e.g., deep link they hit while logged out) |
@@ -946,12 +907,12 @@ A few additional behaviors worth knowing — see `computeBestMatch()` and `score
 
 ### Permission gating
 
-Mirror the destination page's gate exactly. If the page rejects technicians, gate the palette item on `!isTechnician`. If the destination renders `<PremiumFeatureMessage />` on free tier, gate the palette item on `isPremiumTier`. The palette must not route users to a screen they can't use.
+Mirror the destination page's gate exactly. If the page rejects technicians, gate the palette item on `!isTechnician`. All features are unlocked in Noosphere, so there is no license-tier gate. The palette must not route users to a screen they can't use.
 
 Reuse existing flags from `ICommandPaletteContext` (`frontend/components/CommandPalette/helpers.ts`) — that interface is the source of truth for the full list. The flags fall into a few buckets:
 
 - **Role-based write gates:** `canWrite`, `canAccessSettings`, `canAccessControls`, `canRunLiveReport`, `canAddSoftware`, `canEditCustomVariable`, `canManagePolicyAutomations`, `canManageSoftwareAutomations`, `canManageReportAutomations`, `isTechnician`
-- **Tier / mode:** `isPremiumTier`, `isPrimoMode`, `isDarkMode`
+- **Mode / UI:** `isPrimoMode`, `isDarkMode`
 - **Feature configured:** `isMacMdmEnabledAndConfigured`, `isWindowsMdmEnabledAndConfigured`, `isAndroidMdmEnabledAndConfigured`, `isVppEnabled`
 - **Context shape:** `hasTeamSelected`, `currentTeam`, `availableTeams`, `config`, `search`
 
@@ -983,7 +944,7 @@ Each returns `undefined` when no switch will actually happen, so you can pass it
 Extend `frontend/components/CommandPalette/helpers.tests.ts` when adding a meaningful item:
 
 - New page / command: assert it appears for the right roles, hides for the wrong ones
-- Premium-only: assert it's absent in the `Fleet Free (isPremiumTier: false)` describe block
+- Unlocked feature: assert it appears for every eligible role
 - Primo mode hidden: add to the `Primo Mode (isPrimoMode: true)` block
 - New `teamName` chip: assert it renders / doesn't render against the relevant fleet contexts
 
@@ -1098,7 +1059,7 @@ Both live in [`frontend/test/test-utils.tsx`](../test/test-utils.tsx).
 
 ### What to assert
 
-- User-visible behavior for each meaningful prop branch — empty / loading / error states, disabled variants, `isPremiumTier` on/off, permission gating.
+- User-visible behavior for each meaningful prop branch — empty / loading / error states, disabled variants, `isPrimoMode` on/off, permission gating.
 - Forms: submit stays enabled while invalid and its click surfaces every inline error without calling the API (see [Submit button state](#submit-button-state)), exact error copy (matches the field-error [copy rules](#data-validation)), submit handler called with the expected payload.
 - Split `it(...)` blocks by behavior — one giant "renders and works" hides which assertion failed.
 - Don't assert on React Query internals (query cache state, `isFetching`, `refetch` counts). Assert on the rendered UI once data resolves.

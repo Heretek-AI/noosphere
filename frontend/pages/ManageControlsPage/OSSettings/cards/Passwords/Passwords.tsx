@@ -7,7 +7,6 @@ import EmptyState from "components/EmptyState";
 import Checkbox from "components/forms/fields/Checkbox";
 import GitOpsModeTooltipWrapper from "components/GitOpsModeTooltipWrapper";
 import PageDescription from "components/PageDescription";
-import PremiumFeatureMessage from "components/PremiumFeatureMessage";
 import SectionHeader from "components/SectionHeader";
 import Spinner from "components/Spinner";
 import { notify } from "components/ToastNotification";
@@ -45,12 +44,9 @@ const Passwords = ({
   router,
   onMutation,
 }: IOSSettingsCommonProps) => {
-  const {
-    isPremiumTier,
-    config,
-    isTeamTechnician,
-    isGlobalTechnician,
-  } = useContext(AppContext);
+  const { config, isTeamTechnician, isGlobalTechnician } = useContext(
+    AppContext
+  );
 
   const isTechnician = isTeamTechnician || isGlobalTechnician;
 
@@ -141,9 +137,8 @@ const Passwords = ({
         variant="right-panel"
         content="Manage passwords used for recovery, security, or administrative access across supported platforms."
       />
-      {!isPremiumTier && <PremiumFeatureMessage />}
-      {isPremiumTier && mdmEnabled === undefined && <Spinner />}
-      {isPremiumTier && mdmEnabled === false && (
+      {mdmEnabled === undefined && <Spinner />}
+      {mdmEnabled === false && (
         <EmptyState
           variant="form"
           header="Manage your hosts"
@@ -155,8 +150,8 @@ const Passwords = ({
           }
         />
       )}
-      {isPremiumTier && mdmEnabled === true && showLoading && <Spinner />}
-      {isPremiumTier && mdmEnabled === true && !showLoading && !isTechnician && (
+      {mdmEnabled === true && showLoading && <Spinner />}
+      {mdmEnabled === true && !showLoading && !isTechnician && (
         <div className="form passwords-content">
           <div className={`${baseClass}__recovery-lock-header`}>
             <TooltipWrapper tipContent={RECOVERY_LOCK_TOOLTIP_CONTENT}>

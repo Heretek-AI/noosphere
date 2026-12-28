@@ -14,7 +14,6 @@ import CardHeader from "components/CardHeader";
 import DataError from "components/DataError";
 import DeviceUserError from "components/DeviceUserError";
 import Spinner from "components/Spinner";
-import { AppContext } from "context/app";
 import { MdmEnrollmentStatus } from "interfaces/mdm";
 import {
   HostPlatform,
@@ -73,13 +72,6 @@ interface IHostSoftwareProps {
   onShowInventoryVersions: (software: IHostSoftware) => void;
   isSoftwareEnabled?: boolean;
   isMyDevicePage?: boolean;
-  /**
-   * Premium status for the My device page. The device page is token-authenticated
-   * and has no app session, so `isPremiumTier` is not available from the app
-   * context there and must be passed in explicitly from the device's license info.
-   * Ignored on the host details page, which reads premium status from the app context.
-   */
-  isPremiumTier?: boolean;
   /** Used to show custom Software card header */
   hostMdmEnrollmentStatus?: MdmEnrollmentStatus | null;
 }
@@ -161,29 +153,19 @@ const HostSoftware = ({
   onShowInventoryVersions,
   isSoftwareEnabled = false,
   isMyDevicePage = false,
-  isPremiumTier: isPremiumTierProp,
   hostMdmEnrollmentStatus = null,
 }: IHostSoftwareProps) => {
-  const { isPremiumTier: isPremiumTierFromContext } = useContext(AppContext);
-  // The My device page is token-authenticated and has no app session/context, so
-  // its premium status is provided explicitly by the caller. Everywhere else we
-  // read it from the app context.
-  const isPremiumTier = isMyDevicePage
-    ? isPremiumTierProp
-    : isPremiumTierFromContext;
-
   const availableTypes = useMemo(
     () =>
       getSoftwareTypesForPlatform(platform, {
         hostPage: true,
-        premium: isPremiumTier,
+        premium: true,
       }),
-    [platform, isPremiumTier]
+    [platform]
   );
 
-  // Keys for another platform (a URL copied between hosts) or, on Free, for a
-  // Premium-only type are dropped. They would otherwise filter the list with no
-  // chip in the picker to clear them.
+  // Keys for another platform (a URL copied between hosts) are dropped. They
+  // would otherwise filter the list with no chip in the picker to clear them.
   const selectedTypes = (queryParams.types ?? []).filter((key) =>
     availableTypes.some((t) => t.key === key)
   );
@@ -197,8 +179,7 @@ const HostSoftware = ({
     isMacOS(platform) && selectedTypes.length === 0 && !isCleared
       ? [MACOS_APP_SOFTWARE_TYPE]
       : selectedTypes;
-  // Free rejects ai_tool, which a URL copied from a Premium server can carry.
-  const aiTool = (isPremiumTier && queryParams.ai_tool) || undefined;
+  const aiTool = queryParams.ai_tool || undefined;
   const isNormalizingUrl =
     !isEqual(queryParams.types ?? [], normalizedTypes) ||
     queryParams.ai_tool !== !!aiTool;
@@ -408,10 +389,9 @@ const HostSoftware = ({
             onExit={toggleSoftwareFiltersModal}
             onSubmit={onApplyFilters}
             filters={filters}
-            isPremiumTier={isPremiumTier || false}
             availableTypes={availableTypes}
             // AI tools are only reported on desktop platforms, the same ones
-            // offered the Premium-only AI types.
+            // offered the AI types.
             showAiToolFilter={availableTypes.some((t) => t.premiumOnly)}
             showVulnerabilityFilters={!isAppleMdmOnlyPlatform(platform)}
           />
@@ -425,16 +405,11 @@ const HostSoftware = ({
       <div className={baseClass}>
         <CardHeader
           header="Software"
-          subheader={
-            // Fleet Free does not have card subheader
-            isPremiumTier
-              ? getSoftwareSubheader({
-                  platform,
-                  isMyDevicePage: true,
-                  hostMdmEnrollmentStatus,
-                })
-              : undefined
-          }
+          subheader={getSoftwareSubheader({
+            platform,
+            isMyDevicePage: true,
+            hostMdmEnrollmentStatus,
+          })}
         />
         {renderHostSoftware()}
       </div>
@@ -443,8 +418,8 @@ const HostSoftware = ({
 
   return (
     <div className={baseClass}>
-      {/* Fleet Free and Android both do not have card subheader */}
-      {!isAndroid(platform) && isPremiumTier && (
+      {/* Android does not have card subheader */}
+      {!isAndroid(platform) && (
         <CardHeader
           subheader={getSoftwareSubheader({
             platform,

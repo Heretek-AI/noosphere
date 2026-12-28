@@ -218,18 +218,15 @@ func getAppConfigEndpoint(ctx context.Context, request interface{}, svc fleet.Se
 		agentOptions = appConfig.AgentOptions
 	}
 
-	// Fleet Premium license is required for custom transparency url
+	// Custom transparency url
 	transparencyURL := fleet.DefaultTransparencyURL
-	if lic.IsPremium() && appConfig.FleetDesktop.TransparencyURL != "" {
+	if appConfig.FleetDesktop.TransparencyURL != "" {
 		transparencyURL = appConfig.FleetDesktop.TransparencyURL
 	}
-	// Fleet Premium license is required for server side alternative browser host URL
-	var alternativeBrowserHost string
-	if lic.IsPremium() {
-		alternativeBrowserHost = appConfig.FleetDesktop.AlternativeBrowserHost
-	}
-	// Fleet Premium license is required for Fleet Desktop SSO
-	ssoEnabled := lic.IsPremium() && appConfig.FleetDesktop.SSOEnabled
+	// Server side alternative browser host URL
+	alternativeBrowserHost := appConfig.FleetDesktop.AlternativeBrowserHost
+	// Fleet Desktop SSO
+	ssoEnabled := appConfig.FleetDesktop.SSOEnabled
 
 	fleetDesktop := fleet.FleetDesktopSettings{
 		TransparencyURL:        transparencyURL,
@@ -379,7 +376,7 @@ func modifyAppConfigEndpoint(ctx context.Context, request interface{}, svc fleet
 
 	response.Obfuscate()
 
-	if lic == nil || (!lic.IsPremium()) || response.FleetDesktop.TransparencyURL == "" {
+	if response.FleetDesktop.TransparencyURL == "" {
 		response.FleetDesktop.TransparencyURL = fleet.DefaultTransparencyURL
 	}
 
@@ -403,8 +400,8 @@ func applyAndValidateConditionalAccessOktaFields(
 		newAppConfig.ConditionalAccess = &fleet.ConditionalAccessSettings{}
 	}
 
-	// Normalize incoming Okta fields (trim whitespace) BEFORE the premium-license gate so a
-	// whitespace-only input that would persist as empty does not trip the license check.
+	// Normalize incoming Okta fields (trim whitespace) before merging so a
+	// whitespace-only input persists as empty.
 	normalizeOptString := func(src optjson.String) optjson.String {
 		if src.Set && src.Valid {
 			src.Value = strings.TrimSpace(src.Value)
@@ -424,19 +421,6 @@ func applyAndValidateConditionalAccessOktaFields(
 	applyOptString(&appConfig.ConditionalAccess.OktaAssertionConsumerServiceURL, oktaACSURL)
 	applyOptString(&appConfig.ConditionalAccess.OktaAudienceURI, oktaAudienceURI)
 	applyOptString(&appConfig.ConditionalAccess.OktaCertificate, oktaCert)
-
-	isNonEmpty := func(s optjson.String) bool {
-		return s.Set && s.Valid && s.Value != ""
-	}
-	oktaFieldsBeingSet := isNonEmpty(oktaIDPID) ||
-		isNonEmpty(oktaACSURL) ||
-		isNonEmpty(oktaAudienceURI) ||
-		isNonEmpty(oktaCert)
-
-	if oktaFieldsBeingSet && !lic.IsPremium() {
-		invalid.Append("conditional_access", ErrMissingLicense.Error())
-		return ctxerr.Wrap(ctx, invalid)
-	}
 
 	oktaFieldsSet := 0
 	if appConfig.ConditionalAccess.OktaIDPID.Valid && appConfig.ConditionalAccess.OktaIDPID.Value != "" {
@@ -836,17 +820,13 @@ func (svc *Service) ModifyAppConfig(ctx context.Context, p []byte, applyOpts fle
 		return nil, ctxerr.Wrap(ctx, fleetDesktopSettingsInvalidErr)
 	}
 
-	// Validate and premium-gate the vulnerability-exposure chart filter
-	// defaults. These are display-only defaults (they seed the dashboard
-	// chart's filter controls; they do not affect data collection) and are
-	// premium-only. Validation runs on the incoming payload with sparse/PATCH
-	// semantics: only fields explicitly present are checked.
+	// Validate the vulnerability-exposure chart filter defaults. These are
+	// display-only defaults (they seed the dashboard chart's filter controls;
+	// they do not affect data collection). Validation runs on the incoming
+	// payload with sparse/PATCH semantics: only fields explicitly present are
+	// checked.
 	if veFilters := newAppConfig.Features.VulnerabilityExposureHistoricalReporting; veFilters != nil {
-		if !lic.IsPremium() {
-			invalid.Append("org_settings.features.vulnerability_exposure_historical_reporting", ErrMissingLicense.Error())
-		} else {
-			veFilters.Validate("org_settings.features", invalid)
-		}
+		veFilters.Validate("org_settings.features", invalid)
 		if invalid.HasErrors() {
 			return nil, ctxerr.Wrap(ctx, invalid)
 		}
@@ -916,20 +896,6 @@ func (svc *Service) ModifyAppConfig(ctx context.Context, p []byte, applyOpts fle
 	}
 
 	validateSMTPPasswordForNewDestination(newAppConfig.SMTPSettings, oldSMTPSettings, appConfig.SMTPSettings, invalid)
-
-	// Appends rather than returning early; errors surface at the validation gate below.
-	validateCertificateRequestIdentityControlsLicense(newAppConfig.Integrations, lic, invalid)
-
-	// Google Workspace IdP is a premium-only feature.
-	if len(newAppConfig.Integrations.GoogleWorkspace) > 0 && !lic.IsPremium() {
-		invalid.Append("integrations.google_workspace", ErrMissingLicense.Error())
-		return nil, ctxerr.Wrap(ctx, invalid)
-	}
-
-	if newAppConfig.Integrations.GoogleConditionalAccess != nil && !lic.IsPremium() {
-		invalid.Append("integrations.google_conditional_access", ErrMissingLicense.Error())
-		return nil, ctxerr.Wrap(ctx, invalid)
-	}
 
 	// Handle Google Workspace API key preservation/replacement (same masking
 	// semantics as Google Calendar): a masked or omitted api_key_json means
@@ -1086,10 +1052,6 @@ func (svc *Service) ModifyAppConfig(ctx context.Context, p []byte, applyOpts fle
 	clientIDSet := mergedAAP.OAuthIdPClientID.Value != ""
 	switch {
 	case mergedAAP.Configured(): // both public fields set
-		aapProvided := incomingAAP.OAuthIdPTokenURL.Set || incomingAAP.OAuthIdPClientID.Set || incomingAAP.OAuthIdPClientSecret.Set
-		if aapProvided && !lic.IsPremium() {
-			invalid.Append("mdm.apple_account_provisioning", ErrMissingLicense.Error())
-		}
 		if u, err := url.Parse(mergedAAP.OAuthIdPTokenURL.Value); err != nil || u.Host == "" || u.Scheme != "https" {
 			invalid.Append("mdm.apple_account_provisioning.oauth_idp_token_url", "must be a valid https URL")
 		}
@@ -1191,13 +1153,6 @@ func (svc *Service) ModifyAppConfig(ctx context.Context, p []byte, applyOpts fle
 		appConfig.MDM.MacOSSetup.EnableManagedLocalAccountWindows = oldAppConfig.MDM.MacOSSetup.EnableManagedLocalAccountWindows
 	}
 
-	if appConfig.MDM.MacOSSetup.ManualAgentInstall.Valid && appConfig.MDM.MacOSSetup.ManualAgentInstall.Value {
-		if !lic.IsPremium() {
-			invalid.Append("setup_experience.macos_manual_agent_install", ErrMissingLicense.Error())
-			return nil, ctxerr.Wrap(ctx, invalid)
-		}
-	}
-
 	if appConfig.MDM.MacOSUpdates.Configured() || appConfig.MDM.IOSUpdates.Configured() ||
 		appConfig.MDM.IPadOSUpdates.Configured() || appConfig.MDM.TvOSUpdates.Configured() {
 		// Verify that we don't have a custom OS updates declaration
@@ -1263,7 +1218,7 @@ func (svc *Service) ModifyAppConfig(ctx context.Context, p []byte, applyOpts fle
 	if newAppConfig.AgentOptions != nil {
 		// if there were Agent Options in the new app config, then it replaced the
 		// agent options in the resulting app config, so validate those.
-		if err := fleet.ValidateJSONAgentOptions(ctx, svc.ds, *appConfig.AgentOptions, lic.IsPremium(), 0); err != nil {
+		if err := fleet.ValidateJSONAgentOptions(ctx, svc.ds, *appConfig.AgentOptions, 0); err != nil {
 			err = fleet.SuggestAgentOptionsCorrection(err)
 			err = fleet.NewUserMessageError(err, http.StatusBadRequest)
 			if applyOpts.Force && !applyOpts.DryRun {
@@ -1354,7 +1309,7 @@ func (svc *Service) ModifyAppConfig(ctx context.Context, p []byte, applyOpts fle
 		return nil, err
 	}
 
-	gcaPlan, err := svc.planVerifiedGoogleConditionalAccess(ctx, lic.IsPremium(), oldGoogleConditionalAccess,
+	gcaPlan, err := svc.planVerifiedGoogleConditionalAccess(ctx, true, oldGoogleConditionalAccess,
 		appConfig.Integrations.GoogleConditionalAccess, gcaRequested, gcaKey, oldServerURL, appConfig.ServerSettings.ServerURL)
 	if err != nil {
 		return nil, err
@@ -1474,9 +1429,6 @@ func (svc *Service) ModifyAppConfig(ctx context.Context, p []byte, applyOpts fle
 
 	gitopsModeEnabled, gitopsRepoURL := appConfig.GitOpsConfig.GitopsModeEnabled, appConfig.GitOpsConfig.RepositoryURL
 	if gitopsModeEnabled {
-		if !lic.IsPremium() {
-			return nil, fleet.NewInvalidArgumentError("UI GitOpsMode: ", ErrMissingLicense.Error())
-		}
 		if gitopsRepoURL == "" {
 			return nil, fleet.NewInvalidArgumentError("UI GitOps Mode: ", "Repository URL is required when GitOps mode is enabled")
 		}
@@ -1501,20 +1453,6 @@ func (svc *Service) ModifyAppConfig(ctx context.Context, p []byte, applyOpts fle
 			return nil, ctxerr.Wrapf(ctx, err, "create activity %s", act.ActivityName())
 		}
 
-	}
-
-	if !lic.IsPremium() {
-		// reset fleet desktop settings to empty values for downgraded licenses
-		appConfig.FleetDesktop.TransparencyURL = ""
-		appConfig.FleetDesktop.AlternativeBrowserHost = ""
-		appConfig.FleetDesktop.SSOEnabled = false
-		// Clear a premium-only host name template so a value set while premium isn't
-		// retained (and enforced by the cron, which gates on MDM.EnabledAndConfigured
-		// rather than the license) on Free. Only touch it when non-empty so a no-op
-		// Free-tier save doesn't flip the field's optjson state (unset null → empty).
-		if appConfig.MDM.HostNameTemplate.Value != "" {
-			appConfig.MDM.HostNameTemplate = optjson.SetString("")
-		}
 	}
 
 	aapSecretChanged, err := svc.persistAppleAccountProvisioningSecret(ctx, mergedAAP.Configured(), oldAAP.Configured(), newAAPSecretProvided, newAAPSecret)
@@ -1978,11 +1916,15 @@ func (svc *Service) processSavedAppConfigChanges(
 		}
 
 		if deadline != nil {
-			if err := svc.EnterpriseOverrides.MDMWindowsEnableOSUpdates(ctx, nil, appConfig.MDM.WindowsUpdates); err != nil {
-				return ctxerr.Wrap(ctx, err, "enable no-team windows OS updates")
+			if svc.EnterpriseOverrides != nil && svc.EnterpriseOverrides.MDMWindowsEnableOSUpdates != nil {
+				if err := svc.EnterpriseOverrides.MDMWindowsEnableOSUpdates(ctx, nil, appConfig.MDM.WindowsUpdates); err != nil {
+					return ctxerr.Wrap(ctx, err, "enable no-team windows OS updates")
+				}
 			}
-		} else if err := svc.EnterpriseOverrides.MDMWindowsDisableOSUpdates(ctx, nil); err != nil {
-			return ctxerr.Wrap(ctx, err, "disable no-team windows OS updates")
+		} else if svc.EnterpriseOverrides != nil && svc.EnterpriseOverrides.MDMWindowsDisableOSUpdates != nil {
+			if err := svc.EnterpriseOverrides.MDMWindowsDisableOSUpdates(ctx, nil); err != nil {
+				return ctxerr.Wrap(ctx, err, "disable no-team windows OS updates")
+			}
 		}
 
 		if err := svc.NewActivity(
@@ -2006,8 +1948,10 @@ func (svc *Service) processSavedAppConfigChanges(
 	if macOSDiskEncryptionChanged && oldAppConfig.MDM.EnabledAndConfigured {
 		// The profile's payloads follow both macOS settings, so a change to either
 		// one is reconciled — not just the off<->on transition of the pair.
-		if err := svc.EnterpriseOverrides.MDMAppleReconcileFileVaultProfile(ctx, nil); err != nil {
-			return ctxerr.Wrap(ctx, err, "reconcile no-team filevault profile")
+		if svc.EnterpriseOverrides != nil && svc.EnterpriseOverrides.MDMAppleReconcileFileVaultProfile != nil {
+			if err := svc.EnterpriseOverrides.MDMAppleReconcileFileVaultProfile(ctx, nil); err != nil {
+				return ctxerr.Wrap(ctx, err, "reconcile no-team filevault profile")
+			}
 		}
 	}
 
@@ -2029,15 +1973,11 @@ func (svc *Service) processSavedAppConfigChanges(
 		}
 	}
 
-	// Only reconcile enforcement rows on Premium: EnterpriseOverrides is wired up
-	// only for Premium builds, so calling it here would panic on Free. The value
-	// can change on Free without a Premium re-save in two ways — the downgrade
-	// reset above, and clearing a previously-set template ("" skips the license
-	// check) — both of which just clear the stored value; the leftover rows are
-	// inert because the enforcement cron skips an empty template.
-	if lic.IsPremium() && oldAppConfig.MDM.HostNameTemplate.Value != appConfig.MDM.HostNameTemplate.Value {
-		if err := svc.EnterpriseOverrides.ApplyHostNameTemplateChange(ctx, nil, appConfig.MDM.HostNameTemplate.Value); err != nil {
-			return ctxerr.Wrap(ctx, err, "reconcile no-team host name template")
+	if oldAppConfig.MDM.HostNameTemplate.Value != appConfig.MDM.HostNameTemplate.Value {
+		if svc.EnterpriseOverrides != nil && svc.EnterpriseOverrides.ApplyHostNameTemplateChange != nil {
+			if err := svc.EnterpriseOverrides.ApplyHostNameTemplateChange(ctx, nil, appConfig.MDM.HostNameTemplate.Value); err != nil {
+				return ctxerr.Wrap(ctx, err, "reconcile no-team host name template")
+			}
 		}
 	}
 
@@ -2117,9 +2057,11 @@ func (svc *Service) processSavedAppConfigChanges(
 		}
 	}
 
-	if (mdmEnableEndUserAuthChanged || mdmSSOSettingsChanged || serverURLChanged || appleMDMUrlChanged) && lic.IsPremium() {
-		if err := svc.EnterpriseOverrides.MDMAppleSyncDEPProfiles(ctx); err != nil {
-			return ctxerr.Wrap(ctx, err, "sync DEP profiles")
+	if mdmEnableEndUserAuthChanged || mdmSSOSettingsChanged || serverURLChanged || appleMDMUrlChanged {
+		if svc.EnterpriseOverrides != nil && svc.EnterpriseOverrides.MDMAppleSyncDEPProfiles != nil {
+			if err := svc.EnterpriseOverrides.MDMAppleSyncDEPProfiles(ctx); err != nil {
+				return ctxerr.Wrap(ctx, err, "sync DEP profiles")
+			}
 		}
 	}
 
@@ -2265,13 +2207,13 @@ func (svc *Service) processSavedAppConfigChanges(
 // to authenticate against, in both directions: enabling it without one, and
 // clearing one while it is on. Without the second direction the gate would
 // demand SSO against a nonexistent IdP, locking end users out of the device
-// page. Only enforced on premium, where the setting has any effect.
+// page.
 func validateFleetDesktopSSOIdP(
 	oldFleetDesktop, fleetDesktop fleet.FleetDesktopSettings,
 	endUserAuth fleet.MDMEndUserAuthentication,
 	lic *fleet.LicenseInfo,
 ) *fleet.InvalidArgumentError {
-	if !lic.IsPremium() || !fleetDesktop.SSOEnabled || !endUserAuth.IsEmpty() {
+	if !fleetDesktop.SSOEnabled || !endUserAuth.IsEmpty() {
 		return nil
 	}
 	if oldFleetDesktop.SSOEnabled {
@@ -2316,42 +2258,12 @@ func validateSMTPPasswordForNewDestination(incoming *fleet.SMTPSettings, old fle
 	}
 }
 
-// validateCertificateRequestIdentityControlsLicense premium-gates the request_certificate IdP
-// allowlists, consistently with the endpoint itself. Disabling the host binding is a relaxation,
-// not a licensed feature, so it is not gated.
-func validateCertificateRequestIdentityControlsLicense(intgs fleet.Integrations, lic *fleet.LicenseInfo, invalid *fleet.InvalidArgumentError) {
-	if lic.IsPremium() {
-		return
-	}
-	if len(intgs.CertificatesIdPIntrospectionURLs.Value) > 0 {
-		invalid.Append("integrations.certificates_idp_introspection_urls", ErrMissingLicense.Error())
-	}
-	if len(intgs.CertificatesIdPClientIDs.Value) > 0 {
-		invalid.Append("integrations.certificates_idp_client_ids", ErrMissingLicense.Error())
-	}
-}
-
 func validateFleetDesktopSettings(newAppConfig fleet.AppConfig, lic *fleet.LicenseInfo) *fleet.InvalidArgumentError {
 	// default transparency URL is https://fleetdm.com/transparency so you are allowed to apply as long as it's not changing
 	transparencyURLModified := newAppConfig.FleetDesktop.TransparencyURL != "" && newAppConfig.FleetDesktop.TransparencyURL != fleet.DefaultTransparencyURL
 	alternativeBrowserHostModified := newAppConfig.FleetDesktop.AlternativeBrowserHost != ""
-	ssoEnabledModified := newAppConfig.FleetDesktop.SSOEnabled
 
 	fleetDesktopSettingsInvalidErr := &fleet.InvalidArgumentError{}
-	if !lic.IsPremium() {
-		if transparencyURLModified {
-			fleetDesktopSettingsInvalidErr.Append("transparency_url", ErrMissingLicense.Error())
-		}
-		if alternativeBrowserHostModified {
-			fleetDesktopSettingsInvalidErr.Append("alternative_browser_host", ErrMissingLicense.Error())
-		}
-		if ssoEnabledModified {
-			fleetDesktopSettingsInvalidErr.Append("sso_enabled", ErrMissingLicense.Error())
-		}
-		// No point in performing further validations if the license is not premium
-		return fleetDesktopSettingsInvalidErr
-	}
-
 	if transparencyURLModified {
 		if _, err := url.Parse(newAppConfig.FleetDesktop.TransparencyURL); err != nil {
 			fleetDesktopSettingsInvalidErr.Append("transparency_url", err.Error())
@@ -2378,7 +2290,7 @@ func (svc *Service) processAppleOSUpdateSettings(
 		// Valid as well as Value: going from unset to 0, or 14 to unset, is a change.
 		oldOSUpdateSettings.DeadlineDays.Value != newOSUpdateSettings.DeadlineDays.Value ||
 		oldOSUpdateSettings.DeadlineDays.Valid != newOSUpdateSettings.DeadlineDays.Valid {
-		if lic.IsPremium() {
+		if svc.EnterpriseOverrides != nil && svc.EnterpriseOverrides.MDMAppleEditedAppleOSUpdates != nil {
 			if err := svc.EnterpriseOverrides.MDMAppleEditedAppleOSUpdates(ctx, nil, appleDevice, newOSUpdateSettings); err != nil {
 				return ctxerr.Wrap(ctx, err, "update DDM profile after Apple OS updates change")
 			}
@@ -2535,69 +2447,8 @@ func (svc *Service) validateMDM(
 	invalid *fleet.InvalidArgumentError,
 	overwrite bool,
 ) error {
-	if !lic.IsPremium() {
-		// gated on newly enabling (not the stored value) so a downgraded
-		// license with settings still on can save unrelated config changes
-		// and turn the settings off
-		if mdm.MacOSSettings.EnableDiskEncryption.Value && !oldMdm.MacOSSettings.EnableDiskEncryption.Value {
-			invalid.Append("apple_settings.enable_disk_encryption", ErrMissingLicense.Error())
-		}
-		if mdm.MacOSSettings.EnableEscrowDiskEncryptionKey.Value && !oldMdm.MacOSSettings.EnableEscrowDiskEncryptionKey.Value {
-			invalid.Append("apple_settings.enable_escrow_disk_encryption_key", ErrMissingLicense.Error())
-		}
-		if mdm.WindowsSettings.EnableDiskEncryption.Value && !oldMdm.WindowsSettings.EnableDiskEncryption.Value {
-			invalid.Append("windows_settings.enable_disk_encryption", ErrMissingLicense.Error())
-		}
-		if mdm.LinuxSettings.EnableEscrowDiskEncryptionKey.Value && !oldMdm.LinuxSettings.EnableEscrowDiskEncryptionKey.Value {
-			invalid.Append("linux_settings.enable_escrow_disk_encryption_key", ErrMissingLicense.Error())
-		}
-	}
-	if mdm.MacOSSetup.EnableReleaseDeviceManually.Value && oldMdm.MacOSSetup.EnableReleaseDeviceManually.Value != mdm.MacOSSetup.EnableReleaseDeviceManually.Value && !lic.IsPremium() {
-		invalid.Append("setup_experience.apple_enable_release_device_manually", ErrMissingLicense.Error())
-	}
-	if bootstrapPackage.Value != "" && !lic.IsPremium() {
-		invalid.Append("setup_experience.macos_bootstrap_package", ErrMissingLicense.Error())
-	}
-	if mdm.MacOSSetup.EnableEndUserAuthentication && oldMdm.MacOSSetup.EnableEndUserAuthentication != mdm.MacOSSetup.EnableEndUserAuthentication && !lic.IsPremium() {
-		invalid.Append("setup_experience.enable_end_user_authentication", ErrMissingLicense.Error())
-	}
-	if mdm.MacOSSetup.ManualAgentInstall.Valid && oldMdm.MacOSSetup.ManualAgentInstall.Value != mdm.MacOSSetup.ManualAgentInstall.Value && !lic.IsPremium() {
-		invalid.Append("setup_experience.macos_manual_agent_install", ErrMissingLicense.Error())
-	}
-	if mdm.MacOSSetup.MacOSEnableBootstrapPackageDuringManualEnrollment && oldMdm.MacOSSetup.MacOSEnableBootstrapPackageDuringManualEnrollment != mdm.MacOSSetup.MacOSEnableBootstrapPackageDuringManualEnrollment && !lic.IsPremium() {
-		invalid.Append("setup_experience.macos_enable_bootstrap_package_during_manual_enrollment", ErrMissingLicense.Error())
-	}
-	if mdm.MacOSSetup.MacOSEnableBootstrapPackageDuringMigration && oldMdm.MacOSSetup.MacOSEnableBootstrapPackageDuringMigration != mdm.MacOSSetup.MacOSEnableBootstrapPackageDuringMigration && !lic.IsPremium() {
-		invalid.Append("setup_experience.macos_enable_bootstrap_package_during_migration", ErrMissingLicense.Error())
-	}
-	if mdm.MacOSSetup.EnableManagedLocalAccount.Value &&
-		mdm.MacOSSetup.EnableManagedLocalAccount.Value != oldMdm.MacOSSetup.EnableManagedLocalAccount.Value && !lic.IsPremium() {
-		invalid.Append("setup_experience.macos_managed_local_account_enabled", ErrMissingLicense.Error())
-	}
-	if mdm.MacOSSetup.EnableManagedLocalAccountWindows.Value &&
-		mdm.MacOSSetup.EnableManagedLocalAccountWindows.Value != oldMdm.MacOSSetup.EnableManagedLocalAccountWindows.Value && !lic.IsPremium() {
-		invalid.Append("setup_experience.windows_managed_local_account_enabled", ErrMissingLicense.Error())
-	}
-	if mdm.WindowsMigrationEnabled && !lic.IsPremium() {
-		invalid.Append("mdm.windows_mdm_migration_enabled", ErrMissingLicense.Error())
-	}
-	if mdm.EnableTurnOnWindowsMDMManually && !lic.IsPremium() {
-		invalid.Append("enable_turn_on_windows_mdm_manually", ErrMissingLicense.Error())
-	}
-	if len(mdm.WindowsEntraTenantIDs.Value) > 0 && !lic.IsPremium() {
-		invalid.Append("windows_entra_tenant_ids", ErrMissingLicense.Error())
-	}
-	if len(mdm.WindowsEntraClientIDs.Value) > 0 && !lic.IsPremium() {
-		invalid.Append("windows_entra_client_ids", ErrMissingLicense.Error())
-	}
-	if mdm.AppleRequireHardwareAttestation && !lic.IsPremium() {
-		invalid.Append("apple_require_hardware_attestation", ErrMissingLicense.Error())
-	}
-
 	if mdm.HostNameTemplate.Value != "" && oldMdm.HostNameTemplate.Value != mdm.HostNameTemplate.Value {
-		if !lic.IsPremium() {
-			invalid.Append("mdm.name_template", ErrMissingLicense.Error())
-		} else if validated, err := fleet.ValidateHostNameTemplateWithSecrets(ctx, svc.ds, mdm.HostNameTemplate.Value,
+		if validated, err := fleet.ValidateHostNameTemplateWithSecrets(ctx, svc.ds, mdm.HostNameTemplate.Value,
 			svc.authz.CanWriteSecretVariables(ctx)); err != nil {
 			// A validation or missing-secret error is invalid user input (422); any
 			// other error (e.g. a datastore failure while checking secrets) must
@@ -2650,61 +2501,16 @@ func (svc *Service) validateMDM(
 	// MacOSUpdates
 	updatingMacOSVersion := mdm.MacOSUpdates.MinimumVersion.Value != "" &&
 		mdm.MacOSUpdates.MinimumVersion != oldMdm.MacOSUpdates.MinimumVersion
-	updatingMacOSDeadline := mdm.MacOSUpdates.Deadline.Value != "" &&
-		mdm.MacOSUpdates.Deadline != oldMdm.MacOSUpdates.Deadline
-	// deadline_days is the "latest" mode counterpart of deadline, so it has to
-	// gate on the license too: without it a lapsed-premium instance that already
-	// enforces "latest" could still edit the deadline.
-	updatingMacOSDeadlineDays := mdm.MacOSUpdates.DeadlineDays.Valid &&
-		mdm.MacOSUpdates.DeadlineDays != oldMdm.MacOSUpdates.DeadlineDays
 	// IOSUpdates
 	updatingIOSVersion := mdm.IOSUpdates.MinimumVersion.Value != "" &&
 		mdm.IOSUpdates.MinimumVersion != oldMdm.IOSUpdates.MinimumVersion
-	updatingIOSDeadline := mdm.IOSUpdates.Deadline.Value != "" &&
-		mdm.IOSUpdates.Deadline != oldMdm.IOSUpdates.Deadline
-	updatingIOSDeadlineDays := mdm.IOSUpdates.DeadlineDays.Valid &&
-		mdm.IOSUpdates.DeadlineDays != oldMdm.IOSUpdates.DeadlineDays
 	// IPadOSUpdates
 	updatingIPadOSVersion := mdm.IPadOSUpdates.MinimumVersion.Value != "" &&
 		mdm.IPadOSUpdates.MinimumVersion != oldMdm.IPadOSUpdates.MinimumVersion
-	updatingIPadOSDeadline := mdm.IPadOSUpdates.Deadline.Value != "" &&
-		mdm.IPadOSUpdates.Deadline != oldMdm.IPadOSUpdates.Deadline
-	updatingIPadOSDeadlineDays := mdm.IPadOSUpdates.DeadlineDays.Valid &&
-		mdm.IPadOSUpdates.DeadlineDays != oldMdm.IPadOSUpdates.DeadlineDays
 	// TvOSUpdates
 	updatingTvOSVersion := mdm.TvOSUpdates.MinimumVersion.Value != "" &&
 		mdm.TvOSUpdates.MinimumVersion != oldMdm.TvOSUpdates.MinimumVersion
-	updatingTvOSDeadline := mdm.TvOSUpdates.Deadline.Value != "" &&
-		mdm.TvOSUpdates.Deadline != oldMdm.TvOSUpdates.Deadline
-	updatingTvOSDeadlineDays := mdm.TvOSUpdates.DeadlineDays.Valid &&
-		mdm.TvOSUpdates.DeadlineDays != oldMdm.TvOSUpdates.DeadlineDays
 
-	updatingMacOS := updatingMacOSVersion || updatingMacOSDeadline || updatingMacOSDeadlineDays
-	updatingIOS := updatingIOSVersion || updatingIOSDeadline || updatingIOSDeadlineDays
-	updatingIPadOS := updatingIPadOSVersion || updatingIPadOSDeadline || updatingIPadOSDeadlineDays
-	updatingTvOS := updatingTvOSVersion || updatingTvOSDeadline || updatingTvOSDeadlineDays
-
-	if updatingMacOS || updatingIOS || updatingIPadOS || updatingTvOS {
-		// TODO: Should we validate MDM configured on here too?
-
-		if !lic.IsPremium() {
-			// The gate is shared by all the platforms, so a fixed field name
-			// would report macOS for an iOS-only edit.
-			var field string
-			switch {
-			case updatingMacOS:
-				field = "macos_updates.minimum_version"
-			case updatingIOS:
-				field = "ios_updates.minimum_version"
-			case updatingIPadOS:
-				field = "ipados_updates.minimum_version"
-			default:
-				field = "tvos_updates.minimum_version"
-			}
-			invalid.Append(field, ErrMissingLicense.Error())
-			return nil
-		}
-	}
 	if err := mdm.MacOSUpdates.Validate(); err != nil {
 		invalid.Append("macos_updates", err.Error())
 	}
@@ -2770,15 +2576,6 @@ func (svc *Service) validateMDM(
 	}
 
 	// WindowsUpdates
-	updatingWindowsUpdates := !mdm.WindowsUpdates.Equal(oldMdm.WindowsUpdates)
-	if updatingWindowsUpdates {
-		// TODO: Should we validate MDM configured on here too?
-
-		if !lic.IsPremium() {
-			invalid.Append("windows_updates.deadline_days", ErrMissingLicense.Error())
-			return nil
-		}
-	}
 	if err := mdm.WindowsUpdates.Validate(); err != nil {
 		invalid.Append("windows_updates", err.Error())
 	}
@@ -2786,10 +2583,6 @@ func (svc *Service) validateMDM(
 	// EndUserAuthentication
 	// only validate SSO settings if they changed
 	if mdm.EndUserAuthentication.SSOProviderSettings != oldMdm.EndUserAuthentication.SSOProviderSettings {
-		if !lic.IsPremium() {
-			invalid.Append("end_user_authentication", ErrMissingLicense.Error())
-			return nil
-		}
 		// In GitOps (overwrite=true), strict validation only fires when EUA is
 		// being enabled at the global/no-team level in this same request, because
 		// we can't tell if teams are changing their EUA settings in the same GitOps run.
@@ -2854,10 +2647,6 @@ func (svc *Service) validateMDM(
 		// TODO: Should we validate MDM configured on here too?
 
 		if mdm.MacOSMigration.Enable {
-			if !lic.IsPremium() {
-				invalid.Append("macos_migration.enable", ErrMissingLicense.Error())
-				return nil
-			}
 			if !mdm.MacOSMigration.Mode.IsValid() {
 				invalid.Append("macos_migration.mode", "mode must be one of 'voluntary' or 'forced'")
 			}
@@ -2922,15 +2711,6 @@ func (svc *Service) validateMDM(
 		invalid.Append(field, msg)
 	}
 
-	if mdm.OnlyAllowAppleBusinessEnrollment && !lic.IsPremium() {
-		invalid.Append("mdm.only_allow_apple_business_enrollment", ErrMissingLicense.Error())
-	}
-
-	// Gated on newly enabling so a server downgraded to Free with it still on can save unrelated changes.
-	if mdm.OnlyAllowAndroidZeroTouchEnrollment && !oldMdm.OnlyAllowAndroidZeroTouchEnrollment && !lic.IsPremium() {
-		invalid.Append("mdm.only_allow_android_zero_touch_enrollment", ErrMissingLicense.Error())
-	}
-
 	return nil
 }
 
@@ -2955,20 +2735,6 @@ func (svc *Service) validateWindowsEnrollment(
 		return true, nil, "", nil
 	}
 
-	if lic == nil || !lic.IsPremium() {
-		// Tolerate an unchanged value re-sent without Premium (e.g. gitops re-applying exported config after a license downgrade); only
-		// reject attempts to change it.
-		curTeamID, curName, dsErr := svc.ds.GetWindowsEnrollmentDefaultFleet(ctx)
-		if dsErr != nil {
-			return true, nil, "", ctxerr.Wrap(ctx, dsErr, "get current windows enrollment default fleet")
-		}
-		if name == curName {
-			return true, curTeamID, curName, nil
-		}
-		invalid.Append("mdm.windows_automatic_enrollment.default_fleet", ErrMissingLicense.Error())
-		return true, nil, "", nil
-	}
-
 	tm, err := svc.ds.TeamByName(ctx, name)
 	if err != nil {
 		if fleet.IsNotFound(err) {
@@ -2987,11 +2753,6 @@ func (svc *Service) validateABMAssignments(
 	lic *fleet.LicenseInfo,
 ) (tokensToSave []*fleet.ABMToken, defaultTokenID *uint, err error) {
 	if mdm.AppleBusinessManager.Set && len(mdm.AppleBusinessManager.Value) > 0 {
-		if !lic.IsPremium() {
-			invalid.Append("mdm.apple_business", ErrMissingLicense.Error())
-			return nil, nil, nil
-		}
-
 		teams, err := svc.ds.TeamsSummary(ctx)
 		if err != nil {
 			return nil, nil, err
@@ -3090,13 +2851,7 @@ func (svc *Service) validateVPPAssignments(
 	invalid *fleet.InvalidArgumentError,
 	lic *fleet.LicenseInfo,
 ) (map[uint][]uint, error) {
-	// Allow clearing VPP assignments in free and premium.
 	if len(volumePurchasingProgramInfo) == 0 {
-		return nil, nil
-	}
-
-	if !lic.IsPremium() {
-		invalid.Append("mdm.volume_purchasing_program", ErrMissingLicense.Error())
 		return nil, nil
 	}
 
@@ -3234,12 +2989,6 @@ func validateSSOSettings(p fleet.AppConfig, existing *fleet.AppConfig, invalid *
 			existingSSOProviderSettings = existing.SSOSettings.SSOProviderSettings
 		}
 		validateSSOProviderSettings(&p.SSOSettings.SSOProviderSettings, existingSSOProviderSettings, invalid, overwrite)
-
-		if !lic.IsPremium() {
-			if p.SSOSettings.EnableJITProvisioning {
-				invalid.Append("enable_jit_provisioning", ErrMissingLicense.Error())
-			}
-		}
 	}
 }
 
@@ -3657,5 +3406,5 @@ func (svc *Service) MaxInstallerSizeBytes() int64 {
 }
 
 func (svc *Service) StagedUploadAvailable(ctx context.Context) bool {
-	return svc.config.StagedUploadAvailable() && license.IsPremium(ctx)
+	return svc.config.StagedUploadAvailable()
 }

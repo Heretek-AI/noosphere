@@ -8,7 +8,6 @@ import (
 	"log/slog"
 	"net/url"
 	"os"
-	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -304,29 +303,12 @@ func scanVulnerabilities(
 
 	var recentV []fleet.SoftwareVulnerability
 	var matchingMeta map[string]fleet.CVEMeta
-	if license.IsPremium(ctx) {
-		meta, err := ds.ListCVEs(automationCtx, config.RecentVulnerabilityMaxAge)
-		if err != nil {
-			errHandler(automationCtx, logger, "could not fetch CVE meta", err)
-			return nil
-		}
-		recentV, matchingMeta = utils.RecentVulns(vulns, meta)
-	} else {
-		// Free doesn't filter by age, but still skips CVEs NVD hasn't published, as Premium does.
-		cves := make([]string, 0, len(vulns))
-		for _, v := range vulns {
-			cves = append(cves, v.GetCVE())
-		}
-		// vulns has one entry per software/CVE pair, so the same CVE repeats across software versions.
-		slices.Sort(cves)
-		cves = slices.Compact(cves)
-		meta, err := ds.ListPublishedCVEs(automationCtx, cves)
-		if err != nil {
-			errHandler(automationCtx, logger, "could not fetch published CVEs", err)
-			return nil
-		}
-		recentV, matchingMeta = utils.RecentVulns(vulns, meta)
+	meta, err := ds.ListCVEs(automationCtx, config.RecentVulnerabilityMaxAge)
+	if err != nil {
+		errHandler(automationCtx, logger, "could not fetch CVE meta", err)
+		return nil
 	}
+	recentV, matchingMeta = utils.RecentVulns(vulns, meta)
 
 	automationSpan.SetAttributes(attribute.Int("recent_vulns", len(recentV)))
 
@@ -1966,15 +1948,11 @@ func cleanupUnusedBootstrapPackagesCronJob(ctx context.Context, ds fleet.Datasto
 }
 
 // buildChartScopeResolver returns a per-dataset scope resolver for the chart
-// collection cron. It computes (skip, disabledFleetIDs) from the license and the
-// global and per-team historical-data flags. Extracted from the cron closure so
-// it can be unit-tested without spinning up a schedule.
-func buildChartScopeResolver(appCfg *fleet.AppConfig, teams []*fleet.Team, isPremium bool, logger *slog.Logger) chart_api.CollectScopeFn {
+// collection cron. It computes (skip, disabledFleetIDs) from the global and
+// per-team historical-data flags. Extracted from the cron closure so it can be
+// unit-tested without spinning up a schedule.
+func buildChartScopeResolver(appCfg *fleet.AppConfig, teams []*fleet.Team, logger *slog.Logger) chart_api.CollectScopeFn {
 	return func(name string) (skip bool, disabledFleetIDs []uint) {
-		if name == chart_api.MetricCVE && !isPremium {
-			return true, nil
-		}
-
 		ok, err := appCfg.Features.HistoricalData.Enabled(name)
 		if err != nil {
 			// Unknown dataset — fall back to enabled with no team filter.
@@ -2005,7 +1983,6 @@ func newChartDataCollectionSchedule(
 	instanceID string,
 	ds fleet.Datastore,
 	chartSvc chart_api.Service,
-	isPremium bool,
 	logger *slog.Logger,
 ) (*schedule.Schedule, error) {
 	const (
@@ -2034,7 +2011,7 @@ func newChartDataCollectionSchedule(
 				logger.ErrorContext(ctx, "list fleets for chart scope", "err", err)
 				return ctxerr.Wrap(ctx, err, "list teams for chart scope")
 			}
-			return chartSvc.CollectDatasets(ctx, time.Now(), buildChartScopeResolver(appCfg, teams, isPremium, logger))
+			return chartSvc.CollectDatasets(ctx, time.Now(), buildChartScopeResolver(appCfg, teams, logger))
 		}),
 	)
 

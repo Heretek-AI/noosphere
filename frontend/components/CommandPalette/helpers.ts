@@ -73,7 +73,6 @@ export interface ICommandPaletteContext {
    *  which technicians can't manage despite passing `canAccessControls`. */
   isAdminOrMaintainer?: boolean;
   isTechnician?: boolean;
-  isPremiumTier?: boolean;
   isPrimoMode?: boolean;
   /** Reactive theme state — true when dark mode is active. Passed in so
    *  the toggle-dark-mode label re-renders when the user (or system)
@@ -455,12 +454,11 @@ export const buildPaletteItems = (
 // dimension (e.g. /software/library inherits unassigned:"native" from
 // /software while overriding all to "redirect" via its own row).
 //
-// Scope: Premium, non-Primo only. The fleet picker doesn't exist on Fleet
-// Free or in Primo mode — both entry points (Cmd+Shift+F and the
-// fleet-switcher button) are gated behind `canSwitchFleet`, which requires
-// `isPremiumTier && !isPrimoMode`. This table and its resolver describe
-// the picker's behavior within that gated surface; do not consult them
-// from Free or Primo code paths.
+// Scope: non-Primo only. The fleet picker doesn't exist in Primo mode —
+// both entry points (Cmd+Shift+F and the fleet-switcher button) are gated
+// behind `canSwitchFleet`, which requires `!isPrimoMode`. This table and
+// its resolver describe the picker's behavior within that surface; do not
+// consult them from Primo code paths.
 
 type AllOverride = "redirect" | "hidden";
 type UnassignedOverride = "native";

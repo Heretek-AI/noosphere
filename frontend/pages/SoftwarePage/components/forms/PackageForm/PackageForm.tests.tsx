@@ -32,7 +32,6 @@ const renderForm = (
     withBackendMock: true,
     context: {
       app: {
-        isPremiumTier: true,
         isGlobalAdmin: true,
         config,
       },
@@ -272,9 +271,7 @@ describe("PackageForm", () => {
     // through AppContext directly is what lets the config value change after
     // mount, which `createCustomRenderer` fixes in place.
     const renderWithConfig = (config: Partial<IConfig> | null) => (
-      <AppContext.Provider
-        value={({ config, isPremiumTier: true } as unknown) as IAppContext}
-      >
+      <AppContext.Provider value={({ config } as unknown) as IAppContext}>
         <PackageForm
           {...BASE_PROPS}
           multiPackageContext

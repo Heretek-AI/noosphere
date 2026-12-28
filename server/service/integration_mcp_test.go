@@ -443,7 +443,7 @@ func (s *integrationEnterpriseTestSuite) TestEmbeddedMCP() {
 	})
 }
 
-func (s *integrationTestSuite) TestEmbeddedMCPRequiresPremium() {
+func (s *integrationTestSuite) TestEmbeddedMCPAvailableWithoutPremium() {
 	t := s.T()
 	u := &fleet.User{
 		Name:       t.Name(),
@@ -457,6 +457,6 @@ func (s *integrationTestSuite) TestEmbeddedMCPRequiresPremium() {
 	session, err := s.ds.NewSession(t.Context(), u.ID, 64)
 	require.NoError(t, err)
 
-	s.DoRawWithHeaders("POST", mcpPath, mcpInitializeBody, http.StatusPaymentRequired, bearer(session.Key))
-	s.DoRawWithHeaders("POST", mcpPath, mcpInitializeBody, http.StatusPaymentRequired, nil)
+	s.DoRawWithHeaders("POST", mcpPath, mcpInitializeBody, http.StatusOK, bearer(session.Key))
+	s.DoRawWithHeaders("POST", mcpPath, mcpInitializeBody, http.StatusUnauthorized, nil)
 }

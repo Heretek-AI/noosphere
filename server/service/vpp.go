@@ -9,6 +9,7 @@ import (
 
 	"github.com/Heretek-AI/noosphere/server/authz"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/contexts/viewer"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/Heretek-AI/noosphere/server/platform/endpointer"
 	platform_http "github.com/Heretek-AI/noosphere/server/platform/http"
@@ -40,12 +41,11 @@ func getAppStoreAppsEndpoint(ctx context.Context, request interface{}, svc fleet
 	return &getAppStoreAppsResponse{AppStoreApps: apps}, nil
 }
 
-func (svc *Service) GetAppStoreApps(ctx context.Context, _ *uint, _ *uint) ([]*fleet.VPPApp, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return nil, fleet.ErrMissingLicense
+func (svc *Service) GetAppStoreApps(ctx context.Context, teamID *uint, _ *uint) ([]*fleet.VPPApp, error) {
+	if err := svc.authz.Authorize(ctx, &fleet.VPPApp{TeamID: teamID}, fleet.ActionRead); err != nil {
+		return nil, err
+	}
+	return nil, ctxerr.New(ctx, "App Store apps are unavailable: no VPP token data could be loaded")
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -112,12 +112,11 @@ func addAppStoreAppEndpoint(ctx context.Context, request interface{}, svc fleet.
 	return &addAppStoreAppResponse{TitleID: addedApp.TitleID, Name: addedApp.Name, VersionID: addedApp.AppTeamID}, nil
 }
 
-func (svc *Service) AddAppStoreApp(ctx context.Context, _ *uint, _ fleet.VPPAppTeam) (*fleet.VPPApp, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return nil, fleet.ErrMissingLicense
+func (svc *Service) AddAppStoreApp(ctx context.Context, teamID *uint, _ fleet.VPPAppTeam) (*fleet.VPPApp, error) {
+	if err := svc.authz.Authorize(ctx, &fleet.VPPApp{TeamID: teamID}, fleet.ActionWrite); err != nil {
+		return nil, err
+	}
+	return nil, ctxerr.New(ctx, "App Store apps are unavailable: no VPP token data could be loaded")
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -267,11 +266,10 @@ func uploadVPPTokenEndpoint(ctx context.Context, request interface{}, svc fleet.
 }
 
 func (svc *Service) UploadVPPToken(ctx context.Context, file io.ReadSeeker) (*fleet.VPPTokenDB, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return nil, fleet.ErrMissingLicense
+	if err := svc.authz.Authorize(ctx, &fleet.AppleMDM{}, fleet.ActionWrite); err != nil {
+		return nil, err
+	}
+	return nil, ctxerr.New(ctx, "App Store token upload is unavailable")
 }
 
 ////////////////////////////////////////////////////
@@ -408,12 +406,19 @@ func getVPPTokens(ctx context.Context, request any, svc fleet.Service) (fleet.Er
 	return getVPPTokensResponse{Tokens: tokens}, nil
 }
 
-func (svc *Service) GetVPPTokens(ctx context.Context) ([]*fleet.VPPTokenDB, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
+func (svc *Service) firstTeamForVPPAuth(ctx context.Context) *uint {
+	var teamID uint
+	if v, ok := viewer.FromContext(ctx); ok && v.User != nil && len(v.User.Teams) > 0 {
+		teamID = v.User.Teams[0].ID
+	}
+	return &teamID
+}
 
-	return nil, fleet.ErrMissingLicense
+func (svc *Service) GetVPPTokens(ctx context.Context) ([]*fleet.VPPTokenDB, error) {
+	if err := svc.authz.Authorize(ctx, &fleet.VPPApp{TeamID: svc.firstTeamForVPPAuth(ctx)}, fleet.ActionRead); err != nil {
+		return nil, err
+	}
+	return nil, ctxerr.New(ctx, "App Store tokens are unavailable")
 }
 
 ///////////////////////////////////////////////
@@ -444,11 +449,10 @@ func deleteVPPToken(ctx context.Context, request any, svc fleet.Service) (fleet.
 }
 
 func (svc *Service) DeleteVPPToken(ctx context.Context, tokenID uint) error {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return fleet.ErrMissingLicense
+	if err := svc.authz.Authorize(ctx, &fleet.AppleMDM{}, fleet.ActionWrite); err != nil {
+		return err
+	}
+	return ctxerr.New(ctx, "App Store token deletion is unavailable")
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -519,9 +523,8 @@ func createAndroidWebAppEndpoint(ctx context.Context, request any, svc fleet.Ser
 }
 
 func (svc *Service) CreateAndroidWebApp(ctx context.Context, title, startURL string, icon io.Reader) (string, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return "", fleet.ErrMissingLicense
+	if err := svc.authz.Authorize(ctx, &fleet.VPPApp{TeamID: svc.firstTeamForVPPAuth(ctx)}, fleet.ActionWrite); err != nil {
+		return "", err
+	}
+	return "", ctxerr.New(ctx, "Android web apps are unavailable")
 }

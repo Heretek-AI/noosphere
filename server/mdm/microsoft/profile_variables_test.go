@@ -198,11 +198,11 @@ func TestPreprocessWindowsProfileContentsForDeployment(t *testing.T) {
 			expectedContents: fmt.Sprintf(`<Replace><Data>SCEP: %s</Data></Replace>`, profileUUID),
 		},
 		{
-			name:            "custom scep proxy url not usable in free tier",
+			name:            "custom scep proxy url ca not found in free tier",
 			hostUUID:        "test-host-1234-uuid",
 			profileContents: `<Replace><Data>CA: $FLEET_VAR_CUSTOM_SCEP_PROXY_URL_CERTIFICATE</Data></Replace>`,
 			expectError:     true,
-			processingError: "Custom SCEP integration requires a Fleet Premium license.",
+			processingError: "Fleet couldn't populate $CUSTOM_SCEP_PROXY_URL_CERTIFICATE because CERTIFICATE certificate authority doesn't exist.",
 			freeTier:        true,
 		},
 		{
@@ -240,11 +240,11 @@ func TestPreprocessWindowsProfileContentsForDeployment(t *testing.T) {
 			},
 		},
 		{
-			name:            "custom scep challenge not usable in free tier",
+			name:            "custom scep challenge ca not found in free tier",
 			hostUUID:        "test-host-1234-uuid",
 			profileContents: `<Replace><Data>CA: $FLEET_VAR_CUSTOM_SCEP_CHALLENGE_CERTIFICATE</Data></Replace>`,
 			expectError:     true,
-			processingError: "Custom SCEP integration requires a Fleet Premium license.",
+			processingError: "Fleet couldn't populate $CUSTOM_SCEP_CHALLENGE_CERTIFICATE because CERTIFICATE certificate authority doesn't exist.",
 			freeTier:        true,
 		},
 		{

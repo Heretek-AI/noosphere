@@ -255,7 +255,8 @@ const PlatformWrapper = ({
   const renderPanel = (packageType: string) => {
     const CHROME_OS_INFO = {
       extensionId: "fleeedmmihkfkeemmipgmhhjemlljidg",
-      installationUrl: "https://chrome.heretek-ai.github.io/noosphere-site/updates.xml",
+      installationUrl:
+        "https://chrome.heretek-ai.github.io/noosphere-site/updates.xml",
       policyForExtension: `{
   "fleet_url": {
     "Value": "${config?.server_settings.server_url}"
@@ -359,9 +360,7 @@ const PlatformWrapper = ({
         <AndroidPanel
           enrollSecret={enrollSecret}
           isZeroTouchOnly={
-            // The server ignores the setting on Fleet Free (trial licenses still enforce it).
-            !!config?.mdm.only_allow_android_zero_touch_enrollment &&
-            config.license.tier !== "free"
+            !!config?.mdm.only_allow_android_zero_touch_enrollment
           }
         />
       );

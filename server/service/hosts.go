@@ -31,7 +31,6 @@ import (
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxdb"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
 	hostctx "github.com/Heretek-AI/noosphere/server/contexts/host"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/contexts/logging"
 	"github.com/Heretek-AI/noosphere/server/contexts/viewer"
 	"github.com/Heretek-AI/noosphere/server/fleet"
@@ -56,7 +55,7 @@ func hostDetailResponseForHost(ctx context.Context, svc fleet.Service, host *fle
 		if err != nil {
 			return nil, err
 		}
-		if ac.MDM.EnabledAndConfigured && license.IsPremium(ctx) {
+		if ac.MDM.EnabledAndConfigured {
 			hdep, err := svc.GetHostDEPAssignment(ctx, &host.Host)
 			if err != nil && !fleet.IsNotFound(err) {
 				return nil, err
@@ -434,19 +433,6 @@ func (svc *Service) ListHosts(ctx context.Context, opt fleet.HostListOptions) ([
 	return hosts, nil
 }
 
-// sanitizeNonPremiumHostListOptions clears filter fields that are only valid
-// on a Fleet Premium license so that free-tier callers see unfiltered results.
-func sanitizeNonPremiumHostListOptions(isPremium bool, opt *fleet.HostListOptions) {
-	if isPremium {
-		return
-	}
-	opt.LowDiskSpaceFilter = nil
-	opt.MDMBootstrapPackageFilter = nil
-	opt.PopulateSoftwareVulnerabilityDetails = false
-	opt.DEPProfileErrorFilter = nil
-	opt.DEPAssignProfileResponseFilter = nil
-}
-
 // suppressAndroidBYODWipeStatus reports the transient wipe status for Android BYOD (personal) hosts as a pending
 // unenroll. Unenrolling such a host fires a work-profile-only AMAPI WIPE under the hood (see UnenrollAndroidHost), which
 // writes wipe_ref and would otherwise surface as a pending wipe. The admin clicked Unenroll, not Wipe, but the UI still
@@ -471,9 +457,6 @@ func (svc *Service) StreamHosts(ctx context.Context, opt fleet.HostListOptions) 
 	}
 	filter := fleet.TeamFilter{User: vc.User, IncludeObserver: true}
 
-	premiumLicense := license.IsPremium(ctx)
-	sanitizeNonPremiumHostListOptions(premiumLicense, &opt)
-
 	hosts, err := svc.ds.ListHosts(ctx, filter, opt)
 	if err != nil {
 		return nil, err
@@ -497,9 +480,7 @@ func (svc *Service) StreamHosts(ctx context.Context, opt fleet.HostListOptions) 
 				hostCopy := *pageHost
 				host := &hostCopy
 
-				if !opt.DisableIssues && !premiumLicense {
-					host.HostIssues.CriticalVulnerabilitiesCount = nil
-				} else if opt.DisableIssues && premiumLicense {
+				if opt.DisableIssues {
 					var zero uint64
 					host.HostIssues.CriticalVulnerabilitiesCount = &zero
 				}
@@ -508,9 +489,6 @@ func (svc *Service) StreamHosts(ctx context.Context, opt fleet.HostListOptions) 
 					if err = svc.ds.LoadHostSoftware(ctx, host, opt.PopulateSoftwareVulnerabilityDetails); err != nil {
 						yield(nil, ctxerr.Wrapf(ctx, err, "get software vulnerability details for host %d", host.ID))
 						return
-					}
-					if !premiumLicense {
-						omitHostSoftwareAITool(host.HostSoftware.Software)
 					}
 				}
 
@@ -817,8 +795,6 @@ func (svc *Service) countHostFromFilters(ctx context.Context, labelID *uint, opt
 	}
 	filter := fleet.TeamFilter{User: vc.User, IncludeObserver: true}
 
-	sanitizeNonPremiumHostListOptions(license.IsPremium(ctx), &opt)
-
 	var count int
 	var err error
 	if labelID != nil {
@@ -1003,31 +979,6 @@ func (svc *Service) checkDeleteForHostIDs(ctx context.Context, ids []uint) error
 		if err := svc.authz.AuthorizeOrNotFound(ctx, host, fleet.ActionDeleteHost, notFoundErr); err != nil {
 			return authz.GitOpsFleetError(ctx, host.TeamID, fleet.GitOpsDeleteHostErrorMessage, err)
 		}
-		if err := checkTechnicianDeleteLicense(ctx, host); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-// Technician is a Premium-only role, but sessions and API tokens issued before a
-// downgrade to Free keep working.
-func checkTechnicianDeleteLicense(ctx context.Context, host *fleet.Host) error {
-	if license.IsPremium(ctx) {
-		return nil
-	}
-	vc, ok := viewer.FromContext(ctx)
-	if !ok {
-		return nil
-	}
-	isTechnician := vc.User.GlobalRole != nil && *vc.User.GlobalRole == fleet.RoleTechnician
-	if host.TeamID != nil {
-		isTechnician = isTechnician || vc.User.TeamMembership(func(t fleet.UserTeam) bool {
-			return t.Role == fleet.RoleTechnician
-		})[*host.TeamID]
-	}
-	if isTechnician {
-		return fleet.ErrMissingLicense
 	}
 	return nil
 }
@@ -1099,10 +1050,6 @@ func (svc *Service) GetHostSummary(ctx context.Context, teamID *uint, platform *
 		return nil, fleet.ErrNoContext
 	}
 	filter := fleet.TeamFilter{User: vc.User, IncludeObserver: true, TeamID: teamID}
-
-	if !license.IsPremium(ctx) {
-		lowDiskSpace = nil
-	}
 
 	hostSummary, err := svc.ds.GenerateHostStatusStatistics(ctx, filter, svc.clock.Now(), platform, lowDiskSpace)
 	if err != nil {
@@ -1233,9 +1180,6 @@ func (svc *Service) DeleteHost(ctx context.Context, id uint) error {
 	notFoundErr := ctxerr.Wrap(ctx, common_mysql.NotFound("Host").WithID(id), "get host for delete")
 	if err := svc.authz.AuthorizeOrNotFound(ctx, host, fleet.ActionDeleteHost, notFoundErr); err != nil {
 		return authz.GitOpsFleetError(ctx, host.TeamID, fleet.GitOpsDeleteHostErrorMessage, err)
-	}
-	if err := checkTechnicianDeleteLicense(ctx, host); err != nil {
-		return err
 	}
 
 	// Settle the host's Apple Business assignment before anything is written, so
@@ -1879,21 +1823,10 @@ func (svc *Service) verifyMDMConfiguredAndConnected(ctx context.Context, host *f
 	return nil
 }
 
-// omitHostSoftwareAITool clears the ai_tool field, which is Fleet Premium, so it's omitted on Free.
-// That also hides software flagged before a downgrade, since the flag is never reset in the database.
-func omitHostSoftwareAITool(software []fleet.HostSoftwareEntry) {
-	for i := range software {
-		software[i].AITool = nil
-	}
-}
-
 func (svc *Service) getHostDetails(ctx context.Context, host *fleet.Host, opts fleet.HostDetailOptions) (*fleet.HostDetail, error) {
 	if !opts.ExcludeSoftware {
 		if err := svc.ds.LoadHostSoftware(ctx, host, opts.IncludeCVEScores); err != nil {
 			return nil, ctxerr.Wrap(ctx, err, "load host software")
-		}
-		if !license.IsPremium(ctx) {
-			omitHostSoftwareAITool(host.HostSoftware.Software)
 		}
 	}
 
@@ -2002,10 +1935,8 @@ func (svc *Service) getHostDetails(ctx context.Context, host *fleet.Host, opts f
 		policies = &visible
 	}
 	host.HostIssues.FailingPoliciesCount = failingPolicies
-	if license.IsPremium(ctx) {
-		host.HostIssues.FailingUnhiddenPoliciesCount = &failingUnhiddenPolicies
-		host.HostIssues.HiddenPoliciesCount = &hiddenPolicies
-	}
+	host.HostIssues.FailingUnhiddenPoliciesCount = &failingUnhiddenPolicies
+	host.HostIssues.HiddenPoliciesCount = &hiddenPolicies
 
 	// If Fleet MDM is enabled and configured, we want to include MDM profiles,
 	// disk encryption status, and macOS setup details for non-linux hosts.
@@ -2055,26 +1986,24 @@ func (svc *Service) getHostDetails(ctx context.Context, host *fleet.Host, opts f
 				break
 			}
 
-			if license.IsPremium(ctx) {
-				// we include disk encryption status only for premium so initialize it to default struct
-				host.MDM.OSSettings.DiskEncryption = fleet.HostMDMDiskEncryption{}
-				// ensure host mdm info is loaded (we don't know if our caller populated it)
-				_, err := svc.ds.GetHostMDM(ctx, host.ID)
-				switch {
-				case err != nil && fleet.IsNotFound(err):
-					// assume host is unmanaged, log for debugging, and move on
-					svc.logger.DebugContext(ctx, "cannot determine bitlocker status because no mdm info for host", "host_id", host.ID)
-				case err != nil:
-					return nil, ctxerr.Wrap(ctx, err, "ensure host mdm info")
-				default:
-					hde, err := svc.ds.GetMDMWindowsBitLockerStatus(ctx, host)
-					if err != nil {
-						return nil, ctxerr.Wrap(ctx, err, "get host mdm bitlocker status")
-					}
-					if hde != nil {
-						// overwrite the default disk encryption status
-						host.MDM.OSSettings.DiskEncryption = *hde
-					}
+			// we include disk encryption status and initialize it to default struct
+			host.MDM.OSSettings.DiskEncryption = fleet.HostMDMDiskEncryption{}
+			// ensure host mdm info is loaded (we don't know if our caller populated it)
+			_, err := svc.ds.GetHostMDM(ctx, host.ID)
+			switch {
+			case err != nil && fleet.IsNotFound(err):
+				// assume host is unmanaged, log for debugging, and move on
+				svc.logger.DebugContext(ctx, "cannot determine bitlocker status because no mdm info for host", "host_id", host.ID)
+			case err != nil:
+				return nil, ctxerr.Wrap(ctx, err, "ensure host mdm info")
+			default:
+				hde, err := svc.ds.GetMDMWindowsBitLockerStatus(ctx, host)
+				if err != nil {
+					return nil, ctxerr.Wrap(ctx, err, "get host mdm bitlocker status")
+				}
+				if hde != nil {
+					// overwrite the default disk encryption status
+					host.MDM.OSSettings.DiskEncryption = *hde
 				}
 			}
 
@@ -2187,7 +2116,7 @@ func (svc *Service) getHostDetails(ctx context.Context, host *fleet.Host, opts f
 				}
 
 				// Appended after the OS settings summary above so not-yet-installed opt-in profiles don't count as pending.
-				if host.Platform == "darwin" && license.IsPremium(ctx) {
+				if host.Platform == "darwin" {
 					available, err := svc.availableSelfServiceAppleProfiles(ctx, host, profs)
 					if err != nil {
 						return nil, err
@@ -2244,7 +2173,7 @@ func (svc *Service) getHostDetails(ctx context.Context, host *fleet.Host, opts f
 	}
 
 	var macOSSetup *fleet.HostMDMMacOSSetup
-	if ac.MDM.EnabledAndConfigured && license.IsPremium(ctx) {
+	if ac.MDM.EnabledAndConfigured {
 		macOSSetup, err = svc.ds.GetHostMDMMacOSSetup(ctx, host.ID)
 		if err != nil {
 			if !fleet.IsNotFound(err) {
@@ -2630,9 +2559,6 @@ func (svc *Service) ListHostReports(
 		opts.ListOptions.OrderDirection = fleet.OrderDescending
 	}
 
-	// labels_include_all is a premium-only feature only
-	opts.ExcludeIncludeAllQueries = !license.IsPremium(ctx)
-
 	reports, total, meta, err := svc.ds.ListHostReports(ctx, hostID, host.TeamID, fleet.PlatformFromHost(host.Platform), opts)
 	if err != nil {
 		return nil, 0, nil, ctxerr.Wrap(ctx, err, "list host reports from datastore")
@@ -2801,15 +2727,6 @@ func (svc *Service) SetHostDeviceMapping(ctx context.Context, hostID uint, email
 	case fleet.DeviceMappingCustomOverride, fleet.DeviceMappingCustomInstaller:
 		return svc.ds.SetOrUpdateCustomHostDeviceMapping(ctx, hostID, email, source)
 	case fleet.DeviceMappingIDP:
-		// This is a premium-only feature
-		lic, err := svc.License(ctx)
-		if err != nil {
-			return nil, err
-		}
-		if lic == nil || !lic.IsPremium() {
-			return nil, fleet.ErrMissingLicense
-		}
-
 		// Get host information for the activity
 		host, err := svc.ds.HostLite(ctx, hostID)
 		if err != nil {
@@ -2943,14 +2860,6 @@ func (svc *Service) DeleteHostIDP(ctx context.Context, id uint) error {
 	// Authorize again with team loaded now that we have team_id
 	if err := svc.authz.Authorize(ctx, host, fleet.ActionWrite); err != nil {
 		return err
-	}
-
-	lic, err := svc.License(ctx)
-	if err != nil {
-		return err
-	}
-	if lic == nil || !lic.IsPremium() {
-		return fleet.ErrMissingLicense
 	}
 
 	// remove host device mapping and any SCIM mapping
@@ -3180,13 +3089,6 @@ func (svc *Service) authorizeHostGoogleDeviceID(ctx context.Context, hostID uint
 		return nil, err
 	}
 
-	lic, err := svc.License(ctx)
-	if err != nil {
-		return nil, err
-	}
-	if lic == nil || !lic.IsPremium() {
-		return nil, fleet.ErrMissingLicense
-	}
 	return host, nil
 }
 
@@ -5258,16 +5160,6 @@ func (svc *Service) ListHostSoftware(ctx context.Context, hostID uint, opts flee
 		host = h
 	}
 
-	// Vulnerability severity filters (CVSS score, known exploit) and the AI tools filter are Fleet Premium features.
-	// This applies to both the user-authenticated host software endpoint and the
-	// device-authenticated "My device" software endpoint. The vulnerable=true requirement for
-	// the severity filters is enforced in the datastore.
-	if opts.MinimumCVSS > 0 || opts.MaximumCVSS > 0 || opts.KnownExploit || opts.AITool {
-		if !license.IsPremium(ctx) {
-			return nil, nil, fleet.ErrMissingLicense
-		}
-	}
-
 	typeFilter, err := fleet.ParseSoftwareTypeFilter(opts.Source, opts.ExtensionFor)
 	if err != nil {
 		return nil, nil, err
@@ -5295,11 +5187,6 @@ func (svc *Service) ListHostSoftware(ctx context.Context, hostID uint, opts flee
 	software, meta, err := svc.ds.ListHostSoftware(ctx, host, opts)
 	if err != nil {
 		return nil, nil, ctxerr.Wrap(ctx, err, "list host software")
-	}
-	if !license.IsPremium(ctx) {
-		for _, s := range software {
-			s.AITool = nil
-		}
 	}
 
 	if len(software) > 0 {

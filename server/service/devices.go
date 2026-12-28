@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"net/http"
 	"net/url"
 	"path"
@@ -88,11 +89,91 @@ func getFleetDesktopEndpoint(ctx context.Context, request interface{}, svc fleet
 }
 
 func (svc *Service) GetFleetDesktopSummary(ctx context.Context) (fleet.DesktopSummary, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
+	// skipauth: This is a device-authenticated endpoint and the summary contains
+	// no identifying information about the host.
 	svc.authz.SkipAuthorization(ctx)
 
-	return fleet.DesktopSummary{}, fleet.ErrMissingLicense
+	host, ok := hostctx.FromContext(ctx)
+	if !ok {
+		return fleet.DesktopSummary{}, fleet.NewAuthRequiredError("internal error: missing host from request context")
+	}
+
+	appConfig, err := svc.ds.AppConfig(ctx)
+	if err != nil {
+		return fleet.DesktopSummary{}, ctxerr.Wrap(ctx, err, "get app config")
+	}
+
+	var summary fleet.DesktopSummary
+	summary.AlternativeBrowserHost = appConfig.FleetDesktop.AlternativeBrowserHost
+	summary.Config.OrgInfo = fleet.DesktopOrgInfo{
+		OrgName:             appConfig.OrgInfo.OrgName,
+		OrgLogoURLDarkMode:  appConfig.OrgInfo.OrgLogoURLDarkMode,
+		OrgLogoURLLightMode: appConfig.OrgInfo.OrgLogoURLLightMode,
+		ContactURL:          appConfig.OrgInfo.ContactURL,
+	}
+	summary.Config.MDM.MacOSMigration.Mode = appConfig.MDM.MacOSMigration.Mode
+
+	failingPolicies, failingUnhiddenPolicies, err := svc.ds.FailingPoliciesCount(ctx, host)
+	if err != nil {
+		return fleet.DesktopSummary{}, ctxerr.Wrap(ctx, err, "get failing policies count")
+	}
+	summary.FailingPolicies = &failingPolicies
+	summary.FailingUnhiddenPolicies = &failingUnhiddenPolicies
+
+	selfService, err := svc.ds.HasSelfServiceSoftwareInstallers(ctx, host.Platform, host.TeamID)
+	if err != nil {
+		return fleet.DesktopSummary{}, ctxerr.Wrap(ctx, err, "check self service software installers")
+	}
+	summary.SelfService = &selfService
+
+	if appConfig.MDM.EnabledAndConfigured && host.IsOsqueryEnrolled() {
+		mdmInfo, err := svc.ds.GetHostMDM(ctx, host.ID)
+		if err != nil {
+			if !fleet.IsNotFound(err) {
+				return fleet.DesktopSummary{}, ctxerr.Wrap(ctx, err, "get host mdm info")
+			}
+			mdmInfo = nil
+		}
+
+		isConnectedToFleetMDM, err := svc.ds.IsHostConnectedToFleetMDM(ctx, host)
+		if err != nil {
+			return fleet.DesktopSummary{}, ctxerr.Wrap(ctx, err, "check if host is connected to fleet mdm")
+		}
+
+		if appConfig.MDM.MacOSMigration.Enable {
+			if mdmInfo != nil && !mdmInfo.Enrolled && host.IsDEPAssignedToFleet() {
+				summary.Notifications.RenewEnrollmentProfile = true
+			}
+
+			manualMigrationEligible, err := fleet.IsEligibleForManualMigration(host, mdmInfo, isConnectedToFleetMDM)
+			if err != nil {
+				return fleet.DesktopSummary{}, ctxerr.Wrap(ctx, err, "check manual migration eligibility")
+			}
+			if fleet.IsEligibleForDEPMigration(host, mdmInfo, isConnectedToFleetMDM) || manualMigrationEligible {
+				summary.Notifications.NeedsMDMMigration = true
+			}
+		}
+	}
+
+	if host.FleetPlatform() == "windows" &&
+		appConfig.MDM.BitLockerPINRequired() &&
+		appConfig.MDM.DiskEncryptionConfig().WindowsEnabled {
+		state, err := svc.ds.GetMDMWindowsHostConfigState(ctx, host.UUID)
+		if err != nil {
+			return fleet.DesktopSummary{}, ctxerr.Wrap(ctx, err, "get windows host config state")
+		}
+		if state != nil && state.FleetdBitLockerPINCapable {
+			status, err := svc.ds.GetMDMWindowsBitLockerStatus(ctx, host)
+			if err != nil {
+				return fleet.DesktopSummary{}, err
+			}
+			if status != nil && status.NeedsBitLockerPIN() {
+				summary.Notifications.NeedsBitLockerPIN = true
+			}
+		}
+	}
+
+	return summary, nil
 }
 
 /////////////////////////////////////////////////////////////////////////////////
@@ -311,7 +392,7 @@ func getDeviceHostEndpoint(ctx context.Context, request interface{}, svc fleet.S
 	}
 
 	resp.DEPAssignedToFleet = ptr.Bool(false)
-	if ac.MDM.EnabledAndConfigured && license.IsPremium() {
+	if ac.MDM.EnabledAndConfigured {
 		hdep, err := svc.GetHostDEPAssignment(ctx, host)
 		if err != nil && !fleet.IsNotFound(err) {
 			return getDeviceHostResponse{Err: err}, nil
@@ -736,19 +817,13 @@ func (svc *Service) GetTransparencyURL(ctx context.Context) (string, error) {
 		return "", err
 	}
 
-	license, err := svc.License(ctx)
-	if err != nil {
-		return "", err
-	}
-
 	transparencyURL := fleet.DefaultTransparencyURL
-	// See #27309; overridden if on Fleet Premium and custom transparency URL is set
+	// See #27309; overridden if a custom transparency URL is set
 	if svc.config.Partnerships.EnableSecureframe {
 		transparencyURL = fleet.SecureframeTransparencyURL
 	}
 
-	// Fleet Premium license is required for custom transparency URL
-	if license.IsPremium() && config.FleetDesktop.TransparencyURL != "" {
+	if config.FleetDesktop.TransparencyURL != "" {
 		transparencyURL = config.FleetDesktop.TransparencyURL
 	}
 
@@ -1111,7 +1186,78 @@ func triggerLinuxDiskEncryptionEscrowEndpoint(ctx context.Context, request inter
 }
 
 func (svc *Service) TriggerLinuxDiskEncryptionEscrow(ctx context.Context, host *fleet.Host) error {
-	return fleet.ErrMissingLicense
+	if host == nil {
+		return ctxerr.New(ctx, "nil host")
+	}
+
+	state, err := svc.ds.GetHostEscrowState(ctx, host.ID)
+	if err != nil {
+		return ctxerr.Wrap(ctx, err, "get host escrow state")
+	}
+	if state.Pending {
+		return nil
+	}
+	if remaining := state.InFlightRemaining(fleet.LinuxEscrowInFlightWindow); remaining > 0 {
+		return &fleet.LinuxEscrowInFlightError{RetryAfterSeconds: int(math.Ceil(remaining.Seconds()))}
+	}
+
+	// A host that already has an escrowed key does not need another prompt. Do not
+	// report this as an agent-facing error: the desired state is already reached.
+	if err := svc.ds.AssertHasNoEncryptionKeyStored(ctx, host.ID); err != nil {
+		return ctxerr.Wrap(ctx, err, "assert no encryption key stored")
+	}
+
+	reportErr := func(err error) error {
+		if reportErr := svc.ds.ReportEscrowError(ctx, host.ID, err.Error()); reportErr != nil {
+			svc.logger.ErrorContext(ctx, "report linux escrow error", "host_id", host.ID, "err", reportErr)
+		}
+		return err
+	}
+
+	if !host.IsLUKSSupported() {
+		return reportErr(ctxerr.New(ctx, "Fleet does not yet support creating LUKS disk encryption keys on this platform."))
+	}
+
+	if host.TeamID != nil {
+		teamMDM, err := svc.ds.TeamMDMConfig(ctx, *host.TeamID)
+		if err != nil {
+			return ctxerr.Wrap(ctx, err, "get team mdm config")
+		}
+		if teamMDM == nil || !teamMDM.DiskEncryptionConfig().LinuxEscrowEnabled {
+			return reportErr(ctxerr.New(ctx, "Disk encryption is not enabled for this host's fleet."))
+		}
+	} else {
+		appConfig, err := svc.ds.AppConfig(ctx)
+		if err != nil {
+			return ctxerr.Wrap(ctx, err, "get app config")
+		}
+		if appConfig == nil || !appConfig.MDM.DiskEncryptionConfig().LinuxEscrowEnabled {
+			return reportErr(ctxerr.New(ctx, "Disk encryption is not enabled for hosts not assigned to a fleet."))
+		}
+	}
+
+	if host.DiskEncryptionEnabled == nil || !*host.DiskEncryptionEnabled {
+		return reportErr(ctxerr.New(ctx, "Host's disk is not encrypted. Please encrypt your disk first."))
+	}
+
+	orbitInfo, err := svc.ds.GetHostOrbitInfo(ctx, host.ID)
+	if err != nil {
+		return ctxerr.Wrap(ctx, err, "get host orbit info")
+	}
+	minVersion := fleet.MinOrbitLUKSVersion
+	if host.Platform == "omarchy" {
+		minVersion = fleet.MinOrbitOmarchyLUKSVersion
+	}
+	minSemver, err := fleet.VersionToSemverVersion(minVersion)
+	if err != nil {
+		return ctxerr.Wrap(ctx, err, "parse minimum orbit version")
+	}
+	orbitSemver, versionErr := fleet.VersionToSemverVersion(orbitInfo.Version)
+	if versionErr != nil || orbitSemver.LessThan(minSemver) {
+		return reportErr(ctxerr.New(ctx, "Your version of fleetd does not support creating disk encryption keys on Linux. Please upgrade fleetd, then click Refetch, then try again."))
+	}
+
+	return svc.ds.QueueEscrow(ctx, host.ID)
 }
 
 ////////////////////////////////////////////////////////////////////////////////

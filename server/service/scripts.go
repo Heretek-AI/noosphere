@@ -16,8 +16,8 @@ import (
 	"github.com/Heretek-AI/noosphere/server/authz"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxdb"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/fleet"
+	microsoft_mdm "github.com/Heretek-AI/noosphere/server/mdm/microsoft"
 	common_mysql "github.com/Heretek-AI/noosphere/server/platform/mysql"
 )
 
@@ -111,20 +111,12 @@ func (svc *Service) RunHostScript(ctx context.Context, request *fleet.HostScript
 		return nil, err
 	}
 
-	if request.TeamID > 0 {
-		lic, _ := license.FromContext(ctx)
-		if !lic.IsPremium() {
-			svc.authz.SkipAuthorization(ctx)
-			return nil, fleet.ErrMissingLicense
-		}
-	}
-
 	if request.ScriptContents != "" {
 		if err := fleet.ValidateEmbeddedSecretsAndCustomHostVitals(ctx, svc.ds, []string{request.ScriptContents}); err != nil {
 			svc.authz.SkipAuthorization(ctx)
 			return nil, fleet.NewInvalidArgumentError("script", err.Error())
 		}
-		if err := fleet.ValidateFleetVariablesInScript(request.ScriptContents, license.IsPremium(ctx)); err != nil {
+		if err := fleet.ValidateFleetVariablesInScript(request.ScriptContents); err != nil {
 			svc.authz.SkipAuthorization(ctx)
 			return nil, err
 		}
@@ -412,7 +404,7 @@ func (svc *Service) NewScript(ctx context.Context, teamID *uint, name string, r 
 		return nil, fleet.NewInvalidArgumentError("script", err.Error())
 	}
 
-	if err := fleet.ValidateFleetVariablesInScript(script.ScriptContents, license.IsPremium(ctx)); err != nil {
+	if err := fleet.ValidateFleetVariablesInScript(script.ScriptContents); err != nil {
 		return nil, err
 	}
 
@@ -436,7 +428,7 @@ func (svc *Service) NewScript(ctx context.Context, teamID *uint, name string, r 
 
 	var teamName *string
 	if teamID != nil && *teamID != 0 {
-		tm, err := svc.EnterpriseOverrides.TeamByIDOrName(ctx, teamID, nil)
+		tm, err := svc.ds.TeamWithExtras(ctx, *teamID)
 		if err != nil {
 			return nil, ctxerr.Wrap(ctx, err, "get team name for create script activity")
 		}
@@ -483,7 +475,7 @@ func (svc *Service) DeleteScript(ctx context.Context, scriptID uint) error {
 
 	var teamName *string
 	if script.TeamID != nil && *script.TeamID != 0 {
-		tm, err := svc.EnterpriseOverrides.TeamByIDOrName(ctx, script.TeamID, nil)
+		tm, err := svc.ds.TeamWithExtras(ctx, *script.TeamID)
 		if err != nil {
 			return ctxerr.Wrap(ctx, err, "get team name for delete script activity")
 		}
@@ -619,7 +611,7 @@ func (svc *Service) UpdateScript(ctx context.Context, scriptID uint, r io.Reader
 		return nil, fleet.NewInvalidArgumentError("script", err.Error())
 	}
 
-	if err := fleet.ValidateFleetVariablesInScript(scriptContents, license.IsPremium(ctx)); err != nil {
+	if err := fleet.ValidateFleetVariablesInScript(scriptContents); err != nil {
 		return nil, err
 	}
 
@@ -635,7 +627,7 @@ func (svc *Service) UpdateScript(ctx context.Context, scriptID uint, r io.Reader
 
 	var teamName *string
 	if script.TeamID != nil && *script.TeamID != 0 {
-		tm, err := svc.EnterpriseOverrides.TeamByIDOrName(ctx, script.TeamID, nil)
+		tm, err := svc.ds.TeamWithExtras(ctx, *script.TeamID)
 		if err != nil {
 			return nil, ctxerr.Wrap(ctx, err, "get team name for create script activity")
 		}
@@ -730,7 +722,15 @@ func (svc *Service) BatchSetScripts(ctx context.Context, maybeTmID *uint, maybeT
 	var newFleet bool
 
 	if maybeTmID != nil || maybeTmName != nil {
-		team, err := svc.EnterpriseOverrides.TeamByIDOrName(ctx, maybeTmID, maybeTmName)
+		var (
+			team *fleet.Team
+			err  error
+		)
+		if maybeTmName != nil {
+			team, err = svc.ds.TeamByName(ctx, *maybeTmName)
+		} else {
+			team, err = svc.ds.TeamWithExtras(ctx, *maybeTmID)
+		}
 		if err != nil {
 			// On a dry run the fleet may not have been created yet. teamID then
 			// stays nil (Unassigned), which is fine: a dry run returns before
@@ -783,7 +783,7 @@ func (svc *Service) BatchSetScripts(ctx context.Context, maybeTmID *uint, maybeT
 		// unlike the embedded secrets validation below, this is a static check,
 		// so it runs before the post-loop dryRun return to surface errors on
 		// gitops dry runs
-		if err := fleet.ValidateFleetVariablesInScript(script.ScriptContents, license.IsPremium(ctx)); err != nil {
+		if err := fleet.ValidateFleetVariablesInScript(script.ScriptContents); err != nil {
 			// re-key validation errors on the indexed field, matching the rest
 			// of this loop, so callers can tell which script failed
 			var argErr *fleet.InvalidArgumentError
@@ -1245,12 +1245,59 @@ func lockHostEndpoint(ctx context.Context, request interface{}, svc fleet.Servic
 	return response, nil
 }
 
-func (svc *Service) LockHost(ctx context.Context, _ uint, _ bool) (string, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
+func (svc *Service) authorizeHostMDMCommand(ctx context.Context, hostID uint, action string) (*fleet.Host, error) {
+	// First ensure the user can list hosts, then check access to the specific
+	// host's fleet once it is loaded.
+	if err := svc.authz.Authorize(ctx, &fleet.Host{}, fleet.ActionList); err != nil {
+		return nil, authz.GitOpsHostListError(ctx, err)
+	}
+	host, err := svc.ds.Host(ctx, hostID)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "get host")
+	}
+	notFoundErr := ctxerr.Wrap(ctx, common_mysql.NotFound("Host").WithID(hostID), action)
+	if err := svc.authz.AuthorizeOrNotFound(ctx, &fleet.MDMCommandAuthz{TeamID: host.TeamID, Platform: host.FleetPlatform()}, fleet.ActionWrite, notFoundErr); err != nil {
+		return nil, authz.GitOpsMDMCommandError(ctx, host.TeamID, err)
+	}
+	return host, nil
+}
 
-	return "", fleet.ErrMissingLicense
+func (svc *Service) LockHost(ctx context.Context, hostID uint, viewPIN bool) (string, error) {
+	host, err := svc.authorizeHostMDMCommand(ctx, hostID, "lock host")
+	if err != nil {
+		return "", err
+	}
+
+	lockWipe, err := svc.ds.GetHostLockWipeStatus(ctx, host)
+	if err != nil {
+		return "", ctxerr.Wrap(ctx, err, "get host lock wipe status")
+	}
+	if lockWipe.IsLocked() || lockWipe.IsPendingLock() {
+		return "", ctxerr.Wrap(ctx, fleet.NewInvalidArgumentError("host_id", "Host is already locked or pending lock."))
+	}
+
+	var teamID uint
+	if host.TeamID != nil {
+		teamID = *host.TeamID
+	}
+	scriptReq := &fleet.HostScriptRequestPayload{
+		HostID:         host.ID,
+		TeamID:         teamID,
+		ScriptName:     "Lock host",
+		ScriptContents: "lock",
+	}
+	if err := svc.ds.LockHostViaScript(ctx, scriptReq, host.FleetPlatform()); err != nil {
+		return "", ctxerr.Wrap(ctx, err, "lock host")
+	}
+
+	if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), fleet.ActivityTypeLockedHost{
+		HostID:          host.ID,
+		HostDisplayName: host.DisplayName(),
+		ViewPIN:         viewPIN,
+	}); err != nil {
+		return "", ctxerr.Wrap(ctx, err, "create activity for locking host")
+	}
+	return lockWipe.UnlockPIN, nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -1276,11 +1323,31 @@ func unlockHostEndpoint(ctx context.Context, request interface{}, svc fleet.Serv
 }
 
 func (svc *Service) UnlockHost(ctx context.Context, hostID uint) (*fleet.HostUnlockResult, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
+	host, err := svc.authorizeHostMDMCommand(ctx, hostID, "unlock host")
+	if err != nil {
+		return nil, err
+	}
 
-	return nil, fleet.ErrMissingLicense
+	lockWipe, err := svc.ds.GetHostLockWipeStatus(ctx, host)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "get host lock wipe status")
+	}
+	if err := svc.ds.UnlockHostManually(ctx, host.ID, host.FleetPlatform(), svc.clock.Now()); err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "unlock host")
+	}
+
+	if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), fleet.ActivityTypeUnlockedHost{
+		HostID:          host.ID,
+		HostDisplayName: host.DisplayName(),
+		HostPlatform:    host.FleetPlatform(),
+	}); err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "create activity for unlocking host")
+	}
+	return &fleet.HostUnlockResult{
+		UnlockPIN:     lockWipe.UnlockPIN,
+		DeviceStatus:  lockWipe.DeviceStatus(),
+		PendingAction: fleet.PendingActionUnlock,
+	}, nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -1298,33 +1365,15 @@ func wipeHostEndpoint(ctx context.Context, request interface{}, svc fleet.Servic
 }
 
 func (svc *Service) WipeHost(ctx context.Context, hostID uint) error {
-	// First ensure the user has access to list hosts, then check the specific
-	// host once team_id is loaded.
-	if err := svc.authz.Authorize(ctx, &fleet.Host{}, fleet.ActionList); err != nil {
-		return authz.GitOpsHostListError(ctx, err)
-	}
-	host, err := svc.ds.Host(ctx, hostID)
+	host, err := svc.authorizeHostMDMCommand(ctx, hostID, "wipe host")
 	if err != nil {
-		return ctxerr.Wrap(ctx, err, "get host")
+		return err
 	}
 
-	// Authorize again with team loaded now that we have the host's team_id.
-	// Authorize as "execute mdm_command", which is the correct access
-	// requirement and is what happens for macOS platforms.
-	notFoundErr := ctxerr.Wrap(ctx, common_mysql.NotFound("Host").WithID(hostID), "wipe host")
-	if err := svc.authz.AuthorizeOrNotFound(ctx, fleet.MDMCommandAuthz{TeamID: host.TeamID}, fleet.ActionWrite, notFoundErr); err != nil {
-		return authz.GitOpsMDMCommandError(ctx, host.TeamID, err)
-	}
-
-	// On Fleet Free, Wipe is only available for Android hosts. Wipe for macOS, Windows, Linux and iOS/iPadOS
-	// remains a Fleet Premium feature, implemented by the ee WipeHost method which shadows this one on Premium
-	// deployments (so Android-on-Premium also goes through ee, not here).
-	if host.FleetPlatform() != "android" {
-		return fleet.ErrMissingLicense
-	}
-
-	if err := fleet.ValidateAndroidWipeRequest(ctx, svc.ds, host); err != nil {
-		return ctxerr.Wrap(ctx, err, "validate android wipe request")
+	if host.FleetPlatform() == "android" {
+		if err := fleet.ValidateAndroidWipeRequest(ctx, svc.ds, host); err != nil {
+			return ctxerr.Wrap(ctx, err, "validate android wipe request")
+		}
 	}
 
 	// the wipe command requires the host to be MDM-enrolled in Fleet
@@ -1345,9 +1394,30 @@ func (svc *Service) WipeHost(ctx context.Context, hostID uint) error {
 		return ctxerr.Wrap(ctx, err)
 	}
 
-	// all good, go ahead with queuing the wipe request.
-	if err := svc.androidSvc.WipeAndroidHost(ctx, host.ID); err != nil {
-		return ctxerr.Wrap(ctx, err, "enqueuing wipe request for android")
+	switch host.FleetPlatform() {
+	case "android":
+		if err := svc.androidSvc.WipeAndroidHost(ctx, host.ID); err != nil {
+			return ctxerr.Wrap(ctx, err, "enqueuing wipe request for android")
+		}
+	case "windows":
+		cmd := microsoft_mdm.RemoteWipeCmd(fleet.WindowsRemoteWipeProtected)
+		if err := svc.ds.WipeHostViaWindowsMDM(ctx, host, cmd); err != nil {
+			return ctxerr.Wrap(ctx, err, "enqueuing wipe request for windows")
+		}
+	case "linux":
+		var teamID uint
+		if host.TeamID != nil {
+			teamID = *host.TeamID
+		}
+		scriptReq := &fleet.HostScriptRequestPayload{
+			HostID:         host.ID,
+			TeamID:         teamID,
+			ScriptName:     "Wipe host",
+			ScriptContents: "wipe",
+		}
+		if err := svc.ds.WipeHostViaScript(ctx, scriptReq, host.FleetPlatform()); err != nil {
+			return ctxerr.Wrap(ctx, err, "enqueuing wipe request for linux")
+		}
 	}
 
 	if err := svc.NewActivity(
@@ -1378,9 +1448,42 @@ func resetHostEndpoint(ctx context.Context, request any, svc fleet.Service) (fle
 }
 
 func (svc *Service) ResetHost(ctx context.Context, hostID uint) error {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
+	host, err := svc.authorizeHostMDMCommand(ctx, hostID, "reset host")
+	if err != nil {
+		return err
+	}
+	if host.FleetPlatform() != "windows" {
+		return ctxerr.Wrap(ctx, fleet.NewInvalidArgumentError("host_id", "Reset is only available for Windows hosts."))
+	}
 
-	return fleet.ErrMissingLicense
+	connected, err := svc.ds.IsHostConnectedToFleetMDM(ctx, host)
+	if err != nil {
+		return ctxerr.Wrap(ctx, err, "checking if host is connected to Fleet")
+	}
+	if !connected {
+		return ctxerr.Wrap(ctx, fleet.NewInvalidArgumentError("host_id", "Can't reset the host because it doesn't have MDM turned on."))
+	}
+	lockWipe, err := svc.ds.GetHostLockWipeStatus(ctx, host)
+	if err != nil {
+		return ctxerr.Wrap(ctx, err, "get host lock/wipe status")
+	}
+	if err := lockWipe.ValidateWipeRequest(); err != nil {
+		return ctxerr.Wrap(ctx, err)
+	}
+
+	cmd := microsoft_mdm.RemoteWipeCmd(fleet.WindowsRemoteWipePersistProvisionedData)
+	if err := svc.ds.WipeHostViaWindowsMDM(ctx, host, cmd); err != nil {
+		return ctxerr.Wrap(ctx, err, "enqueuing reset request for windows")
+	}
+	if err := svc.NewActivity(
+		ctx,
+		authz.UserFromContext(ctx),
+		fleet.ActivityTypeResetHost{
+			HostID:          host.ID,
+			HostDisplayName: host.DisplayName(),
+		},
+	); err != nil {
+		return ctxerr.Wrap(ctx, err, "create activity for reset host request")
+	}
+	return nil
 }

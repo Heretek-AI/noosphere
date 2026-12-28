@@ -51,9 +51,7 @@ const QueryEditor = ({
   renderLiveQueryWarning,
   teamIdForApi,
 }: IQueryEditorProps): JSX.Element | null => {
-  const { currentUser, isPremiumTier, filteredPoliciesPath } = useContext(
-    AppContext
-  );
+  const { currentUser, filteredPoliciesPath } = useContext(AppContext);
 
   // Note: The PolicyContext values should always be used for any mutable policy data such as query name
   // The storedPolicy prop should only be used to access immutable metadata such as author id
@@ -165,11 +163,9 @@ const QueryEditor = ({
       profile_uuid: formData.profile_uuid,
       continuous_automations_enabled: formData.continuous_automations_enabled,
     };
-    if (isPremiumTier) {
-      payload.critical = formData.critical;
-      payload.hidden = formData.hidden;
-      payload.fleet_id = formData.fleet_id;
-    }
+    payload.critical = formData.critical;
+    payload.hidden = formData.hidden;
+    payload.fleet_id = formData.fleet_id;
 
     try {
       const policy: IPolicy = await createPolicy(payload).then(

@@ -139,13 +139,6 @@ func (svc *Service) ValidateInvite(ctx context.Context, invite fleet.Invite) err
 		return nil
 	}
 
-	lic, err := svc.License(ctx)
-	if err != nil {
-		return err
-	}
-	if lic == nil || !lic.IsPremium() {
-		return fleet.ErrMissingLicense
-	}
 	if invite.SSOEnabled {
 		return SSOMFAConflict
 	}

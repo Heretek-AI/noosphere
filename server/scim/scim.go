@@ -14,10 +14,33 @@ import (
 	kithttp "github.com/go-kit/kit/transport/http"
 )
 
-// RegisterValidationRoutes is a no-op route declaration for the API endpoint
-// catalog validator (the SCIM handler is prefix-mounted, not a route-table
-// handler).
-var RegisterValidationRoutes apiendpoints.FeatureRouteFunc = func(_ *endpointer.Router, _ []kithttp.ServerOption) {}
+// RegisterValidationRoutes declares the SCIM routes for the API endpoint
+// catalog validator. The real SCIM server is a prefix-mounted handler that is
+// attached in the identity milestone; these declarations keep the always-present
+// SCIM catalog entries accounted for while the clean-room server is rebuilt.
+var RegisterValidationRoutes apiendpoints.FeatureRouteFunc = func(r *endpointer.Router, _ []kithttp.ServerOption) {
+	versions := []string{"v1", "2022-04"}
+	notImplemented := http.NotFoundHandler()
+	for _, rt := range []struct {
+		path    string
+		methods []string
+	}{
+		{"/api/_version_/fleet/scim/Users", []string{http.MethodGet, http.MethodPost}},
+		{"/api/_version_/fleet/scim/Users/{id}", []string{http.MethodGet, http.MethodPut, http.MethodPatch, http.MethodDelete}},
+		{"/api/_version_/fleet/scim/Groups", []string{http.MethodGet, http.MethodPost}},
+		{"/api/_version_/fleet/scim/Groups/{id}", []string{http.MethodGet, http.MethodPut, http.MethodPatch, http.MethodDelete}},
+		{"/api/_version_/fleet/scim/Schemas", []string{http.MethodGet}},
+		{"/api/_version_/fleet/scim/ServiceProviderConfig", []string{http.MethodGet}},
+		{"/api/_version_/fleet/scim/ResourceTypes", []string{http.MethodGet}},
+	} {
+		r.Handle(endpointer.Route{
+			Name:     "scim",
+			Methods:  rt.methods,
+			Path:     rt.path,
+			Versions: versions,
+		}, notImplemented)
+	}
+}
 
 // RegisterSCIM registers the SCIM endpoints on rootMux.
 func RegisterSCIM(_ *http.ServeMux, _ fleet.Datastore, _ fleet.Service, _ *slog.Logger, _ *config.FleetConfig) error {

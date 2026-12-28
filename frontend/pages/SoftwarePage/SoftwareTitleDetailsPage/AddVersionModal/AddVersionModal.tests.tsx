@@ -37,7 +37,6 @@ const renderModal = (
     withBackendMock: true,
     context: {
       app: {
-        isPremiumTier: true,
         isGlobalAdmin: true,
         config: { gitops: { gitops_mode_enabled: gitOpsModeEnabled } },
       },

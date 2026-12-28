@@ -123,11 +123,21 @@ func getSetupExperienceScriptEndpoint(ctx context.Context, request interface{}, 
 }
 
 func (svc *Service) GetSetupExperienceScript(ctx context.Context, teamID *uint, withContent bool) (*fleet.Script, []byte, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return nil, nil, fleet.ErrMissingLicense
+	if err := svc.authz.Authorize(ctx, &fleet.Script{TeamID: teamID}, fleet.ActionRead); err != nil {
+		return nil, nil, err
+	}
+	script, err := svc.ds.GetSetupExperienceScript(ctx, teamID)
+	if err != nil {
+		return nil, nil, ctxerr.Wrap(ctx, err, "get setup experience script")
+	}
+	if !withContent {
+		return script, nil, nil
+	}
+	contents, err := svc.ds.GetAnyScriptContents(ctx, script.ID)
+	if err != nil {
+		return nil, nil, ctxerr.Wrap(ctx, err, "get setup experience script contents")
+	}
+	return script, contents, nil
 }
 
 type setSetupExperienceScriptRequest struct {
@@ -189,11 +199,25 @@ func setSetupExperienceScriptEndpoint(ctx context.Context, request interface{}, 
 }
 
 func (svc *Service) SetSetupExperienceScript(ctx context.Context, teamID *uint, name string, r io.Reader) error {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return fleet.ErrMissingLicense
+	if err := svc.authz.Authorize(ctx, &fleet.Script{TeamID: teamID}, fleet.ActionWrite); err != nil {
+		return err
+	}
+	if r == nil {
+		return ctxerr.Wrap(ctx, fleet.NewInvalidArgumentError("script", "script file is required"))
+	}
+	contents, err := io.ReadAll(r)
+	if err != nil {
+		return ctxerr.Wrap(ctx, err, "read setup experience script")
+	}
+	script := &fleet.Script{
+		TeamID:         teamID,
+		Name:           name,
+		ScriptContents: string(contents),
+	}
+	if _, err := svc.ds.SetSetupExperienceScript(ctx, script); err != nil {
+		return ctxerr.Wrap(ctx, err, "set setup experience script")
+	}
+	return nil
 }
 
 type deleteSetupExperienceScriptRequest struct {
@@ -218,11 +242,13 @@ func deleteSetupExperienceScriptEndpoint(ctx context.Context, request interface{
 }
 
 func (svc *Service) DeleteSetupExperienceScript(ctx context.Context, teamID *uint) error {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return fleet.ErrMissingLicense
+	if err := svc.authz.Authorize(ctx, &fleet.Script{TeamID: teamID}, fleet.ActionWrite); err != nil {
+		return err
+	}
+	if err := svc.ds.DeleteSetupExperienceScript(ctx, teamID); err != nil {
+		return ctxerr.Wrap(ctx, err, "delete setup experience script")
+	}
+	return nil
 }
 
 func (svc *Service) SetupExperienceNextStep(ctx context.Context, host *fleet.Host) (bool, error) {

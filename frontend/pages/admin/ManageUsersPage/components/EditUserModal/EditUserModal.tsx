@@ -18,7 +18,6 @@ interface IEditUserModalProps {
   defaultTeams?: ITeam[];
   availableTeams: ITeam[];
   currentTeam?: ITeam;
-  isPremiumTier: boolean;
   smtpConfigured: boolean;
   sesConfigured: boolean;
   canUseSso: boolean; // corresponds to whether SSO is enabled for the organization
@@ -42,7 +41,6 @@ const EditUserModal = ({
   defaultTeamRole,
   defaultTeams,
   availableTeams,
-  isPremiumTier,
   smtpConfigured,
   sesConfigured,
   canUseSso,
@@ -71,7 +69,6 @@ const EditUserModal = ({
         onCancel={onCancel}
         onSubmit={onSubmit}
         availableTeams={availableTeams}
-        isPremiumTier={isPremiumTier}
         smtpConfigured={smtpConfigured}
         sesConfigured={sesConfigured}
         canUseSso={canUseSso}

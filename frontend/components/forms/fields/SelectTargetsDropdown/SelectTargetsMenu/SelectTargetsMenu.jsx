@@ -16,8 +16,7 @@ const baseClass = "target-list";
 const SelectTargetsMenuWrapper = (
   onMoreInfoClick,
   moreInfoTarget,
-  handleBackToResults,
-  isPremiumTier
+  handleBackToResults
 ) => {
   const SelectTargetsMenu = ({
     focusedOption,
@@ -115,7 +114,7 @@ const SelectTargetsMenuWrapper = (
     const renderTargetGroups = (
       <>
         {renderTargets("all")}
-        {isPremiumTier && renderTargets("teams")}
+        {renderTargets("teams")}
         {renderTargets("labels")}
         {renderTargets("hosts")}
       </>

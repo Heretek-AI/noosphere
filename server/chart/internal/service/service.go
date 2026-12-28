@@ -11,14 +11,13 @@ import (
 	"slices"
 	"time"
 
-	"github.com/RoaringBitmap/roaring"
 	"github.com/Heretek-AI/noosphere/server/chart"
 	"github.com/Heretek-AI/noosphere/server/chart/api"
 	"github.com/Heretek-AI/noosphere/server/chart/internal/types"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	platform_authz "github.com/Heretek-AI/noosphere/server/platform/authz"
 	platform_http "github.com/Heretek-AI/noosphere/server/platform/http"
+	"github.com/RoaringBitmap/roaring"
 )
 
 const (
@@ -126,13 +125,6 @@ func (s *Service) GetChartData(ctx context.Context, metric string, opts api.Requ
 	dataset, ok := s.datasets[metric]
 	if !ok {
 		return nil, &platform_http.BadRequestError{Message: fmt.Sprintf("unknown chart metric: %s", metric)}
-	}
-
-	if metric == api.MetricCVE && !license.IsPremium(ctx) {
-		return nil, platform_http.NewUserMessageError(
-			errors.New("the vulnerability exposure chart requires a Fleet Premium license"),
-			http.StatusPaymentRequired,
-		)
 	}
 
 	// Don't allow requesting more days than the charts are designed to handle.

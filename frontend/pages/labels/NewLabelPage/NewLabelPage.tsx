@@ -20,7 +20,6 @@ import SidePanelPage from "components/SidePanelPage";
 import SQLEditor from "components/SQLEditor";
 import TargetsInput from "components/TargetsInput";
 import { notify } from "components/ToastNotification";
-import { AppContext } from "context/app";
 import { QueryContext } from "context/query";
 import useToggleSidePanel from "hooks/useToggleSidePanel";
 import { getErrorReason } from "interfaces/errors";
@@ -114,7 +113,6 @@ const NewLabelPage = ({
   const { selectedOsqueryTableName, setSelectedOsqueryTable } = useContext(
     QueryContext
   );
-  const { isPremiumTier } = useContext(AppContext);
 
   const { isSidePanelOpen, setSidePanelOpen } = useToggleSidePanel(true);
   const [showOpenSidebarButton, setShowOpenSidebarButton] = useState(false);
@@ -226,7 +224,6 @@ const NewLabelPage = ({
     () => idpAPI.getSCIMDetails(),
     {
       ...DEFAULT_USE_QUERY_OPTIONS,
-      enabled: isPremiumTier,
     }
   );
   const idpConfigured = !!scimIdPDetails?.last_request?.requested_at;
@@ -245,22 +242,15 @@ const NewLabelPage = ({
   const customHostVitals = customHostVitalsData?.custom_host_vitals ?? [];
   const hasCustomHostVitals = customHostVitals.length > 0;
 
-  // Host vitals labels can be based on IdP groups/departments (Premium, once an
-  // IdP is configured) OR custom host vitals (any tier). The type is disabled
-  // only when neither source is available.
+  // Host vitals labels can be based on IdP groups/departments (once an IdP is
+  // configured) OR custom host vitals. The type is disabled only when neither
+  // source is available.
   let hostVitalsTooltipContent: React.ReactNode;
   if (!idpConfigured && !hasCustomHostVitals) {
-    // IdP criteria are Premium-only, so a Free-tier admin can't "configure your
-    // IdP" — point them at the custom host vital path instead.
-    hostVitalsTooltipContent = isPremiumTier ? (
+    hostVitalsTooltipContent = (
       <>
         To use host vitals labels, configure your IdP in integration settings or
         add a custom host vital.
-      </>
-    ) : (
-      <>
-        To use host vitals labels, add a custom host vital. Identity provider
-        (IdP) group and department criteria are available in Fleet Premium.
       </>
     );
   }

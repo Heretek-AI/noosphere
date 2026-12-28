@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	"os"
 	"time"
 
 	"github.com/Heretek-AI/noosphere/server/config"
@@ -46,10 +45,6 @@ by an exit code of zero.`,
 			licenseInfo, err := initLicense(&cfg, devLicense, devExpiredLicense)
 			if err != nil {
 				return err
-			}
-
-			if licenseInfo != nil && licenseInfo.IsPremium() && licenseInfo.IsExpired() {
-				fleet.WriteExpiredLicenseBanner(os.Stderr)
 			}
 
 			ds, err := mysql.New(cfg.Mysql, clock.C, mysql.Logger(logger))

@@ -20,13 +20,11 @@ const VALID: UserFormState = {
 
 const NEW_USER_CONTEXT: IUserFormValidationContext = {
   isNewUser: true,
-  isPremiumTier: true,
   isEmailReadOnly: false,
 };
 
 const EDIT_USER_CONTEXT: IUserFormValidationContext = {
   isNewUser: false,
-  isPremiumTier: true,
   isEmailReadOnly: false,
 };
 
@@ -170,13 +168,13 @@ describe("validateUserForm", () => {
       expect(errors.fleets).toBeUndefined();
     });
 
-    it("does not apply on free tier, where the selector isn't rendered", () => {
+    it("applies without a license flag", () => {
       const errors = validateUserForm(
         { ...VALID, global_role: null, fleets: [] },
-        { ...NEW_USER_CONTEXT, isPremiumTier: false }
+        NEW_USER_CONTEXT
       );
 
-      expect(errors.fleets).toBeUndefined();
+      expect(errors.fleets).toBe("Select at least one fleet");
     });
   });
 });

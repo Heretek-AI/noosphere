@@ -24,7 +24,6 @@ class SelectTargetsDropdown extends Component {
     selectedTargets: PropTypes.arrayOf(targetInterface),
     targetsCount: PropTypes.number,
     queryId: PropTypes.number,
-    isPremiumTier: PropTypes.bool,
   };
 
   static defaultProps = {
@@ -207,13 +206,12 @@ class SelectTargetsDropdown extends Component {
       onTargetSelectMoreInfo,
       renderLabel,
     } = this;
-    const { disabled, onSelect, selectedTargets, isPremiumTier } = this.props;
+    const { disabled, onSelect, selectedTargets } = this.props;
 
     const menuRenderer = Menu(
       onTargetSelectMoreInfo,
       moreInfoTarget,
-      onBackToResults,
-      isPremiumTier
+      onBackToResults
     );
 
     const inputClasses = classnames({
@@ -257,7 +255,6 @@ class SelectTargetsDropdown extends Component {
           onTargetSelectInputChange={fetchTargets}
           selectedTargets={selectedTargets}
           targets={targets}
-          isPremiumTier={isPremiumTier}
           arrowRenderer={ArrowRenderer}
           clearRenderer={ClearRenderer}
         />

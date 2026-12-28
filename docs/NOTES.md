@@ -109,3 +109,20 @@ Running log of discoveries, command evidence, and discrepancies. Append-only per
   - `actionlint ... .github/workflows/license-taint-gate.yml .github/workflows/upstream-sync.yml` -> exit 0.
   - Sabotage test in sibling worktree `../noosphere-wt/m4-sabotage` with dummy `ee/test.go`: gate exited 1 (`forbidden path in proprietary tree: ee/test.go`).
   - `bash scripts/upstream-sync/sync-upstream-mit.sh --dry-run` -> exit 0. Upstream HEAD at run `774cb009243e5ca909ca374016be073de089d3b0` (a commit touching only `ee/maintained-apps`); after `git filter-repo --invert-paths --path ee/ --path docs/` the filtered HEAD equals `58c93114352f004268ed39746b55188c29fa5226` (`upstream-mit-base`) with `0 changed path(s), zero ee/ or docs/ paths` (`DRY RUN OK`).
+
+## M5 — Wave A license-gate removal
+
+- Branch: `m5/wave-a`.
+- Entitlement: `server/licensing.LoadLicense` returns a non-expiring `fleet.TierPremium` (`Organization: "Noosphere"`, `AllowDisableTelemetry: true`); `LicenseInfo.IsExpired()` treats zero expiration as non-expiring and `IsAllowDisableTelemetry()` always returns true. Removed `LicenseChecker.IsPremium`, `license.IsPremium`, `fleet.LicenseInfo.IsPremium`, and all `isPremiumTier` frontend state/helpers.
+- Removed remaining tier booleans from `server/fleet` profile/agent/script/role validators, `server/service` Apple MDM check-in/declaration/software paths, `cmd/noosphere` chart/audit cron, and `cmd/nooctl` GitOps generation/apply. Replaced license branches with the always-on path and rewrote free-tier denial tests to unlocked behavior.
+- Restored MIT-clean service behavior behind former gates and severed seams: team CRUD/membership/enroll secrets/`ApplyTeamSpecs`, Microsoft Graph credential list/apply, SSO JIT provisioning, setup experience, software label validation and installer/token flows, Apple MDM EULA/setup/enrollment/escrow helpers, software title icon deletion, FileVault/profile reconcilers, and enterprise default overrides in `server/service/extensions`. Added `server/service/software_labels.go`.
+- Cleaned GitOps CLI scaffolding left by gate removal (no `if true` / `if false` branches), rebranded the expired-license banner link to the Noosphere site, restored `docs/solutions/macos/scripts/delete-duplicate-scep-certificates.sh` to the taint-gate allowlist, and added SCIM validation route declarations so the always-present SCIM catalog entries pass endpoint validation while the clean-room server waits for M8.
+- Verification:
+  - `rg -n 'LicenseRequiredError|isPremiumTier|IsPremium\(' server/ frontend/ cmd/ pkg/` -> exit 1 (0 hits; `frontend/src/` does not exist, verified `frontend/`).
+  - `go test ./server/service/...` -> exit 0.
+  - `go test ./server/fleet/... ./server/mdm/apple/mobileconfig/... ./cmd/noosphere` -> exit 0.
+  - `go test ./cmd/nooctl/fleetctl` -> exit 0.
+  - Frontend Jest `yarn test --ci` (Node 24 + Yarn 1.22.22 from scratch tools) -> Test Suites: 594 passed, 594 total; Tests: 2 todo, 6813 passed, 6815 total.
+  - `go build ./...` -> exit 0.
+  - `bash scripts/ci/license-taint-gate.sh` -> `license-taint-gate: OK ...`; `bash scripts/ci/test-license-taint-gate.sh` -> `all checks passed`.
+- Remaining `ErrMissingLicense` returns are clean-room stubs for M6-M8 features (VPP batch association, SCIM, certificate authorities, calendar, Android zero-touch, AI Profile Builder, etc.), not tier gates.

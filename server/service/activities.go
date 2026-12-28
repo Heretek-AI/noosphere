@@ -7,7 +7,6 @@ import (
 
 	activity_api "github.com/Heretek-AI/noosphere/server/activity/api"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/contexts/viewer"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/Heretek-AI/noosphere/server/mdm/apple/vpp"
@@ -34,9 +33,6 @@ func (svc *Service) GetActivitiesWebhookSettings(ctx context.Context) (fleet.Act
 // not, so named-fleet hosts cost one lite host read plus one team read per
 // activity.
 func (svc *Service) GetHostActivitiesWebhookSettings(ctx context.Context, hostIDs []uint) ([]fleet.HostActivitiesWebhookDelivery, error) {
-	if !license.IsPremium(ctx) {
-		return nil, nil
-	}
 	settings, err := fleet.ResolveHostActivitiesWebhooks(ctx, svc.ds, hostIDs)
 	if err != nil {
 		return nil, ctxerr.Wrap(ctx, err, "resolve host activities webhooks")

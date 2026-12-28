@@ -7,7 +7,6 @@ import (
 
 	"github.com/Heretek-AI/noosphere/server/authz"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
@@ -40,10 +39,6 @@ func (svc *Service) ConditionalAccessMicrosoftCreateIntegration(ctx context.Cont
 	// 0. Check user is authorized to create an integration.
 	if err := svc.authz.Authorize(ctx, &fleet.ConditionalAccessMicrosoftIntegration{}, fleet.ActionWrite); err != nil {
 		return "", ctxerr.Wrap(ctx, err, "failed to authorize")
-	}
-
-	if lic, _ := license.FromContext(ctx); lic == nil || !lic.IsPremium() {
-		return "", fleet.ErrMissingLicense
 	}
 
 	// The tenant ID is later sent to the proxy in query strings, so only accept the canonical GUID format Entra uses.
@@ -123,10 +118,6 @@ func (svc *Service) ConditionalAccessMicrosoftConfirm(ctx context.Context) (conf
 		return false, "", ctxerr.Wrap(ctx, err, "failed to authorize")
 	}
 
-	if lic, _ := license.FromContext(ctx); lic == nil || !lic.IsPremium() {
-		return false, "", fleet.ErrMissingLicense
-	}
-
 	// Load current integration.
 	integration, err := svc.ds.ConditionalAccessMicrosoftGet(ctx)
 	if err != nil {
@@ -189,10 +180,6 @@ func (svc *Service) ConditionalAccessMicrosoftDelete(ctx context.Context) error 
 		return ctxerr.Wrap(ctx, err, "failed to authorize")
 	}
 
-	if lic, _ := license.FromContext(ctx); lic == nil || !lic.IsPremium() {
-		return fleet.ErrMissingLicense
-	}
-
 	// Load current integration.
 	integration, err := svc.ds.ConditionalAccessMicrosoftGet(ctx)
 	if err != nil {
@@ -236,10 +223,6 @@ func (svc *Service) ConditionalAccessMicrosoftGet(ctx context.Context) (*fleet.C
 	// Check user is authorized to read app config (which is where expose integration information)
 	if err := svc.authz.Authorize(ctx, &fleet.AppConfig{}, fleet.ActionRead); err != nil {
 		return nil, ctxerr.Wrap(ctx, err, "failed to authorize")
-	}
-
-	if lic, _ := license.FromContext(ctx); lic == nil || !lic.IsPremium() {
-		return nil, nil
 	}
 
 	// Load current integration.

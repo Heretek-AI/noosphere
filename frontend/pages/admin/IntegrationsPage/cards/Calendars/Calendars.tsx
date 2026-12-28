@@ -7,7 +7,6 @@ import CustomLink from "components/CustomLink";
 import InputField from "components/forms/fields/InputField";
 import GitOpsModeTooltipWrapper from "components/GitOpsModeTooltipWrapper";
 import PageDescription from "components/PageDescription";
-import PremiumFeatureMessage from "components/PremiumFeatureMessage/PremiumFeatureMessage";
 import { notify } from "components/ToastNotification";
 import { AppContext } from "context/app";
 import { IInputFieldParseTarget } from "interfaces/form_field";
@@ -78,7 +77,7 @@ const isErrorWithMessage = (error: unknown): error is ErrorWithMessage => {
 const baseClass = "calendars-integration";
 
 const Calendars = ({ appConfig }: IAppConfigFormProps): JSX.Element => {
-  const { currentTeam, isPremiumTier } = useContext(AppContext);
+  const { currentTeam } = useContext(AppContext);
   const queryClient = useQueryClient();
 
   const [formData, setFormData] = useState<ICalendarsFormData>({
@@ -152,13 +151,6 @@ const Calendars = ({ appConfig }: IAppConfigFormProps): JSX.Element => {
     },
     [formData]
   );
-
-  if (!isPremiumTier)
-    return (
-      <SettingsSection title="Calendar events">
-        <PremiumFeatureMessage />
-      </SettingsSection>
-    );
 
   const onFormSubmit = async (evt: React.MouseEvent<HTMLFormElement>) => {
     setIsUpdatingSettings(true);

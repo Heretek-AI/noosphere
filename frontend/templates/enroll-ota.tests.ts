@@ -184,7 +184,7 @@ describe("enroll-ota.html — /enroll, Android", () => {
       `${TOKEN_ENDPOINT}?enroll_secret=test-secret`,
       expect.anything()
     );
-    expect(heading()).toBe("How to enroll your Android device to Fleet");
+    expect(heading()).toBe("How to enroll your Android device to Noosphere");
     expect(doc.querySelector<HTMLAnchorElement>(".enroll-link")?.href).toBe(
       ENROLL_URL
     );
@@ -318,7 +318,7 @@ describe("enroll-ota.html — /enroll, only Android zero-touch allowed", () => {
   const ZERO_TOUCH_ONLY_TITLE =
     "Android devices can only enroll via Android zero-touch.";
   const ZERO_TOUCH_ONLY_DESCRIPTION =
-    "To enroll your device to Fleet, reach out to your IT admin.";
+    "To enroll your device to Noosphere, reach out to your IT admin.";
   const FULLY_MANAGED_SEARCH = "?enroll_secret=test-secret&fully_managed=true";
 
   const expectZeroTouchOnlyError = () => {
@@ -429,7 +429,7 @@ describe("enroll-ota.html — /enroll, only Android zero-touch allowed", () => {
 
       expect(doc.querySelector(".error-title")).toBeNull();
       expect(doc.querySelector("h1")?.textContent).toBe(
-        "How to enroll your Android device to Fleet"
+        "How to enroll your Android device to Noosphere"
       );
       expect(qrCodeMock).toHaveBeenCalledTimes(1);
     }
@@ -515,7 +515,7 @@ describe("enroll-ota.html — /enroll, mobile=false", () => {
       search: "?enroll_secret=test-secret&mobile=false",
     });
 
-    expect(heading()).toBe("How to enroll your Android device to Fleet");
+    expect(heading()).toBe("How to enroll your Android device to Noosphere");
     expect(qrCodeMock).toHaveBeenCalledTimes(1);
   });
 });

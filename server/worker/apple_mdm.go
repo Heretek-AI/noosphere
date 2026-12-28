@@ -13,7 +13,6 @@ import (
 	"github.com/Heretek-AI/noosphere/pkg/fleetdbase"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxdb"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	apple_mdm "github.com/Heretek-AI/noosphere/server/mdm/apple"
 	"github.com/Heretek-AI/noosphere/server/mdm/apple/appmanifest"
@@ -157,7 +156,7 @@ func (a *AppleMDM) runPostManualEnrollment(ctx context.Context, args appleMDMArg
 			allowBootstrapDuringManualEnrollment = team.Config.MDM.MacOSSetup.MacOSEnableBootstrapPackageDuringManualEnrollment
 		}
 
-		installBootstrap := license.IsPremium(ctx) && allowBootstrapDuringManualEnrollment
+		installBootstrap := allowBootstrapDuringManualEnrollment
 		// Manual agent install only skips fleetd when the bootstrap package (expected to contain
 		// fleetd) is also sent on manual enrollments, so configs that only use it for automatic
 		// enrollment keep getting fleetd here.
@@ -182,10 +181,7 @@ func (a *AppleMDM) runPostManualEnrollment(ctx context.Context, args appleMDMArg
 		// We do this since this is a speed optimization and not critical to complete enrollment itself.
 	}
 
-	if !isMacOS(args.Platform) && license.IsPremium(ctx) {
-		// We shouldn't have any setup experience steps if we're not on a premium license,
-		// but best to check anyway plus it saves some db queries.
-		//
+	if !isMacOS(args.Platform) {
 		// Refetch is handled by the iphone_ipad_refetcher cron, which now
 		// picks up freshly-enrolled hosts on its next tick (see
 		// ListIOSAndIPadOSToRefetch). That avoids tying the host's inventory
@@ -239,7 +235,7 @@ func (a *AppleMDM) runPostDEPEnrollment(ctx context.Context, args appleMDMArgs) 
 		}
 
 		// the env var overrides the config value when set to true
-		allowBootstrapDuringMigration := fleet.BootstrapPackageDuringMigrationEnvEnabled() || (allowBootstrapDuringMigrationConfig && license.IsPremium(ctx))
+		allowBootstrapDuringMigration := fleet.BootstrapPackageDuringMigrationEnvEnabled() || allowBootstrapDuringMigrationConfig
 
 		if args.FromMDMMigration && !allowBootstrapDuringMigration {
 			a.Log.InfoContext(ctx, "skipping bootstrap package installation during MDM migration", "host_uuid", args.HostUUID)
@@ -301,7 +297,7 @@ func (a *AppleMDM) runPostDEPEnrollment(ctx context.Context, args appleMDMArgs) 
 		}
 	}
 
-	if isMacOS(args.Platform) && license.IsPremium(ctx) {
+	if isMacOS(args.Platform) {
 		if args.TeamID == nil {
 			if appCfg, err = a.getAppConfig(ctx, appCfg); err != nil {
 				return err

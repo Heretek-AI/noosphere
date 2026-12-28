@@ -40,7 +40,6 @@ const renderPage = createCustomRenderer({
       config: createMockConfig(),
       currentUser: createMockUser({ global_role: "admin" }),
       isOnGlobalTeam: true,
-      isPremiumTier: true,
       availableTeams: [
         { id: -1, name: "All fleets" },
         { id: 0, name: "Unassigned" },

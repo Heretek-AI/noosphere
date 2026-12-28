@@ -1,9 +1,8 @@
-import React, { useState, useContext } from "react";
+import React, { useState } from "react";
 import { SingleValue } from "react-select-5";
 
 import DropdownWrapper from "components/forms/fields/DropdownWrapper";
 import { CustomOptionType } from "components/forms/fields/DropdownWrapper/DropdownWrapper";
-import { AppContext } from "context/app";
 import { ITeam } from "interfaces/team";
 import { UserRole } from "interfaces/user";
 
@@ -40,8 +39,6 @@ const SelectRoleForm = ({
   onMenuOpen,
   disabled,
 }: ISelectRoleFormProps): JSX.Element => {
-  const { isPremiumTier } = useContext(AppContext);
-
   const [selectedRole, setSelectedRole] = useState<CustomOptionType>({
     value: defaultTeamRole.toLowerCase(),
     label: defaultTeamRole,
@@ -62,7 +59,7 @@ const SelectRoleForm = ({
     <DropdownWrapper
       name="Fleet role"
       label="Role"
-      options={roleOptions({ isPremiumTier, isApiOnly })}
+      options={roleOptions({ isApiOnly })}
       value={selectedRole}
       onChange={updateSelectedRole}
       isSearchable={false}

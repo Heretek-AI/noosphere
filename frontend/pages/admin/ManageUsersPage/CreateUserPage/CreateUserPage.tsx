@@ -25,7 +25,7 @@ interface ICreateUserPageProps {
 }
 
 const CreateUserPage = ({ router }: ICreateUserPageProps) => {
-  const { config, currentUser, isPremiumTier } = useContext(AppContext);
+  const { config, currentUser } = useContext(AppContext);
 
   const [formErrors, setFormErrors] = useState<IFormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -34,7 +34,6 @@ const CreateUserPage = ({ router }: ICreateUserPageProps) => {
     ["teams"],
     () => teamsAPI.loadAll(),
     {
-      enabled: !!isPremiumTier,
       select: (data: ILoadTeamsResponse) => data.fleets,
     }
   );
@@ -108,7 +107,6 @@ const CreateUserPage = ({ router }: ICreateUserPageProps) => {
           onCancel={() => router.push(PATHS.ADMIN_USERS)}
           onSubmit={handleSubmit}
           availableTeams={teams || []}
-          isPremiumTier={isPremiumTier || false}
           smtpConfigured={config?.smtp_settings?.configured || false}
           sesConfigured={config?.email?.backend === "ses" || false}
           canUseSso={config?.sso_settings?.enable_sso || false}

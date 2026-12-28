@@ -1,6 +1,6 @@
 /** software/vulnerabilities Vulnerabilities tab > Table */
 
-import React, { useCallback, useContext, useMemo } from "react";
+import React, { useCallback, useMemo } from "react";
 import { InjectedRouter } from "react-router";
 import { SingleValue } from "react-select-5";
 import { Row } from "react-table";
@@ -12,7 +12,6 @@ import LastUpdatedText from "components/LastUpdatedText";
 import TableContainer from "components/TableContainer";
 import { ITableQueryData } from "components/TableContainer/TableContainer";
 import TableCount from "components/TableContainer/TableCount";
-import { AppContext } from "context/app";
 import EmptyVulnerabilitiesTable from "pages/SoftwarePage/components/tables/SoftwareVulnerabilitiesTable/EmptyVulnerabilitiesTable";
 import PATHS from "router/paths";
 import {
@@ -67,8 +66,6 @@ const SoftwareVulnerabilitiesTable = ({
   teamId,
   isLoading,
 }: ISoftwareVulnerabilitiesTableProps) => {
-  const { isPremiumTier } = useContext(AppContext);
-
   const determineQueryParamChange = useCallback(
     (newTableQuery: ITableQueryData) => {
       const changedEntry = Object.entries(newTableQuery).find(([key, val]) => {
@@ -148,7 +145,6 @@ const SoftwareVulnerabilitiesTable = ({
   const vulnerabilitiesTableHeaders = useMemo(() => {
     if (!data) return [];
     return generateTableConfig(
-      isPremiumTier,
       router,
       {
         includeName: true,
@@ -157,7 +153,7 @@ const SoftwareVulnerabilitiesTable = ({
       },
       teamId
     );
-  }, [data, isPremiumTier, router, teamId]);
+  }, [data, router, teamId]);
 
   const handleExploitedVulnFilterDropdownChange = (
     isFilterExploited: string
@@ -230,7 +226,6 @@ const SoftwareVulnerabilitiesTable = ({
     );
   };
 
-  // Exploited vulnerabilities is a premium feature
   const renderExploitedVulnerabilitiesDropdown = () => {
     return (
       <DropdownWrapper
@@ -238,7 +233,7 @@ const SoftwareVulnerabilitiesTable = ({
         name="exploited-vuln-filter"
         value={showExploitedVulnerabilitiesOnly.toString()}
         className={`${baseClass}__exploited-vulnerabilities-filter`}
-        options={getExploitedVulnerabilitiesDropdownOptions(isPremiumTier)}
+        options={getExploitedVulnerabilitiesDropdownOptions()}
         onChange={(newValue: SingleValue<CustomOptionType>) =>
           newValue && handleExploitedVulnFilterDropdownChange(newValue.value)
         }
@@ -257,7 +252,6 @@ const SoftwareVulnerabilitiesTable = ({
         resultsTitle="items"
         emptyComponent={() => (
           <EmptyVulnerabilitiesTable
-            isPremiumTier={isPremiumTier}
             teamId={teamId}
             exploitedFilter={showExploitedVulnerabilitiesOnly}
             isSoftwareDisabled={!isSoftwareEnabled}

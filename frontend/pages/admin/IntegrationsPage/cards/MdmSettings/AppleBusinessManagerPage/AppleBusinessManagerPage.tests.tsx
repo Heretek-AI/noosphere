@@ -34,7 +34,6 @@ describe("AppleBusinessManagerPage", () => {
     withBackendMock: true,
     context: {
       app: {
-        isPremiumTier: true,
         setABMExpiry: noop,
         config: {
           ...mockConfig,

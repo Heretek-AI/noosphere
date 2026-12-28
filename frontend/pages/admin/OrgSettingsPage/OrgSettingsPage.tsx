@@ -1,5 +1,4 @@
 import React, { useCallback, useContext, useState } from "react";
-import { useErrorHandler } from "react-error-boundary";
 import { useQuery } from "react-query";
 import { InjectedRouter, Params } from "react-router/lib/Router";
 
@@ -29,15 +28,12 @@ const OrgSettingsPage = ({ params, router }: IOrgSettingsPageProps) => {
   const DEFAULT_SETTINGS_SECTION = ORG_SETTINGS_NAV_ITEMS[0];
 
   const [isUpdatingSettings, setIsUpdatingSettings] = useState(false);
-  const { isFreeTier, isPremiumTier, setConfig, isSandboxMode } = useContext(
-    AppContext
-  );
+  const { setConfig, isSandboxMode } = useContext(AppContext);
 
   if (isSandboxMode) {
     // redirect to Integrations page in sandbox mode
     router.push(paths.ADMIN_INTEGRATIONS);
   }
-  const handlePageError = useErrorHandler();
 
   const {
     data: appConfig,
@@ -105,24 +101,13 @@ const OrgSettingsPage = ({ params, router }: IOrgSettingsPageProps) => {
     [appConfig, refetchConfig]
   );
 
-  // filter out non-premium options
-  let navItems = ORG_SETTINGS_NAV_ITEMS;
-  if (!isPremiumTier) {
-    navItems = ORG_SETTINGS_NAV_ITEMS.filter(
-      (item) => item.urlSection !== "fleet-desktop"
-    );
-  }
+  const navItems = ORG_SETTINGS_NAV_ITEMS;
 
   const currentFormSection =
     navItems.find((item) => item.urlSection === section) ??
     DEFAULT_SETTINGS_SECTION;
 
   const CurrentCard = currentFormSection.Card;
-
-  if (isFreeTier && section === "fleet-desktop") {
-    handlePageError({ status: 403 });
-    return null;
-  }
 
   return (
     <div className={`${baseClass}`}>
@@ -136,7 +121,6 @@ const OrgSettingsPage = ({ params, router }: IOrgSettingsPageProps) => {
               appConfig={appConfig}
               handleSubmit={onFormSubmit}
               isUpdatingSettings={isUpdatingSettings}
-              isPremiumTier={isPremiumTier}
               router={router}
             />
           ) : (

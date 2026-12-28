@@ -12,8 +12,6 @@ import DropdownWrapper, {
 } from "components/forms/fields/DropdownWrapper/DropdownWrapper";
 import InputField from "components/forms/fields/InputField";
 import MainContent from "components/MainContent";
-import PageLoadingSpinner from "components/PageLoadingSpinner";
-import PremiumFeatureMessage from "components/PremiumFeatureMessage";
 import Spinner from "components/Spinner";
 import { AppContext } from "context/app";
 import {
@@ -32,7 +30,6 @@ const AndroidZeroTouchPage = () => {
   const {
     currentUser,
     availableTeams,
-    isPremiumTier,
     isAndroidMdmEnabledAndConfigured,
   } = useContext(AppContext);
 
@@ -57,11 +54,6 @@ const AndroidZeroTouchPage = () => {
     setSelectedFleetId(Number(option?.value ?? APP_CONTEXT_NO_TEAM_ID));
   };
 
-  // `isPremiumTier` is undefined until the config request resolves, and the
-  // route renders as soon as `currentUser` is set. Without this the paywall
-  // flashes on Premium and the premium-only request fires on Free.
-  const isTierKnown = isPremiumTier !== undefined;
-
   const { data: zeroTouchConfig, isFetching, isError } = useQuery<
     IGetZeroTouchConfigurationResponse,
     AxiosError
@@ -77,8 +69,7 @@ const AndroidZeroTouchPage = () => {
       // Keeps the last DPC extras under the loading overlay so the box doesn't
       // change height while the next fleet's extras load.
       keepPreviousData: true,
-      enabled:
-        !!isPremiumTier && !!isAndroidMdmEnabledAndConfigured && !!currentUser,
+      enabled: !!isAndroidMdmEnabledAndConfigured && !!currentUser,
     }
   );
 
@@ -117,14 +108,6 @@ const AndroidZeroTouchPage = () => {
   };
 
   const renderContent = () => {
-    if (!isTierKnown) {
-      return <PageLoadingSpinner />;
-    }
-
-    if (!isPremiumTier) {
-      return <PremiumFeatureMessage />;
-    }
-
     if (!isAndroidMdmEnabledAndConfigured) {
       return (
         <p className={`${baseClass}__prerequisite`}>

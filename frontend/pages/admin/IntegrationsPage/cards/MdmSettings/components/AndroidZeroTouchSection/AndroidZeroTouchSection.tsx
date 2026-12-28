@@ -2,7 +2,6 @@ import React, { useContext } from "react";
 import { InjectedRouter } from "react-router";
 
 import Button from "components/buttons/Button";
-import PremiumFeatureMessage from "components/PremiumFeatureMessage";
 import { AppContext } from "context/app";
 import SettingsSection from "pages/admin/components/SettingsSection";
 import PATHS from "router/paths";
@@ -13,13 +12,9 @@ const baseClass = "android-zero-touch-section";
 
 interface IAndroidZeroTouchSectionProps {
   router: InjectedRouter;
-  isPremiumTier: boolean;
 }
 
-const AndroidZeroTouchSection = ({
-  router,
-  isPremiumTier,
-}: IAndroidZeroTouchSectionProps) => {
+const AndroidZeroTouchSection = ({ router }: IAndroidZeroTouchSectionProps) => {
   const { isAndroidMdmEnabledAndConfigured } = useContext(AppContext);
 
   const navigateToSetup = () => {
@@ -27,10 +22,6 @@ const AndroidZeroTouchSection = ({
   };
 
   const renderContent = () => {
-    if (!isPremiumTier) {
-      return <PremiumFeatureMessage />;
-    }
-
     if (!isAndroidMdmEnabledAndConfigured) {
       return (
         <SectionCard header="Android enrollment">

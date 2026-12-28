@@ -401,18 +401,15 @@ describe("AddHostsModal", () => {
       expectNoEnrollLink();
     });
 
-    it("shows the enroll link on Fleet Free when the setting was left on", async () => {
+    it("enforces zero-touch only enrollment regardless of license tier", async () => {
       await renderAndroidTab({ tier: "free" });
 
       expect(
-        screen.getByText("Share this link with your end users:")
-      ).toBeInTheDocument();
-      expect(screen.getByTestId("enroll-qr-code")).toBeInTheDocument();
-      expect(
-        screen.queryByText(
+        screen.getByText(
           "Android hosts can only enroll with zero-touch enrollment."
         )
-      ).not.toBeInTheDocument();
+      ).toBeInTheDocument();
+      expectNoEnrollLink();
     });
 
     it("keeps the empty state on a trial license", async () => {

@@ -128,7 +128,6 @@ interface IProfileFormProps {
   router: InjectedRouter;
   teamId: number;
   teamName?: string;
-  isPremiumTier: boolean;
   gitOpsModeEnabled: boolean;
   listPath: string;
   /** The profile being edited and its contents; absent when adding. */
@@ -147,7 +146,6 @@ const ProfileForm = ({
   router,
   teamId,
   teamName,
-  isPremiumTier,
   gitOpsModeEnabled,
   listPath,
   editing,
@@ -297,8 +295,7 @@ const ProfileForm = ({
     contentsChanged ||
     targetChanged ||
     deployChanged;
-  // Free can't set either flag, so it sends neither.
-  const deployFields = isPremiumTier ? { selfService, hidden } : {};
+  const deployFields = { selfService, hidden };
   // A generated profile is lost on leaving, edited or not.
   useBlockNavigation(hasChanges || !!generated || isSubmitting);
 
@@ -451,7 +448,7 @@ const ProfileForm = ({
     !!disableChildren || !isMDMEnabled || isSubmitting;
 
   // On add there's nothing to deploy until there's a profile, per the design.
-  const showAdvancedOptions = isPremiumTier && (isEdit || hasContents);
+  const showAdvancedOptions = isEdit || hasContents;
 
   const renderSubmitButton = () => {
     const btn = (
@@ -614,9 +611,7 @@ const ProfileForm = ({
         <ProfileBottomBar
           targetType={formData.targetType}
           fleetName={teamName}
-          onEditTargets={
-            isPremiumTier ? () => setShowEditTargetsModal(true) : undefined
-          }
+          onEditTargets={() => setShowEditTargetsModal(true)}
           editTargetsDisabled={isSubmitting}
           submitButton={renderSubmitButton()}
         />

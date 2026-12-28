@@ -27,7 +27,6 @@ export interface IUserFormValidationContext {
   isNewUser: boolean;
   isInvitePending?: boolean;
   isSsoEnabled?: boolean;
-  isPremiumTier: boolean;
   isEmailReadOnly: boolean;
 }
 
@@ -89,7 +88,7 @@ export const validateUserForm = (
     }
   }
 
-  if (context.isPremiumTier && !data.global_role && !data.fleets.length) {
+  if (!data.global_role && !data.fleets.length) {
     errors.fleets = "Select at least one fleet";
   }
 

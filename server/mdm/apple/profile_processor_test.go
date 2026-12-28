@@ -87,12 +87,13 @@ func TestPreprocessProfileContents(t *testing.T) {
 		}
 		return nil
 	}
-	// Can't use NDES SCEP proxy with free tier
+	// NDES SCEP proxy is not license-gated: on Fleet Free it fails only because it isn't configured
 	ctx = license.NewContext(ctx, &fleet.LicenseInfo{Tier: fleet.TierFree})
 	err = preprocessProfileContents(ctx, appCfg, ds, svc, digiCertService, noEJBCAService, logger, targets, profileContents, hostProfilesToInstallMap, userEnrollmentsToHostUUIDsMap, nil)
 	require.NoError(t, err)
 	require.NotNil(t, updatedPayload)
-	assert.Contains(t, updatedPayload.Detail, "Premium license")
+	assert.Contains(t, updatedPayload.Detail, "not configured")
+	assert.NotNil(t, updatedPayload.VariablesUpdatedAt)
 	assert.Empty(t, targets)
 
 	// Can't use NDES SCEP proxy without it being configured
@@ -1475,10 +1476,6 @@ func TestPreprocessProfileContentsEJBCA(t *testing.T) {
 		message string
 	}{
 		{"a CA that doesn't exist", premium(), nil, "Fleet couldn't populate $EJBCA_PASSWORD_myCA because myCA certificate authority doesn't exist."},
-		{
-			"EJBCA needs Fleet Premium", license.NewContext(t.Context(), &fleet.LicenseInfo{Tier: fleet.TierFree}),
-			[]fleet.EJBCA{ejbcaCA("myCA")}, "EJBCA integration requires a Fleet Premium license.",
-		},
 	} {
 		t.Run(tt.name+" fails the profile", func(t *testing.T) {
 			res := run(t, tt.ctx, profileFor("myCA"), tt.cas, opts{})
@@ -1490,6 +1487,20 @@ func TestPreprocessProfileContentsEJBCA(t *testing.T) {
 			}
 		})
 	}
+
+	t.Run("EJBCA works on Fleet Free", func(t *testing.T) {
+		res := run(t, license.NewContext(t.Context(), &fleet.LicenseInfo{Tier: fleet.TierFree}), profileFor("myCA"), []fleet.EJBCA{ejbcaCA("myCA")}, opts{})
+		require.Len(t, res.enrolls, 2)
+		require.Len(t, res.contents, 2)
+		for host, contents := range res.contents {
+			entry := "myCA-" + hostsByUUID[host].HardwareSerial
+			assert.Contains(t, contents, base64.StdEncoding.EncodeToString([]byte("pfx-"+entry)))
+			assert.Contains(t, contents, "password-"+entry)
+			assert.NotContains(t, contents, "FLEET_VAR_")
+		}
+		require.Len(t, res.managed, 2)
+		assert.Empty(t, res.failures)
+	})
 
 	t.Run("a failure later in the profile doesn't record the certificates issued before it", func(t *testing.T) {
 		digiCert := &digicert_mock.Service{}

@@ -24,8 +24,8 @@ const mockAppContext = {
   isGlobalMaintainer: false,
   isOnGlobalTeam: true,
   isOnlyObserver: false,
-  isPremiumTier: false,
-  isFreeTier: true,
+  availableTeams: [createMockTeamSummary({ id: -1, name: "All teams" })],
+  setCurrentTeam: jest.fn(),
   currentUser: createMockUser({ global_role: "admin" }),
   config: createMockConfig(),
   setFilteredHostsPath: jest.fn(),
@@ -68,6 +68,11 @@ const getMeHandler = () =>
     return HttpResponse.json({
       user: createMockUser({ global_role: "admin" }),
     });
+  });
+
+const getFleetsHandler = () =>
+  http.get(baseUrl("/fleets"), () => {
+    return HttpResponse.json({ fleets: [] });
   });
 
 // Mock props
@@ -116,7 +121,8 @@ const setupHandlers = (
     getHostsHandler(hosts),
     getHostsCountHandler(hostCount),
     getGlobalEnrollSecretsHandler(),
-    getMeHandler()
+    getMeHandler(),
+    getFleetsHandler()
   );
 };
 
@@ -311,17 +317,37 @@ describe("ManageHostsPage", () => {
     expect(screen.getByText("Activity automations")).toBeInTheDocument();
   });
 
-  it("disables Activity automations on Fleet Free with a premium tooltip", async () => {
+  it("keeps Activity automations enabled for the selected fleet without a license tier", async () => {
     setupHandlers(0);
-    // mockAppContext is Free tier (isPremiumTier: false).
+    mockServer.use(
+      http.get(baseUrl("/fleets"), () => {
+        return HttpResponse.json({
+          fleets: [{ id: 1, name: "Team 1", description: "" }],
+        });
+      }),
+      http.get(baseUrl("/fleets/1/secrets"), () => {
+        return HttpResponse.json({ secrets: [] });
+      })
+    );
+    const adminContext = {
+      ...mockAppContext,
+      availableTeams: [createMockTeamSummary({ id: 1, name: "Team 1" })],
+      setCurrentTeam: jest.fn(),
+    };
     const render = createCustomRenderer({
       withBackendMock: true,
-      context: { app: mockAppContext },
+      context: { app: adminContext },
     });
 
-    const { user } = render(
-      <ManageHostsPage {...(createMockProps() as any)} />
-    );
+    const props = createMockProps({
+      location: {
+        pathname: "/hosts/manage",
+        search: "?fleet_id=1",
+        hash: "",
+        query: { fleet_id: "1" },
+      },
+    });
+    const { user } = render(<ManageHostsPage {...(props as any)} />);
 
     await screen.findByText("No hosts");
     await user.click(
@@ -331,14 +357,12 @@ describe("ManageHostsPage", () => {
     const option = screen
       .getByText("Activity automations")
       .closest('[data-testid="dropdown-option"]');
-    expect(option).toHaveAttribute("aria-disabled", "true");
+    expect(option).toHaveAttribute("aria-disabled", "false");
 
     await user.hover(screen.getByText("Activity automations"));
     expect(
-      await screen.findByText(
-        "Activity automations are available in Fleet Premium."
-      )
-    ).toBeInTheDocument();
+      screen.queryByText("Activity automations are available in Fleet Premium.")
+    ).not.toBeInTheDocument();
   });
 
   it("shows an error and keeps the modal closed when activity automations fail to load", async () => {
@@ -365,16 +389,14 @@ describe("ManageHostsPage", () => {
       .spyOn(notify, "error")
       .mockImplementation(() => "toast-id");
     try {
-      const premiumAdminContext = {
+      const adminContext = {
         ...mockAppContext,
-        isPremiumTier: true,
-        isFreeTier: false,
         availableTeams: [createMockTeamSummary({ id: 1, name: "Team 1" })],
         setCurrentTeam: jest.fn(),
       };
       const render = createCustomRenderer({
         withBackendMock: true,
-        context: { app: premiumAdminContext },
+        context: { app: adminContext },
       });
 
       const props = createMockProps({
@@ -439,16 +461,14 @@ describe("ManageHostsPage", () => {
       })
     );
 
-    const premiumAdminContext = {
+    const adminContext = {
       ...mockAppContext,
-      isPremiumTier: true,
-      isFreeTier: false,
       availableTeams: [createMockTeamSummary({ id: 1, name: "Team 1" })],
       setCurrentTeam: jest.fn(),
     };
     const render = createCustomRenderer({
       withBackendMock: true,
-      context: { app: premiumAdminContext },
+      context: { app: adminContext },
     });
 
     const props = createMockProps({
@@ -658,27 +678,19 @@ describe("ManageHostsPage", () => {
 
   it.each([
     {
-      tier: "Free",
-      isPremiumTier: false,
-      hasSelection: false,
-      fleetColumn: false,
-    },
-    {
-      tier: "Premium",
-      isPremiumTier: true,
+      tier: "default",
       hasSelection: true,
       fleetColumn: true,
     },
     {
-      tier: "Premium with the Fleet column saved as hidden under team_name",
-      isPremiumTier: true,
+      tier: "with the Fleet column saved as hidden under team_name",
       hasSelection: true,
       savedHidden: "team_name",
       fleetColumn: false,
     },
   ])(
-    "for a technician on Fleet $tier: selection $hasSelection, Fleet column $fleetColumn",
-    async ({ isPremiumTier, hasSelection, savedHidden, fleetColumn }) => {
+    "for a technician on $tier: selection $hasSelection, Fleet column $fleetColumn",
+    async ({ hasSelection, savedHidden, fleetColumn }) => {
       setupHandlers(1, [
         {
           id: 1,
@@ -703,8 +715,6 @@ describe("ManageHostsPage", () => {
         context: {
           app: {
             ...mockAppContext,
-            isPremiumTier,
-            isFreeTier: !isPremiumTier,
             availableTeams: [createMockTeamSummary({ id: 1, name: "Team 1" })],
             setCurrentTeam: jest.fn(),
             isGlobalAdmin: false,
@@ -719,14 +729,12 @@ describe("ManageHostsPage", () => {
         },
       });
 
-      // Free redirects away any fleet_id; Premium waits for a valid one.
-      const fleetId = isPremiumTier ? "1" : undefined;
       const props = createMockProps({
         location: {
           pathname: "/hosts/manage",
-          search: fleetId ? `?fleet_id=${fleetId}` : "",
+          search: "?fleet_id=1",
           hash: "",
-          query: fleetId ? { fleet_id: fleetId } : {},
+          query: { fleet_id: "1" },
         },
       });
       render(<ManageHostsPage {...(props as any)} />);
@@ -734,7 +742,7 @@ describe("ManageHostsPage", () => {
       expect(await screen.findByText("1 host")).toBeInTheDocument();
       expect(screen.queryAllByRole("checkbox").length > 0).toBe(hasSelection);
 
-      // The Fleet column reads fleet_name and only exists on Premium, unless hidden. The table re-renders when the fleets load, so retry.
+      // The Fleet column reads fleet_name and is available, unless hidden. The table re-renders when the fleets load, so retry.
       await waitFor(() => {
         expect(screen.queryByText("Workstations") !== null).toBe(fleetColumn);
       });

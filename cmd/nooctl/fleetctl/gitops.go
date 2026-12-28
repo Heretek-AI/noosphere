@@ -122,7 +122,6 @@ func gitopsCommand() *cli.Command {
 				}
 			}
 
-			// Check license
 			fleetClient, err := clientFromCLI(c)
 			if err != nil {
 				return err
@@ -130,9 +129,6 @@ func gitopsCommand() *cli.Command {
 			appConfig, err := fleetClient.GetAppConfig()
 			if err != nil {
 				return err
-			}
-			if appConfig.License == nil {
-				return errors.New("no license struct found in app config")
 			}
 
 			var originalABMConfig []any
@@ -183,14 +179,12 @@ func gitopsCommand() *cli.Command {
 			// the labels from existing teams
 			teamIDLookup := make(map[string]*uint)
 			teamIDLookup[spec.LabelAPIGlobalTeamName] = ptr.Uint(0)
-			if appConfig.License.IsPremium() {
-				teams, err := fleetClient.ListTeams("")
-				if err != nil {
-					return fmt.Errorf("getting fleets: %w", err)
-				}
-				for _, tm := range teams {
-					teamIDLookup[tm.Name] = &tm.ID
-				}
+			teams, err := fleetClient.ListTeams("")
+			if err != nil {
+				return fmt.Errorf("getting fleets: %w", err)
+			}
+			for _, tm := range teams {
+				teamIDLookup[tm.Name] = &tm.ID
 			}
 
 			// Check if a no-team/unassigned file is present (by filename, before parsing).
@@ -281,10 +275,6 @@ func gitopsCommand() *cli.Command {
 				}
 				configFile := ConfigFile{Config: config, Filename: flFilename, IsGlobalConfig: isGlobalConfig}
 
-				if !isGlobalConfig && !appConfig.License.IsPremium() {
-					logf("[!] skipping fleet config %s since fleets are only supported for premium Fleet users\n", flFilename)
-					continue
-				}
 				if isGlobalConfig {
 					// If it's a global file, put it at the beginning
 					// of the array so it gets processed first
@@ -386,59 +376,17 @@ func gitopsCommand() *cli.Command {
 						return fmt.Errorf("'controls' cannot be set on both global config and on %s", noTeamFilename)
 					}
 					if !noTeamControls.Defined && !config.Controls.Defined {
-						if appConfig.License.IsPremium() {
-							suggestion := " or unassigned.yml"
-							if noTeamFilename != "" {
-								suggestion = fmt.Sprintf(" or %s", noTeamFilename)
-							}
-							return fmt.Errorf("'controls' must be set on global config%s", suggestion)
+						suggestion := " or unassigned.yml"
+						if noTeamFilename != "" {
+							suggestion = fmt.Sprintf(" or %s", noTeamFilename)
 						}
-						return errors.New("'controls' must be set on global config")
+						return fmt.Errorf("'controls' must be set on global config%s", suggestion)
 					}
 					if !config.Controls.Set() {
 						// noTeamControls had its file paths resolved to absolute against the
 						// no-team file's own dir in extractControlsForNoTeam, so they survive
 						// being applied here under the global file's baseDir.
 						config.Controls = noTeamControls
-					}
-				}
-
-				if !appConfig.License.IsPremium() {
-					if creds, ok := config.OrgSettings["microsoft_graph_credentials"]; ok {
-						parsed, err := fleet.ParseMicrosoftGraphCredentials(creds)
-						if err != nil {
-							return fmt.Errorf("invalid microsoft_graph_credentials: %w", err)
-						}
-						if len(parsed) > 0 {
-							return fmt.Errorf(
-								"Couldn't edit %q at \"microsoft_graph_credentials\": Missing or invalid license. Microsoft Graph credentials are available in Fleet Premium only.",
-								filepath.Base(flFilename),
-							)
-						}
-					}
-
-					// Targeting queries against labels is a Premium feature only
-					for _, query := range config.Queries {
-						if len(query.LabelsIncludeAny) > 0 {
-							return fmt.Errorf("report %q uses 'labels_include_any', which is only available in Fleet Premium", query.Name)
-						}
-						if len(query.LabelsIncludeAll) > 0 {
-							return fmt.Errorf("report %q uses 'labels_include_all', which is only available in Fleet Premium", query.Name)
-						}
-					}
-					for _, policy := range config.Policies {
-						if len(policy.LabelsIncludeAny) > 0 {
-							return fmt.Errorf("policy %q uses 'labels_include_any', which is only available in Fleet Premium", policy.Name)
-						}
-						if len(policy.LabelsIncludeAll) > 0 {
-							return fmt.Errorf("policy %q uses 'labels_include_all', which is only available in Fleet Premium", policy.Name)
-						}
-						if len(policy.LabelsExcludeAny) > 0 {
-							return fmt.Errorf("policy %q uses 'labels_exclude_any', which is only available in Fleet Premium", policy.Name)
-						}
-						if len(policy.LabelsExcludeAll) > 0 {
-							return fmt.Errorf("policy %q uses 'labels_exclude_all', which is only available in Fleet Premium", policy.Name)
-						}
 					}
 				}
 
@@ -525,7 +473,7 @@ func gitopsCommand() *cli.Command {
 				// name.) Because teams can be created/deleted during the same gitops run, we
 				// grab some information to help us determine allowed/restricted actions and
 				// when to perform the associations.
-				if isGlobalConfig && totalFilenames > 1 && !(totalFilenames == 2 && noTeamPresent) && appConfig.License.IsPremium() {
+				if isGlobalConfig && totalFilenames > 1 && !(totalFilenames == 2 && noTeamPresent) {
 					abmTeams, missingABMTeams, err = checkABMTeamAssignments(config, fleetClient)
 					if err != nil {
 						return err
@@ -580,7 +528,7 @@ func gitopsCommand() *cli.Command {
 
 				// Runs outside the multi-file gate above: the resolved default fleet name is also needed by the --delete-other-fleets guard
 				// below, even on single-file runs.
-				if isGlobalConfig && appConfig.License.IsPremium() {
+				if isGlobalConfig {
 					windowsEnrollmentDefaultFleet, windowsEnrollmentFleetMissing, err = checkWindowsEnrollmentAssignment(config, fleetClient)
 					if err != nil {
 						return err
@@ -735,7 +683,7 @@ func gitopsCommand() *cli.Command {
 				warnSetupAssistantsWithoutABMTokens(fleetClient, setupAssistantFleets, logf)
 			}
 
-			if flDeleteOtherTeams && appConfig.License.IsPremium() { // skip team deletion for non-premium users
+			if flDeleteOtherTeams {
 				teams, err := fleetClient.ListTeams("")
 				if err != nil {
 					return err
@@ -874,7 +822,7 @@ func validateGitOpsGroupEUA(configs []ConfigFile, appCfg *fleet.EnrichedAppConfi
 
 	// Then any stored team NOT present in this run that still has EUA enabled —
 	// the case where a global-only run degrades the IdP while a team keeps EUA
-	// on (issue #43371). Teams are premium-only, so skip the lookup otherwise.
+	// on (issue #43371).
 	//
 	// With --delete-other-fleets, teams omitted from the run are deleted rather
 	// than preserved, so they can't lock anyone out post-apply; consulting their
@@ -886,7 +834,7 @@ func validateGitOpsGroupEUA(configs []ConfigFile, appCfg *fleet.EnrichedAppConfi
 	// degraded (since that API call happens first) while EUA is still enabled
 	// on that fleet. This would be better handled by detecting un-deletable
 	// fleets early when --delete-other-fleets is used.
-	if appCfg.License.IsPremium() && !deleteOtherTeams {
+	if !deleteOtherTeams {
 		teams, err := listTeams("")
 		if err != nil {
 			return fmt.Errorf("listing fleets to validate end user authentication: %w", err)
@@ -1160,10 +1108,6 @@ func extractControlsForNoTeam(flFilenames cli.StringSlice, appConfig *fleet.Enri
 	for _, flFilename := range flFilenames.Value() {
 		fileName := filepath.Base(flFilename)
 		if fileName == "unassigned.yml" {
-			if !appConfig.License.IsPremium() {
-				// Message is printed in the next flFilenames loop to avoid printing it multiple times
-				break
-			}
 			baseDir := filepath.Dir(flFilename)
 			config, err := spec.GitOpsFromFile(flFilename, baseDir, appConfig, func(format string, a ...any) {}, gitOpsOpts)
 			if err != nil {

@@ -60,7 +60,6 @@ describe("Edit Auto Update Config Modal", () => {
         isGlobalAdmin: true,
         isGlobalMaintainer: false,
         isOnGlobalTeam: true,
-        isPremiumTier: true,
         isSandboxMode: false,
       },
     },

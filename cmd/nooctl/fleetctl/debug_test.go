@@ -196,7 +196,7 @@ func TestDebugResolveHostname(t *testing.T) {
 	randBytes := make([]byte, 8)
 	_, err = rand.Read(randBytes)
 	require.NoError(t, err)
-	noSuchHost := "no_such_host" + hex.EncodeToString(randBytes)
+	noSuchHost := "no_such_host" + hex.EncodeToString(randBytes) + ".invalid."
 
 	err = resolveHostname(context.Background(), timeout, noSuchHost)
 	require.Error(t, err)

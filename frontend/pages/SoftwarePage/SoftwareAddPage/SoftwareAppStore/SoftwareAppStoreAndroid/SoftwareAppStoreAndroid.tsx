@@ -4,7 +4,6 @@ import { InjectedRouter } from "react-router";
 
 import Button from "components/buttons/Button";
 import EmptyState from "components/EmptyState";
-import PremiumFeatureMessage from "components/PremiumFeatureMessage";
 import { notify } from "components/ToastNotification";
 import { AppContext } from "context/app";
 import { ILabelSummary } from "interfaces/label";
@@ -54,11 +53,9 @@ const SoftwareAppStoreAndroid = ({
   currentTeamId,
   router,
 }: ISoftwareAppStoreProps) => {
-  const {
-    isPremiumTier,
-    isAndroidMdmEnabledAndConfigured,
-    isGlobalAdmin,
-  } = useContext(AppContext);
+  const { isAndroidMdmEnabledAndConfigured, isGlobalAdmin } = useContext(
+    AppContext
+  );
 
   const [isLoading, setIsLoading] = useState(false);
 
@@ -74,7 +71,7 @@ const SoftwareAppStoreAndroid = ({
         .then((res) => getCustomLabels(res.labels)),
     {
       ...DEFAULT_USE_QUERY_OPTIONS,
-      enabled: !!isPremiumTier && !!isAndroidMdmEnabledAndConfigured,
+      enabled: !!isAndroidMdmEnabledAndConfigured,
       staleTime: 10000,
     }
   );
@@ -125,12 +122,6 @@ const SoftwareAppStoreAndroid = ({
   };
 
   const renderContent = () => {
-    if (!isPremiumTier) {
-      return (
-        <PremiumFeatureMessage className={`${baseClass}__premium-message`} />
-      );
-    }
-
     if (!isAndroidMdmEnabledAndConfigured) {
       return (
         <EnableAndroidMdmMessage

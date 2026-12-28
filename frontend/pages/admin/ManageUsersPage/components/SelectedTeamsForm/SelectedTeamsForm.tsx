@@ -141,7 +141,7 @@ const SelectedTeamsForm = ({
                 name={name}
                 value={role}
                 className={`${baseClass}__role-dropdown`}
-                options={roleOptions({ isPremiumTier: true, isApiOnly })}
+                options={roleOptions({ isApiOnly })}
                 isSearchable={false}
                 isDisabled={disabled}
                 onChange={(newValue: SingleValue<CustomOptionType>) =>

@@ -38,7 +38,6 @@ export const deriveContext = (ctx: ICommandPaletteContext): IDerivedContext => {
     availableTeams,
     hasTeamSelected,
     isPrimoMode,
-    isPremiumTier,
   } = ctx;
 
   const isAbmConfigured =
@@ -56,12 +55,7 @@ export const deriveContext = (ctx: ICommandPaletteContext): IDerivedContext => {
   );
 
   const isUnassigned = currentTeam?.id === 0;
-  // On Fleet Free, the team concept doesn't apply — there's a single
-  // implicit fleet, no team picker, and currentTeam stays undefined. Treat
-  // Free as team-or-unassigned so team-gated palette items (Controls, Add
-  // script, etc.) still surface on Free-available destinations.
-  const hasTeamOrUnassigned =
-    !isPremiumTier || !!hasTeamSelected || isUnassigned;
+  const hasTeamOrUnassigned = !!hasTeamSelected || isUnassigned;
 
   // In Primo Mode the user perceives a single-fleet install, so the
   // concept of "switching fleet context" doesn't apply. All destination

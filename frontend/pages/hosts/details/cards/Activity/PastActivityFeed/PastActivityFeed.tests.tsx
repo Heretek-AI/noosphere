@@ -30,8 +30,8 @@ const buildResponse = (
   meta: { has_next_results: false, has_previous_results: false },
 });
 
-const renderWith = (isPremiumTier: boolean) =>
-  createCustomRenderer({ context: { app: { isPremiumTier } } })(
+const renderFeed = () =>
+  createCustomRenderer()(
     <PastActivityFeed
       activities={buildResponse()}
       onShowDetails={noop}
@@ -41,16 +41,8 @@ const renderWith = (isPremiumTier: boolean) =>
   );
 
 describe("PastActivityFeed", () => {
-  it("hides Show details on install activities for Fleet Free", () => {
-    renderWith(false);
-
-    expect(
-      screen.queryByRole("button", { name: /show info/i })
-    ).not.toBeInTheDocument();
-  });
-
-  it("shows Show details on install activities for Fleet Premium", () => {
-    renderWith(true);
+  it("shows Show details on install activities without a license tier", () => {
+    renderFeed();
 
     expect(
       screen.getByRole("button", { name: /show info/i })

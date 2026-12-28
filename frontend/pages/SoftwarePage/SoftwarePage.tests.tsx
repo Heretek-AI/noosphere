@@ -10,7 +10,6 @@ import { createCustomRenderer, createMockRouter } from "test/test-utils";
 
 import SoftwarePage, {
   softwareSubNav,
-  premiumSoftwareSubNav,
   getTabIndex,
   getOSTabSortHeader,
 } from "./SoftwarePage";
@@ -19,15 +18,10 @@ import SoftwarePage, {
 // nav arrays and getTabIndex. If they aren't exported yet, see note below.
 
 describe("SoftwarePage tab configuration", () => {
-  describe("softwareSubNav (free tier)", () => {
-    it("includes Inventory, OS, and Vulnerabilities tabs", () => {
+  describe("softwareSubNav", () => {
+    it("includes Inventory, OS, Vulnerabilities, and Library tabs", () => {
       const names = softwareSubNav.map((item) => item.name);
-      expect(names).toEqual(["Inventory", "OS", "Vulnerabilities"]);
-    });
-
-    it("does not include Library tab", () => {
-      const names = softwareSubNav.map((item) => item.name);
-      expect(names).not.toContain("Library");
+      expect(names).toEqual(["Inventory", "OS", "Vulnerabilities", "Library"]);
     });
 
     it("points Inventory to SOFTWARE_INVENTORY path", () => {
@@ -36,53 +30,38 @@ describe("SoftwarePage tab configuration", () => {
       );
       expect(inventory?.pathname).toBe(PATHS.SOFTWARE_INVENTORY);
     });
-  });
-
-  describe("premiumSoftwareSubNav (premium tier)", () => {
-    it("includes Inventory, OS, Vulnerabilities, and Library tabs", () => {
-      const names = premiumSoftwareSubNav.map((item) => item.name);
-      expect(names).toEqual(["Inventory", "OS", "Vulnerabilities", "Library"]);
-    });
 
     it("points Library to SOFTWARE_LIBRARY path", () => {
-      const library = premiumSoftwareSubNav.find(
-        (item) => item.name === "Library"
-      );
+      const library = softwareSubNav.find((item) => item.name === "Library");
       expect(library?.pathname).toBe(PATHS.SOFTWARE_LIBRARY);
     });
   });
 
   describe("getTabIndex", () => {
     it("returns the Inventory tab index for the inventory path", () => {
-      expect(getTabIndex(PATHS.SOFTWARE_INVENTORY, premiumSoftwareSubNav)).toBe(
-        0
-      );
+      expect(getTabIndex(PATHS.SOFTWARE_INVENTORY, softwareSubNav)).toBe(0);
     });
 
     it("returns the Inventory tab index for the versions path", () => {
-      expect(getTabIndex(PATHS.SOFTWARE_VERSIONS, premiumSoftwareSubNav)).toBe(
-        0
-      );
+      expect(getTabIndex(PATHS.SOFTWARE_VERSIONS, softwareSubNav)).toBe(0);
     });
 
     it("returns the OS tab index for the OS path", () => {
-      expect(getTabIndex(PATHS.SOFTWARE_OS, premiumSoftwareSubNav)).toBe(1);
+      expect(getTabIndex(PATHS.SOFTWARE_OS, softwareSubNav)).toBe(1);
     });
 
     it("returns the Vulnerabilities tab index for the vulnerabilities path", () => {
-      expect(
-        getTabIndex(PATHS.SOFTWARE_VULNERABILITIES, premiumSoftwareSubNav)
-      ).toBe(2);
-    });
-
-    it("returns the Library tab index for the library path", () => {
-      expect(getTabIndex(PATHS.SOFTWARE_LIBRARY, premiumSoftwareSubNav)).toBe(
-        3
+      expect(getTabIndex(PATHS.SOFTWARE_VULNERABILITIES, softwareSubNav)).toBe(
+        2
       );
     });
 
+    it("returns the Library tab index for the library path", () => {
+      expect(getTabIndex(PATHS.SOFTWARE_LIBRARY, softwareSubNav)).toBe(3);
+    });
+
     it("returns -1 for an unknown path", () => {
-      expect(getTabIndex("/software/unknown", premiumSoftwareSubNav)).toBe(-1);
+      expect(getTabIndex("/software/unknown", softwareSubNav)).toBe(-1);
     });
   });
 
@@ -184,17 +163,11 @@ const renderPage = ({
 };
 
 describe("SoftwarePage Library tab redirect", () => {
-  it.each([
-    {
-      name: "All fleets is selected",
-      app: { isPremiumTier: true, ...GLOBAL_ADMIN },
-    },
-    {
-      name: "the instance is Free",
-      app: { isFreeTier: true, isPremiumTier: false, ...GLOBAL_ADMIN },
-    },
-  ])("redirects to Inventory with no fleet id when $name", async ({ app }) => {
-    const { router } = renderPage({ pathname: PATHS.SOFTWARE_LIBRARY, app });
+  it("redirects to Inventory with no fleet id when All fleets is selected", async () => {
+    const { router } = renderPage({
+      pathname: PATHS.SOFTWARE_LIBRARY,
+      app: { ...GLOBAL_ADMIN },
+    });
 
     await waitFor(() => {
       expect(router.replace).toHaveBeenCalledWith(PATHS.SOFTWARE_INVENTORY);
@@ -204,11 +177,11 @@ describe("SoftwarePage Library tab redirect", () => {
   it.each([
     {
       name: "a fleet is selected",
-      app: { isPremiumTier: true, ...FLEET_ADMIN },
+      app: { ...FLEET_ADMIN },
     },
     {
       name: "the user's fleets are still loading",
-      app: { isPremiumTier: true, ...FLEET_ADMIN, availableTeams: undefined },
+      app: { ...FLEET_ADMIN, availableTeams: undefined },
     },
   ])("stays on Library when $name", async ({ app }) => {
     const { router } = renderPage({
@@ -237,7 +210,7 @@ describe("SoftwarePage type filter", () => {
     renderPage({
       pathname: PATHS.SOFTWARE_INVENTORY,
       query,
-      app: { isPremiumTier: true, ...GLOBAL_ADMIN },
+      app: { ...GLOBAL_ADMIN },
       children: <FiltersOpener />,
     });
 
@@ -305,10 +278,7 @@ describe("SoftwarePage AI tools filter", () => {
     JSON.parse(screen.getByRole("status").textContent || "{}");
 
   it("writes ai_tool to the URL and resets the page on Apply", async () => {
-    const { router, user } = renderInventoryTab(
-      { page: "3" },
-      { isPremiumTier: true }
-    );
+    const { router, user } = renderInventoryTab({ page: "3" }, {});
 
     await user.click(screen.getByRole("button", { name: "Open filters" }));
     await user.click(screen.getByRole("switch", { name: "AI tools" }));
@@ -323,10 +293,7 @@ describe("SoftwarePage AI tools filter", () => {
   });
 
   it("restores the toggle from the URL", async () => {
-    const { user } = renderInventoryTab(
-      { ai_tool: "true" },
-      { isPremiumTier: true }
-    );
+    const { user } = renderInventoryTab({ ai_tool: "true" }, {});
 
     expect(passedFilters().aiTool).toBe(true);
     await user.click(screen.getByRole("button", { name: "Open filters" }));
@@ -340,38 +307,41 @@ describe("SoftwarePage AI tools filter", () => {
     ).toBeInTheDocument();
   });
 
-  it("waits for the license tier before rendering the tab", () => {
-    renderInventoryTab(
-      { ai_tool: "true", types: "mcp_server" },
-      { isPremiumTier: undefined }
-    );
+  it("renders the tab with all filters available", () => {
+    renderInventoryTab({ ai_tool: "true", types: "mcp_server" }, {});
 
-    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Open filters" })
-    ).not.toBeInTheDocument();
+      screen.getByRole("button", { name: "Open filters" })
+    ).toBeInTheDocument();
+    expect(passedFilters()).toEqual(
+      expect.objectContaining({ aiTool: true, types: ["mcp_server"] })
+    );
   });
 
-  it("ignores the AI tools filter and AI types on Fleet Free", async () => {
+  it("preserves the AI tools filter and AI types from the URL", async () => {
     const { user } = renderInventoryTab(
       { ai_tool: "true", types: "mcp_server,macos_app" },
-      { isPremiumTier: false, isFreeTier: true }
+      {}
     );
 
     expect(passedFilters()).toEqual(
-      expect.objectContaining({ aiTool: false, types: ["macos_app"] })
+      expect.objectContaining({
+        aiTool: true,
+        types: ["mcp_server", "macos_app"],
+      })
     );
 
     await user.click(screen.getByRole("button", { name: "Open filters" }));
 
     expect(
-      screen.queryByRole("switch", { name: "AI tools" })
-    ).not.toBeInTheDocument();
+      screen.getByRole("switch", { name: "AI tools" })
+    ).toBeInTheDocument();
     expect(
-      screen.queryByRole("checkbox", { name: "MCP server" })
-    ).not.toBeInTheDocument();
+      screen.getByRole("checkbox", { name: "MCP server" })
+    ).toBeInTheDocument();
     expect(
-      screen.queryByRole("checkbox", { name: "AI CLI tool" })
-    ).not.toBeInTheDocument();
+      screen.getByRole("checkbox", { name: "AI CLI tool" })
+    ).toBeInTheDocument();
   });
 });

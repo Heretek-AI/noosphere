@@ -16,19 +16,18 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/cenkalti/backoff/v4"
-	"github.com/doug-martin/goqu/v9"
 	"github.com/Heretek-AI/noosphere/server"
 	"github.com/Heretek-AI/noosphere/server/config"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxdb"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	apple_mdm "github.com/Heretek-AI/noosphere/server/mdm/apple"
 	microsoft_mdm "github.com/Heretek-AI/noosphere/server/mdm/microsoft"
 	fleetcrypto "github.com/Heretek-AI/noosphere/server/platform/crypto"
 	common_mysql "github.com/Heretek-AI/noosphere/server/platform/mysql"
 	"github.com/Heretek-AI/noosphere/server/ptr"
+	"github.com/cenkalti/backoff/v4"
+	"github.com/doug-martin/goqu/v9"
 	"github.com/jmoiron/sqlx"
 )
 
@@ -7874,33 +7873,26 @@ func (ds *Datastore) GetHostHealth(ctx context.Context, id uint) (*fleet.HostHea
 		return nil, err
 	}
 
-	isPremium := license.IsPremium(ctx)
 	for _, p := range policies {
 		if p.Response == "fail" {
-			var critical *bool
-			if isPremium {
-				critical = &p.Critical
-			}
 			hh.FailingPolicies = append(hh.FailingPolicies, &fleet.HostHealthFailingPolicy{
 				ID:         p.ID,
 				Name:       p.Name,
 				Resolution: p.Resolution,
-				Critical:   critical,
+				Critical:   &p.Critical,
 			})
 		}
 	}
 
 	hh.FailingPoliciesCount = len(hh.FailingPolicies)
 
-	if license.IsPremium(ctx) {
-		var count int
-		for _, p := range hh.FailingPolicies {
-			if p.Critical != nil && *p.Critical {
-				count++
-			}
+	var count int
+	for _, p := range hh.FailingPolicies {
+		if p.Critical != nil && *p.Critical {
+			count++
 		}
-		hh.FailingCriticalPoliciesCount = ptr.Int(count)
 	}
+	hh.FailingCriticalPoliciesCount = ptr.Int(count)
 
 	return &hh, nil
 }
@@ -8172,11 +8164,6 @@ func (ds *Datastore) UpdateHostIssuesVulnerabilities(ctx context.Context) error 
 			return ctxerr.Wrap(ctx, err, "reset critical vulnerabilities count")
 		}
 		return nil
-	}
-	if !license.IsPremium(ctx) {
-		// This will rarely be needed, but we need to reset the critical vulnerabilities count if the license went from premium to free
-		// or if DB got messed up (like during dev testing).
-		return clearAllFn()
 	}
 
 	var allHostIDs []uint

@@ -12,7 +12,6 @@ import (
 
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxdb"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/jmoiron/sqlx"
 )
@@ -328,9 +327,6 @@ func (ds *Datastore) GetConfigEnableDiskEncryption(ctx context.Context, teamID *
 func (ds *Datastore) bootstrapPackageAllowedDuringMigration(ctx context.Context, teamID *uint) (bool, error) {
 	if fleet.BootstrapPackageDuringMigrationEnvEnabled() {
 		return true, nil
-	}
-	if !license.IsPremium(ctx) {
-		return false, nil
 	}
 	if teamID != nil && *teamID > 0 {
 		tc, err := ds.TeamMDMConfig(ctx, *teamID)

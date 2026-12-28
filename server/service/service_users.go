@@ -5,7 +5,6 @@ import (
 
 	"github.com/Heretek-AI/noosphere/server/authz"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/Heretek-AI/noosphere/server/ptr"
 )
@@ -35,16 +34,8 @@ func (svc *Service) NewUser(ctx context.Context, p fleet.UserPayload) (*fleet.Us
 }
 
 func (svc *Service) newUser(ctx context.Context, p fleet.UserPayload, create func(context.Context, *fleet.User) (*fleet.User, error)) (*fleet.User, error) {
-	licChecker, _ := license.FromContext(ctx)
-	lic, _ := licChecker.(*fleet.LicenseInfo)
-	if lic == nil {
-		return nil, ctxerr.New(ctx, "license not found")
-	}
-	if err := fleet.ValidateUserRoles(true, p, *lic); err != nil {
+	if err := fleet.ValidateUserRoles(true, p); err != nil {
 		return nil, ctxerr.Wrap(ctx, err, "validate role")
-	}
-	if !lic.IsPremium() {
-		p.MFAEnabled = ptr.Bool(false)
 	}
 
 	user, err := p.User(svc.config.Auth.SaltKeySize, svc.config.Auth.BcryptCost)

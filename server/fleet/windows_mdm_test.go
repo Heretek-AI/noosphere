@@ -10,10 +10,9 @@ import (
 
 func TestValidateUserProvided(t *testing.T) {
 	tests := []struct {
-		name      string
-		profile   MDMWindowsConfigProfile
-		isPremium bool
-		wantErr   string
+		name    string
+		profile MDMWindowsConfigProfile
+		wantErr string
 	}{
 		{
 			name: "Valid XML with Replace",
@@ -67,7 +66,7 @@ func TestValidateUserProvided(t *testing.T) {
 </Replace>
 `),
 			},
-			wantErr: ErrMissingLicense.Error(),
+			wantErr: "",
 		},
 		{
 			name: "Reserved LocURI with implicit ./Device prefix",
@@ -80,7 +79,7 @@ func TestValidateUserProvided(t *testing.T) {
 </Replace>
 `),
 			},
-			wantErr: ErrMissingLicense.Error(),
+			wantErr: "",
 		},
 		{
 			name: "Reserved LocURI with scope-less prefix",
@@ -93,7 +92,7 @@ func TestValidateUserProvided(t *testing.T) {
 </Replace>
 `),
 			},
-			wantErr: ErrMissingLicense.Error(),
+			wantErr: "",
 		},
 		{
 			name: "XML with Multiple Replace Elements",
@@ -136,7 +135,7 @@ func TestValidateUserProvided(t *testing.T) {
 </Replace>
 `),
 			},
-			wantErr: ErrMissingLicense.Error(),
+			wantErr: "",
 		},
 		{
 			name: "XML with Mixed Replace and Add",
@@ -941,7 +940,7 @@ func TestValidateUserProvided(t *testing.T) {
 			wantErr: "",
 		},
 		{
-			name: "BitLocker LocURI split across CDATA boundary is rejected",
+			name: "BitLocker LocURI split across CDATA boundary is accepted",
 			profile: MDMWindowsConfigProfile{
 				SyncML: []byte(`
 <Replace>
@@ -951,10 +950,10 @@ func TestValidateUserProvided(t *testing.T) {
 </Replace>
 `),
 			},
-			wantErr: ErrMissingLicense.Error(),
+			wantErr: "",
 		},
 		{
-			name: "BitLocker LocURI split across XML comment boundary is rejected",
+			name: "BitLocker LocURI split across XML comment boundary is accepted",
 			profile: MDMWindowsConfigProfile{
 				SyncML: []byte(`
 <Replace>
@@ -964,10 +963,10 @@ func TestValidateUserProvided(t *testing.T) {
 </Replace>
 `),
 			},
-			wantErr: ErrMissingLicense.Error(),
+			wantErr: "",
 		},
 		{
-			name: "BitLocker LocURI allowed on Fleet Premium",
+			name: "BitLocker LocURI allowed",
 			profile: MDMWindowsConfigProfile{
 				SyncML: []byte(`
 <Replace>
@@ -977,8 +976,7 @@ func TestValidateUserProvided(t *testing.T) {
 </Replace>
 `),
 			},
-			isPremium: true,
-			wantErr:   "",
+			wantErr: "",
 		},
 	}
 
@@ -988,7 +986,7 @@ func TestValidateUserProvided(t *testing.T) {
 			// These cases exercise SyncML validation, so any non-empty name will do.
 			// Naming rules are covered by TestValidateUserProvidedProfileName.
 			prof.Name = "Test profile"
-			err := prof.ValidateUserProvided(tt.isPremium)
+			err := prof.ValidateUserProvided()
 			if tt.wantErr != "" {
 				require.ErrorContains(t, err, tt.wantErr)
 			} else {
@@ -1039,7 +1037,7 @@ func TestValidateUserProvidedProfileName(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			prof := MDMWindowsConfigProfile{Name: tt.profileName, SyncML: syncML}
-			err := prof.ValidateUserProvided(false)
+			err := prof.ValidateUserProvided()
 			if tt.wantErr != "" {
 				require.ErrorContains(t, err, tt.wantErr)
 			} else {
@@ -1154,7 +1152,7 @@ func TestMDMWindowsConfigProfileValidateUserProvidedSetsBitLockerFlag(t *testing
 				Name:   "P",
 				SyncML: []byte(`<Replace><Item><Target><LocURI>` + locURI + `</LocURI></Target><Data>1</Data></Item></Replace>`),
 			}
-			require.NoError(t, cp.ValidateUserProvided(true))
+			require.NoError(t, cp.ValidateUserProvided())
 			require.Equal(t, want, cp.TargetsBitLockerCSP)
 		})
 	}

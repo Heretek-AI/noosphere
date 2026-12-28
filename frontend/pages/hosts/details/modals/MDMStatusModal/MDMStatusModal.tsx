@@ -52,7 +52,6 @@ interface IMDMStatusModal {
   enrollmentStatus: MdmEnrollmentStatus;
   depProfileError?: boolean;
   router: InjectedRouter;
-  isPremiumTier?: boolean;
   lastMDMCheckIn: string | null;
   connectedToFleet?: boolean;
   onSuccessfulCheckIn: () => void;
@@ -175,7 +174,6 @@ const MDMStatusModal = ({
   user,
   enrollmentStatus,
   depProfileError = false,
-  isPremiumTier = false,
   platform,
   lastMDMCheckIn,
   connectedToFleet = false,
@@ -588,8 +586,7 @@ const MDMStatusModal = ({
   return (
     <Modal title="MDM status" className={baseClass} onExit={onExit}>
       {renderMDMStatus()}
-      {isPremiumTier &&
-        isAppleDevice &&
+      {isAppleDevice &&
         // never show it for non automatic or pending hosts, they will never need the profile assignment info,
         // unless the API explicitly returns a response
         (enrollmentStatus === "On (automatic)" ||

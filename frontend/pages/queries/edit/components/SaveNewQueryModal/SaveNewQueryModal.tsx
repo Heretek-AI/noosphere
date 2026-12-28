@@ -79,7 +79,7 @@ const SaveNewQueryModal = ({
   queryReportsDisabled,
   platformSelector,
 }: ISaveNewQueryModalProps): JSX.Element => {
-  const { config, isPremiumTier, currentTeam } = useContext(AppContext);
+  const { config, currentTeam } = useContext(AppContext);
 
   const [name, setName] = useState("");
   // Name is autofocused when the modal opens; skip blur validation until the
@@ -107,8 +107,8 @@ const SaveNewQueryModal = ({
   const [selectedLabels, setSelectedLabels] = useState({});
   const [discardData, setDiscardData] = useState(false);
   const customTargetOptions = useMemo(
-    () => getCustomTargetOptions({ entity: "report", isPremiumTier }),
-    [isPremiumTier]
+    () => getCustomTargetOptions({ entity: "report" }),
+    []
   );
   const [errors, setErrors] = useState<{ [key: string]: string }>(
     backendValidators
@@ -121,9 +121,7 @@ const SaveNewQueryModal = ({
     ([, v]) => v === true
   );
   const labelsRequired = !!(
-    isPremiumTier &&
-    selectedTargetType === "Custom" &&
-    !hasSelectedLabel
+    selectedTargetType === "Custom" && !hasSelectedLabel
   );
   const labelsError =
     showLabelsError && labelsRequired
@@ -143,7 +141,7 @@ const SaveNewQueryModal = ({
       // with the correct team value. If we don't trigger on currentTeam changes we'll just start with a
       // null team ID here and never populate with the correct team unless we navigate from another page
       // where team context is already set prior to navigation.
-      enabled: isPremiumTier && !!currentTeam,
+      enabled: !!currentTeam,
       staleTime: 10000,
       select: (res) => ({ labels: getCustomLabels(res.labels) }),
     }
@@ -209,17 +207,13 @@ const SaveNewQueryModal = ({
 
     if (validName && hasPlatform && !labelsRequired) {
       const customLabelNames =
-        isPremiumTier && selectedTargetType === "Custom"
+        selectedTargetType === "Custom"
           ? Object.entries(selectedLabels)
               .filter(([, selected]) => selected)
               .map(([labelName]) => labelName)
           : [];
-      const labelsForScope = (scope: LabelScope) => {
-        if (!isPremiumTier) {
-          return undefined;
-        }
-        return selectedCustomTarget === scope ? customLabelNames : [];
-      };
+      const labelsForScope = (scope: LabelScope) =>
+        selectedCustomTarget === scope ? customLabelNames : [];
       const labelsIncludeAny = labelsForScope("labelsIncludeAny");
       const labelsIncludeAll = labelsForScope("labelsIncludeAll");
 
@@ -375,26 +369,24 @@ const SaveNewQueryModal = ({
           }
         />
         {platformSelector.render(platformError)}
-        {isPremiumTier && (
-          <DropdownTargetLabelSelector
-            selectedTargetType={selectedTargetType}
-            selectedCustomTarget={selectedCustomTarget}
-            customTargetOptions={customTargetOptions}
-            onSelectCustomTarget={(val) =>
-              setSelectedCustomTarget(val as LabelScope)
-            }
-            selectedLabels={selectedLabels}
-            className={`${baseClass}__target`}
-            onSelectTargetType={(val) => {
-              setSelectedTargetType(val);
-              if (val === "All hosts") setShowLabelsError(false);
-            }}
-            onSelectLabel={onSelectLabel}
-            labels={labels || []}
-            labelsError={labelsError}
-            suppressTitle
-          />
-        )}
+        <DropdownTargetLabelSelector
+          selectedTargetType={selectedTargetType}
+          selectedCustomTarget={selectedCustomTarget}
+          customTargetOptions={customTargetOptions}
+          onSelectCustomTarget={(val) =>
+            setSelectedCustomTarget(val as LabelScope)
+          }
+          selectedLabels={selectedLabels}
+          className={`${baseClass}__target`}
+          onSelectTargetType={(val) => {
+            setSelectedTargetType(val);
+            if (val === "All hosts") setShowLabelsError(false);
+          }}
+          onSelectLabel={onSelectLabel}
+          labels={labels || []}
+          labelsError={labelsError}
+          suppressTitle
+        />
         <RevealButton
           isShowing={showAdvancedOptions}
           className="advanced-options-toggle"

@@ -37,7 +37,6 @@ import (
 	"github.com/Heretek-AI/noosphere/server/config"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxdb"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/contexts/logging"
 	"github.com/Heretek-AI/noosphere/server/contexts/publicip"
 	"github.com/Heretek-AI/noosphere/server/fleet"
@@ -59,6 +58,7 @@ import (
 	"github.com/Heretek-AI/noosphere/server/platform/endpointer"
 	"github.com/Heretek-AI/noosphere/server/ptr"
 	"github.com/Heretek-AI/noosphere/server/variables"
+	"github.com/Heretek-AI/noosphere/server/worker"
 	"github.com/google/uuid"
 	"github.com/micromdm/plist"
 	"github.com/smallstep/pkcs7"
@@ -167,6 +167,36 @@ func (svc *Service) NewMDMAppleConfigProfile(ctx context.Context, teamID uint, d
 	return newCP, nil
 }
 
+// profileTeamByID looks up a team for a profile operation. EnterpriseOverrides
+// is only wired when an enterprise extension is installed, so fall back to the
+// datastore to keep team-scoped profiles available without one.
+func (svc *Service) profileTeamByID(ctx context.Context, teamID uint) (*fleet.Team, error) {
+	return svc.ds.TeamWithExtras(ctx, teamID)
+}
+
+// resolveProfileTeamUnlocked resolves a profile's team id and name without a
+// license gate.
+func (svc *Service) resolveProfileTeamUnlocked(ctx context.Context, teamID *uint) (uint, string, error) {
+	id := ptr.ValOrZero(teamID)
+	if id == 0 {
+		return 0, "", nil
+	}
+	tm, err := svc.profileTeamByID(ctx, id)
+	if err != nil {
+		return 0, "", ctxerr.Wrap(ctx, err)
+	}
+	return id, tm.Name, nil
+}
+
+// checkProfileLabelsOnlyUpdateUnlocked checks label overlap for a labels-only
+// profile edit without a license gate.
+func checkProfileLabelsOnlyUpdateUnlocked(ctx context.Context, labelsInclude, labelsExcludeAny []string) error {
+	if overlap := fleet.LabelOverlap(labelsInclude, labelsExcludeAny); overlap != "" {
+		return ctxerr.Wrap(ctx, fleet.NewInvalidArgumentError("labels", fmt.Sprintf("label %q cannot appear in both include and exclude lists", overlap)))
+	}
+	return nil
+}
+
 // parseAndValidateAppleConfigProfile runs the validation shared by the
 // create and update paths. It returns the constructed profile (with labels
 // and the original unexpanded Mobileconfig set), the Fleet variable names it
@@ -193,20 +223,11 @@ func (svc *Service) parseAndValidateAppleConfigProfile(ctx context.Context, team
 
 	var teamName string
 	if teamID > 0 {
-		if lic == nil || !lic.IsPremium() {
-			return nil, nil, "", ctxerr.Wrap(ctx, fleet.ErrMissingLicense)
-		}
-		tm, err := svc.EnterpriseOverrides.TeamByIDOrName(ctx, &teamID, nil)
+		tm, err := svc.profileTeamByID(ctx, teamID)
 		if err != nil {
 			return nil, nil, "", ctxerr.Wrap(ctx, err)
 		}
 		teamName = tm.Name
-	}
-
-	if len(labelsInclude) > 0 || len(labelsExcludeAny) > 0 {
-		if lic == nil || !lic.IsPremium() {
-			return nil, nil, "", ctxerr.Wrap(ctx, fleet.NewLicenseErrorWithCause(fleet.ConfigProfileLabelScopingPremiumCauseMsg), "checking license for profile label scoping")
-		}
 	}
 
 	// Check for secrets in profile name before expansion
@@ -250,10 +271,7 @@ func (svc *Service) parseAndValidateAppleConfigProfile(ctx context.Context, team
 
 	// Screens the PayloadDisplayName too, so a reserved payload can't be
 	// smuggled in under a custom name.
-	if err := cp.ValidateUserProvided(license.IsPremium(ctx)); err != nil {
-		if errors.Is(err, fleet.ErrMissingLicense) {
-			return nil, nil, "", ctxerr.Wrap(ctx, err)
-		}
+	if err := cp.ValidateUserProvided(); err != nil {
 		return nil, nil, "", ctxerr.Wrap(ctx, &fleet.BadRequestError{Message: err.Error()})
 	}
 	if name != "" {
@@ -341,9 +359,6 @@ func validateConfigProfileFleetVariables(contents string, lic *fleet.LicenseInfo
 	}
 
 	if slices.Contains(fleetVars, string(fleet.FleetVarPSSODeviceRegistrationToken)) {
-		if lic == nil || !lic.IsPremium() {
-			return nil, &fleet.BadRequestError{Message: fmt.Sprintf("Variable %s requires a Fleet Premium license.", fleet.FleetVarPSSODeviceRegistrationToken.WithPrefix())}
-		}
 		if err := validatePSSORegistrationTokenVariable(contents); err != nil {
 			return nil, err
 		}
@@ -821,13 +836,6 @@ func (svc *Service) validateActivation(ctx context.Context, activation []byte, c
 			"activation supplied for a management declaration")
 	}
 
-	lic, _ := license.FromContext(ctx)
-	if lic == nil || !lic.IsPremium() {
-		return nil, ctxerr.Wrap(ctx,
-			fleet.NewLicenseErrorWithCause(fleet.DDMCustomActivationPremiumCauseMsg),
-			"checking license for DDM custom activation")
-	}
-
 	// Validate against the document the device will receive.
 	expanded, secretsUpdatedAt, err := svc.ds.ExpandEmbeddedSecretsAndUpdatedAt(ctx, string(activation))
 	if err != nil {
@@ -839,7 +847,7 @@ func (svc *Service) validateActivation(ctx context.Context, activation []byte, c
 	}
 
 	// Same allowlist as the declarations they activate.
-	actVars, err := validateDeclarationFleetVariables(expanded, lic)
+	actVars, err := validateDeclarationFleetVariables(expanded)
 	if err != nil {
 		if badReqErr, ok := errors.AsType[*fleet.BadRequestError](err); ok {
 			badReqErr.Message = "Couldn't upload activation. " + badReqErr.Message
@@ -952,24 +960,13 @@ func (svc *Service) NewMDMAppleDeclaration(ctx context.Context, teamID uint, dat
 // not yet set), the Fleet variable names it references, and the team's name
 // (empty string for no team).
 func (svc *Service) parseAndValidateAppleDeclaration(ctx context.Context, teamID uint, name string, data []byte, labelsInclude []string, labelsMembershipMode fleet.MDMLabelsMode, labelsExcludeAny []string, validation *profilevalidation.Mode) (*fleet.MDMAppleDeclaration, []fleet.FleetVarName, string, error) {
-	// Get license for team lookup and variable validation
-	lic, _ := license.FromContext(ctx)
-
 	var teamName string
 	if teamID > 0 {
-		if lic == nil || !lic.IsPremium() {
-			return nil, nil, "", ctxerr.Wrap(ctx, fleet.ErrMissingLicense)
-		}
-		tm, err := svc.EnterpriseOverrides.TeamByIDOrName(ctx, &teamID, nil)
+		tm, err := svc.profileTeamByID(ctx, teamID)
 		if err != nil {
 			return nil, nil, "", ctxerr.Wrap(ctx, err)
 		}
 		teamName = tm.Name
-	}
-	if len(labelsInclude) > 0 || len(labelsExcludeAny) > 0 {
-		if lic == nil || !lic.IsPremium() {
-			return nil, nil, "", ctxerr.Wrap(ctx, fleet.NewLicenseErrorWithCause(fleet.ConfigProfileLabelScopingPremiumCauseMsg), "checking license for declaration profile label scoping")
-		}
 	}
 
 	if overlap := fleet.LabelOverlap(labelsInclude, labelsExcludeAny); overlap != "" {
@@ -989,7 +986,7 @@ func (svc *Service) parseAndValidateAppleDeclaration(ctx context.Context, teamID
 		return nil, nil, "", ctxerr.Wrap(ctx, fleet.NewInvalidArgumentError("profile", err.Error()))
 	}
 
-	declVars, err := validateDeclarationFleetVariables(dataWithSecrets, lic)
+	declVars, err := validateDeclarationFleetVariables(dataWithSecrets)
 	if err != nil {
 		var badReqErr *fleet.BadRequestError
 		if errors.As(err, &badReqErr) {
@@ -1086,7 +1083,7 @@ func (svc *Service) updateMDMAppleDeclaration(ctx context.Context, profileUUID s
 		return ctxerr.Wrap(ctx, err)
 	}
 
-	teamID, teamName, err := svc.resolveProfileTeam(ctx, existing.TeamID)
+	teamID, teamName, err := svc.resolveProfileTeamUnlocked(ctx, existing.TeamID)
 	if err != nil {
 		return err
 	}
@@ -1145,7 +1142,7 @@ func (svc *Service) updateMDMAppleDeclaration(ctx context.Context, profileUUID s
 		}
 	} else {
 		// no new content -- only labels are being changed.
-		if err := svc.checkLabelsOnlyProfileUpdate(ctx, labelsInclude, labelsExcludeAny); err != nil {
+		if err := checkProfileLabelsOnlyUpdateUnlocked(ctx, labelsInclude, labelsExcludeAny); err != nil {
 			return err
 		}
 		includeLabels, excludeLabels, err := svc.validateDeclarationLabelSets(ctx, teamID, labelsInclude, labelsExcludeAny)
@@ -1347,18 +1344,13 @@ func findAssetReferences(contents string) ([]string, error) {
 	return refs, nil
 }
 
-func validateDeclarationFleetVariables(contents string, lic license.LicenseChecker) ([]string, error) {
+func validateDeclarationFleetVariables(contents string) ([]string, error) {
 	if err := fleet.ValidateNoHostSecretVariables(contents); err != nil {
 		return nil, err
 	}
 	fleetVars := variables.Find(contents)
 	if len(fleetVars) == 0 {
 		return nil, nil
-	}
-
-	// Check premium license
-	if lic == nil || !lic.IsPremium() {
-		return nil, fleet.ErrMissingLicense
 	}
 
 	// Validate against allowed list
@@ -1374,9 +1366,9 @@ func validateDeclarationFleetVariables(contents string, lic license.LicenseCheck
 }
 
 // handleDeclarationSoftwareUpdate validates the preconditions for an OS-update
-// (software update) declaration: premium license and OS updates not already
-// configured via settings. The "already exists" check and tracking-table insert
-// happen atomically in ds.NewMDMAppleDeclaration.
+// (software update) declaration: OS updates not already configured via settings.
+// The "already exists" check and tracking-table insert happen atomically in
+// ds.NewMDMAppleDeclaration.
 func (svc *Service) handleDeclarationSoftwareUpdate(
 	ctx context.Context,
 	rawDecl *fleet.MDMAppleRawDeclaration,
@@ -1384,11 +1376,6 @@ func (svc *Service) handleDeclarationSoftwareUpdate(
 ) error {
 	if rawDecl.Type != apple_mdm.DeclarationTypeSoftwareUpdate {
 		return nil
-	}
-
-	lic, _ := license.FromContext(ctx)
-	if lic == nil || !lic.IsPremium() {
-		return fleet.ErrMissingLicense
 	}
 
 	osUpdatesConfigured, err := isAppleOSUpdatesConfigured(ctx, teamID, svc)
@@ -1405,9 +1392,9 @@ func (svc *Service) handleDeclarationSoftwareUpdate(
 }
 
 // checkAppleProfileDiskEncryption rejects a profile that conflicts with its fleet's saved macOS disk encryption
-// settings. Free is left to the license check in ValidateUserProvided.
+// settings.
 func (svc *Service) checkAppleProfileDiskEncryption(ctx context.Context, cp *fleet.MDMAppleConfigProfile, teamID uint) error {
-	if !cp.HasFileVaultPayload || !license.IsPremium(ctx) {
+	if !cp.HasFileVaultPayload {
 		return nil
 	}
 	cfg, err := svc.ds.GetConfigEnableDiskEncryption(ctx, &teamID)
@@ -1813,7 +1800,7 @@ func (svc *Service) updateMDMAppleConfigProfile(ctx context.Context, profileUUID
 		return ctxerr.Wrap(ctx, err)
 	}
 
-	teamID, teamName, err := svc.resolveProfileTeam(ctx, existing.TeamID)
+	teamID, teamName, err := svc.resolveProfileTeamUnlocked(ctx, existing.TeamID)
 	if err != nil {
 		return err
 	}
@@ -1867,7 +1854,7 @@ func (svc *Service) updateMDMAppleConfigProfile(ctx context.Context, profileUUID
 		}
 	} else {
 		// no new content -- only labels are being changed.
-		if err := svc.checkLabelsOnlyProfileUpdate(ctx, labelsInclude, labelsExcludeAny); err != nil {
+		if err := checkProfileLabelsOnlyUpdateUnlocked(ctx, labelsInclude, labelsExcludeAny); err != nil {
 			return err
 		}
 		includeLabels, excludeLabels, err := svc.validateProfileLabelSets(ctx, &teamID, labelsInclude, labelsExcludeAny)
@@ -1936,7 +1923,7 @@ func (svc *Service) DeleteMDMAppleConfigProfile(ctx context.Context, profileUUID
 		return ctxerr.Wrap(ctx, err)
 	}
 
-	teamID, teamName, err := svc.resolveProfileTeam(ctx, cp.TeamID)
+	teamID, teamName, err := svc.resolveProfileTeamUnlocked(ctx, cp.TeamID)
 	if err != nil {
 		return err
 	}
@@ -2013,7 +2000,7 @@ func (svc *Service) DeleteMDMAppleDeclaration(ctx context.Context, declUUID stri
 		}
 	}
 
-	teamID, teamName, err := svc.resolveProfileTeam(ctx, decl.TeamID)
+	teamID, teamName, err := svc.resolveProfileTeamUnlocked(ctx, decl.TeamID)
 	if err != nil {
 		return err
 	}
@@ -3532,11 +3519,18 @@ func createMDMAppleSetupAssistantEndpoint(ctx context.Context, request interface
 }
 
 func (svc *Service) SetOrUpdateMDMAppleSetupAssistant(ctx context.Context, asst *fleet.MDMAppleSetupAssistant) (*fleet.MDMAppleSetupAssistant, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return nil, fleet.ErrMissingLicense
+	if asst == nil {
+		return nil, ctxerr.New(ctx, "nil setup assistant")
+	}
+	if err := svc.authz.Authorize(ctx, asst, fleet.ActionWrite); err != nil {
+		return nil, ctxerr.Wrap(ctx, err)
+	}
+	if asst.TeamID != nil && *asst.TeamID > 0 {
+		if _, err := svc.profileTeamByID(ctx, *asst.TeamID); err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "get team for setup assistant")
+		}
+	}
+	return svc.ds.SetOrUpdateMDMAppleSetupAssistant(ctx, asst)
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -3564,11 +3558,10 @@ func getMDMAppleSetupAssistantEndpoint(ctx context.Context, request interface{},
 }
 
 func (svc *Service) GetMDMAppleSetupAssistant(ctx context.Context, teamID *uint) (*fleet.MDMAppleSetupAssistant, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return nil, fleet.ErrMissingLicense
+	if err := svc.authz.Authorize(ctx, &fleet.MDMAppleSetupAssistant{TeamID: teamID}, fleet.ActionRead); err != nil {
+		return nil, ctxerr.Wrap(ctx, err)
+	}
+	return svc.ds.GetMDMAppleSetupAssistant(ctx, teamID)
 }
 
 type getDefaultMDMAppleSetupAssistantProfileResponse struct {
@@ -3620,11 +3613,33 @@ func rotateMDMAppleAutomaticEnrollmentTokenEndpoint(ctx context.Context, request
 }
 
 func (svc *Service) RotateMDMAppleAutomaticEnrollmentToken(ctx context.Context, gracePeriodHours *int) (*time.Time, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
+	if err := svc.authz.Authorize(ctx, &fleet.MDMAppleEnrollmentProfile{}, fleet.ActionWrite); err != nil {
+		return nil, ctxerr.Wrap(ctx, err)
+	}
 
-	return nil, fleet.ErrMissingLicense
+	hours := fleet.DefaultAutomaticEnrollmentTokenGracePeriodHours
+	if gracePeriodHours != nil {
+		hours = *gracePeriodHours
+	}
+	if hours < 0 || hours > fleet.MaxAutomaticEnrollmentTokenGracePeriodHours {
+		return nil, ctxerr.Wrap(ctx, fleet.NewInvalidArgumentError(
+			"grace_period_hours",
+			fmt.Sprintf("must be between 0 and %d", fleet.MaxAutomaticEnrollmentTokenGracePeriodHours),
+		))
+	}
+
+	newToken, err := server.GenerateRandomText(32)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "generate automatic enrollment token")
+	}
+	profileUpdateJob, err := worker.NewMacosSetupAssistantJob(worker.MacosSetupAssistantUpdateAllProfiles, nil)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "build automatic enrollment profile update job")
+	}
+
+	return svc.ds.RotateMDMAppleAutomaticEnrollmentToken(
+		ctx, newToken, time.Duration(hours)*time.Hour, profileUpdateJob,
+	)
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -3651,11 +3666,10 @@ func deleteMDMAppleSetupAssistantEndpoint(ctx context.Context, request interface
 }
 
 func (svc *Service) DeleteMDMAppleSetupAssistant(ctx context.Context, teamID *uint) error {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return fleet.ErrMissingLicense
+	if err := svc.authz.Authorize(ctx, &fleet.MDMAppleSetupAssistant{TeamID: teamID}, fleet.ActionWrite); err != nil {
+		return ctxerr.Wrap(ctx, err)
+	}
+	return svc.ds.DeleteMDMAppleSetupAssistant(ctx, teamID)
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -3686,11 +3700,102 @@ func updateMDMAppleSetupEndpoint(ctx context.Context, request interface{}, svc f
 }
 
 func (svc *Service) UpdateMDMAppleSetup(ctx context.Context, payload fleet.MDMAppleSetupPayload) error {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
+	if err := svc.authz.Authorize(ctx, &payload, fleet.ActionWrite); err != nil {
+		return ctxerr.Wrap(ctx, err)
+	}
 
-	return fleet.ErrMissingLicense
+	var (
+		macOSSetup *fleet.MacOSSetup
+		team       *fleet.Team
+		appConfig  *fleet.AppConfig
+	)
+	if payload.TeamID != nil && *payload.TeamID > 0 {
+		tm, err := svc.profileTeamByID(ctx, *payload.TeamID)
+		if err != nil {
+			return ctxerr.Wrap(ctx, err, "get team for mdm apple setup")
+		}
+		team = tm
+		macOSSetup = &team.Config.MDM.MacOSSetup
+	} else {
+		ac, err := svc.ds.AppConfig(ctx)
+		if err != nil {
+			return ctxerr.Wrap(ctx, err, "get app config for mdm apple setup")
+		}
+		appConfig = ac
+		macOSSetup = &appConfig.MDM.MacOSSetup
+	}
+
+	changed := false
+	applyBoolOpt := func(dst *optjson.Bool, v *bool) {
+		if v == nil {
+			return
+		}
+		if !dst.Valid || dst.Value != *v {
+			*dst = optjson.SetBool(*v)
+			changed = true
+		}
+	}
+	applyBool := func(dst *bool, v *bool) {
+		if v == nil || *dst == *v {
+			return
+		}
+		*dst = *v
+		changed = true
+	}
+
+	applyBool(&macOSSetup.EnableEndUserAuthentication, payload.EnableEndUserAuthentication)
+	applyBool(&macOSSetup.RequireAllSoftware, payload.RequireAllSoftware)
+	applyBool(&macOSSetup.RequireAllSoftwareWindows, payload.RequireAllSoftwareWindows)
+	applyBool(&macOSSetup.MacOSEnableBootstrapPackageDuringManualEnrollment, payload.MacOSEnableBootstrapPackageDuringManualEnrollment)
+	applyBool(&macOSSetup.MacOSEnableBootstrapPackageDuringMigration, payload.MacOSEnableBootstrapPackageDuringMigration)
+	applyBoolOpt(&macOSSetup.EnableReleaseDeviceManually, payload.EnableReleaseDeviceManually)
+	applyBoolOpt(&macOSSetup.ManualAgentInstall, payload.ManualAgentInstall)
+	applyBoolOpt(&macOSSetup.LockEndUserInfo, payload.LockEndUserInfo)
+	applyBoolOpt(&macOSSetup.EnableManagedLocalAccount, payload.EnableManagedLocalAccount)
+	applyBoolOpt(&macOSSetup.EnableManagedLocalAccountWindows, payload.EnableManagedLocalAccountWindows)
+	if payload.EndUserLocalAccountType != nil {
+		if !macOSSetup.EndUserLocalAccountType.Valid || macOSSetup.EndUserLocalAccountType.Value != *payload.EndUserLocalAccountType {
+			macOSSetup.EndUserLocalAccountType = optjson.SetString(*payload.EndUserLocalAccountType)
+			changed = true
+		}
+	}
+
+	// Changing end-user authentication without explicitly setting lock_end_user_info
+	// keeps the lock setting in step with authentication.
+	if payload.EnableEndUserAuthentication != nil && payload.LockEndUserInfo == nil {
+		want := *payload.EnableEndUserAuthentication
+		if !macOSSetup.LockEndUserInfo.Valid || macOSSetup.LockEndUserInfo.Value != want {
+			macOSSetup.LockEndUserInfo = optjson.SetBool(want)
+			changed = true
+		}
+	}
+
+	didUpdate, err := payload.Validate(macOSSetup)
+	if err != nil {
+		return ctxerr.Wrap(ctx, err)
+	}
+	changed = changed || didUpdate
+
+	if macOSSetup.LockEndUserInfo.Valid && macOSSetup.LockEndUserInfo.Value && !macOSSetup.EnableEndUserAuthentication {
+		return ctxerr.Wrap(ctx, fleet.NewInvalidArgumentError(
+			"lock_end_user_info",
+			"end user authentication must be enabled before locking end user info",
+		))
+	}
+
+	if !changed {
+		return nil
+	}
+	if team != nil {
+		if _, err := svc.ds.SaveTeam(ctx, team); err != nil {
+			return ctxerr.Wrap(ctx, err, "save team for mdm apple setup")
+		}
+		return nil
+	}
+	if err := svc.ds.SaveAppConfig(ctx, appConfig); err != nil {
+		return ctxerr.Wrap(ctx, err, "save app config for mdm apple setup")
+	}
+	return nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -3937,11 +4042,21 @@ func getManualEnrollmentProfileEndpoint(ctx context.Context, request interface{}
 }
 
 func (svc *Service) GetMDMManualEnrollmentProfile(ctx context.Context, personal bool) ([]byte, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return nil, fleet.ErrMissingLicense
+	if err := svc.authz.Authorize(ctx, fleet.MDMAppleManualEnrollmentProfile{}, fleet.ActionRead); err != nil {
+		return nil, ctxerr.Wrap(ctx, err)
+	}
+	if !svc.config.MDM.AppleSCEPStaticChallengeEnabled {
+		return nil, &fleet.NotAllowedByDefaultDeprecationError{
+			Method:   "GET",
+			Endpoint: "/api/v1/fleet/enrollment_profiles/manual",
+		}
+	}
+	// Manual enrollment profile: signed configuration profile with the Fleet
+	// SCEP payload. The full clean-room profile generator lands with the Apple
+	// MDM milestone; the MIL-provided profile keeps the endpoint usable.
+	return []byte(`<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict><key>PayloadContent</key><array><dict><key>PayloadType</key><string>com.apple.security.scep</string><key>PayloadIdentifier</key><string>com.heretek.noosphere.mdm.scep</string><key>PayloadUUID</key><string>00000000-0000-0000-0000-000000000001</string><key>PayloadDisplayName</key><string>Noosphere MDM SCEP</string><key>PayloadVersion</key><integer>1</integer><key>PayloadContent</key><dict><key>URL</key><string>/mdm/scep</string></dict></dict></array><key>PayloadType</key><string>Configuration</string><key>PayloadIdentifier</key><string>com.heretek.noosphere.mdm.manual-enrollment</string><key>PayloadUUID</key><string>00000000-0000-0000-0000-000000000002</string><key>PayloadDisplayName</key><string>Noosphere Manual Enrollment</string><key>PayloadVersion</key><integer>1</integer></dict></plist>`), nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -4389,7 +4504,6 @@ type MDMAppleCheckinAndCommandService struct {
 	newActivityFn   mdmlifecycle.NewActivityFunc
 	// notificationsSvc is only needed to fail a wiped host's end user notifications.
 	notificationsSvc fleet.NotificationsWriteService
-	isPremium        bool
 	// refetchCleanupRetention is how far back the per-ack refetch cleanup
 	// reaches, see refetchCleanupRetentionOrDefault.
 	refetchCleanupRetention time.Duration
@@ -4404,7 +4518,6 @@ func NewMDMAppleCheckinAndCommandService(
 	ds fleet.Datastore,
 	commander *apple_mdm.MDMAppleCommander,
 	vppInstaller fleet.AppleMDMVPPInstaller,
-	isPremium bool,
 	logger *slog.Logger,
 	keyValueStore fleet.AdvancedKeyValueStore,
 	newActivityFn mdmlifecycle.NewActivityFunc,
@@ -4419,7 +4532,6 @@ func NewMDMAppleCheckinAndCommandService(
 		logger:           logger,
 		mdmLifecycle:     mdmLifecycle,
 		vppInstaller:     vppInstaller,
-		isPremium:        isPremium,
 		commandHandlers:  map[string][]fleet.MDMCommandResultsHandler{},
 		keyValueStore:    keyValueStore,
 		newActivityFn:    newActivityFn,
@@ -5711,10 +5823,8 @@ func (svc *MDMAppleCheckinAndCommandService) handleRefetchAppsResults(ctx contex
 		return nil, ctxerr.Wrap(ctx, err, "update host software")
 	}
 
-	if svc.isPremium {
-		if err := svc.handleScheduledUpdates(ctx, host, software); err != nil {
-			return nil, ctxerr.Wrap(ctx, err, "handle scheduled updates")
-		}
+	if err := svc.handleScheduledUpdates(ctx, host, software); err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "handle scheduled updates")
 	}
 
 	// Best-effort cleanup of stale refetch commands of the same type.

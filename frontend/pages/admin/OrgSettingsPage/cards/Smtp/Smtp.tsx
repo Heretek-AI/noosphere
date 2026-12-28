@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React from "react";
 
 import Button from "components/buttons/Button";
 import Card from "components/Card";
@@ -10,7 +10,6 @@ import InputField from "components/forms/fields/InputField";
 import { isValidEmail } from "components/forms/validators";
 import GitOpsModeTooltipWrapper from "components/GitOpsModeTooltipWrapper";
 import TooltipWrapper from "components/TooltipWrapper";
-import { AppContext } from "context/app";
 import useFormValidation, { IFormErrors } from "hooks/useFormValidation";
 import SettingsSection from "pages/admin/components/SettingsSection";
 import { CONTACT_FLEET_LINK } from "utilities/constants";
@@ -84,7 +83,6 @@ const Smtp = ({
   handleSubmit,
   isUpdatingSettings,
 }: IAppConfigFormProps): JSX.Element => {
-  const { isPremiumTier } = useContext(AppContext);
   const gitOpsModeEnabled = appConfig.gitops.gitops_mode_enabled;
 
   const sesConfigured = appConfig.email?.backend === "ses" || false;
@@ -178,13 +176,7 @@ const Smtp = ({
           <p className={`${sesBaseClass}__title`}>Email already configured</p>
           <p>
             To configure SMTP,{" "}
-            <CustomLink
-              url={
-                isPremiumTier ? CONTACT_FLEET_LINK : "https://heretek-ai.github.io/noosphere-site/slack"
-              }
-              text="get help"
-              newTab
-            />
+            <CustomLink url={CONTACT_FLEET_LINK} text="get help" newTab />
           </p>
         </div>
       </Card>

@@ -27,15 +27,14 @@ func (s *integrationDSTestSuite) SetupSuite() {
 
 func (s *integrationDSTestSuite) TestLicenseExpiration() {
 	testCases := []struct {
-		name             string
-		tier             string
-		expiration       time.Time
-		shouldHaveHeader bool
+		name       string
+		tier       string
+		expiration time.Time
 	}{
-		{"basic expired", fleet.TierPremium, time.Now().Add(-24 * time.Hour), true},
-		{"basic not expired", fleet.TierPremium, time.Now().Add(24 * time.Hour), false},
-		{"core expired", fleet.TierFree, time.Now().Add(-24 * time.Hour), false},
-		{"core not expired", fleet.TierFree, time.Now().Add(24 * time.Hour), false},
+		{"basic expired", fleet.TierPremium, time.Now().Add(-24 * time.Hour)},
+		{"basic not expired", fleet.TierPremium, time.Now().Add(24 * time.Hour)},
+		{"core expired", fleet.TierFree, time.Now().Add(-24 * time.Hour)},
+		{"core not expired", fleet.TierFree, time.Now().Add(24 * time.Hour)},
 	}
 
 	createTestUsers(s.T(), s.ds)
@@ -51,11 +50,7 @@ func (s *integrationDSTestSuite) TestLicenseExpiration() {
 			ts.token = ts.getTestAdminToken()
 
 			resp := ts.Do("GET", "/api/latest/fleet/config", nil, http.StatusOK)
-			if tt.shouldHaveHeader {
-				require.Equal(t, fleet.HeaderLicenseValueExpired, resp.Header.Get(fleet.HeaderLicenseKey))
-			} else {
-				require.Equal(t, "", resp.Header.Get(fleet.HeaderLicenseKey))
-			}
+			require.Empty(t, resp.Header.Get(fleet.HeaderLicenseKey), "an expired license must not be flagged")
 		})
 	}
 }

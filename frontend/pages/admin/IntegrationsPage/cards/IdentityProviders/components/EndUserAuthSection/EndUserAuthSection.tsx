@@ -6,7 +6,6 @@ import Button from "components/buttons/Button/Button";
 import CustomLink from "components/CustomLink";
 import InputField from "components/forms/fields/InputField";
 import GitOpsModeTooltipWrapper from "components/GitOpsModeTooltipWrapper";
-import PremiumFeatureMessage from "components/PremiumFeatureMessage";
 import { notify } from "components/ToastNotification";
 import { AppContext } from "context/app";
 import useFormValidation, { trimFormData } from "hooks/useFormValidation";
@@ -40,7 +39,7 @@ const EndUserAuthSection = ({
   // rather than using the common config update handler.
   onSubmit: announceChanges,
 }: IEndUserAuthSectionProps) => {
-  const { config, isPremiumTier } = useContext(AppContext);
+  const { config } = useContext(AppContext);
   const gitOpsModeEnabled = config?.gitops.gitops_mode_enabled;
 
   const originalFormData = useRef(newFormDataIdp(endUserAuth));
@@ -99,10 +98,6 @@ const EndUserAuthSection = ({
   };
 
   const renderContent = () => {
-    if (!isPremiumTier) {
-      return <PremiumFeatureMessage />;
-    }
-
     return (
       <form onSubmit={handleSubmit(onValidSubmit)}>
         <p>

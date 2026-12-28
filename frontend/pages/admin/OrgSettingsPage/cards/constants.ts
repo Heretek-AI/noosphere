@@ -2,7 +2,8 @@ import { InjectedRouter } from "react-router";
 
 import { IConfig } from "interfaces/config";
 
-export const DEFAULT_TRANSPARENCY_URL = "https://heretek-ai.github.io/noosphere-site/transparency";
+export const DEFAULT_TRANSPARENCY_URL =
+  "https://heretek-ai.github.io/noosphere-site/transparency";
 
 export type DeepPartial<T> = T extends object
   ? {
@@ -12,7 +13,6 @@ export type DeepPartial<T> = T extends object
 
 export interface IAppConfigFormProps {
   appConfig: IConfig;
-  isPremiumTier?: boolean;
   isUpdatingSettings?: boolean;
   handleSubmit: (formUpdates: DeepPartial<IConfig>) => Promise<boolean>;
   router: InjectedRouter;

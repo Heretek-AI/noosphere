@@ -17,15 +17,9 @@ const LABELS: ILabelSummary[] = [
 
 const REPORT_OPTIONS = getCustomTargetOptions({
   entity: "report",
-  isPremiumTier: true,
 });
 const POLICY_OPTIONS = getCustomTargetOptions({
   entity: "policy",
-  isPremiumTier: true,
-});
-const REPORT_OPTIONS_FREE = getCustomTargetOptions({
-  entity: "report",
-  isPremiumTier: false,
 });
 
 interface IInteractiveProps
@@ -93,23 +87,16 @@ export const AllHosts: Story = {
 };
 
 export const ReportCustom: Story = {
-  name: "Report (premium): Include any, Include all",
+  name: "Report: Include any, Include all",
   render: (args) => (
     <Interactive {...args} customTargetOptions={REPORT_OPTIONS} />
   ),
 };
 
 export const PolicyCustom: Story = {
-  name: "Policy (premium): Include any, Include all, Exclude any",
+  name: "Policy: Include any, Include all, Exclude any",
   render: (args) => (
     <Interactive {...args} customTargetOptions={POLICY_OPTIONS} />
-  ),
-};
-
-export const ReportCustomFree: Story = {
-  name: "Report (Free): Include any only",
-  render: (args) => (
-    <Interactive {...args} customTargetOptions={REPORT_OPTIONS_FREE} />
   ),
 };
 

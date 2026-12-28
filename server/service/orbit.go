@@ -20,7 +20,6 @@ import (
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxdb"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
 	hostctx "github.com/Heretek-AI/noosphere/server/contexts/host"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/contexts/logging"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/Heretek-AI/noosphere/server/hostidentity/httpsig"
@@ -478,8 +477,6 @@ func (svc *Service) EnrollOrbit(ctx context.Context, hostInfo fleet.OrbitHostInf
 		zeroTouchRefusal = fleet.WindowsZeroTouchRefusedNoUUID
 	case !appConfig.MDM.WindowsEnabledAndConfigured:
 		zeroTouchRefusal = fleet.WindowsZeroTouchRefusedMDMOff
-	case !license.IsPremium(ctx):
-		zeroTouchRefusal = fleet.WindowsZeroTouchRefusedNotPremium
 	}
 	windowsZeroTouch := hostInfo.WindowsZeroTouch && zeroTouchRefusal == ""
 
@@ -997,18 +994,16 @@ func (svc *Service) GetOrbitConfig(ctx context.Context) (fleet.OrbitConfig, erro
 			//
 			// A rotation reuses the same notification: provisioning resets the password of an account fleetd already owns.
 			if mlaCapable && (!state.ManagedLocalAccountEscrowed || state.ManagedLocalAccountRotationRequested) {
-				if lic, _ := license.FromContext(ctx); lic != nil && lic.IsPremium() {
-					if state.ManagedLocalAccountRotationRequested {
-						// An explicit rotation is honored even if the setting was turned off since, matching macOS, where the
-						// MDM command never consults the setting.
-						notifs.CreateWindowsManagedLocalAccount = true
-					} else {
-						enabled, err := svc.windowsManagedLocalAccountEnabled(ctx, host, appConfig)
-						if err != nil {
-							return fleet.OrbitConfig{}, ctxerr.Wrap(ctx, err, "checking windows managed local account setting")
-						}
-						notifs.CreateWindowsManagedLocalAccount = enabled
+				if state.ManagedLocalAccountRotationRequested {
+					// An explicit rotation is honored even if the setting was turned off since, matching macOS, where the
+					// MDM command never consults the setting.
+					notifs.CreateWindowsManagedLocalAccount = true
+				} else {
+					enabled, err := svc.windowsManagedLocalAccountEnabled(ctx, host, appConfig)
+					if err != nil {
+						return fleet.OrbitConfig{}, ctxerr.Wrap(ctx, err, "checking windows managed local account setting")
 					}
+					notifs.CreateWindowsManagedLocalAccount = enabled
 				}
 			}
 
@@ -1440,41 +1435,39 @@ func (svc *Service) filterExtensionsForHost(ctx context.Context, extensions json
 	// Filter the extensions by platform.
 	extensionsInfo.FilterByHostPlatform(host.Platform, host.CPUType)
 
-	// Filter the extensions by labels (premium only feature).
-	if license, _ := license.FromContext(ctx); license != nil && license.IsPremium() {
-		// Collect all unique label names across all extensions.
-		allLabels := make(map[string]struct{})
-		for _, extInfo := range extensionsInfo {
-			for _, l := range extInfo.Labels {
-				allLabels[l] = struct{}{}
-			}
+	// Filter the extensions by labels.
+	// Collect all unique label names across all extensions.
+	allLabels := make(map[string]struct{})
+	for _, extInfo := range extensionsInfo {
+		for _, l := range extInfo.Labels {
+			allLabels[l] = struct{}{}
+		}
+	}
+
+	if len(allLabels) > 0 {
+		labelNames := make([]string, 0, len(allLabels))
+		for l := range allLabels {
+			labelNames = append(labelNames, l)
 		}
 
-		if len(allLabels) > 0 {
-			labelNames := make([]string, 0, len(allLabels))
-			for l := range allLabels {
-				labelNames = append(labelNames, l)
-			}
+		memberOf, err := svc.ds.HostMembershipForLabels(ctx, host.ID, labelNames)
+		if err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "check host label membership")
+		}
 
-			memberOf, err := svc.ds.HostMembershipForLabels(ctx, host.ID, labelNames)
-			if err != nil {
-				return nil, ctxerr.Wrap(ctx, err, "check host label membership")
+		for extensionName, extensionInfo := range extensionsInfo {
+			allMatch := true
+			for _, l := range extensionInfo.Labels {
+				if _, ok := memberOf[l]; !ok {
+					allMatch = false
+					break
+				}
 			}
-
-			for extensionName, extensionInfo := range extensionsInfo {
-				allMatch := true
-				for _, l := range extensionInfo.Labels {
-					if _, ok := memberOf[l]; !ok {
-						allMatch = false
-						break
-					}
-				}
-				if allMatch {
-					extensionInfo.Labels = nil
-					extensionsInfo[extensionName] = extensionInfo
-				} else {
-					delete(extensionsInfo, extensionName)
-				}
+			if allMatch {
+				extensionInfo.Labels = nil
+				extensionsInfo[extensionName] = extensionInfo
+			} else {
+				delete(extensionsInfo, extensionName)
 			}
 		}
 	}

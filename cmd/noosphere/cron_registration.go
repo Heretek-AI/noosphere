@@ -95,7 +95,7 @@ func registerCleanupAndMaintenanceCrons(ctx context.Context, deps cronSchedulesD
 	if envcompat.Getenv("SKIP_CHART_DATA_COLLECTION") == "" {
 		deps.register("failed to register chart_data_collection schedule", func() (fleet.CronSchedule, error) {
 			return newChartDataCollectionSchedule(ctx, deps.instanceID, deps.ds, deps.chartSvc,
-				deps.license != nil && deps.license.IsPremium(), deps.logger)
+				deps.logger)
 		})
 	} else {
 		deps.logger.InfoContext(ctx, "skipping chart data collection cron (FLEET_SKIP_CHART_DATA_COLLECTION is set)")
@@ -376,10 +376,6 @@ func registerMDMCrons(ctx context.Context, deps cronSchedulesDeps) {
 // passwords, managed local account rotation, activities streaming, and the
 // calendar schedule.
 func registerPremiumCrons(ctx context.Context, deps cronSchedulesDeps) {
-	if !deps.license.IsPremium() {
-		return
-	}
-
 	deps.register("failed to register microsoft_autopilot_sync schedule", func() (fleet.CronSchedule, error) {
 		return cron.NewMicrosoftAutopilotSchedule(ctx, deps.instanceID, deps.ds, msgraph.NewClient, deps.logger)
 	})

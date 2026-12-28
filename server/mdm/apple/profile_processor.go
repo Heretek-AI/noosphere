@@ -16,7 +16,6 @@ import (
 	"github.com/Heretek-AI/noosphere/server/certs/ejbca"
 	"github.com/Heretek-AI/noosphere/server/certs/scep"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/Heretek-AI/noosphere/server/mdm/apple/mobileconfig"
 	"github.com/Heretek-AI/noosphere/server/mdm/profiles"
@@ -776,9 +775,6 @@ func replaceFleetVarInCAItem(ctx context.Context, ds fleet.Datastore, target *fl
 func isNDESSCEPConfigured(ctx context.Context, logger *slog.Logger, groupedCAs *fleet.GroupedCertificateAuthorities, ds fleet.Datastore,
 	hostProfilesToInstallMap map[fleet.HostProfileUUID]*fleet.MDMAppleBulkUpsertHostProfilePayload, userEnrollmentsToHostUUIDsMap map[string]string, profUUID string, target *fleet.CmdTarget,
 ) (bool, error) {
-	if !license.IsPremium(ctx) {
-		return fleet.MarkProfilesFailed(ctx, ds, logger, target, hostProfilesToInstallMap, userEnrollmentsToHostUUIDsMap, profUUID, "NDES SCEP Proxy requires a Fleet Premium license.", ptr.Time(time.Now().UTC()))
-	}
 	if groupedCAs == nil || groupedCAs.NDESSCEP == nil {
 		return fleet.MarkProfilesFailed(ctx, ds, logger, target, hostProfilesToInstallMap, userEnrollmentsToHostUUIDsMap, profUUID,
 			"NDES SCEP Proxy is not configured. Please configure in Settings > Integrations > Certificates.", ptr.Time(time.Now().UTC()))
@@ -791,9 +787,6 @@ func isSmallstepSCEPConfigured(ctx context.Context, logger *slog.Logger, grouped
 	userEnrollmentsToHostUUIDsMap map[string]string,
 	existingSmallstepSCEPCAs map[string]*fleet.SmallstepSCEPProxyCA, profUUID string, target *fleet.CmdTarget, caName string, fleetVar string,
 ) (bool, error) {
-	if !license.IsPremium(ctx) {
-		return fleet.MarkProfilesFailed(ctx, ds, logger, target, hostProfilesToInstallMap, userEnrollmentsToHostUUIDsMap, profUUID, "Smallstep SCEP integration requires a Fleet Premium license.", ptr.Time(time.Now().UTC()))
-	}
 	if _, ok := existingSmallstepSCEPCAs[caName]; ok {
 		return true, nil
 	}

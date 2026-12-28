@@ -6,8 +6,6 @@ import { createCustomRenderer } from "test/test-utils";
 
 import GoogleWorkspaceSection from "./GoogleWorkspaceSection";
 
-// Premium gating now lives in the parent IdentityProviders component, so this
-// section always renders its form.
 const renderWith = () =>
   createCustomRenderer({
     withBackendMock: true,

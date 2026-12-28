@@ -5,7 +5,6 @@ import (
 	"log/slog"
 
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/Heretek-AI/noosphere/server/mdm/nanomdm/mdm"
 	"github.com/Heretek-AI/noosphere/server/ptr"
@@ -342,11 +341,6 @@ func (t *HostLifecycle) deleteApple(ctx context.Context, opts HostOptions) error
 	// NOTE: deletion of mdm-related tables is handled by the ds.DeleteHost method.
 
 	// Try to immediately restore a host if it's assigned to us in ABM
-	if !license.IsPremium(ctx) {
-		// only premium tier supports DEP so nothing more to do
-		return nil
-	}
-
 	ac, err := t.ds.AppConfig(ctx)
 	if err != nil {
 		return ctxerr.Wrap(ctx, err, "get app config")

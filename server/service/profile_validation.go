@@ -13,7 +13,6 @@ import (
 
 	"github.com/Heretek-AI/noosphere/pkg/mdm/profilevalidation"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
@@ -243,7 +242,7 @@ func profileValidationUserError(err error, edit bool) error {
 }
 
 // validateBatchChangedProfiles checks a batch's new or changed profiles, in
-// payload order: the disk encryption conflict on Premium, and lenient schema
+// payload order: the disk encryption conflict, and lenient schema
 // validation against one schema snapshot when the setting is on. It returns the
 // first failure with the GitOps copy. Content is checked secret-expanded and
 // compared unexpanded, so re-sending a stored profile is never rejected.
@@ -260,13 +259,11 @@ func (svc *Service) validateBatchChangedProfiles(
 	var diskEncryption fleet.DiskEncryptionConfig
 	// HasFileVaultPayload includes the escrow payload; the verdicts decide what conflicts.
 	var checkDiskEncryption bool
-	if license.IsPremium(ctx) {
-		for _, p := range appleProfiles {
-			checkDiskEncryption = checkDiskEncryption || p.HasFileVaultPayload
-		}
-		for _, p := range windowsProfiles {
-			checkDiskEncryption = checkDiskEncryption || p.TargetsBitLockerCSP
-		}
+	for _, p := range appleProfiles {
+		checkDiskEncryption = checkDiskEncryption || p.HasFileVaultPayload
+	}
+	for _, p := range windowsProfiles {
+		checkDiskEncryption = checkDiskEncryption || p.TargetsBitLockerCSP
 	}
 	if checkDiskEncryption {
 		// Read like the rest of the batch: Unassigned from its app config (no_cache honored), fleets from the replica.

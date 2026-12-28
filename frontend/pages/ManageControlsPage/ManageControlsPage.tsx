@@ -8,7 +8,6 @@ import TabNav from "components/TabNav";
 import TabText from "components/TabText";
 import { AppContext } from "context/app";
 import useTeamIdParam from "hooks/useTeamIdParam";
-import { API_NO_TEAM_ID } from "interfaces/team";
 import PATHS from "router/paths";
 
 import { parseOSUpdatesCurrentVersionsQueryParams } from "./OSUpdates/components/CurrentVersionSection/CurrentVersionSection";
@@ -93,7 +92,6 @@ const ManageControlsPage = ({
   const {
     config,
     isOnGlobalTeam,
-    isPremiumTier,
     isGlobalAdmin,
     isTeamAdmin,
     isTeamTechnician,
@@ -118,17 +116,6 @@ const ManageControlsPage = ({
       technician: true,
     },
   });
-
-  // Controls pages don't support "All teams". On free tier the page runs as
-  // "All teams", so teamIdForApi is undefined and the sub-pages (which gate
-  // their render on it being defined) would spin forever. Free tier has only
-  // "No team", so coerce to it — but only once we've confirmed the tier is Free
-  // (isPremiumTier === false). While the tier is still unknown (undefined during
-  // config load) or premium, pass teamIdForApi through untouched so the
-  // sub-pages keep waiting instead of firing "No team" queries before the tier
-  // is known (which would flash wrong-team data for premium users on boot).
-  const teamIdForApiToUse =
-    isPremiumTier === false ? API_NO_TEAM_ID : teamIdForApi;
 
   const permittedControlsSubNav = useMemo(() => {
     let renderedSubNav = controlsSubNav;
@@ -204,7 +191,7 @@ const ManageControlsPage = ({
         <div className="tab-nav-routed-content">
           <div key={currentTabIndex} className="tab-nav-routed-content__fade">
             {React.cloneElement(children, {
-              teamIdForApi: teamIdForApiToUse,
+              teamIdForApi,
               currentPage: page,
               queryParams: parseOSUpdatesCurrentVersionsQueryParams(
                 location.query
@@ -217,7 +204,7 @@ const ManageControlsPage = ({
   };
 
   const renderHeaderContent = () => {
-    if (isPremiumTier && !config?.partnerships?.enable_primo && userTeams) {
+    if (!config?.partnerships?.enable_primo && userTeams) {
       if (userTeams.length > 1 || isOnGlobalTeam) {
         return (
           <FleetsDropdown

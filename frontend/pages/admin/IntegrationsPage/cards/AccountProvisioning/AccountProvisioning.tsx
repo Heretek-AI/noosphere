@@ -7,7 +7,6 @@ import InputField from "components/forms/fields/InputField";
 import { isValidURL } from "components/forms/validators";
 import GitOpsModeTooltipWrapper from "components/GitOpsModeTooltipWrapper";
 import PageDescription from "components/PageDescription";
-import PremiumFeatureMessage from "components/PremiumFeatureMessage";
 import { notify } from "components/ToastNotification";
 import useFormValidation, { IFormErrors } from "hooks/useFormValidation";
 import useGitOpsMode from "hooks/useGitOpsMode";
@@ -19,7 +18,6 @@ import {
   LEARN_MORE_ABOUT_BASE_LINK,
   UNCHANGED_PASSWORD_API_RESPONSE,
 } from "utilities/constants";
-import { isPremiumTier } from "utilities/permissions/permissions";
 
 const baseClass = "account-provisioning";
 
@@ -155,10 +153,6 @@ const AccountProvisioning = ({ appConfig }: IAppConfigFormProps) => {
   };
 
   const render = () => {
-    if (!isPremiumTier(appConfig)) {
-      return <PremiumFeatureMessage />;
-    }
-
     return (
       <>
         <PageDescription

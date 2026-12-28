@@ -16,7 +16,6 @@ import (
 	authz_ctx "github.com/Heretek-AI/noosphere/server/contexts/authz"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxdb"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/contexts/viewer"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/Heretek-AI/noosphere/server/mail"
@@ -139,23 +138,6 @@ func (svc *Service) CreateUser(ctx context.Context, p fleet.UserPayload) (*fleet
 
 	if err := p.VerifyAdminCreate(); err != nil {
 		return nil, nil, ctxerr.Wrap(ctx, err, "verify user payload")
-	}
-
-	// Do not allow creating a user with any Premium-only features on Fleet Free.
-	if !license.IsPremium(ctx) {
-		var teamRoles []fleet.UserTeam
-		if p.Teams != nil {
-			teamRoles = *p.Teams
-		}
-		if fleet.PremiumRolesPresent(p.GlobalRole, teamRoles) {
-			return nil, nil, fleet.ErrMissingLicense
-		}
-		if p.APIOnly != nil && *p.APIOnly && p.APIEndpoints != nil && *p.APIEndpoints != nil {
-			return nil, nil, fleet.ErrMissingLicense
-		}
-		if p.APIOnly != nil && *p.APIOnly && len(teamRoles) > 0 {
-			return nil, nil, fleet.ErrMissingLicense
-		}
 	}
 
 	if teams != nil {
@@ -730,23 +712,6 @@ func (svc *Service) ModifyUser(ctx context.Context, userID uint, p fleet.UserPay
 		return nil, err
 	}
 
-	// Do not allow setting any Premium-only features on Fleet Free.
-	if !license.IsPremium(ctx) {
-		var teamRoles []fleet.UserTeam
-		if p.Teams != nil {
-			teamRoles = *p.Teams
-		}
-		if fleet.PremiumRolesPresent(p.GlobalRole, teamRoles) {
-			return nil, fleet.ErrMissingLicense
-		}
-		if user.APIOnly && p.APIEndpoints != nil && *p.APIEndpoints != nil {
-			return nil, fleet.ErrMissingLicense
-		}
-		if p.APIOnly != nil && *p.APIOnly && len(teamRoles) > 0 {
-			return nil, fleet.ErrMissingLicense
-		}
-	}
-
 	vc, ok := viewer.FromContext(ctx)
 	if !ok {
 		return nil, ctxerr.New(ctx, "viewer not present") // should never happen, authorize would've failed
@@ -775,13 +740,6 @@ func (svc *Service) ModifyUser(ctx context.Context, userID uint, p fleet.UserPay
 
 	if p.MFAEnabled != nil {
 		if *p.MFAEnabled && !user.MFAEnabled {
-			lic, _ := license.FromContext(ctx)
-			if lic == nil {
-				return nil, ctxerr.New(ctx, "license not found")
-			}
-			if !lic.IsPremium() {
-				return nil, fleet.ErrMissingLicense
-			}
 			if (p.SSOEnabled != nil && *p.SSOEnabled) || (p.SSOEnabled == nil && user.SSOEnabled) {
 				return nil, SSOMFAConflict
 			}
@@ -806,16 +764,11 @@ func (svc *Service) ModifyUser(ctx context.Context, userID uint, p fleet.UserPay
 		if err := svc.authz.Authorize(ctx, user, fleet.ActionWriteRole); err != nil {
 			return nil, err
 		}
-		licChecker, _ := license.FromContext(ctx)
-		lic, _ := licChecker.(*fleet.LicenseInfo)
-		if lic == nil {
-			return nil, ctxerr.New(ctx, "license not found")
-		}
 		// The endpoint rejects api_only, so validate against the stored value to
 		// enforce API-only roles (GitOps).
 		rolesPayload := p
 		rolesPayload.APIOnly = new(user.APIOnly)
-		if err := fleet.ValidateUserRoles(false, rolesPayload, *lic); err != nil {
+		if err := fleet.ValidateUserRoles(false, rolesPayload); err != nil {
 			return nil, ctxerr.Wrap(ctx, err, "validate role")
 		}
 	}

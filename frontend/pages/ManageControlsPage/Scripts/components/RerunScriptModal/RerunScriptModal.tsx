@@ -13,22 +13,17 @@ interface IRerunScriptModalProps {
   onRerun: (scriptId: number) => void;
 }
 
-const generateMessageSuffix = (isPremiumTier?: boolean, teamId?: number) => {
-  if (!isPremiumTier) {
-    return "";
-  }
-  return teamId ? " assigned to this fleet" : " that are unassigned";
-};
-
 const RerunScriptModal = ({
   scriptName,
   scriptId,
   onCancel,
   onRerun,
 }: IRerunScriptModalProps) => {
-  const { isPremiumTier, currentTeam } = useContext(AppContext);
+  const { currentTeam } = useContext(AppContext);
 
-  const messageSuffix = generateMessageSuffix(isPremiumTier, currentTeam?.id);
+  const messageSuffix = currentTeam?.id
+    ? " assigned to this fleet"
+    : " that are unassigned";
 
   return (
     <Modal

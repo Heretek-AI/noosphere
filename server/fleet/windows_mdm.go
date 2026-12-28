@@ -91,9 +91,6 @@ type windowsProfileValidator struct {
 	// that no single CharData token contains the full reserved string.
 	locURIAccumulator strings.Builder
 
-	// Custom BitLocker LocURIs need Fleet Premium; on Free they're rejected with the license error.
-	isPremium bool
-
 	// The decoder which is used for reading the XML tokens.
 	decoder *xml.Decoder
 }
@@ -121,7 +118,7 @@ var validTopLevelElements = map[string]struct{}{
 //
 // [1]: http://www.w3.org/TR/2006/REC-xml-20060816
 // [2]: https://winprotocoldoc.blob.core.windows.net/productionwindowsarchives/MS-MDM/%5bMS-MDM%5d.pdf
-func (m *MDMWindowsConfigProfile) ValidateUserProvided(isPremium bool) error {
+func (m *MDMWindowsConfigProfile) ValidateUserProvided() error {
 	if len(bytes.TrimSpace(m.SyncML)) == 0 {
 		return errors.New("The file should include valid XML.")
 	}
@@ -136,7 +133,7 @@ func (m *MDMWindowsConfigProfile) ValidateUserProvided(isPremium bool) error {
 		return errors.New(MaxProfileNameLengthErrMsg + ".")
 	}
 
-	validator := newWindowsProfileValidator(m.SyncML, isPremium)
+	validator := newWindowsProfileValidator(m.SyncML)
 	// Substring match for the secret prefix. A literal "FLEET_SECRET_" appearing in profile data with no "$" sigil would
 	// also flip this flag, but the only consequence is skipping the top-level element check on that upload, which is
 	// acceptable.
@@ -224,7 +221,7 @@ func syncMLBitLockerTargets(syncML []byte) []string {
 	}
 }
 
-func newWindowsProfileValidator(syncML []byte, isPremium bool) *windowsProfileValidator {
+func newWindowsProfileValidator(syncML []byte) *windowsProfileValidator {
 	dec := xml.NewDecoder(bytes.NewReader(syncML))
 	// use strict mode to check for a variety of common mistakes like
 	// unclosed tags, etc.
@@ -233,7 +230,6 @@ func newWindowsProfileValidator(syncML []byte, isPremium bool) *windowsProfileVa
 	return &windowsProfileValidator{
 		scepValidator: newWindowsSCEPProfileValidator(),
 		decoder:       dec,
-		isPremium:     isPremium,
 	}
 }
 
@@ -339,7 +335,7 @@ func (v *windowsProfileValidator) handleEndElement(el xml.EndElement) error {
 
 		// Check for Fleet-reserved LocURIs (e.g. BitLocker, Windows Updates). Runs first so users
 		// get the specific "managed by Fleet" error instead of a generic format error.
-		if err := validateFleetProvidedLocURI(locURI, v.isPremium); err != nil {
+		if err := validateFleetProvidedLocURI(locURI); err != nil {
 			return err
 		}
 
@@ -429,14 +425,11 @@ var fleetProvidedLocURIValidationMap = map[string][]string{
 	syncml.FleetBitLockerTargetLocURI: nil,
 }
 
-func validateFleetProvidedLocURI(locURI string, isPremium bool) error {
+func validateFleetProvidedLocURI(locURI string) error {
 	for fleetLocURI, errHints := range fleetProvidedLocURIValidationMap {
 		if LocURITargetsReservedNode(locURI, fleetLocURI) {
 			if fleetLocURI == syncml.FleetBitLockerTargetLocURI {
-				if isPremium {
-					continue
-				}
-				return ErrMissingLicense
+				continue
 			}
 			if len(errHints) == 2 {
 				return fmt.Errorf("Custom configuration profiles can't include %s settings. To control these settings, use the %s option.",

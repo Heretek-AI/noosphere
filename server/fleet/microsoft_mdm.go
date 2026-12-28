@@ -1315,10 +1315,10 @@ func ParseWindowsMDMCommand(rawXMLCmd []byte) (*SyncMLCmd, error) {
 // command names.
 const WindowsMDMRequiresPremiumCmdMessage = "Missing or invalid license. Wipe command is available in Fleet Premium only."
 
-// IsPremium returns true if the command is available for Fleet premium only.
+// RequiresReservedWipe reports whether the command is a reserved Windows wipe command.
 // See e.g. https://learn.microsoft.com/en-us/windows/client-management/mdm/remotewipe-csp#dowipe
 // for details.
-func (cmd SyncMLCmd) IsPremium() bool {
+func (cmd SyncMLCmd) RequiresReservedWipe() bool {
 	// NOTE: if this implementation changes, make sure to also update the error
 	// message above - the WindowsMDMRequiresPremiumCmdMessage constant.
 	//

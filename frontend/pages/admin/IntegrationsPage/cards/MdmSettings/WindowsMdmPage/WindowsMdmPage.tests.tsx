@@ -13,12 +13,11 @@ jest.mock("services/entities/config");
 const MIGRATION_CHECKBOX_LABEL =
   "Automatically migrate hosts connected to another MDM solution";
 
-const renderPage = (mdm: Partial<IMdmConfig> = {}, isPremiumTier = true) => {
+const renderPage = (mdm: Partial<IMdmConfig> = {}) => {
   const render = createCustomRenderer({
     withBackendMock: true,
     context: {
       app: {
-        isPremiumTier,
         config: createMockConfig({ mdm: createMockMdmConfig(mdm) }),
       },
     },
@@ -28,19 +27,13 @@ const renderPage = (mdm: Partial<IMdmConfig> = {}, isPremiumTier = true) => {
 };
 
 describe("WindowsMdmPage", () => {
-  it("renders only the windows mdm slider when on free tier", () => {
-    renderPage({}, false);
+  it("renders all MDM controls without license gating", () => {
+    renderPage();
 
-    expect(screen.getByRole("switch")).toBeInTheDocument();
-
-    // no premium-only sections
-    expect(
-      screen.queryByText("Turn on MDM programmatically")
-    ).not.toBeInTheDocument();
-    expect(screen.queryByText("Default fleet")).not.toBeInTheDocument();
-    expect(
-      screen.queryByText(MIGRATION_CHECKBOX_LABEL)
-    ).not.toBeInTheDocument();
+    expect(screen.getAllByRole("switch")).toHaveLength(2);
+    expect(screen.getByText("Turn on MDM programmatically")).toBeVisible();
+    expect(screen.getByText("Default fleet")).toBeVisible();
+    expect(screen.getByText(MIGRATION_CHECKBOX_LABEL)).toBeVisible();
   });
 
   it("renders the programmatic enrollment toggle as disabled when MDM is off", () => {

@@ -9,9 +9,9 @@ import (
 	"strings"
 	"uuid"
 
+	"github.com/Heretek-AI/noosphere/server/platform/jsondecode"
 	"github.com/Masterminds/semver/v3"
 	"github.com/fatih/color"
-	"github.com/Heretek-AI/noosphere/server/platform/jsondecode"
 	"golang.org/x/text/unicode/norm"
 )
 
@@ -21,7 +21,7 @@ func WriteExpiredLicenseBanner(w io.Writer) {
 		w,
 		"Your license for Fleet Premium is about to expire. If you’d like to renew or have questions about "+
 			"downgrading, please navigate to "+
-			"https://fleetdm.com/learn-more-about/downgrading and "+
+			"https://heretek-ai.github.io/noosphere-site/learn-more-about/downgrading and "+
 			"contact us for help.",
 	)
 	// We need to disable color and print a new line to make it look somewhat neat, otherwise colors continue to the

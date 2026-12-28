@@ -7,7 +7,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/WatchBeam/clock"
 	activity_api "github.com/Heretek-AI/noosphere/server/activity/api"
 	"github.com/Heretek-AI/noosphere/server/certs/digicert"
 	"github.com/Heretek-AI/noosphere/server/certs/ejbca"
@@ -37,6 +36,7 @@ import (
 	"github.com/Heretek-AI/noosphere/server/service/redis_key_value"
 	"github.com/Heretek-AI/noosphere/server/service/redis_lock"
 	"github.com/Heretek-AI/noosphere/server/sso"
+	"github.com/WatchBeam/clock"
 	"github.com/stretchr/testify/require"
 )
 
@@ -179,9 +179,6 @@ func newTestServiceWithConfig(t *testing.T, ds fleet.Datastore, fleetConfig conf
 	}
 	if len(opts) > 0 && opts[0].ConditionalAccessMicrosoftProxy != nil {
 		conditionalAccessMicrosoftProxy = opts[0].ConditionalAccessMicrosoftProxy
-		// The Conditional Access feature is gated on Fleet Premium; callers that
-		// exercise it must provide a premium license via opts[0].License.
-		require.True(t, lic.IsPremium(), "ConditionalAccessMicrosoftProxy requires a premium license via opts.License")
 	}
 
 	var googleConditionalAccess *service.GoogleConditionalAccessClient
@@ -251,7 +248,7 @@ func newTestServiceWithConfig(t *testing.T, ds fleet.Datastore, fleetConfig conf
 	if len(opts) > 0 && opts[0].AIProfileGenerator != nil {
 		svc.SetAIProfileGenerator(opts[0].AIProfileGenerator)
 	}
-	if lic.IsPremium() {
+	{
 		if softwareInstallStore == nil {
 			// default to file-based
 			dir := t.TempDir()

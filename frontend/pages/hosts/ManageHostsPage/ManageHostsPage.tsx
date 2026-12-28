@@ -172,8 +172,6 @@ const ManageHostsPage = ({
     isGlobalTechnician,
     isOnGlobalTeam,
     isOnlyObserver,
-    isPremiumTier,
-    isFreeTier,
     userSettings,
     setFilteredHostsPath,
     setFilteredPoliciesPath,
@@ -256,7 +254,7 @@ const ManageHostsPage = ({
     isGlobalAdmin || isGlobalMaintainer || isTeamAdmin || isTeamMaintainer;
   // Activity automations are configured per fleet, admins only. The menu item
   // stays visible but disabled on "All fleets" (the setting belongs to one
-  // fleet) and on Fleet Free (Premium feature, shown so it can be discovered).
+  // fleet).
   const canManageHostActivityAutomations = isGlobalAdmin || isTeamAdmin;
 
   // Open add hosts modal via query param (e.g. from command palette).
@@ -307,11 +305,7 @@ const ManageHostsPage = ({
   useEffect(() => {
     if (queryParams?.manage_activity_automations !== "1") return;
     if (isGlobalAdmin === undefined || !isRouteOk) return;
-    if (
-      canManageHostActivityAutomations &&
-      !!isPremiumTier &&
-      !isAllTeamsSelected
-    ) {
+    if (canManageHostActivityAutomations && !isAllTeamsSelected) {
       setShowHostActivityAutomationsModal(true);
     }
     router.replace({
@@ -323,7 +317,6 @@ const ManageHostsPage = ({
     location.pathname,
     router,
     canManageHostActivityAutomations,
-    isPremiumTier,
     isAllTeamsSelected,
     isGlobalAdmin,
     isRouteOk,
@@ -574,7 +567,7 @@ const ManageHostsPage = ({
     ["teams"],
     () => teamsAPI.loadAll(),
     {
-      enabled: isRouteOk && !!isPremiumTier,
+      enabled: isRouteOk,
       select: (data: ILoadTeamsResponse) =>
         data.fleets.sort((a, b) =>
           sortUtils.caseInsensitiveAsc(a.name, b.name)
@@ -596,8 +589,7 @@ const ManageHostsPage = ({
       enabled:
         isRouteOk &&
         showHostActivityAutomationsModal &&
-        teamIdForApi !== undefined &&
-        !!isPremiumTier,
+        teamIdForApi !== undefined,
       // Close the modal on load failure: mounting it without the stored
       // settings would show disabled defaults, and saving those would
       // silently overwrite the configured webhook.
@@ -1285,8 +1277,7 @@ const ManageHostsPage = ({
       } else if (missingHosts) {
         // Premium feature only
         newQueryParams.status = "missing";
-      } else if (lowDiskSpaceHosts && isPremiumTier) {
-        // Premium feature only
+      } else if (lowDiskSpaceHosts) {
         newQueryParams.low_disk_space = lowDiskSpaceHosts;
       } else if (osVersionId || (osName && osVersion)) {
         newQueryParams.os_version_id = osVersionId;
@@ -1296,10 +1287,9 @@ const ManageHostsPage = ({
         newQueryParams.vulnerability = vulnerability;
       } else if (osSettingsStatus) {
         newQueryParams[PARAMS.OS_SETTINGS] = osSettingsStatus;
-      } else if (diskEncryptionStatus && isPremiumTier) {
-        // Premium feature only
+      } else if (diskEncryptionStatus) {
         newQueryParams[PARAMS.DISK_ENCRYPTION] = diskEncryptionStatus;
-      } else if (bootstrapPackageStatus && isPremiumTier) {
+      } else if (bootstrapPackageStatus) {
         newQueryParams.macos_bootstrap_package = bootstrapPackageStatus;
       } else if (configProfileStatus && configProfileUUID) {
         newQueryParams.profile_status = configProfileStatus;
@@ -1343,7 +1333,6 @@ const ManageHostsPage = ({
       munkiIssueId,
       missingHosts,
       lowDiskSpaceHosts,
-      isPremiumTier,
       osVersionId,
       osName,
       osVersion,
@@ -1410,7 +1399,7 @@ const ManageHostsPage = ({
         refetchGlobalSecrets();
       }
       toggleSecretEditorModal();
-      isPremiumTier && refetchTeams();
+      refetchTeams();
 
       router.push(
         getNextLocationPath({
@@ -1641,7 +1630,7 @@ const ManageHostsPage = ({
 
     return (
       <EditColumnsModal
-        columns={generateAvailableTableHeaders({ isFreeTier, isOnlyObserver })}
+        columns={generateAvailableTableHeaders({ isOnlyObserver })}
         hiddenColumns={hiddenColumns}
         onSaveColumns={onSaveColumns}
         onCancelColumns={toggleEditColumnsModal}
@@ -1755,7 +1744,7 @@ const ManageHostsPage = ({
   };
 
   const renderHeaderContent = () => {
-    if (isPremiumTier && !isPrimoMode && userTeams) {
+    if (!isPrimoMode && userTeams) {
       if (userTeams.length > 1 || isOnGlobalTeam) {
         return (
           <FleetsDropdown
@@ -1790,7 +1779,6 @@ const ManageHostsPage = ({
       if (config && currentUser) {
         const tableColumns = generateVisibleTableColumns({
           hiddenColumns,
-          isFreeTier,
           isOnlyObserver,
           teamId: teamIdForApi,
         });
@@ -1865,7 +1853,6 @@ const ManageHostsPage = ({
     [
       config,
       currentUser,
-      isFreeTier,
       isOnlyObserver,
       teamIdForApi,
       selectedLabels,
@@ -1958,7 +1945,7 @@ const ManageHostsPage = ({
             name="status-filter"
             value={status || mdmEnrollmentStatus || ""}
             className={`${baseClass}__status-filter`}
-            options={hostSelectStatuses(isPremiumTier || false)}
+            options={hostSelectStatuses()}
             onChange={handleStatusDropdownChange}
             variant="table-filter"
             isDisabled={isTrulyEmpty}
@@ -1997,7 +1984,7 @@ const ManageHostsPage = ({
     }
 
     let disableRunScriptBatchTooltipContent: React.ReactNode;
-    if (isAllTeamsSelected && isPremiumTier) {
+    if (isAllTeamsSelected) {
       disableRunScriptBatchTooltipContent = "Select a fleet to run a script.";
     } else if (isAllMatchingHostsSelected) {
       if (runScriptBatchFilterNotSupported) {
@@ -2029,24 +2016,17 @@ const ManageHostsPage = ({
         variant: "secondary",
         iconSvg: "transfer",
         hideButton:
-          !isPremiumTier ||
           (!isGlobalAdmin && !isGlobalMaintainer && !isGlobalTechnician) ||
           isPrimoMode,
       },
     ];
 
-    // Technician is a Premium-only role, but its sessions outlive a downgrade to Free.
-    const isTechnicianOnFree =
-      !isPremiumTier && (isGlobalTechnician || isTeamTechnician);
     const tableColumns = generateVisibleTableColumns({
       hiddenColumns,
-      isFreeTier,
       // The selection column is only for roles that can bulk delete hosts.
-      isOnlyObserver:
-        isTechnicianOnFree ||
-        (isOnGlobalTeam
-          ? isOnlyObserver
-          : !isTeamMaintainerOrTeamAdmin && !isTeamTechnician),
+      isOnlyObserver: isOnGlobalTeam
+        ? isOnlyObserver
+        : !isTeamMaintainerOrTeamAdmin && !isTeamTechnician,
       teamId: teamIdForApi,
     });
 
@@ -2171,8 +2151,8 @@ const ManageHostsPage = ({
     const noTeamEnrollSecrets =
       isAnyTeamSelected && !isTeamSecretsLoading && !teamSecrets?.length;
     const noGlobalEnrollSecrets =
-      (!isPremiumTier ||
-        (isPremiumTier && !isAnyTeamSelected && !isLoadingTeams)) &&
+      !isAnyTeamSelected &&
+      !isLoadingTeams &&
       !isGlobalSecretsLoading &&
       !globalSecrets?.length;
 
@@ -2223,14 +2203,10 @@ const ManageHostsPage = ({
     });
   }
   if (canManageHostActivityAutomations) {
-    const automationsDisabled = !isPremiumTier || isAllTeamsSelected;
-    let automationsTooltip: React.ReactNode;
-    if (!isPremiumTier) {
-      automationsTooltip =
-        "Activity automations are available in Fleet Premium.";
-    } else if (isAllTeamsSelected) {
-      automationsTooltip = "Select a fleet to manage activity automations.";
-    }
+    const automationsDisabled = isAllTeamsSelected;
+    const automationsTooltip: React.ReactNode = isAllTeamsSelected
+      ? "Select a fleet to manage activity automations."
+      : undefined;
     hostsPageSettingsOptions.push({
       label: "Activity automations",
       value: "activityAutomations",
@@ -2372,7 +2348,6 @@ const ManageHostsPage = ({
             // hosts
             selectedHostIds={selectedHostIds}
             teamId={currentTeamId}
-            isFreeTier={isFreeTier}
             onCancel={toggleRunScriptBatchModal}
           />
         )}

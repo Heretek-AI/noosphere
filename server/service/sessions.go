@@ -13,7 +13,6 @@ import (
 
 	shared_mdm "github.com/Heretek-AI/noosphere/pkg/mdm"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/contexts/logging"
 	"github.com/Heretek-AI/noosphere/server/contexts/publicip"
 	"github.com/Heretek-AI/noosphere/server/contexts/viewer"
@@ -238,14 +237,6 @@ func (svc *Service) Login(ctx context.Context, email, password string, supportsE
 
 		err = sendingMFAEmail
 		return nil, nil, err
-	}
-
-	// Do not allow login if on Fleet Free and the user has a Premium-only role.
-	if !license.IsPremium(ctx) {
-		if fleet.PremiumRolesPresent(user.GlobalRole, user.Teams) {
-			err = fleet.ErrMissingLicense
-			return nil, nil, err
-		}
 	}
 
 	session, err := svc.ds.NewSession(ctx, user.ID, svc.config.Session.KeySize)
@@ -828,13 +819,125 @@ func (svc *Service) InitSSOCallback(
 }
 
 func (svc *Service) GetSSOUser(ctx context.Context, auth fleet.Auth) (*fleet.User, error) {
+	appConfig, err := svc.ds.AppConfig(ctx)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "getting app config for sso user")
+	}
+	var ssoSettings fleet.SSOSettings
+	if appConfig.SSOSettings != nil {
+		ssoSettings = *appConfig.SSOSettings
+	}
+
+	rolesInfo, coercedAttrs, ignoredAttrs, err := fleet.RolesFromSSOAttributes(auth.AssertionAttributes())
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "parsing SSO role attributes")
+	}
+	if len(ignoredAttrs) > 0 {
+		svc.logger.InfoContext(ctx, "ignoring removed SSO role attributes", "attributes", ignoredAttrs)
+	}
+	if len(coercedAttrs) > 0 {
+		svc.logger.InfoContext(ctx, "treating empty SSO role attributes as null", "attributes", coercedAttrs)
+	}
+
+	resolveTeams := func(roles []fleet.TeamRole) ([]fleet.UserTeam, error) {
+		teams := make([]fleet.UserTeam, 0, len(roles))
+		for _, tr := range roles {
+			tm, err := svc.ds.TeamWithExtras(ctx, tr.ID)
+			if err != nil {
+				return nil, ctxerr.Wrapf(ctx, err, "get team %d for SSO role", tr.ID)
+			}
+			teams = append(teams, fleet.UserTeam{
+				Team: fleet.Team{ID: tm.ID, Name: tm.Name},
+				Role: tr.Role,
+			})
+		}
+		return teams, nil
+	}
+
 	user, err := svc.ds.UserByEmail(ctx, auth.UserID())
 	if err != nil {
 		var nfe endpointer.NotFoundErrorInterface
-		if errors.As(err, &nfe) {
+		if !errors.As(err, &nfe) {
+			return nil, ctxerr.Wrap(ctx, err, "find user in sso callback")
+		}
+		if !ssoSettings.EnableJITProvisioning {
 			return nil, ctxerr.Wrap(ctx, newSSOError(err, ssoAccountInvalid))
 		}
-		return nil, ctxerr.Wrap(ctx, err, "find user in sso callback")
+
+		newUser := &fleet.User{
+			Email:      auth.UserID(),
+			Name:       auth.UserDisplayName(),
+			SSOEnabled: true,
+		}
+		switch {
+		case rolesInfo.Global != nil:
+			newUser.GlobalRole = rolesInfo.Global
+		case len(rolesInfo.Teams) > 0:
+			teams, err := resolveTeams(rolesInfo.Teams)
+			if err != nil {
+				return nil, err
+			}
+			newUser.Teams = teams
+		default:
+			role := fleet.RoleObserver
+			newUser.GlobalRole = &role
+		}
+
+		created, err := svc.ds.NewUser(ctx, newUser)
+		if err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "create JIT-provisioned SSO user")
+		}
+		if err := svc.NewActivity(ctx, created, fleet.ActivityTypeUserAddedBySSO{}); err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "create activity for SSO user")
+		}
+		if err := fleet.LogRoleChangeActivities(ctx, svc, created, nil, nil, created, true); err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "log JIT role change activities")
+		}
+		return created, nil
+	}
+
+	if !ssoSettings.EnableJITProvisioning || !rolesInfo.IsSet() {
+		return user, nil
+	}
+
+	newGlobal := rolesInfo.Global
+	var newTeams []fleet.UserTeam
+	if newGlobal == nil {
+		var err error
+		newTeams, err = resolveTeams(rolesInfo.Teams)
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	sameGlobal := (user.GlobalRole == nil && newGlobal == nil) ||
+		(user.GlobalRole != nil && newGlobal != nil && *user.GlobalRole == *newGlobal)
+	sameTeams := len(user.Teams) == len(newTeams)
+	if sameTeams {
+		oldByID := make(map[uint]string, len(user.Teams))
+		for _, t := range user.Teams {
+			oldByID[t.ID] = t.Role
+		}
+		for _, t := range newTeams {
+			if role, ok := oldByID[t.ID]; !ok || role != t.Role {
+				sameTeams = false
+				break
+			}
+		}
+	}
+	if sameGlobal && sameTeams {
+		return user, nil
+	}
+
+	oldGlobal := user.GlobalRole
+	oldTeams := append([]fleet.UserTeam(nil), user.Teams...)
+	user.GlobalRole = newGlobal
+	user.Teams = newTeams
+	if err := svc.ds.SaveUser(ctx, user); err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "save JIT-updated SSO user")
+	}
+	if err := fleet.LogRoleChangeActivities(ctx, svc, user, oldGlobal, oldTeams, user, true); err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "log JIT role change activities")
 	}
 	return user, nil
 }
@@ -846,13 +949,6 @@ func (svc *Service) LoginSSOUser(ctx context.Context, user *fleet.User, redirect
 	if !user.SSOEnabled {
 		err := ctxerr.New(ctx, "user not configured to use sso")
 		return nil, ctxerr.Wrap(ctx, newSSOError(err, ssoAccountDisabled))
-	}
-
-	// Do not allow login if on Fleet Free and the user has a Premium-only role.
-	if !license.IsPremium(ctx) {
-		if fleet.PremiumRolesPresent(user.GlobalRole, user.Teams) {
-			return nil, fleet.ErrMissingLicense
-		}
 	}
 
 	session, err := svc.ds.NewSession(ctx, user.ID, svc.config.Session.KeySize)

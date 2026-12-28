@@ -59,13 +59,6 @@ import (
 
 func checkLicenseExpiration(svc fleet.Service) func(context.Context, http.ResponseWriter) context.Context {
 	return func(ctx context.Context, w http.ResponseWriter) context.Context {
-		license, err := svc.License(ctx)
-		if err != nil || license == nil {
-			return ctx
-		}
-		if license.IsPremium() && license.IsExpired() {
-			w.Header().Set(fleet.HeaderLicenseKey, fleet.HeaderLicenseValueExpired)
-		}
 		return ctx
 	}
 }

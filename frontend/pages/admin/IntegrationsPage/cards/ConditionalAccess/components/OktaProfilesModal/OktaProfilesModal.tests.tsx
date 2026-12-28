@@ -49,7 +49,7 @@ const windowsProfilesErrorHandler = http.get(
 const renderModal = (onExit = jest.fn()) => {
   const render = createCustomRenderer({
     withBackendMock: true,
-    context: { app: { isPremiumTier: true } },
+    context: { app: {} },
   });
   return { ...render(<OktaProfilesModal onExit={onExit} />), onExit };
 };

@@ -23,14 +23,11 @@ const renderMainContent = ({
   isVppExpired = false,
   isEJBCACertExpired = false,
   willEJBCACertExpire = false,
-  isPremiumTier = true,
 } = {}) => {
   const render = createCustomRenderer({
     withBackendMock: true,
     context: {
-      // Every banner but the APNs one sits inside MainContent's premium gate.
       app: {
-        isPremiumTier,
         isVppExpired,
         isEJBCACertExpired,
         willEJBCACertExpire,
@@ -92,33 +89,31 @@ describe("MainContent app-wide banners", () => {
     expect(screen.queryByText(GRAPH_BANNER_TEXT)).not.toBeInTheDocument();
   });
 
-  it("does not show the EJBCA banner on Fleet Free", () => {
-    renderMainContent({ isEJBCACertExpired: true, isPremiumTier: false });
-    expect(screen.queryByText(EJBCA_EXPIRED_TEXT)).not.toBeInTheDocument();
+  it("shows the EJBCA banner on a free-tier config", () => {
+    renderMainContent({ isEJBCACertExpired: true });
+    expect(screen.getByText(EJBCA_EXPIRED_TEXT)).toBeInTheDocument();
   });
 });
 
-describe("MainContent license host limit banner", () => {
-  const renderWithHostCount = ({
+describe("MainContent license banners", () => {
+  const renderWithLicense = ({
     hostCount,
     deviceCount = 50,
-    isPremiumTier = true,
+    expiration = "2099-01-01T00:00:00Z",
   }: {
     hostCount?: number;
     deviceCount?: number;
-    isPremiumTier?: boolean;
+    expiration?: string;
   }) => {
     const render = createCustomRenderer({
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier,
           hostCount,
           config: createMockConfig({
             license: {
               ...DEFAULT_LICENSE_MOCK,
-              // The default mock license is expired, which would show the expiration banner instead.
-              expiration: "2099-01-01T00:00:00Z",
+              expiration,
               device_count: deviceCount,
             },
           }),
@@ -132,30 +127,41 @@ describe("MainContent license host limit banner", () => {
     );
   };
 
-  it("shows the banner when hosts exceed the licensed count", () => {
-    renderWithHostCount({ hostCount: 61 });
+  it("does not show a license host limit banner when hosts exceed the licensed count", () => {
+    renderWithLicense({ hostCount: 61 });
+    expect(screen.queryByText(/Your license covers/)).not.toBeInTheDocument();
+  });
+
+  it("does not show a license host limit banner until hosts are more than 20% over the licensed count", () => {
+    renderWithLicense({ hostCount: 60 });
+    expect(screen.queryByText(/Your license covers/)).not.toBeInTheDocument();
+  });
+
+  it("does not show a license host limit banner when the host count isn't loaded", () => {
+    renderWithLicense({ hostCount: undefined });
+    expect(screen.queryByText(/Your license covers/)).not.toBeInTheDocument();
+  });
+
+  it("does not show a license host limit banner when the license has no host limit", () => {
+    renderWithLicense({ hostCount: 61, deviceCount: 0 });
+    expect(screen.queryByText(/Your license covers/)).not.toBeInTheDocument();
+  });
+
+  it("does not show license banners for any license tier", () => {
+    renderWithLicense({
+      hostCount: 61,
+      expiration: "2020-01-01T00:00:00Z",
+    });
+    expect(screen.queryByText(/Your license covers/)).not.toBeInTheDocument();
     expect(
-      screen.getByText(/Your license covers 50 hosts, but you have 61 enrolled/)
-    ).toBeInTheDocument();
+      screen.queryByText(/license is about to expire/i)
+    ).not.toBeInTheDocument();
   });
 
-  it("does not show the banner until hosts are more than 20% over the licensed count", () => {
-    renderWithHostCount({ hostCount: 60 });
-    expect(screen.queryByText(/Your license covers/)).not.toBeInTheDocument();
-  });
-
-  it("does not show the banner when the host count isn't loaded", () => {
-    renderWithHostCount({ hostCount: undefined });
-    expect(screen.queryByText(/Your license covers/)).not.toBeInTheDocument();
-  });
-
-  it("does not show the banner when the license has no host limit", () => {
-    renderWithHostCount({ hostCount: 61, deviceCount: 0 });
-    expect(screen.queryByText(/Your license covers/)).not.toBeInTheDocument();
-  });
-
-  it("does not show the banner on Fleet Free", () => {
-    renderWithHostCount({ hostCount: 61, isPremiumTier: false });
-    expect(screen.queryByText(/Your license covers/)).not.toBeInTheDocument();
+  it("does not show a license expiration banner when the license is expired", () => {
+    renderWithLicense({ expiration: "2020-01-01T00:00:00Z" });
+    expect(
+      screen.queryByText(/license is about to expire/i)
+    ).not.toBeInTheDocument();
   });
 });

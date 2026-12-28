@@ -89,7 +89,6 @@ const createFileContent = async (profile: IMdmProfile) => {
 };
 
 interface IProfileListItemProps {
-  isPremium: boolean;
   profile: IMdmProfile;
   onClickInfo: (profile: IMdmProfile) => void;
   onClickEdit: (profile: IMdmProfile) => void;
@@ -98,7 +97,6 @@ interface IProfileListItemProps {
 }
 
 const ProfileListItem = ({
-  isPremium,
   profile,
   onClickInfo,
   onClickEdit,
@@ -140,7 +138,7 @@ const ProfileListItem = ({
   ];
 
   const renderLabelInfo = () => {
-    if (!isPremium || labels.length === 0) {
+    if (labels.length === 0) {
       return null;
     }
 

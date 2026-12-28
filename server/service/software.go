@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 
 	"github.com/Heretek-AI/noosphere/server/contexts/viewer"
 	"github.com/Heretek-AI/noosphere/server/fleet"
@@ -149,15 +148,7 @@ func (svc *Service) ListSoftware(ctx context.Context, opt fleet.SoftwareListOpti
 		return nil, nil, err
 	}
 
-	// Vulnerability filters are only available in premium (opt.IncludeCVEScores is only true in premium)
-	lic, err := svc.License(ctx)
-	if err != nil {
-		return nil, nil, err
-	}
-	if !lic.IsPremium() && (opt.MaximumCVSS > 0 || opt.MinimumCVSS > 0 || opt.KnownExploit || opt.AITool) {
-		return nil, nil, fleet.ErrMissingLicense
-	}
-
+	var err error
 	opt.TypeFilter, err = fleet.ParseSoftwareTypeFilter(opt.Source, opt.ExtensionFor)
 	if err != nil {
 		return nil, nil, err
@@ -174,14 +165,6 @@ func (svc *Service) ListSoftware(ctx context.Context, opt fleet.SoftwareListOpti
 	if err != nil {
 		return nil, nil, err
 	}
-	// ai_tool is Fleet Premium, so it's omitted on Free. That also hides software flagged before a
-	// downgrade, since the flag is never reset in the database.
-	if !lic.IsPremium() {
-		for i := range softwares {
-			softwares[i].AITool = nil
-		}
-	}
-
 	return softwares, meta, nil
 }
 
@@ -264,10 +247,6 @@ func (svc *Service) SoftwareByID(ctx context.Context, id uint, teamID *uint, inc
 		}
 		return nil, ctxerr.Wrap(ctx, err, "getting software version by id")
 	}
-	if !license.IsPremium(ctx) {
-		software.AITool = nil
-	}
-
 	return software, nil
 }
 
@@ -297,25 +276,14 @@ func (svc Service) CountSoftware(ctx context.Context, opt fleet.SoftwareListOpti
 		return 0, err
 	}
 
-	lic, err := svc.License(ctx)
-	if err != nil {
-		return 0, ctxerr.Wrap(ctx, err, "get license")
-	}
-
-	// Vulnerability filters are only available in premium
-	if !lic.IsPremium() && (opt.MaximumCVSS > 0 || opt.MinimumCVSS > 0 || opt.KnownExploit || opt.AITool) {
-		return 0, fleet.ErrMissingLicense
-	}
-
+	var err error
 	opt.TypeFilter, err = fleet.ParseSoftwareTypeFilter(opt.Source, opt.ExtensionFor)
 	if err != nil {
 		return 0, err
 	}
 
 	// required for vulnerability filters
-	if lic.IsPremium() {
-		opt.IncludeCVEScores = true
-	}
+	opt.IncludeCVEScores = true
 
 	return svc.ds.CountSoftware(ctx, opt)
 }

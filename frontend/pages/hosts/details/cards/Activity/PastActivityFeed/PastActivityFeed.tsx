@@ -1,12 +1,10 @@
-import React, { useContext } from "react";
+import React from "react";
 
 import { ShowActivityDetailsHandler } from "components/ActivityItem/ActivityItem";
 import DataError from "components/DataError";
 import Pagination from "components/Pagination";
-import { AppContext } from "context/app";
 import { IHostPastActivity } from "interfaces/activity";
 import { IHostPastActivitiesResponse } from "services/entities/activities";
-import { PREMIUM_ONLY_DETAIL_ACTIVITIES } from "utilities/activityHelpers";
 
 import { pastActivityComponentMap } from "../ActivityConfig";
 import EmptyFeed from "../EmptyFeed/EmptyFeed";
@@ -28,8 +26,6 @@ const PastActivityFeed = ({
   onNextPage,
   onPreviousPage,
 }: IPastActivityFeedProps) => {
-  const { isPremiumTier } = useContext(AppContext);
-
   if (isError) {
     return <DataError verticalPaddingSize="pad-large" />;
   }
@@ -44,11 +40,7 @@ const PastActivityFeed = ({
     return (
       <EmptyFeed
         title="No activity"
-        message={
-          isPremiumTier
-            ? "Completed commands (e.g. lock, wipe) will appear here."
-            : "Completed commands will appear here."
-        }
+        message="Completed commands (e.g. lock, wipe) will appear here."
         className={`${baseClass}__empty-feed`}
       />
     );
@@ -67,15 +59,12 @@ const PastActivityFeed = ({
             );
             return null;
           }
-          const hideShowDetails =
-            !isPremiumTier && PREMIUM_ONLY_DETAIL_ACTIVITIES.has(activity.type);
           return (
             <ActivityItemComponent
               key={activity.id}
               tab="past"
               activity={activity}
               hideCancel
-              hideShowDetails={hideShowDetails}
               onShowDetails={onShowDetails}
             />
           );

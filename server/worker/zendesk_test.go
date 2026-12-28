@@ -199,7 +199,7 @@ func TestZendeskRun(t *testing.T) {
 		expectedNotInDescription string
 	}{
 		{
-			"vuln free",
+			"vuln free tier uses premium template",
 			fleet.TierFree,
 			`{"vulnerability":{"cve":"CVE-1234-5678","cve_published":"2012-04-23T18:25:43.511Z"}}`,
 			`"subject":"Vulnerability CVE-1234-5678 detected on 1 host(s)"`,
@@ -208,11 +208,12 @@ func TestZendeskRun(t *testing.T) {
 				`"group_id":123`,
 				"/some/path/1",
 				"/some/path/2",
+				"Published (reported by [NVD|https://nvd.nist.gov/]): 2012-04-23",
 			},
-			"Published (reported by",
+			"",
 		},
 		{
-			"vuln with scores free",
+			"vuln with scores free tier uses premium template",
 			fleet.TierFree,
 			`{"vulnerability":{"cve":"CVE-1234-5678","epss_probability":3.4,"cvss_score":50,"cisa_known_exploit":true}}`,
 			`"subject":"Vulnerability CVE-1234-5678 detected on 1 host(s)"`,
@@ -220,8 +221,11 @@ func TestZendeskRun(t *testing.T) {
 				`"group_id":123`,
 				"/some/path/1",
 				"/some/path/2",
+				"Probability of exploit",
+				"CVSS score (reported by",
+				"Known exploits (reported by",
 			},
-			"Probability of exploit",
+			"",
 		},
 		{
 			"failing global policy",

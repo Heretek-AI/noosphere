@@ -21,7 +21,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/WatchBeam/clock"
 	"github.com/Heretek-AI/noosphere/pkg/optjson"
 	activity_api "github.com/Heretek-AI/noosphere/server/activity/api"
 	"github.com/Heretek-AI/noosphere/server/authz"
@@ -47,6 +46,7 @@ import (
 	svcmock "github.com/Heretek-AI/noosphere/server/mock/service"
 	"github.com/Heretek-AI/noosphere/server/platform/endpointer"
 	"github.com/Heretek-AI/noosphere/server/test"
+	"github.com/WatchBeam/clock"
 	"github.com/jmoiron/sqlx"
 	"github.com/smallstep/pkcs7"
 	"github.com/stretchr/testify/assert"
@@ -171,6 +171,15 @@ func setupHostDetailsMDMAppleDiskEncryptionMocks(ds *mock.Store) {
 		return nil, nil
 	}
 	ds.GetHostDeviceNameEnforcementFunc = func(ctx context.Context, hostUUID string) (*fleet.HostDeviceNameEnforcement, error) {
+		return nil, nil
+	}
+	ds.GetHostMDMMacOSSetupFunc = func(ctx context.Context, hostID uint) (*fleet.HostMDMMacOSSetup, error) {
+		return &fleet.HostMDMMacOSSetup{}, nil
+	}
+	ds.IsHostConnectedToFleetMDMFunc = func(ctx context.Context, host *fleet.Host) (bool, error) {
+		return false, nil
+	}
+	ds.ListAppleProfilesForReconcileByTeamFunc = func(ctx context.Context, teamID uint) ([]*fleet.AppleProfileForReconcile, error) {
 		return nil, nil
 	}
 }
@@ -595,6 +604,21 @@ func TestHostDetailsMDMTimestamps(t *testing.T) {
 	ds.GetHostDeviceNameEnforcementFunc = func(ctx context.Context, hostUUID string) (*fleet.HostDeviceNameEnforcement, error) {
 		return nil, nil
 	}
+	ds.GetHostMDMFunc = func(ctx context.Context, hostID uint) (*fleet.HostMDM, error) {
+		return &fleet.HostMDM{}, nil
+	}
+	ds.GetMDMWindowsBitLockerStatusFunc = func(ctx context.Context, host *fleet.Host) (*fleet.HostMDMDiskEncryption, error) {
+		return nil, nil
+	}
+	ds.GetHostMDMMacOSSetupFunc = func(ctx context.Context, hostID uint) (*fleet.HostMDMMacOSSetup, error) {
+		return &fleet.HostMDMMacOSSetup{}, nil
+	}
+	ds.IsHostConnectedToFleetMDMFunc = func(ctx context.Context, host *fleet.Host) (bool, error) {
+		return false, nil
+	}
+	ds.ListAppleProfilesForReconcileByTeamFunc = func(ctx context.Context, teamID uint) ([]*fleet.AppleProfileForReconcile, error) {
+		return nil, nil
+	}
 
 	ts1 := time.Now().Add(-1 * time.Hour).UTC()
 	ts2 := time.Now().Add(-2 * time.Hour).UTC()
@@ -810,6 +834,21 @@ func mockHostDetailsDatastore(ds *mock.Store) {
 		return &fleet.NanoMDMEnrollmentDetails{}, nil
 	}
 	ds.GetHostMDMAppleEnrollmentPermissionsFunc = func(ctx context.Context, hostUUID string) (*fleet.HostMDMApplePermissions, error) {
+		return nil, nil
+	}
+	ds.GetHostMDMFunc = func(ctx context.Context, hostID uint) (*fleet.HostMDM, error) {
+		return &fleet.HostMDM{}, nil
+	}
+	ds.GetMDMWindowsBitLockerStatusFunc = func(ctx context.Context, host *fleet.Host) (*fleet.HostMDMDiskEncryption, error) {
+		return nil, nil
+	}
+	ds.GetHostMDMMacOSSetupFunc = func(ctx context.Context, hostID uint) (*fleet.HostMDMMacOSSetup, error) {
+		return &fleet.HostMDMMacOSSetup{}, nil
+	}
+	ds.IsHostConnectedToFleetMDMFunc = func(ctx context.Context, host *fleet.Host) (bool, error) {
+		return false, nil
+	}
+	ds.ListAppleProfilesForReconcileByTeamFunc = func(ctx context.Context, teamID uint) ([]*fleet.AppleProfileForReconcile, error) {
 		return nil, nil
 	}
 }
@@ -1157,7 +1196,7 @@ func TestHostDetailsOSSettings(t *testing.T) {
 		// TeamID necessary to check whether disk encryption is enabled for Linux hosts, in lieu of
 		// MDM-related logic which doesn't apply to Linux hosts
 		{"ubuntu", &fleet.Host{ID: 42, Platform: "ubuntu", TeamID: new(uint(1))}, fleet.TierPremium, ""},
-		{"not premium", &fleet.Host{ID: 42, Platform: "windows"}, fleet.TierFree, ""},
+		{"free tier", &fleet.Host{ID: 42, Platform: "windows"}, fleet.TierFree, fleet.DiskEncryptionEnforcing},
 	}
 
 	setupDS := func(c testCase) {
@@ -1214,11 +1253,7 @@ func TestHostDetailsOSSettings(t *testing.T) {
 			switch c.host.Platform {
 			case "windows":
 				require.False(t, ds.GetHostMDMAppleProfilesFuncInvoked)
-				if c.licenseTier == fleet.TierPremium {
-					require.True(t, ds.GetHostMDMFuncInvoked)
-				} else {
-					require.False(t, ds.GetHostMDMFuncInvoked)
-				}
+				require.True(t, ds.GetHostMDMFuncInvoked)
 				if c.wantStatus != "" {
 					require.True(t, ds.GetMDMWindowsBitLockerStatusFuncInvoked)
 					require.NotNil(t, hostDetail.MDM.OSSettings.DiskEncryption.Status)
@@ -2245,11 +2280,7 @@ func TestHostAuth(t *testing.T) {
 			isTeamOnlyRole := tt.user.GlobalRole == nil
 			checkFreeDelete := func(shouldFailAuthz bool, err error) {
 				t.Helper()
-				if shouldFailAuthz {
-					checkHostWriteAuthErr(t, true, isTeamOnlyRole, err)
-					return
-				}
-				require.ErrorIs(t, err, fleet.ErrMissingLicense)
+				checkHostWriteAuthErr(t, shouldFailAuthz, isTeamOnlyRole, err)
 			}
 
 			checkFreeDelete(tt.shouldFailTeamDelete, svc.DeleteHost(ctx, 1))
@@ -2291,7 +2322,8 @@ func TestListHosts(t *testing.T) {
 		return nil
 	}
 
-	// free license disallows getting vuln details
+	// Free tier gets vuln details too.
+	shouldIncludeCVEScores = true
 	hosts, err = svc.ListHosts(userContext, fleet.HostListOptions{PopulateSoftware: true, PopulateSoftwareVulnerabilityDetails: true})
 	require.NoError(t, err)
 	require.Len(t, hosts, 1)
@@ -2299,6 +2331,7 @@ func TestListHosts(t *testing.T) {
 	ds.LoadHostSoftwareFuncInvoked = false
 
 	// you're allowed to skip vuln details on Premium
+	shouldIncludeCVEScores = false
 	userContext = license.NewContext(userContext, &fleet.LicenseInfo{Tier: fleet.TierPremium})
 	hosts, err = svc.ListHosts(userContext, fleet.HostListOptions{PopulateSoftware: true, PopulateSoftwareVulnerabilityDetails: false})
 	require.NoError(t, err)
@@ -5167,6 +5200,12 @@ func TestHostMDMProfileDetail(t *testing.T) {
 	ds.GetHostMDMMacOSSetupFunc = func(ctx context.Context, hid uint) (*fleet.HostMDMMacOSSetup, error) {
 		return nil, nil
 	}
+	ds.IsHostConnectedToFleetMDMFunc = func(ctx context.Context, host *fleet.Host) (bool, error) {
+		return false, nil
+	}
+	ds.ListAppleProfilesForReconcileByTeamFunc = func(ctx context.Context, teamID uint) ([]*fleet.AppleProfileForReconcile, error) {
+		return nil, nil
+	}
 	ds.GetHostLockWipeStatusFunc = func(ctx context.Context, host *fleet.Host) (*fleet.HostLockWipeStatus, error) {
 		return &fleet.HostLockWipeStatus{}, nil
 	}
@@ -5322,6 +5361,12 @@ func TestHostMDMProfileScopes(t *testing.T) {
 	ds.GetHostMDMMacOSSetupFunc = func(ctx context.Context, hid uint) (*fleet.HostMDMMacOSSetup, error) {
 		return nil, nil
 	}
+	ds.IsHostConnectedToFleetMDMFunc = func(ctx context.Context, host *fleet.Host) (bool, error) {
+		return false, nil
+	}
+	ds.ListAppleProfilesForReconcileByTeamFunc = func(ctx context.Context, teamID uint) ([]*fleet.AppleProfileForReconcile, error) {
+		return nil, nil
+	}
 	ds.GetHostLockWipeStatusFunc = func(ctx context.Context, host *fleet.Host) (*fleet.HostLockWipeStatus, error) {
 		return &fleet.HostLockWipeStatus{}, nil
 	}
@@ -5335,6 +5380,12 @@ func TestHostMDMProfileScopes(t *testing.T) {
 				WindowsEnabledAndConfigured: true,
 			},
 		}, nil
+	}
+	ds.GetHostMDMFunc = func(ctx context.Context, hostID uint) (*fleet.HostMDM, error) {
+		return &fleet.HostMDM{}, nil
+	}
+	ds.GetMDMWindowsBitLockerStatusFunc = func(ctx context.Context, host *fleet.Host) (*fleet.HostMDMDiskEncryption, error) {
+		return nil, nil
 	}
 	ds.ScimUserByHostIDFunc = func(ctx context.Context, hostID uint) (*fleet.HostScimUser, error) {
 		return nil, nil
@@ -6809,18 +6860,34 @@ func TestSetHostDeviceMapping(t *testing.T) {
 		require.True(t, ds.SetOrUpdateIDPHostDeviceMappingFuncInvoked)
 	})
 
-	t.Run("IDP source fails without premium license", func(t *testing.T) {
+	t.Run("IDP source succeeds on free tier", func(t *testing.T) {
 		ds := new(mock.Store)
 		svc, ctx := newTestService(t, ds, nil, nil, &TestServerOpts{License: &fleet.LicenseInfo{Tier: fleet.TierFree}})
 
 		ds.HostLiteFunc = func(ctx context.Context, id uint) (*fleet.Host, error) {
 			return &fleet.Host{ID: 1}, nil
 		}
+		ds.GetHostEmailsFunc = func(ctx context.Context, uuid string, source string) ([]string, error) {
+			return nil, nil
+		}
+		ds.SetOrUpdateIDPHostDeviceMappingFunc = func(ctx context.Context, hostID uint, email string) ([]fleet.ActivityTypeResentCertificate, error) {
+			return nil, nil
+		}
+		ds.ScimUserByUserNameOrEmailFunc = func(ctx context.Context, userName, email string) (*fleet.ScimUser, error) {
+			return nil, sql.ErrNoRows
+		}
+		ds.DeleteHostSCIMUserMappingFunc = func(ctx context.Context, hostID uint) ([]fleet.ActivityTypeResentCertificate, error) {
+			return nil, nil
+		}
+		ds.ListHostDeviceMappingFunc = func(ctx context.Context, hostID uint) ([]*fleet.HostDeviceMapping, error) {
+			return []*fleet.HostDeviceMapping{{HostID: hostID, Email: "user@example.com", Source: fleet.DeviceMappingIDP}}, nil
+		}
 
 		userCtx := test.UserContext(ctx, test.UserAdmin)
-		_, err := svc.SetHostDeviceMapping(userCtx, 1, "user@example.com", fleet.DeviceMappingIDP)
-		require.Error(t, err)
-		assert.Equal(t, fleet.ErrMissingLicense, err)
+		result, err := svc.SetHostDeviceMapping(userCtx, 1, "user@example.com", fleet.DeviceMappingIDP)
+		require.NoError(t, err)
+		require.NotNil(t, result)
+		require.True(t, ds.SetOrUpdateIDPHostDeviceMappingFuncInvoked)
 	})
 
 	t.Run("invalid source returns validation error", func(t *testing.T) {
@@ -6920,7 +6987,7 @@ func TestDeleteHostDeviceIDPMapping(t *testing.T) {
 		require.True(t, opts.ActivityMock.NewActivityFuncInvoked)
 		require.NoError(t, err)
 	})
-	t.Run("failure by admin on free", func(t *testing.T) {
+	t.Run("success by admin on free tier", func(t *testing.T) {
 		ds := new(mock.Store)
 		opts := &TestServerOpts{License: &fleet.LicenseInfo{Tier: fleet.TierFree}}
 		svc, ctx := newTestService(t, ds, nil, nil, opts)
@@ -6937,11 +7004,9 @@ func TestDeleteHostDeviceIDPMapping(t *testing.T) {
 
 		userCtx := test.UserContext(ctx, test.UserAdmin)
 		err := svc.DeleteHostIDP(userCtx, 1)
-		// err is license err
-		assert.Equal(t, fleet.ErrMissingLicense, err)
-
-		require.False(t, ds.DeleteHostIDPFuncInvoked)
-		require.False(t, opts.ActivityMock.NewActivityFuncInvoked)
+		require.NoError(t, err)
+		require.True(t, ds.DeleteHostIDPFuncInvoked)
+		require.True(t, opts.ActivityMock.NewActivityFuncInvoked)
 	})
 
 	t.Run("authorization tests", func(t *testing.T) {
@@ -7434,7 +7499,7 @@ func TestListHostsDeviceStatusAndPendingAction(t *testing.T) {
 	})
 }
 
-func TestListHostsIgnoresPremiumOptions(t *testing.T) {
+func TestListHostsAppliesPremiumOptions(t *testing.T) {
 	ds := new(mock.Store)
 	svc, ctx := newTestService(t, ds, nil, nil)
 
@@ -7477,14 +7542,15 @@ func TestListHostsIgnoresPremiumOptions(t *testing.T) {
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			// Free tier: filter is silently ignored
+			// Free tier: filter is applied like Premium
 			hosts, err := svc.ListHosts(freeCtx, tc.opts)
 			require.NoError(t, err)
-			require.Len(t, hosts, 2)
+			require.Len(t, hosts, 1)
+			require.Equal(t, uint(2), hosts[0].ID)
 
 			count, err := svc.CountHosts(freeCtx, nil, tc.opts)
 			require.NoError(t, err)
-			require.Equal(t, 2, count)
+			require.Equal(t, 1, count)
 
 			// Premium tier: filter is used and hosts are filtered
 			hosts, err = svc.ListHosts(premiumCtx, tc.opts)

@@ -25,7 +25,7 @@ func TestUserProvidedContentRejectsHostSecretPlaceholders(t *testing.T) {
 			return err
 		},
 		"apple declaration": func(contents string) error {
-			_, err := validateDeclarationFleetVariables(contents, premium)
+			_, err := validateDeclarationFleetVariables(contents)
 			return err
 		},
 		"windows profile": func(contents string) error {

@@ -45,7 +45,6 @@ const ProfileFormPage = ({
   const profileUUID = routeParams.profile_uuid;
   const {
     config,
-    isPremiumTier,
     isGlobalAdmin,
     isGlobalMaintainer,
     isAnyTeamMaintainerOrTeamAdmin,
@@ -65,11 +64,10 @@ const ProfileFormPage = ({
       technician: false,
     },
   });
-  // Same coercion as ManageControlsPage: free tier only has "No fleet".
-  const teamId = isPremiumTier === false ? API_NO_TEAM_ID : teamIdForApi;
+  const teamId = teamIdForApi;
 
   const listPath = getPathWithQueryParams(PATHS.CONTROLS_CUSTOM_SETTINGS, {
-    fleet_id: isPremiumTier ? teamId : undefined,
+    fleet_id: teamId,
   });
 
   // Adding defaults to the AI view, once it's released. The manual view has
@@ -118,7 +116,6 @@ const ProfileFormPage = ({
     ? profile.fleet_id ?? API_NO_TEAM_ID
     : undefined;
   const isWrongFleet =
-    !!isPremiumTier &&
     profileTeamId !== undefined &&
     teamId !== undefined &&
     profileTeamId !== teamId;
@@ -158,7 +155,7 @@ const ProfileFormPage = ({
   // A user with no fleet to manage has no fleet ID yet, so keep the URL's.
   const leaveAddPagePath = getPathWithQueryParams(
     PATHS.CONTROLS_CUSTOM_SETTINGS,
-    { fleet_id: isPremiumTier ? teamId ?? location.query.fleet_id : undefined }
+    { fleet_id: teamId ?? location.query.fleet_id }
   );
   useEffect(() => {
     if (shouldLeaveAddPage) {
@@ -217,12 +214,11 @@ const ProfileFormPage = ({
           router={router}
           teamId={teamId}
           teamName={currentTeamName}
-          isPremiumTier={!!isPremiumTier}
           gitOpsModeEnabled={gitOpsModeEnabled}
           listPath={listPath}
           manualLocation={{
             pathname: PATHS.CONTROLS_CUSTOM_SETTINGS_NEW_MANUAL,
-            query: isPremiumTier ? { fleet_id: teamId } : {},
+            query: { fleet_id: teamId },
           }}
           defaultPlatform={location.query.platform}
         />
@@ -235,7 +231,6 @@ const ProfileFormPage = ({
         router={router}
         teamId={teamId}
         teamName={currentTeamName}
-        isPremiumTier={!!isPremiumTier}
         gitOpsModeEnabled={gitOpsModeEnabled}
         listPath={listPath}
         editing={profile ? { profile, contents: contents ?? "" } : undefined}

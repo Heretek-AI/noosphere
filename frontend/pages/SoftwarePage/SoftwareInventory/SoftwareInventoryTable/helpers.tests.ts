@@ -5,7 +5,6 @@ import {
   getFilterRenderDetails,
   getSoftwareFiltersFromQueryParams,
   getVulnerabilities,
-  removePremiumOnlyFilters,
 } from "./helpers";
 
 const versions = [
@@ -158,18 +157,27 @@ describe("getFilterRenderDetails", () => {
   });
 });
 
-describe("removePremiumOnlyFilters", () => {
-  it("drops the AI tools filter and Premium-only types", () => {
+describe("getSoftwareFiltersFromQueryParams unlocked filters", () => {
+  it("preserves the AI tools filter and AI types from the URL", () => {
     expect(
-      removePremiumOnlyFilters({
-        vulnerable: true,
-        aiTool: true,
-        types: ["mcp_server", "macos_app", "ai_skill", "ai_cli_tool"],
+      getSoftwareFiltersFromQueryParams({
+        vulnerable: "true",
+        ai_tool: "true",
+        types: "mcp_server,macos_app,ai_skill,ai_cli_tool",
       })
-    ).toEqual({ vulnerable: true, aiTool: false, types: ["macos_app"] });
+    ).toEqual({
+      vulnerable: true,
+      exploit: false,
+      minCvssScore: undefined,
+      maxCvssScore: undefined,
+      types: ["mcp_server", "macos_app", "ai_skill", "ai_cli_tool"],
+      aiTool: true,
+    });
   });
 
   it("keeps an absent types param absent", () => {
-    expect(removePremiumOnlyFilters({ aiTool: true }).types).toBeUndefined();
+    expect(
+      getSoftwareFiltersFromQueryParams({ ai_tool: "true" }).types
+    ).toBeUndefined();
   });
 });

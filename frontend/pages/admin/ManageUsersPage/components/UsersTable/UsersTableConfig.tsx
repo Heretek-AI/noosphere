@@ -151,8 +151,7 @@ const renderRole = (cellProps: ICellProps) => {
 };
 
 const generateTableHeaders = (
-  actionSelectHandler: (value: string, user: IUserTableData) => void,
-  isPremiumTier: boolean | undefined
+  actionSelectHandler: (value: string, user: IUserTableData) => void
 ): IDataColumn[] => {
   const tableHeaders: IDataColumn[] = [
     {
@@ -266,40 +265,37 @@ const generateTableHeaders = (
     },
   ];
 
-  // Add Teams column for premium tier
-  if (isPremiumTier) {
-    tableHeaders.splice(2, 0, {
-      title: "Fleets",
-      Header: "Fleets",
-      accessor: "teams",
-      disableSortBy: true,
-      Cell: (cellProps: ICellProps) => {
-        const { teamNames } = cellProps.row.original;
-        if (teamNames.length > 1) {
-          return (
-            <TooltipWrapper
-              tipContent={tooltipTextWithLineBreaks(teamNames)}
-              underline={false}
-              showArrow
-              position="top"
-              tipOffset={10}
-              fixedPositionStrategy
-            >
-              <TextCell value={cellProps.cell.value} grey italic />
-            </TooltipWrapper>
-          );
-        }
-        const isGrey = greyCell(cellProps.cell.value);
+  tableHeaders.splice(2, 0, {
+    title: "Fleets",
+    Header: "Fleets",
+    accessor: "teams",
+    disableSortBy: true,
+    Cell: (cellProps: ICellProps) => {
+      const { teamNames } = cellProps.row.original;
+      if (teamNames.length > 1) {
         return (
-          <TextCell
-            value={cellProps.cell.value}
-            grey={isGrey}
-            italic={isGrey && cellProps.cell.value !== ROLE_GLOBAL}
-          />
+          <TooltipWrapper
+            tipContent={tooltipTextWithLineBreaks(teamNames)}
+            underline={false}
+            showArrow
+            position="top"
+            tipOffset={10}
+            fixedPositionStrategy
+          >
+            <TextCell value={cellProps.cell.value} grey italic />
+          </TooltipWrapper>
         );
-      },
-    });
-  }
+      }
+      const isGrey = greyCell(cellProps.cell.value);
+      return (
+        <TextCell
+          value={cellProps.cell.value}
+          grey={isGrey}
+          italic={isGrey && cellProps.cell.value !== ROLE_GLOBAL}
+        />
+      );
+    },
+  });
 
   return tableHeaders;
 };

@@ -2,7 +2,6 @@ import React from "react";
 
 import Button from "components/buttons/Button";
 import Modal from "components/Modal";
-import PremiumFeatureMessage from "components/PremiumFeatureMessage";
 
 const baseClass = "add-software-modal";
 
@@ -26,28 +25,12 @@ const AllTeamsMessage = ({ onExit }: IAllTeamsMessageProps) => {
 
 interface IAddSoftwareModalProps {
   onExit: () => void;
-  isFreeTier?: boolean;
 }
 
-const AddSoftwareModal = ({ onExit, isFreeTier }: IAddSoftwareModalProps) => {
-  const renderModalContent = () => {
-    if (isFreeTier) {
-      return (
-        <>
-          <PremiumFeatureMessage />
-          <div className="modal-cta-wrap">
-            <Button onClick={onExit}>Close</Button>
-          </div>
-        </>
-      );
-    }
-
-    return <AllTeamsMessage onExit={onExit} />;
-  };
-
+const AddSoftwareModal = ({ onExit }: IAddSoftwareModalProps) => {
   return (
     <Modal title="Add software" onExit={onExit} className={baseClass}>
-      {renderModalContent()}
+      <AllTeamsMessage onExit={onExit} />
     </Modal>
   );
 };

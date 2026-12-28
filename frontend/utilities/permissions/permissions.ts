@@ -9,10 +9,6 @@ export const isFreeTier = (config: IConfig): boolean => {
   return config.license.tier === "free";
 };
 
-export const isPremiumTier = (config: IConfig): boolean => {
-  return config.license.tier === "premium";
-};
-
 export const isMacMdmEnabledAndConfigured = (config: IConfig): boolean => {
   return Boolean(config.mdm.enabled_and_configured);
 };
@@ -253,7 +249,6 @@ const isGlobalOrTeamObserverOrAbove = (
 export default {
   isSandboxMode,
   isFreeTier,
-  isPremiumTier,
   isMacMdmEnabledAndConfigured,
   isWindowsMdmEnabledAndConfigured,
   isAndroidMdmEnabledAndConfigured,

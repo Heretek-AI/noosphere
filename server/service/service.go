@@ -26,6 +26,7 @@ import (
 	nanodep_storage "github.com/Heretek-AI/noosphere/server/mdm/nanodep/storage"
 	nanomdm_push "github.com/Heretek-AI/noosphere/server/mdm/nanomdm/push"
 	nanomdm_storage "github.com/Heretek-AI/noosphere/server/mdm/nanomdm/storage"
+	"github.com/Heretek-AI/noosphere/server/microsoft/msgraph"
 	"github.com/Heretek-AI/noosphere/server/service/async"
 	"github.com/Heretek-AI/noosphere/server/service/conditional_access_microsoft_proxy"
 	"github.com/Heretek-AI/noosphere/server/sso"
@@ -77,6 +78,8 @@ type Service struct {
 	googleConditionalAccess *GoogleConditionalAccessClient
 
 	keyValueStore         fleet.KeyValueStore
+	softwareInstallStore  fleet.SoftwareInstallerStore
+	msGraphClientFactory  msgraph.ClientFactory
 	installAttemptCounter fleet.SoftwareInstallAttemptCounter
 
 	// configETagStore powers the osquery config ETag SHORT CIRCUIT (see
@@ -319,6 +322,34 @@ type validationMiddleware struct {
 	fleet.Service
 	ds              fleet.Datastore
 	ssoSessionStore sso.SessionStore
+}
+
+func (v validationMiddleware) ValidateSoftwareLabels(
+	ctx context.Context, existing any, includeAny, excludeAny, includeAll []string,
+) (*fleet.LabelIdentsWithScope, error) {
+	return v.Service.(*Service).ValidateSoftwareLabels(ctx, existing, includeAny, excludeAny, includeAll)
+}
+
+func (v validationMiddleware) ValidateSoftwareLabelsForUpdate(
+	ctx context.Context, existing any, includeAny, excludeAny, includeAll []string,
+) (bool, *fleet.LabelIdentsWithScope, error) {
+	return v.Service.(*Service).ValidateSoftwareLabelsForUpdate(ctx, existing, includeAny, excludeAny, includeAll)
+}
+
+func (v validationMiddleware) SetSoftwareInstallerStore(store fleet.SoftwareInstallerStore) {
+	v.Service.(*Service).softwareInstallStore = store
+}
+
+func (svc *Service) SetSoftwareInstallerStore(store fleet.SoftwareInstallerStore) {
+	svc.softwareInstallStore = store
+}
+
+func (v validationMiddleware) SetMicrosoftGraphClientFactory(factory msgraph.ClientFactory) {
+	v.Service.(*Service).msGraphClientFactory = factory
+}
+
+func (svc *Service) SetMicrosoftGraphClientFactory(factory msgraph.ClientFactory) {
+	svc.msGraphClientFactory = factory
 }
 
 // getAssetURL simply returns the base url used for retrieving image assets from fleetdm.com.

@@ -67,35 +67,36 @@ describe("SaveNewPolicyModal", () => {
     router: createMockRouter(),
   };
 
-  it("should not show the target selector in the free tier", async () => {
+  it("shows the target selector when the policy has no labels", async () => {
+    mockServer.use(labelSummariesHandler);
+
     const render = createCustomRenderer({
       withBackendMock: true,
       context: {
         app: {
           currentUser: createMockUser(),
           config: createMockConfig(),
-          isPremiumTier: false,
         },
       },
     });
 
     render(<SaveNewPolicyModal {...defaultProps} />);
 
-    // Wait for any queries (that should not be happening) to finish.
-    await new Promise((resolve) => setTimeout(resolve, 500));
-
-    // Check that the target selector is not present.
-    expect(screen.queryByText("All hosts")).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByLabelText("All hosts")).toBeInTheDocument();
+      expect(screen.getByLabelText("Custom")).toBeInTheDocument();
+    });
   });
 
-  it("does not show the Hide from end user checkbox in the free tier", async () => {
+  it("shows the Hide from end user checkbox", async () => {
+    mockServer.use(labelSummariesHandler);
+
     const render = createCustomRenderer({
       withBackendMock: true,
       context: {
         app: {
           currentUser: createMockUser(),
           config: createMockConfig(),
-          isPremiumTier: false,
         },
       },
     });
@@ -108,11 +109,11 @@ describe("SaveNewPolicyModal", () => {
       />
     );
 
-    await new Promise((resolve) => setTimeout(resolve, 500));
-
-    expect(
-      screen.queryByRole("checkbox", { name: "hidden-policy" })
-    ).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(
+        screen.getByRole("checkbox", { name: "hidden-policy" })
+      ).toBeInTheDocument();
+    });
   });
 
   it("caps the policy name input at 255 characters", () => {
@@ -122,7 +123,6 @@ describe("SaveNewPolicyModal", () => {
         app: {
           currentUser: createMockUser(),
           config: createMockConfig(),
-          isPremiumTier: false,
         },
       },
     });
@@ -139,7 +139,6 @@ describe("SaveNewPolicyModal", () => {
         app: {
           currentUser: createMockUser(),
           config: createMockConfig(),
-          isPremiumTier: false,
         },
       },
     });
@@ -162,7 +161,6 @@ describe("SaveNewPolicyModal", () => {
           isGlobalAdmin: true,
           isGlobalMaintainer: false,
           isOnGlobalTeam: true,
-          isPremiumTier: true,
           isSandboxMode: false,
           currentTeam: createMockTeamSummary(),
           config: createMockConfig(),

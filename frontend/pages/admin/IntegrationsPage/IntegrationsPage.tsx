@@ -1,10 +1,9 @@
-import React, { useCallback, useContext, useState } from "react";
+import React, { useCallback, useState } from "react";
 import { useQuery } from "react-query";
 import { InjectedRouter, Params } from "react-router/lib/Router";
 
 import PageLoadingSpinner from "components/PageLoadingSpinner";
 import { notify } from "components/ToastNotification";
-import { AppContext } from "context/app";
 import { IConfig } from "interfaces/config";
 import configAPI from "services/entities/config";
 import { DEFAULT_USE_QUERY_OPTIONS } from "utilities/constants";
@@ -26,8 +25,6 @@ const IntegrationsPage = ({
   router,
   params,
 }: IIntegrationSettingsPageProps) => {
-  const { isPremiumTier } = useContext(AppContext);
-
   let { section } = params;
   const { subsection } = params;
   if (!section && !!subsection) {
@@ -106,7 +103,6 @@ const IntegrationsPage = ({
               router={router}
               appConfig={appConfig}
               handleSubmit={onUpdateSettings}
-              isPremiumTier={isPremiumTier}
               isUpdatingSettings={isUpdatingSettings}
               subsection={subsection}
             />

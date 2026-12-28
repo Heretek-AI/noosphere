@@ -220,40 +220,51 @@ func TestModifyAppConfigWebhookPolicyIDsRemoved(t *testing.T) {
 }
 
 // TestModifyAppConfigVulnExposureFilters covers the GitOps wiring for the
-// vulnerability-exposure chart filter defaults: the premium gate and the
-// payload validation, both of which reject the apply before persisting. The
-// happy-path persist round-trip is covered by integration tests.
+// vulnerability-exposure chart filter defaults: the payload validation and
+// persistence. The feature is available on every license tier.
 func TestModifyAppConfigVulnExposureFilters(t *testing.T) {
-	setup := func(t *testing.T, tier string) (fleet.Service, context.Context, *mock.Store) {
+	setup := func(t *testing.T, tier string) (fleet.Service, context.Context, *mock.Store, *fleet.AppConfig) {
 		ds := new(mock.Store)
 		cfg := config.TestConfig()
 		svc, ctx := newTestServiceWithConfig(t, ds, cfg, nil, nil, &TestServerOpts{
 			License: &fleet.LicenseInfo{Tier: tier},
 		})
 		ctx = viewer.NewContext(ctx, viewer.Viewer{User: &fleet.User{GlobalRole: new(fleet.RoleAdmin)}})
-		ds.AppConfigFunc = func(ctx context.Context) (*fleet.AppConfig, error) {
-			return &fleet.AppConfig{
-				OrgInfo:        fleet.OrgInfo{OrgName: "Test"},
-				ServerSettings: fleet.ServerSettings{ServerURL: "https://example.org"},
-			}, nil
+		stored := &fleet.AppConfig{
+			OrgInfo:        fleet.OrgInfo{OrgName: "Test"},
+			ServerSettings: fleet.ServerSettings{ServerURL: "https://example.org"},
 		}
-		ds.SaveAppConfigFunc = func(ctx context.Context, conf *fleet.AppConfig) error { return nil }
-		return svc, ctx, ds
+		ds.AppConfigFunc = func(ctx context.Context) (*fleet.AppConfig, error) {
+			return stored.Copy(), nil
+		}
+		ds.SaveAppConfigFunc = func(ctx context.Context, conf *fleet.AppConfig) error {
+			*stored = *conf
+			return nil
+		}
+		ds.SaveABMTokenFunc = func(ctx context.Context, tok *fleet.ABMToken) error { return nil }
+		ds.ListVPPTokensFunc = func(ctx context.Context) ([]*fleet.VPPTokenDB, error) {
+			return []*fleet.VPPTokenDB{}, nil
+		}
+		ds.ListABMTokensFunc = func(ctx context.Context) ([]*fleet.ABMToken, error) {
+			return []*fleet.ABMToken{}, nil
+		}
+		return svc, ctx, ds, stored
 	}
 
 	payload := `{"features":{"vulnerability_exposure_historical_reporting":{%s}}}`
 
-	t.Run("free tier rejects the feature", func(t *testing.T) {
-		svc, ctx, ds := setup(t, fleet.TierFree)
+	t.Run("free tier saves the feature", func(t *testing.T) {
+		svc, ctx, ds, stored := setup(t, fleet.TierFree)
 		body := fmt.Sprintf(payload, `"has_known_exploit":true`)
-		_, err := svc.ModifyAppConfig(ctx, []byte(body), fleet.ApplySpecOptions{})
-		require.Error(t, err)
-		require.Contains(t, err.Error(), "vulnerability_exposure_historical_reporting")
-		require.False(t, ds.SaveAppConfigFuncInvoked, "config should not be saved when rejected")
+		saved, err := svc.ModifyAppConfig(ctx, []byte(body), fleet.ApplySpecOptions{})
+		require.NoError(t, err)
+		require.True(t, ds.SaveAppConfigFuncInvoked, "config should be saved")
+		require.NotNil(t, saved.Features.VulnerabilityExposureHistoricalReporting)
+		require.NotNil(t, stored.Features.VulnerabilityExposureHistoricalReporting)
 	})
 
 	t.Run("premium rejects an invalid software category", func(t *testing.T) {
-		svc, ctx, ds := setup(t, fleet.TierPremium)
+		svc, ctx, ds, _ := setup(t, fleet.TierPremium)
 		body := fmt.Sprintf(payload, `"software_filters":["os","bogus"]`)
 		_, err := svc.ModifyAppConfig(ctx, []byte(body), fleet.ApplySpecOptions{})
 		require.Error(t, err)
@@ -262,7 +273,7 @@ func TestModifyAppConfigVulnExposureFilters(t *testing.T) {
 	})
 
 	t.Run("premium rejects inverted EPSS bounds", func(t *testing.T) {
-		svc, ctx, ds := setup(t, fleet.TierPremium)
+		svc, ctx, ds, _ := setup(t, fleet.TierPremium)
 		body := fmt.Sprintf(payload, `"epss_min":80,"epss_max":20`)
 		_, err := svc.ModifyAppConfig(ctx, []byte(body), fleet.ApplySpecOptions{})
 		require.Error(t, err)
@@ -271,7 +282,7 @@ func TestModifyAppConfigVulnExposureFilters(t *testing.T) {
 	})
 
 	t.Run("premium rejects an empty software_filters list", func(t *testing.T) {
-		svc, ctx, ds := setup(t, fleet.TierPremium)
+		svc, ctx, ds, _ := setup(t, fleet.TierPremium)
 		body := fmt.Sprintf(payload, `"software_filters":[]`)
 		_, err := svc.ModifyAppConfig(ctx, []byte(body), fleet.ApplySpecOptions{})
 		require.Error(t, err)
@@ -309,22 +320,19 @@ func TestModifyAppConfigIdPIntrospection(t *testing.T) {
 	// request behavior these settings drive, are covered in their own packages.
 	const body = `{"integrations":{"certificates_idp_introspection_urls":["  https://Company.Okta.com:443/oauth2/v1/introspect/  "],"certificates_idp_client_ids":[" abc "],"certificates_disable_host_end_user_binding":true}}`
 
-	// Free tier rejects both allowlists by name and saves nothing. Disabling the binding is a
-	// relaxation rather than a licensed feature, so it passes on any tier.
+	// The allowlists are available on every tier, and the URL is stored as given
+	// rather than canonicalized. Disabling the host binding is a relaxation rather
+	// than a licensed feature, so it passes on any tier too.
 	freeDS := new(mock.Store)
 	freeSvc, freeCtx := setup(t, fleet.TierFree, freeDS)
-	_, err := freeSvc.ModifyAppConfig(freeCtx, []byte(body), fleet.ApplySpecOptions{})
-	// Error() reports only the first entry plus a count, and InvalidArgument keeps its fields
-	// unexported, so format the list to assert every setting was named.
-	invalid := new(fleet.InvalidArgumentError)
-	require.ErrorAs(t, err, &invalid)
-	rejected := fmt.Sprintf("%+v", invalid.Errors)
-	require.Contains(t, rejected, "integrations.certificates_idp_introspection_urls")
-	require.Contains(t, rejected, "integrations.certificates_idp_client_ids")
-	require.NotContains(t, rejected, "integrations.certificates_disable_host_end_user_binding")
-	require.False(t, freeDS.SaveAppConfigFuncInvoked)
+	freeSaved, err := freeSvc.ModifyAppConfig(freeCtx, []byte(body), fleet.ApplySpecOptions{})
+	require.NoError(t, err)
+	require.True(t, freeDS.SaveAppConfigFuncInvoked)
+	require.Equal(t, []string{"https://Company.Okta.com:443/oauth2/v1/introspect/"}, freeSaved.Integrations.CertificatesIdPIntrospectionURLs.Value)
+	require.Equal(t, []string{"abc"}, freeSaved.Integrations.CertificatesIdPClientIDs.Value)
+	require.True(t, freeSaved.Integrations.CertificatesDisableHostEndUserBinding.Value)
 
-	// Premium accepts them, and stores the URL as given rather than canonicalized.
+	// Premium accepts them too.
 	premiumSvc, premiumCtx := setup(t, fleet.TierPremium, new(mock.Store))
 	saved, err := premiumSvc.ModifyAppConfig(premiumCtx, []byte(body), fleet.ApplySpecOptions{})
 	require.NoError(t, err)
@@ -774,12 +782,10 @@ func TestJITProvisioning(t *testing.T) {
 		},
 	}
 
-	t.Run("doesn't allow to enable JIT provisioning without a premium license", func(t *testing.T) {
+	t.Run("allows JIT provisioning to be enabled without a license", func(t *testing.T) {
 		invalid := &fleet.InvalidArgumentError{}
 		validateSSOSettings(config, &fleet.AppConfig{}, invalid, &fleet.LicenseInfo{}, false)
-		require.True(t, invalid.HasErrors())
-		assert.Contains(t, invalid.Error(), "enable_jit_provisioning")
-		assert.Contains(t, invalid.Error(), "missing or invalid license")
+		require.False(t, invalid.HasErrors())
 	})
 
 	t.Run("allows JIT provisioning to be enabled with a premium license", func(t *testing.T) {
@@ -984,8 +990,8 @@ func TestModifyAppConfigSMTPConfigured(t *testing.T) {
 	require.False(t, dsAppConfig.SMTPSettings.SMTPConfigured)
 }
 
-// TestAppConfigFleetDesktopSettings tests that Fleet Premium licensees can set Fleet Desktop custom settings and that
-// Fleet Free licensees are restricted.
+// TestAppConfigFleetDesktopSettings tests that Fleet Desktop custom settings are
+// available on every license tier and is validated.
 func TestModifyAppConfigFleetDesktopSettings(t *testing.T) {
 	ds := new(mock.Store)
 
@@ -1004,11 +1010,7 @@ func TestModifyAppConfigFleetDesktopSettings(t *testing.T) {
 			licenseTier:      fleet.TierFree,
 			initialSettings:  fleet.FleetDesktopSettings{},
 			newSettings:      fleet.FleetDesktopSettings{TransparencyURL: "customURL", AlternativeBrowserHost: "something.com"},
-			expectedSettings: fleet.FleetDesktopSettings{},
-			invalid: []map[string]string{
-				{"name": "transparency_url", "reason": "missing or invalid license"},
-				{"name": "alternative_browser_host", "reason": "missing or invalid license"},
-			},
+			expectedSettings: fleet.FleetDesktopSettings{TransparencyURL: "customURL", AlternativeBrowserHost: "something.com"},
 		},
 		{
 			name:             "modifying Desktop settings on Premium Tier",
@@ -1043,13 +1045,13 @@ func TestModifyAppConfigFleetDesktopSettings(t *testing.T) {
 			},
 		},
 		{
-			name:             "enabling SSO on Free Tier",
+			name:             "enabling SSO without an IdP is rejected on Free Tier",
 			licenseTier:      fleet.TierFree,
 			initialSettings:  fleet.FleetDesktopSettings{},
 			newSettings:      fleet.FleetDesktopSettings{SSOEnabled: true},
 			expectedSettings: fleet.FleetDesktopSettings{},
 			invalid: []map[string]string{
-				{"name": "sso_enabled", "reason": "missing or invalid license"},
+				{"name": "fleet_desktop.sso_enabled", "reason": "Couldn't enable single sign-on for Fleet Desktop because no IdP is configured. Please configure it and try again."},
 			},
 		},
 	}
@@ -1222,16 +1224,16 @@ func TestModifyAppConfigFleetDesktopSSOActivities(t *testing.T) {
 		require.Empty(t, *firedActivities)
 	})
 
-	t.Run("free tier downgrade resets the stored value and fires the disabled activity", func(t *testing.T) {
+	t.Run("free tier preserves the stored value and fires no activity", func(t *testing.T) {
 		svc, ctx, dsAppConfig, firedActivities := newSvc(t, fleet.TierFree, true, configuredIdP)
 
 		raw := []byte(`{"org_info":{"org_name":"Renamed"}}`)
 		modified, err := svc.ModifyAppConfig(ctx, raw, fleet.ApplySpecOptions{})
 		require.NoError(t, err)
-		require.False(t, modified.FleetDesktop.SSOEnabled)
-		require.False(t, dsAppConfig.FleetDesktop.SSOEnabled)
+		require.True(t, modified.FleetDesktop.SSOEnabled)
+		require.True(t, dsAppConfig.FleetDesktop.SSOEnabled)
 		require.Equal(t, "Renamed", dsAppConfig.OrgInfo.OrgName)
-		require.Equal(t, []string{fleet.ActivityTypeDisabledSSOFleetDesktop{}.ActivityName()}, *firedActivities)
+		require.Empty(t, *firedActivities)
 	})
 
 	t.Run("gitops omitting sso_enabled turns it off", func(t *testing.T) {
@@ -1251,7 +1253,7 @@ func TestModifyAppConfigFleetDesktopSSOActivities(t *testing.T) {
 		require.Equal(t, "https://kept.example.com", dsAppConfig.FleetDesktop.TransparencyURL)
 	})
 
-	t.Run("free tier reset fires no activity when already disabled", func(t *testing.T) {
+	t.Run("free tier with SSO disabled fires no activity", func(t *testing.T) {
 		svc, ctx, dsAppConfig, firedActivities := newSvc(t, fleet.TierFree, false, fleet.MDMEndUserAuthentication{})
 
 		raw := []byte(`{"org_info":{"org_name":"Renamed"}}`)
@@ -1322,7 +1324,7 @@ func TestModifyAppConfigHostNameTemplateDowngrade(t *testing.T) {
 		licenseTier string
 		expected    string
 	}{
-		{"cleared on Free", fleet.TierFree, ""},
+		{"preserved on Free", fleet.TierFree, "iPad $FLEET_VAR_HOST_HARDWARE_SERIAL"},
 		{"preserved on Premium", fleet.TierPremium, "iPad $FLEET_VAR_HOST_HARDWARE_SERIAL"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
@@ -1403,8 +1405,8 @@ func TestModifyAppConfigHostNameTemplateSecretErrors(t *testing.T) {
 	})
 }
 
-// TestTransparencyURLDowngradeLicense tests scenarios where a transparency url value has previously
-// been stored (for example, if a licensee downgraded without manually resetting the transparency url)
+// TestTransparencyURLDowngradeLicense tests that a stored transparency URL is delivered on
+// every license tier.
 func TestTransparencyURLDowngradeLicense(t *testing.T) {
 	ds := new(mock.Store)
 
@@ -1449,39 +1451,41 @@ func TestTransparencyURLDowngradeLicense(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, "https://example.com/transparency", ac.FleetDesktop.TransparencyURL)
 
-	// delivered URL should be the default one
+	// delivered URL should be the stored one
 	transparencyUrl, err := svc.GetTransparencyURL(ctx)
 	require.NoError(t, err)
-	require.Equal(t, fleet.DefaultTransparencyURL, transparencyUrl)
+	require.Equal(t, "https://example.com/transparency", transparencyUrl)
 
-	// delivered URL should be the Secureframe one if we have that config value set
+	// delivered URL should still be the stored one when the Secureframe partnership is set
 	cfg.Partnerships.EnableSecureframe = true
 	svc, ctx = newTestServiceWithConfig(t, ds, cfg, nil, nil, &TestServerOpts{License: &fleet.LicenseInfo{Tier: "free"}})
 	ctx = viewer.NewContext(ctx, viewer.Viewer{User: admin})
 	transparencyUrl, err = svc.GetTransparencyURL(ctx)
 	require.NoError(t, err)
-	require.Equal(t, fleet.SecureframeTransparencyURL, transparencyUrl)
+	require.Equal(t, "https://example.com/transparency", transparencyUrl)
 
-	// setting transparency url fails
+	// setting a transparency url succeeds
 	raw, err := json.Marshal(fleet.FleetDesktopSettings{TransparencyURL: "https://f1337.com/transparency"})
 	require.NoError(t, err)
 	raw = []byte(`{"fleet_desktop":` + string(raw) + `}`)
-	_, err = svc.ModifyAppConfig(ctx, raw, fleet.ApplySpecOptions{})
-	require.Error(t, err)
-	require.ErrorContains(t, err, "missing or invalid license")
-
-	// setting unrelated config value does not fail and resets transparency url to ""
-	raw, err = json.Marshal(fleet.OrgInfo{OrgName: "f1337"})
-	require.NoError(t, err)
-	raw = []byte(`{"org_info":` + string(raw) + `}`)
 	modified, err := svc.ModifyAppConfig(ctx, raw, fleet.ApplySpecOptions{})
 	require.NoError(t, err)
 	require.NotNil(t, modified)
-	require.Equal(t, "", modified.FleetDesktop.TransparencyURL)
+	require.Equal(t, "https://f1337.com/transparency", modified.FleetDesktop.TransparencyURL)
+	require.Equal(t, "https://f1337.com/transparency", dsAppConfig.FleetDesktop.TransparencyURL)
+
+	// setting an unrelated config value preserves the transparency url
+	raw, err = json.Marshal(fleet.OrgInfo{OrgName: "f1337"})
+	require.NoError(t, err)
+	raw = []byte(`{"org_info":` + string(raw) + `}`)
+	modified, err = svc.ModifyAppConfig(ctx, raw, fleet.ApplySpecOptions{})
+	require.NoError(t, err)
+	require.NotNil(t, modified)
+	require.Equal(t, "https://f1337.com/transparency", modified.FleetDesktop.TransparencyURL)
 	ac, err = svc.AppConfigObfuscated(ctx)
 	require.NoError(t, err)
 	require.Equal(t, "f1337", ac.OrgInfo.OrgName)
-	require.Equal(t, "", ac.FleetDesktop.TransparencyURL)
+	require.Equal(t, "https://f1337.com/transparency", ac.FleetDesktop.TransparencyURL)
 }
 
 func TestMDMConfig(t *testing.T) {
@@ -1541,7 +1545,6 @@ func TestMDMConfig(t *testing.T) {
 		return mdm
 	}
 
-	const licenseErr = "missing or invalid license"
 	const notFoundErr = "doesn't exist"
 	abm := func(team string) optjson.Slice[fleet.MDMAppleABMAssignmentInfo] {
 		return optjson.SetSlice([]fleet.MDMAppleABMAssignmentInfo{{OrganizationName: "abm-org", Default: true, MacOSTeam: team}})
@@ -1566,7 +1569,7 @@ func TestMDMConfig(t *testing.T) {
 			name:          "newDefaultTeamNoLicense",
 			licenseTier:   "free",
 			newMDM:        fleet.MDM{AppleBusinessManager: abm("foobar")},
-			expectedError: licenseErr,
+			expectedError: "fleet foobar doesn't exist",
 		},
 		{
 			name:          "notFoundNew",
@@ -1601,9 +1604,6 @@ func TestMDMConfig(t *testing.T) {
 			}),
 		},
 		{
-			// A lapsed-premium instance can still have "latest" stored, so editing
-			// only deadline_days must hit the license gate like any other OS update
-			// change would.
 			name:        "deadlineDaysFree",
 			licenseTier: "free",
 			oldMDM: fleet.MDM{MacOSUpdates: fleet.AppleOSUpdateSettings{
@@ -1614,11 +1614,12 @@ func TestMDMConfig(t *testing.T) {
 				MinimumVersion: optjson.SetString(fleet.AppleOSUpdateLatestVersion),
 				DeadlineDays:   optjson.SetInt(21),
 			}},
-			expectedError: "macos_updates.minimum_version " + licenseErr,
+			expectedMDM: defaultMDMAppConfig(func(m *fleet.MDM) {
+				m.MacOSUpdates.MinimumVersion = optjson.SetString(fleet.AppleOSUpdateLatestVersion)
+				m.MacOSUpdates.DeadlineDays = optjson.SetInt(21)
+			}),
 		},
 		{
-			// The license gate is shared by the three Apple platforms, so the
-			// reported field has to follow the one that changed.
 			name:        "deadlineDaysFreeIOS",
 			licenseTier: "free",
 			oldMDM: fleet.MDM{IOSUpdates: fleet.AppleOSUpdateSettings{
@@ -1629,7 +1630,10 @@ func TestMDMConfig(t *testing.T) {
 				MinimumVersion: optjson.SetString(fleet.AppleOSUpdateLatestVersion),
 				DeadlineDays:   optjson.SetInt(21),
 			}},
-			expectedError: "ios_updates.minimum_version " + licenseErr,
+			expectedMDM: defaultMDMAppConfig(func(m *fleet.MDM) {
+				m.IOSUpdates.MinimumVersion = optjson.SetString(fleet.AppleOSUpdateLatestVersion)
+				m.IOSUpdates.DeadlineDays = optjson.SetInt(21)
+			}),
 		},
 		{
 			name:        "deadlineDaysFreeIPadOS",
@@ -1642,14 +1646,27 @@ func TestMDMConfig(t *testing.T) {
 				MinimumVersion: optjson.SetString(fleet.AppleOSUpdateLatestVersion),
 				DeadlineDays:   optjson.SetInt(21),
 			}},
-			expectedError: "ipados_updates.minimum_version " + licenseErr,
+			expectedMDM: defaultMDMAppConfig(func(m *fleet.MDM) {
+				m.IPadOSUpdates.MinimumVersion = optjson.SetString(fleet.AppleOSUpdateLatestVersion)
+				m.IPadOSUpdates.DeadlineDays = optjson.SetInt(21)
+			}),
 		},
 		{
-			name:          "ssoFree",
-			licenseTier:   "free",
-			findTeam:      true,
-			newMDM:        fleet.MDM{EndUserAuthentication: fleet.MDMEndUserAuthentication{SSOProviderSettings: fleet.SSOProviderSettings{EntityID: "foo"}}},
-			expectedError: licenseErr,
+			name:        "ssoFree",
+			licenseTier: "free",
+			findTeam:    true,
+			newMDM: fleet.MDM{EndUserAuthentication: fleet.MDMEndUserAuthentication{SSOProviderSettings: fleet.SSOProviderSettings{
+				EntityID:    "fleet",
+				MetadataURL: "http://isser.metadata.com",
+				IDPName:     "onelogin",
+			}}},
+			expectedMDM: defaultMDMAppConfig(func(m *fleet.MDM) {
+				m.EndUserAuthentication.SSOProviderSettings = fleet.SSOProviderSettings{
+					EntityID:    "fleet",
+					MetadataURL: "http://isser.metadata.com",
+					IDPName:     "onelogin",
+				}
+			}),
 		},
 		{
 			name:        "ssoFreeNoChanges",
@@ -1870,12 +1887,18 @@ func TestMDMConfig(t *testing.T) {
 			expectedError: "setup_experience.macos_enable_bootstrap_package_during_migration Couldn't enable macos_enable_bootstrap_package_during_migration. To use this option, first specify a bootstrap package.",
 		},
 		{
-			name:        "bootstrap package for manual enrollment requires premium",
-			licenseTier: "free",
+			name:                "bootstrap package for manual enrollment works without premium",
+			licenseTier:         "free",
+			hasBootstrapPackage: true,
+			oldMDM:              fleet.MDM{EnabledAndConfigured: true},
 			newMDM: fleet.MDM{
-				MacOSSetup: fleet.MacOSSetup{MacOSEnableBootstrapPackageDuringManualEnrollment: true},
+				EnabledAndConfigured: true,
+				MacOSSetup:           fleet.MacOSSetup{MacOSEnableBootstrapPackageDuringManualEnrollment: true},
 			},
-			expectedError: "setup_experience.macos_enable_bootstrap_package_during_manual_enrollment " + licenseErr,
+			expectedMDM: defaultMDMAppConfig(func(m *fleet.MDM) {
+				m.EnabledAndConfigured = true
+				m.MacOSSetup.MacOSEnableBootstrapPackageDuringManualEnrollment = true
+			}),
 		},
 		{
 			name:        "bootstrap package for manual enrollment requires MDM enabled",
@@ -1886,12 +1909,18 @@ func TestMDMConfig(t *testing.T) {
 			expectedError: "setup_experience.macos_enable_bootstrap_package_during_manual_enrollment Couldn't update setup_experience because MDM features aren't turned on in Fleet.",
 		},
 		{
-			name:        "bootstrap package for migration requires premium",
-			licenseTier: "free",
+			name:                "bootstrap package for migration works without premium",
+			licenseTier:         "free",
+			hasBootstrapPackage: true,
+			oldMDM:              fleet.MDM{EnabledAndConfigured: true},
 			newMDM: fleet.MDM{
-				MacOSSetup: fleet.MacOSSetup{MacOSEnableBootstrapPackageDuringMigration: true},
+				EnabledAndConfigured: true,
+				MacOSSetup:           fleet.MacOSSetup{MacOSEnableBootstrapPackageDuringMigration: true},
 			},
-			expectedError: "setup_experience.macos_enable_bootstrap_package_during_migration " + licenseErr,
+			expectedMDM: defaultMDMAppConfig(func(m *fleet.MDM) {
+				m.EnabledAndConfigured = true
+				m.MacOSSetup.MacOSEnableBootstrapPackageDuringMigration = true
+			}),
 		},
 		{
 			name:        "bootstrap package for migration requires MDM enabled",
@@ -1902,12 +1931,12 @@ func TestMDMConfig(t *testing.T) {
 			expectedError: "setup_experience.macos_enable_bootstrap_package_during_migration Couldn't update setup_experience because MDM features aren't turned on in Fleet.",
 		},
 		{
-			name:        "windows entra client IDs require premium",
+			name:        "windows entra client IDs are not license-gated",
 			licenseTier: "free",
 			newMDM: fleet.MDM{
 				WindowsEntraClientIDs: optjson.SetSlice([]string{"11111111-1111-1111-1111-111111111111"}),
 			},
-			expectedError: licenseErr,
+			expectedError: "Couldn't set Windows Entra client IDs, Windows MDM is not enabled.",
 		},
 		{
 			name:        "windows entra client IDs require Windows MDM enabled",
@@ -2397,16 +2426,14 @@ func TestModifyAppConfigAppleAccountProvisioning(t *testing.T) {
 		ctx = viewer.NewContext(ctx, viewer.Viewer{User: admin})
 
 		tr := &trackers{}
-		if tier == fleet.TierPremium {
-			// Stand in for the IdP check so these cases don't reach the network.
-			svc.SetEnterpriseOverrides(fleet.EnterpriseOverrides{
-				VerifyAppleAccountProvisioning: func(_ context.Context, settings fleet.AppleAccountProvisioning, clientSecret string) error {
-					require.True(t, settings.Configured())
-					tr.verifiedSecret = &clientSecret
-					return verifyErr
-				},
-			})
-		}
+		// Stand in for the IdP check so these cases don't reach the network.
+		svc.SetEnterpriseOverrides(fleet.EnterpriseOverrides{
+			VerifyAppleAccountProvisioning: func(_ context.Context, settings fleet.AppleAccountProvisioning, clientSecret string) error {
+				require.True(t, settings.Configured())
+				tr.verifiedSecret = &clientSecret
+				return verifyErr
+			},
+		})
 		dsAppConfig := &fleet.AppConfig{
 			OrgInfo:        fleet.OrgInfo{OrgName: "Test"},
 			ServerSettings: fleet.ServerSettings{ServerURL: "https://example.org"},
@@ -2477,10 +2504,10 @@ func TestModifyAppConfigAppleAccountProvisioning(t *testing.T) {
 			want: asserts{insertedSecret: new(secret), wantMasked: true, wantActivity: true, verifiedSecret: new(secret)},
 		},
 		{
-			name: "free tier rejected",
+			name: "free tier accepted",
 			tier: fleet.TierFree,
 			body: fmt.Sprintf(`{"mdm":{"apple_account_provisioning":{"oauth_idp_token_url":%q,"oauth_idp_client_id":%q,"oauth_idp_client_secret":%q}}}`, tokenURL, clientID, secret),
-			want: asserts{wantErr: ErrMissingLicense.Error()},
+			want: asserts{insertedSecret: new(secret), wantMasked: true, wantActivity: true, verifiedSecret: new(secret)},
 		},
 		{
 			name: "invalid token url rejected",
@@ -2878,8 +2905,8 @@ func TestModifyAppConfigSMTPSSOAgentOptions(t *testing.T) {
 	require.JSONEq(t, string(newAgentOptions), string(*dsAppConfig.AgentOptions))
 }
 
-// TestModifyEnableAnalytics tests that a premium customer cannot set ServerSettings.EnableAnalytics to be false.
-// Free customers should be able to set the value to false, however.
+// TestModifyEnableAnalytics tests that every Noosphere installation (any legacy
+// license tier) can disable ServerSettings.EnableAnalytics.
 func TestModifyEnableAnalytics(t *testing.T) {
 	ds := new(mock.Store)
 
@@ -2905,8 +2932,8 @@ func TestModifyEnableAnalytics(t *testing.T) {
 			licenseTier:     fleet.TierFree,
 		},
 		{
-			name:            "fleet premium",
-			expectedEnabled: true,
+			name:            "fleet premium can disable telemetry in FOSS",
+			expectedEnabled: false,
 			initialEnabled:  true,
 			newEnabled:      false,
 			licenseTier:     fleet.TierPremium,
@@ -3284,7 +3311,7 @@ func TestModifyAppConfigGoogleCalendarAPIKey(t *testing.T) {
 
 func TestModifyAppConfigGoogleWorkspace(t *testing.T) {
 	ds := new(mock.Store)
-	// Google Workspace IdP is premium-only.
+	// Google Workspace IdP is available on every license tier.
 	svc, ctx := newTestService(t, ds, nil, nil, &TestServerOpts{License: &fleet.LicenseInfo{Tier: fleet.TierPremium}})
 
 	gwIntegration := []*fleet.GoogleWorkspaceIntegration{
@@ -3379,7 +3406,7 @@ func TestModifyAppConfigGoogleWorkspace(t *testing.T) {
 	})
 }
 
-func TestModifyAppConfigGoogleWorkspaceRequiresPremium(t *testing.T) {
+func TestModifyAppConfigGoogleWorkspaceFreeTier(t *testing.T) {
 	ds := new(mock.Store)
 	svc, ctx := newTestService(t, ds, nil, nil, &TestServerOpts{License: &fleet.LicenseInfo{Tier: fleet.TierFree}})
 
@@ -3396,6 +3423,13 @@ func TestModifyAppConfigGoogleWorkspaceRequiresPremium(t *testing.T) {
 		*dsAppConfig = *conf
 		return nil
 	}
+	ds.SaveABMTokenFunc = func(ctx context.Context, tok *fleet.ABMToken) error { return nil }
+	ds.ListVPPTokensFunc = func(ctx context.Context) ([]*fleet.VPPTokenDB, error) {
+		return []*fleet.VPPTokenDB{}, nil
+	}
+	ds.ListABMTokensFunc = func(ctx context.Context) ([]*fleet.ABMToken, error) {
+		return []*fleet.ABMToken{}, nil
+	}
 
 	admin := &fleet.User{GlobalRole: new(fleet.RoleAdmin)}
 	ctx = viewer.NewContext(ctx, viewer.Viewer{User: admin})
@@ -3409,11 +3443,12 @@ func TestModifyAppConfigGoogleWorkspaceRequiresPremium(t *testing.T) {
 			}]
 		}
 	}`
-	_, err := svc.ModifyAppConfig(ctx, []byte(updateJSON), fleet.ApplySpecOptions{})
-	require.Error(t, err)
-	require.Contains(t, err.Error(), "integrations.google_workspace")
-	require.Contains(t, err.Error(), "missing or invalid license")
-	require.False(t, saveCalled, "config must not be saved when the premium gate rejects google_workspace")
+	saved, err := svc.ModifyAppConfig(ctx, []byte(updateJSON), fleet.ApplySpecOptions{})
+	require.NoError(t, err)
+	require.True(t, saveCalled, "config should be saved on the free tier")
+	require.Len(t, dsAppConfig.Integrations.GoogleWorkspace, 1)
+	require.Equal(t, "example.com", dsAppConfig.Integrations.GoogleWorkspace[0].Domain)
+	require.Len(t, saved.Integrations.GoogleWorkspace, 1)
 }
 
 func TestModifyAppConfigGitOpsExceptionActivities(t *testing.T) {
@@ -3851,10 +3886,11 @@ func TestModifyAppConfigManagedLocalAccount(t *testing.T) {
 			wantWindowsEnabled: true,
 		},
 		{
-			name:     "windows: enabling managed local account requires premium",
-			freeTier: true,
-			patch:    `{"mdm": {"setup_experience": {"windows_managed_local_account_enabled": true}}}`,
-			wantErr:  "missing or invalid license",
+			name:               "windows: enabling managed local account allowed without premium",
+			freeTier:           true,
+			patch:              `{"mdm": {"setup_experience": {"windows_managed_local_account_enabled": true}}}`,
+			wantActivities:     []string{"enabled_managed_local_account:windows"},
+			wantWindowsEnabled: true,
 		},
 		{
 			name:           "windows: disabling managed local account is allowed without premium (license downgrade)",
@@ -3870,10 +3906,10 @@ func TestModifyAppConfigManagedLocalAccount(t *testing.T) {
 			wantErr:       "setup_experience.windows_managed_local_account_enabled",
 		},
 		{
-			name:     "macOS: enabling managed local account requires premium",
-			freeTier: true,
-			patch:    `{"mdm": {"setup_experience": {"macos_managed_local_account_enabled": true}}}`,
-			wantErr:  "missing or invalid license",
+			name:           "macOS: enabling managed local account allowed without premium",
+			freeTier:       true,
+			patch:          `{"mdm": {"setup_experience": {"macos_managed_local_account_enabled": true}}}`,
+			wantActivities: []string{"enabled_managed_local_account:darwin"},
 		},
 		{
 			name:               "windows: setting stays saveable with Apple MDM off",
@@ -4148,13 +4184,16 @@ func TestModifyAppConfigWindowsEnrollment(t *testing.T) {
 			expectErr:   `fleet "Nope" doesn't exist`,
 		},
 		{
-			name:        "premium required to set",
-			licenseTier: fleet.TierFree,
-			payload:     `{"mdm":{"windows_automatic_enrollment":{"default_fleet":"Workstations"}}}`,
-			expectErr:   "missing or invalid license",
+			name:             "set allowed without premium",
+			licenseTier:      fleet.TierFree,
+			payload:          `{"mdm":{"windows_automatic_enrollment":{"default_fleet":"Workstations"}}}`,
+			expectSet:        true,
+			expectSetTo:      &teamID,
+			expectActivity:   true,
+			expectStoredName: "Workstations",
 		},
 		{
-			name:             "unchanged value tolerated without premium",
+			name:             "unchanged value allowed without premium",
 			licenseTier:      fleet.TierFree,
 			payload:          `{"mdm":{"windows_automatic_enrollment":{"default_fleet":"Workstations"}}}`,
 			currentTeamID:    &teamID,
@@ -4179,7 +4218,7 @@ func TestModifyAppConfigWindowsEnrollment(t *testing.T) {
 			expectActivity: false,
 		},
 		{
-			name:           "null tolerated without premium",
+			name:           "null tolerated without license gate",
 			licenseTier:    fleet.TierFree,
 			payload:        `{"mdm":{"windows_automatic_enrollment":null}}`,
 			currentTeamID:  &teamID,
@@ -4413,11 +4452,12 @@ func TestModifyAppConfigAndroidZeroTouchOnlyEnrollment(t *testing.T) {
 			expectStored:      true,
 		},
 		{
-			name:              "free rejects it",
+			name:              "free enables it",
 			tier:              fleet.TierFree,
 			androidConfigured: true,
 			payload:           `{"mdm":{"only_allow_android_zero_touch_enrollment":true}}`,
-			expectErr:         "mdm.only_allow_android_zero_touch_enrollment",
+			expectStored:      true,
+			expectActivities:  []string{"enabled_android_zero_touch_only_enrollment"},
 		},
 		{
 			name:              "free keeps it on an unrelated change",
@@ -4476,7 +4516,6 @@ func TestModifyAppConfigAndroidZeroTouchOnlyEnrollment(t *testing.T) {
 			if tc.expectErr != "" {
 				require.Error(t, err)
 				require.ErrorContains(t, err, tc.expectErr)
-				require.ErrorContains(t, err, ErrMissingLicense.Error())
 				require.False(t, ds.SaveAppConfigFuncInvoked)
 				require.Empty(t, activities)
 				return
@@ -4666,7 +4705,7 @@ func TestStagedUploadAvailable(t *testing.T) {
 		{true, "installers", fleet.TierPremium, true},
 		{false, "installers", fleet.TierPremium, false},
 		{true, "", fleet.TierPremium, false},
-		{true, "installers", fleet.TierFree, false},
+		{true, "installers", fleet.TierFree, true},
 	} {
 		cfg := config.TestConfig()
 		cfg.S3.SoftwareInstallersSignedURL = c.signedURL

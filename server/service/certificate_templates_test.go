@@ -228,21 +228,48 @@ func TestCreateCertificateTemplateSubjectAlternativeName(t *testing.T) {
 		require.True(t, ds.CreateCertificateTemplateFuncInvoked)
 	})
 
-	t.Run("Non-Premium tenant cannot create any certificate template (gate is in CreateCertificateTemplate, before validation)", func(t *testing.T) {
-		// Certificate templates require a CA, and CAs are Premium-only, so the whole feature is
-		// gated by a Premium check at the top of Service.CreateCertificateTemplate. SAN-bearing
-		// payloads are not the only ones rejected.
+	t.Run("Free tenant can create certificate templates", func(t *testing.T) {
 		ds := new(mock.Store)
 		svc, ctx := newTestService(t, ds, nil, nil, &TestServerOpts{License: &fleet.LicenseInfo{Tier: fleet.TierFree}})
 		ctx = viewer.NewContext(ctx, viewer.Viewer{User: &fleet.User{GlobalRole: ptr.String(fleet.RoleAdmin)}})
 
-		// With SAN.
-		_, err := svc.CreateCertificateTemplate(ctx, "wifi-with-san", TeamID, ValidCATypeID, "CN=$FLEET_VAR_HOST_UUID", "DNS=example.com")
-		require.ErrorIs(t, err, fleet.ErrMissingLicense)
+		ds.GetCertificateAuthorityByIDFunc = func(ctx context.Context, id uint, includeSecrets bool) (*fleet.CertificateAuthority, error) {
+			return &fleet.CertificateAuthority{ID: id, Type: string(fleet.CATypeCustomSCEPProxy)}, nil
+		}
+		ds.CreateCertificateTemplateFunc = func(ctx context.Context, certificateTemplate *fleet.CertificateTemplate) (*fleet.CertificateTemplateResponse, error) {
+			return &fleet.CertificateTemplateResponse{
+				CertificateTemplateResponseSummary: fleet.CertificateTemplateResponseSummary{
+					ID:                     1,
+					Name:                   certificateTemplate.Name,
+					SubjectName:            certificateTemplate.SubjectName,
+					SubjectAlternativeName: certificateTemplate.SubjectAlternativeName,
+				},
+				TeamID: certificateTemplate.TeamID,
+			}, nil
+		}
+		ds.CreatePendingCertificateTemplatesForExistingHostsFunc = func(ctx context.Context, certificateTemplateID uint, teamID uint) (int64, error) {
+			return 0, nil
+		}
+		ds.SetCertificateTemplateVariablesFunc = func(ctx context.Context, certTemplateID uint, fleetVars []fleet.FleetVarName) error {
+			return nil
+		}
+		ds.TeamLiteFunc = func(ctx context.Context, tid uint) (*fleet.TeamLite, error) {
+			return &fleet.TeamLite{ID: tid, Name: "Yellow jackets"}, nil
+		}
+		ds.AppConfigFunc = func(ctx context.Context) (*fleet.AppConfig, error) {
+			return &fleet.AppConfig{}, nil
+		}
 
-		// Without SAN also rejected.
-		_, err = svc.CreateCertificateTemplate(ctx, "wifi-no-san", TeamID, ValidCATypeID, "CN=$FLEET_VAR_HOST_UUID", "")
-		require.ErrorIs(t, err, fleet.ErrMissingLicense)
+		// With SAN.
+		resp, err := svc.CreateCertificateTemplate(ctx, "wifi-with-san", TeamID, ValidCATypeID, "CN=$FLEET_VAR_HOST_UUID", "DNS=example.com")
+		require.NoError(t, err)
+		require.Equal(t, "DNS=example.com", resp.SubjectAlternativeName)
+		require.True(t, ds.CreateCertificateTemplateFuncInvoked)
+
+		// Without SAN.
+		resp, err = svc.CreateCertificateTemplate(ctx, "wifi-no-san", TeamID, ValidCATypeID, "CN=$FLEET_VAR_HOST_UUID", "")
+		require.NoError(t, err)
+		require.Empty(t, resp.SubjectAlternativeName)
 	})
 
 	t.Run("Format failures return InvalidArgumentError scoped to the SAN field", func(t *testing.T) {
@@ -349,8 +376,8 @@ func TestValidateCertificateTemplateSubjectAlternativeName(t *testing.T) {
 
 func TestApplyCertificateTemplateSpecs(t *testing.T) {
 	ds := new(mock.Store)
-	// Certificate templates are Premium-gated.
-	svc, ctx := newTestService(t, ds, nil, nil, &TestServerOpts{License: &fleet.LicenseInfo{Tier: fleet.TierPremium}})
+	// Certificate templates work without a license.
+	svc, ctx := newTestService(t, ds, nil, nil, &TestServerOpts{License: &fleet.LicenseInfo{Tier: fleet.TierFree}})
 
 	ctx = viewer.NewContext(ctx, viewer.Viewer{User: &fleet.User{GlobalRole: ptr.String(fleet.RoleAdmin)}})
 

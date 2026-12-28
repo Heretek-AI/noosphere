@@ -13,18 +13,13 @@ const renderWith = () =>
   });
 
 describe("IdentityProviders", () => {
-  it("gates the whole card behind premium for non-premium tiers", () => {
+  it("renders the identity provider sections without license gating", async () => {
     const render = renderWith();
-    render(
-      <IdentityProviders appConfig={createMockConfig()} isPremiumTier={false} />
-    );
+    render(<IdentityProviders appConfig={createMockConfig()} />);
 
     expect(
-      screen.getByText("This feature is included in Fleet Premium.")
-    ).toBeInTheDocument();
-    // The section title stays above the premium message (matching other sections).
-    expect(screen.getByText("Identity provider (IdP)")).toBeInTheDocument();
-    // The Google Workspace section does not render when not premium.
-    expect(screen.queryByText("Google Workspace")).not.toBeInTheDocument();
+      screen.queryByText("This feature is included in Fleet Premium.")
+    ).not.toBeInTheDocument();
+    expect(await screen.findByText("Google Workspace")).toBeInTheDocument();
   });
 });

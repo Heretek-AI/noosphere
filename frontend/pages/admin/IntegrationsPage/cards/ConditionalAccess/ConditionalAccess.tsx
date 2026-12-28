@@ -9,7 +9,6 @@ import GitOpsModeTooltipWrapper from "components/GitOpsModeTooltipWrapper";
 import Icon from "components/Icon";
 import { IconNames } from "components/icons";
 import Modal from "components/Modal";
-import PremiumFeatureMessage from "components/PremiumFeatureMessage";
 import SectionHeader from "components/SectionHeader";
 import { notify } from "components/ToastNotification";
 import TooltipWrapper from "components/TooltipWrapper";
@@ -21,7 +20,6 @@ import {
   isOktaConditionalAccessConfigured,
   withGoogleConditionalAccess,
 } from "interfaces/config";
-import SettingsSection from "pages/admin/components/SettingsSection";
 import conditionalAccessAPI, {
   ConfirmMSConditionalAccessResponse,
 } from "services/entities/conditional_access";
@@ -246,7 +244,7 @@ enum EntraPhase {
 
 const ConditionalAccess = () => {
   // HOOKS
-  const { isPremiumTier, setConfig, config } = useContext(AppContext);
+  const { setConfig, config } = useContext(AppContext);
 
   const [entraPhase, setEntraPhase] = useState<EntraPhase>(
     EntraPhase.NotConfigured
@@ -279,7 +277,7 @@ const ConditionalAccess = () => {
   >(["confirmAccess"], conditionalAccessAPI.confirmMicrosoftConditionalAccess, {
     ...DEFAULT_USE_QUERY_OPTIONS,
     // only make this call at the appropriate UI phase
-    enabled: entraPhase === EntraPhase.ConfirmingConfigured && isPremiumTier,
+    enabled: entraPhase === EntraPhase.ConfirmingConfigured,
     onSuccess: ({ configuration_completed, setup_error }) => {
       if (configuration_completed) {
         setEntraPhase(EntraPhase.Configured);
@@ -413,14 +411,6 @@ const ConditionalAccess = () => {
       setEntraPhase(EntraPhase.NotConfigured);
     }
   }, [entraTenantId, entraConfigured, entraPhase]);
-
-  if (!isPremiumTier) {
-    return (
-      <SettingsSection title="Conditional access">
-        <PremiumFeatureMessage />
-      </SettingsSection>
-    );
-  }
 
   // HANDLERS
 

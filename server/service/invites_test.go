@@ -6,7 +6,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/WatchBeam/clock"
 	"github.com/Heretek-AI/noosphere/server/authz"
 	"github.com/Heretek-AI/noosphere/server/config"
 	"github.com/Heretek-AI/noosphere/server/contexts/license"
@@ -16,6 +15,7 @@ import (
 	"github.com/Heretek-AI/noosphere/server/mock"
 	"github.com/Heretek-AI/noosphere/server/ptr"
 	"github.com/Heretek-AI/noosphere/server/test"
+	"github.com/WatchBeam/clock"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gopkg.in/guregu/null.v3"
@@ -51,10 +51,13 @@ func TestInviteNewUserMock(t *testing.T) {
 	require.Error(t, err)
 
 	payload.SSOEnabled = nil
-	_, err = svc.InviteNewUser(test.UserContext(context.Background(), test.UserAdmin), payload)
-	require.ErrorContains(t, err, "license")
+	freeInvite, err := svc.InviteNewUser(test.UserContext(context.Background(), test.UserAdmin), payload)
+	require.NoError(t, err)
+	require.NotNil(t, freeInvite)
 
 	// happy path
+	ms.NewInviteFuncInvoked = false
+	mailer.Invoked = false
 	invite, err := svc.InviteNewUser(license.NewContext(test.UserContext(context.Background(), test.UserAdmin), &fleet.LicenseInfo{Tier: fleet.TierPremium}), payload)
 	require.Nil(t, err)
 	assert.Equal(t, test.UserAdmin.ID, invite.InvitedBy)
@@ -145,8 +148,10 @@ func TestUpdateInvite(t *testing.T) {
 	require.Error(t, err)
 
 	payload = fleet.InvitePayload{MFAEnabled: ptr.Bool(true), SSOEnabled: ptr.Bool(false)}
+	ms.UpdateInviteFuncInvoked = false
 	_, err = svc.UpdateInvite(ctx, 1, payload)
-	require.ErrorContains(t, err, "license")
+	require.NoError(t, err)
+	require.True(t, ms.UpdateInviteFuncInvoked)
 
 	ms.UpdateInviteFuncInvoked = false
 	ctx = license.NewContext(ctx, &fleet.LicenseInfo{Tier: fleet.TierPremium})

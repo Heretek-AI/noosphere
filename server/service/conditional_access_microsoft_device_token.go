@@ -13,13 +13,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MicahParks/jwkset"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
 	hostctx "github.com/Heretek-AI/noosphere/server/contexts/host"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/dev_mode"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	microsoft_mdm "github.com/Heretek-AI/noosphere/server/mdm/microsoft"
+	"github.com/MicahParks/jwkset"
 	"github.com/golang-jwt/jwt/v4"
 	"github.com/google/uuid"
 )
@@ -51,7 +50,7 @@ func entraEUANonce(secret, hostUUID string) string {
 // It only needs Fleet to be connected to Entra: Linux has no conditional access to turn on.
 func (svc *Service) entraEUATokenRequest(ctx context.Context, platform, hardwareUUID string) *fleet.OrbitEntraDeviceTokenRequest {
 	clientID := svc.config.MicrosoftCompliancePartner.ClientID
-	if platform != "linux" || clientID == "" || !hostUUIDRe.MatchString(hardwareUUID) || !license.IsPremium(ctx) {
+	if platform != "linux" || clientID == "" || !hostUUIDRe.MatchString(hardwareUUID) {
 		return nil
 	}
 	integration, err := svc.ds.ConditionalAccessMicrosoftGet(ctx)

@@ -4,7 +4,7 @@
  */
 
 import classnames from "classnames";
-import React, { useContext, useMemo } from "react";
+import React, { useMemo } from "react";
 import { InjectedRouter } from "react-router";
 import { Row } from "react-table";
 
@@ -12,7 +12,6 @@ import CustomLink from "components/CustomLink";
 import EmptyState from "components/EmptyState";
 import TableContainer from "components/TableContainer";
 import TableCount from "components/TableContainer/TableCount";
-import { AppContext } from "context/app";
 import { DisplayPlatform } from "interfaces/platform";
 import { ISoftwareVulnerability } from "interfaces/software";
 import PATHS from "router/paths";
@@ -39,7 +38,9 @@ const NoVulnsDetected = ({ itemName }: INoVulnsDetectedProps): JSX.Element => {
         <>
           Expecting to see vulnerabilities?{" "}
           <CustomLink
-            url={"https://heretek-ai.github.io/noosphere-site/guides/vulnerability-processing#coverage"}
+            url={
+              "https://heretek-ai.github.io/noosphere-site/guides/vulnerability-processing#coverage"
+            }
             text="What Fleet covers"
             newTab
           />
@@ -87,8 +88,6 @@ const SoftwareVulnerabilitiesTable = ({
   router,
   teamIdForApi,
 }: ISoftwareVulnerabilitiesTableProps) => {
-  const { isPremiumTier } = useContext(AppContext);
-
   const classNames = classnames(baseClass, className);
 
   const handleRowSelect = (row: IRowProps) => {
@@ -107,8 +106,8 @@ const SoftwareVulnerabilitiesTable = ({
   };
 
   const tableHeaders = useMemo(
-    () => generateTableConfig(Boolean(isPremiumTier), router, teamIdForApi),
-    [isPremiumTier]
+    () => generateTableConfig(router, teamIdForApi),
+    [router, teamIdForApi]
   );
 
   const renderVulnerabilitiesCount = () => (
@@ -120,7 +119,7 @@ const SoftwareVulnerabilitiesTable = ({
       <TableContainer
         columnConfigs={tableHeaders}
         data={data}
-        defaultSortHeader={isPremiumTier ? "updated_at" : "cve"} // TODO: Change premium to created_at when added to API
+        defaultSortHeader="updated_at"
         defaultSortDirection="desc"
         emptyComponent={() => <NoVulnsDetected itemName={itemName} />}
         isAllPagesSelected={false}

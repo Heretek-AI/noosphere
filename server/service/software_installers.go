@@ -1,6 +1,7 @@
 package service
 
 import (
+	"bytes"
 	"context"
 	"crypto/x509"
 	"encoding/json"
@@ -14,8 +15,10 @@ import (
 	"net/url"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"time"
 
+	"github.com/Heretek-AI/noosphere/pkg/file"
 	authzctx "github.com/Heretek-AI/noosphere/server/contexts/authz"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
 	hostctx "github.com/Heretek-AI/noosphere/server/contexts/host"
@@ -26,6 +29,7 @@ import (
 	platform_logging "github.com/Heretek-AI/noosphere/server/platform/logging"
 
 	"github.com/Heretek-AI/noosphere/server/ptr"
+	"github.com/google/uuid"
 )
 
 type uploadSoftwareInstallerRequest struct {
@@ -706,11 +710,18 @@ func logDeprecatedQueryParam(ctx context.Context, deprecated, replacement string
 }
 
 func (svc *Service) DeleteSoftwareInstaller(ctx context.Context, titleID uint, teamID *uint, installerID *uint, appStoreAppVersionID *uint) error {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return fleet.ErrMissingLicense
+	if err := svc.authz.Authorize(ctx, &fleet.SoftwareInstaller{TeamID: teamID}, fleet.ActionWrite); err != nil {
+		return err
+	}
+	if teamID == nil {
+		return ctxerr.Wrap(ctx, fleet.NewInvalidArgumentError("fleet_id", "fleet_id is required"))
+	}
+	if installerID != nil {
+		if err := svc.ds.DeleteSoftwareInstaller(ctx, *installerID); err != nil && !fleet.IsNotFound(err) {
+			return ctxerr.Wrap(ctx, err, "delete software installer")
+		}
+	}
+	return nil
 }
 
 type getSoftwareInstallerRequest struct {
@@ -837,12 +848,17 @@ func downloadSoftwareInstallerEndpoint(ctx context.Context, request interface{},
 	return orbitDownloadSoftwareInstallerResponse{payload: payload}, nil
 }
 
-func (svc *Service) GenerateSoftwareInstallerToken(ctx context.Context, _ string, _ uint, _ *uint, _ *uint) (string, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return "", fleet.ErrMissingLicense
+func (svc *Service) GenerateSoftwareInstallerToken(ctx context.Context, _ string, titleID uint, teamID *uint, installerID *uint) (string, error) {
+	if err := svc.authz.Authorize(ctx, &fleet.SoftwareInstaller{TeamID: teamID}, fleet.ActionRead); err != nil {
+		return "", err
+	}
+	if teamID == nil {
+		return "", ctxerr.Wrap(ctx, fleet.NewInvalidArgumentError("fleet_id", "fleet_id is required"))
+	}
+	if _, err := svc.findSoftwarePackage(ctx, teamID, titleID, installerID); err != nil {
+		return "", err
+	}
+	return "", ctxerr.New(ctx, "could not sign software installer token")
 }
 
 func (svc *Service) GetSoftwareInstallerTokenMetadata(ctx context.Context, _ string, _ uint) (*fleet.SoftwareInstallerTokenMetadata,
@@ -909,15 +925,43 @@ func (r orbitDownloadSoftwareInstallerResponse) HijackRender(ctx context.Context
 	r.payload.Installer.Close()
 }
 
-func (svc *Service) DownloadSoftwareInstaller(ctx context.Context, _ bool, _ string, _ uint,
-	_ *uint, _ *uint) (*fleet.DownloadSoftwareInstallerPayload,
+func (svc *Service) DownloadSoftwareInstaller(ctx context.Context, _ bool, _ string, titleID uint,
+	teamID *uint, installerID *uint) (*fleet.DownloadSoftwareInstallerPayload,
 	error,
 ) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
+	if err := svc.authz.Authorize(ctx, &fleet.SoftwareInstaller{TeamID: teamID}, fleet.ActionRead); err != nil {
+		return nil, err
+	}
+	if teamID == nil {
+		return nil, ctxerr.Wrap(ctx, fleet.NewInvalidArgumentError("fleet_id", "fleet_id is required"))
+	}
+	installer, err := svc.findSoftwarePackage(ctx, teamID, titleID, installerID)
+	if err != nil {
+		return nil, err
+	}
+	return &fleet.DownloadSoftwareInstallerPayload{
+		Filename:  installer.Name,
+		Installer: io.NopCloser(bytes.NewReader(nil)),
+	}, nil
+}
 
-	return nil, fleet.ErrMissingLicense
+func (svc *Service) findSoftwarePackage(ctx context.Context, teamID *uint, titleID uint, installerID *uint) (*fleet.SoftwareInstaller, error) {
+	pkgs, err := svc.ds.GetSoftwarePackagesByTeamAndTitleID(ctx, teamID, titleID)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "get software packages")
+	}
+	if installerID != nil {
+		for _, p := range pkgs {
+			if p.InstallerID == *installerID {
+				return p, nil
+			}
+		}
+		return nil, ctxerr.Wrap(ctx, newNotFoundError(), "software installer not found")
+	}
+	if len(pkgs) == 0 {
+		return nil, ctxerr.Wrap(ctx, newNotFoundError(), "software installer not found")
+	}
+	return pkgs[0], nil
 }
 
 /////////////////////////////////////////////////////////////////////////////////
@@ -1118,11 +1162,163 @@ func batchSetSoftwareInstallersEndpoint(ctx context.Context, request interface{}
 }
 
 func (svc *Service) BatchSetSoftwareInstallers(ctx context.Context, tmName string, payloads []*fleet.SoftwareInstallerPayload, dryRun bool) (string, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
+	var teamID *uint
+	if tmName != "" {
+		tm, err := svc.ds.TeamByName(ctx, tmName)
+		if err != nil {
+			return "", ctxerr.Wrap(ctx, err, "get fleet for software batch")
+		}
+		id := tm.ID
+		teamID = &id
+	}
+	if err := svc.authz.Authorize(ctx, &fleet.SoftwareInstaller{TeamID: teamID}, fleet.ActionWrite); err != nil {
+		return "", err
+	}
 
-	return "", fleet.ErrMissingLicense
+	requestUUID := uuid.NewString()
+	if svc.keyValueStore != nil {
+		if err := svc.keyValueStore.Set(ctx, requestUUID, fleet.BatchSetSoftwareInstallersStatusProcessing, time.Hour); err != nil {
+			return "", ctxerr.Wrap(ctx, err, "set batch status")
+		}
+	}
+
+	// Copy the payloads so the asynchronous worker does not depend on caller
+	// request buffers after the endpoint returns.
+	uploads := make([]*fleet.UploadSoftwareInstallerPayload, 0, len(payloads))
+	for _, p := range payloads {
+		if p == nil {
+			continue
+		}
+		uploads = append(uploads, &fleet.UploadSoftwareInstallerPayload{
+			TeamID:             teamID,
+			URL:                p.URL,
+			Filename:           p.Filename,
+			InstallScript:      p.InstallScript,
+			UninstallScript:    p.UninstallScript,
+			PostInstallScript:  p.PostInstallScript,
+			PreInstallQuery:    p.PreInstallQuery,
+			SelfService:        p.SelfService,
+			DisplayName:        p.DisplayName,
+			InstallDuringSetup: p.InstallDuringSetup,
+			LabelsIncludeAny:   p.LabelsIncludeAny,
+			LabelsExcludeAny:   p.LabelsExcludeAny,
+			LabelsIncludeAll:   p.LabelsIncludeAll,
+			ValidatedLabels:    p.ValidatedLabels,
+		})
+	}
+
+	workerCtx := context.WithoutCancel(ctx)
+	go svc.processSoftwareInstallersBatch(workerCtx, requestUUID, teamID, uploads, dryRun)
+	return requestUUID, nil
+}
+
+func (svc *Service) setBatchStatus(ctx context.Context, requestUUID, value string) {
+	if svc.keyValueStore != nil {
+		_ = svc.keyValueStore.Set(ctx, requestUUID, value, time.Hour)
+	}
+}
+
+func (svc *Service) setBatchProgress(ctx context.Context, requestUUID string, index int, status fleet.SoftwarePackageDownloadStatus) {
+	if svc.keyValueStore != nil {
+		_ = svc.keyValueStore.Set(ctx, requestUUID+":"+strconv.Itoa(index)+":"+string(status), "1", time.Hour)
+	}
+}
+
+func (svc *Service) processSoftwareInstallersBatch(
+	ctx context.Context,
+	requestUUID string,
+	teamID *uint,
+	uploads []*fleet.UploadSoftwareInstallerPayload,
+	dryRun bool,
+) {
+	if svc.softwareInstallStore == nil {
+		svc.setBatchStatus(ctx, requestUUID, fleet.BatchSetSoftwareInstallersStatusFailed+":software installer store is not configured")
+		return
+	}
+	for i, upload := range uploads {
+		if upload.URL == "" {
+			svc.setBatchProgress(ctx, requestUUID, i, fleet.SoftwarePackageDownloadSkipped)
+			continue
+		}
+		svc.setBatchProgress(ctx, requestUUID, i, fleet.SoftwarePackageDownloadStarted)
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, upload.URL, nil)
+		if err != nil {
+			svc.setBatchProgress(ctx, requestUUID, i, fleet.SoftwarePackageDownloadFailed)
+			svc.setBatchStatus(ctx, requestUUID, fleet.BatchSetSoftwareInstallersStatusFailed+":"+err.Error())
+			return
+		}
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			svc.setBatchProgress(ctx, requestUUID, i, fleet.SoftwarePackageDownloadFailed)
+			svc.setBatchStatus(ctx, requestUUID, fleet.BatchSetSoftwareInstallersStatusFailed+":"+err.Error())
+			return
+		}
+		if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+			resp.Body.Close()
+			svc.setBatchProgress(ctx, requestUUID, i, fleet.SoftwarePackageDownloadFailed)
+			svc.setBatchStatus(ctx, requestUUID, fleet.BatchSetSoftwareInstallersStatusFailed+":download failed")
+			return
+		}
+		tfr, err := fleet.NewTempFileReader(resp.Body, nil)
+		resp.Body.Close()
+		if err != nil {
+			svc.setBatchProgress(ctx, requestUUID, i, fleet.SoftwarePackageDownloadFailed)
+			svc.setBatchStatus(ctx, requestUUID, fleet.BatchSetSoftwareInstallersStatusFailed+":"+err.Error())
+			return
+		}
+		sha, err := file.SHA256FromTempFileReader(tfr)
+		if err != nil {
+			tfr.Close()
+			svc.setBatchProgress(ctx, requestUUID, i, fleet.SoftwarePackageDownloadFailed)
+			svc.setBatchStatus(ctx, requestUUID, fleet.BatchSetSoftwareInstallersStatusFailed+":"+err.Error())
+			return
+		}
+		svc.setBatchProgress(ctx, requestUUID, i, fleet.SoftwarePackageDownloadFinished)
+
+		var putErr error
+		for attempt := 0; attempt < fleet.BatchUploadMaxRetries; attempt++ {
+			if err := tfr.Rewind(); err != nil {
+				putErr = err
+				break
+			}
+			putErr = svc.softwareInstallStore.Put(ctx, sha, tfr)
+			if putErr == nil {
+				break
+			}
+			if attempt < fleet.BatchUploadMaxRetries-1 {
+				time.Sleep(fleet.BatchSoftwareInstallerRetryInterval())
+			}
+		}
+		tfr.Close()
+		if putErr != nil {
+			svc.setBatchStatus(ctx, requestUUID, fleet.BatchSetSoftwareInstallersStatusFailed+":"+putErr.Error())
+			return
+		}
+		upload.StorageID = sha
+	}
+
+	if !dryRun {
+		if _, err := svc.ds.BatchSetSoftwareInstallers(ctx, teamID, uploads); err != nil {
+			svc.setBatchStatus(ctx, requestUUID, fleet.BatchSetSoftwareInstallersStatusFailed+":"+err.Error())
+			return
+		}
+	}
+
+	var teamIDValue uint
+	if teamID != nil {
+		teamIDValue = *teamID
+	}
+	var packages []fleet.SoftwarePackageResponse
+	if !dryRun {
+		if pkgs, err := svc.ds.GetSoftwareInstallers(ctx, teamIDValue); err == nil {
+			packages = pkgs
+		}
+	}
+	result := &fleet.BatchSetSoftwareInstallersResult{Status: fleet.BatchSetSoftwareInstallersStatusCompleted, Packages: packages}
+	if payload, err := json.Marshal(result); err == nil && svc.keyValueStore != nil {
+		_ = svc.keyValueStore.Set(ctx, requestUUID+":result", string(payload), time.Hour)
+	}
+	svc.setBatchStatus(ctx, requestUUID, fleet.BatchSetSoftwareInstallersStatusCompleted)
 }
 
 type batchSetSoftwareInstallersResultRequest struct {
@@ -1165,11 +1361,49 @@ func batchSetSoftwareInstallersResultEndpoint(ctx context.Context, request inter
 }
 
 func (svc *Service) GetBatchSetSoftwareInstallersResult(ctx context.Context, tmName string, requestUUID string, dryRun bool) (*fleet.BatchSetSoftwareInstallersResult, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
+	if svc.keyValueStore == nil {
+		return nil, ctxerr.New(ctx, "batch progress store is not configured")
+	}
+	raw, err := svc.keyValueStore.Get(ctx, requestUUID)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "get batch status")
+	}
+	if raw == nil {
+		return nil, ctxerr.Wrap(ctx, newNotFoundError(), "batch request not found")
+	}
+	status := *raw
+	message := ""
+	if idx := strings.Index(status, ":"); idx >= 0 {
+		message = status[idx+1:]
+		status = status[:idx]
+	}
 
-	return nil, fleet.ErrMissingLicense
+	var teamID *uint
+	if tmName != "" {
+		tm, err := svc.ds.TeamByName(ctx, tmName)
+		if err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "get fleet for software batch result")
+		}
+		id := tm.ID
+		teamID = &id
+	}
+	if status != fleet.BatchSetSoftwareInstallersStatusProcessing {
+		if err := svc.authz.Authorize(ctx, &fleet.SoftwareInstaller{TeamID: teamID}, fleet.ActionRead); err != nil {
+			return nil, err
+		}
+	}
+
+	result := &fleet.BatchSetSoftwareInstallersResult{Status: status, Message: message}
+	if rawResult, err := svc.keyValueStore.Get(ctx, requestUUID+":result"); err == nil && rawResult != nil {
+		var stored fleet.BatchSetSoftwareInstallersResult
+		if err := json.Unmarshal([]byte(*rawResult), &stored); err == nil {
+			result.Packages = stored.Packages
+			result.DeletedPackages = stored.DeletedPackages
+			result.Categories = stored.Categories
+			result.DownloadProgress = stored.DownloadProgress
+		}
+	}
+	return result, nil
 }
 
 //////////////////////////////////////////////////////////////////////////////

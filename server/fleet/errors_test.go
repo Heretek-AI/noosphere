@@ -116,7 +116,7 @@ func TestRemovedFleetVariable(t *testing.T) {
 	for _, v := range []string{"$FLEET_VAR_HOST_END_USER_EMAIL_IDP", "${FLEET_VAR_HOST_END_USER_EMAIL_IDP}"} {
 		androidProfile := MDMAndroidConfigProfile{Name: "p", RawJSON: []byte(`{"name": "` + v + `"}`)}
 		for name, err := range map[string]error{
-			"android profile":    androidProfile.ValidateUserProvided(true),
+			"android profile":    androidProfile.ValidateUserProvided(),
 			"android app config": ValidateAndroidAppConfiguration([]byte(`{"managedConfiguration": {"email": "` + v + `"}}`)),
 			"apple app config": ValidateAppleAppConfiguration([]byte(
 				`<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>email</key><string>` + v + `</string></dict></plist>`)),

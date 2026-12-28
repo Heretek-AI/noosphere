@@ -106,8 +106,6 @@ const FailedEndUserInfoCard = ({
 };
 
 const IdentityProviderSection = () => {
-  // Premium gating is handled by the parent IdentityProviders component, so this
-  // section only renders for premium tiers.
   const { data: scimIdPDetails, isLoading, isError } = useQuery(
     ["scim_details"],
     () => idpAPI.getSCIMDetails(),

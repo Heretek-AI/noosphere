@@ -42,12 +42,14 @@ func TestNewQueryLabelsIncludeAnyRequiresPremium(t *testing.T) {
 	}
 	viewerCtx := viewer.NewContext(ctx, viewer.Viewer{User: &testAdmin})
 
-	_, err := svc.NewQuery(viewerCtx, fleet.QueryPayload{
+	query, err := svc.NewQuery(viewerCtx, fleet.QueryPayload{
 		Name:             ptr.String("test query"),
 		Query:            ptr.String("select 1"),
 		LabelsIncludeAny: []string{"some-label"},
 	})
-	require.ErrorIs(t, err, fleet.ErrMissingLicense)
+	require.NoError(t, err)
+	require.NotNil(t, query)
+	require.Equal(t, fleet.LabelNamesToIdents([]string{"some-label"}), query.LabelsIncludeAny)
 }
 
 func TestQueryRejectsBuiltInLabels(t *testing.T) {
@@ -327,8 +329,11 @@ func TestModifyQueryLabelsScopeRequiresPremium(t *testing.T) {
 
 	for _, tC := range testCases {
 		t.Run(tC.name, func(t *testing.T) {
-			_, err := svc.ModifyQuery(viewerCtx, 1, tC.payload)
-			require.ErrorIs(t, err, fleet.ErrMissingLicense)
+			query, err := svc.ModifyQuery(viewerCtx, 1, tC.payload)
+			require.NoError(t, err)
+			require.NotNil(t, query)
+			require.Equal(t, fleet.LabelNamesToIdents(tC.payload.LabelsIncludeAny), query.LabelsIncludeAny)
+			require.Equal(t, fleet.LabelNamesToIdents(tC.payload.LabelsIncludeAll), query.LabelsIncludeAll)
 		})
 	}
 }
@@ -362,7 +367,19 @@ func TestApplyQuerySpecsLabelsIncludeAnyRequiresPremium(t *testing.T) {
 	ds.AppConfigFunc = func(ctx context.Context) (*fleet.AppConfig, error) {
 		return &fleet.AppConfig{}, nil
 	}
-	// The premium check happens before queryFromSpec, so no label/query DB mocks needed.
+	ds.LabelsByNameFunc = func(ctx context.Context, names []string, filter fleet.TeamFilter) (map[string]*fleet.Label, error) {
+		labels := make(map[string]*fleet.Label)
+		for _, name := range names {
+			labels[name] = &fleet.Label{Name: name}
+		}
+		return labels, nil
+	}
+	ds.QueryByNameFunc = func(ctx context.Context, teamID *uint, name string) (*fleet.Query, error) {
+		return nil, newNotFoundError()
+	}
+	ds.ApplyQueriesFunc = func(ctx context.Context, authorID uint, queries []*fleet.Query, queriesToDiscardResults map[uint]struct{}) error {
+		return nil
+	}
 	svc, ctx := newTestService(t, ds, nil, nil)
 
 	testAdmin := fleet.User{
@@ -379,7 +396,8 @@ func TestApplyQuerySpecsLabelsIncludeAnyRequiresPremium(t *testing.T) {
 			LabelsIncludeAny: []string{"some-label"},
 		},
 	})
-	require.ErrorIs(t, err, fleet.ErrMissingLicense)
+	require.NoError(t, err)
+	require.True(t, ds.ApplyQueriesFuncInvoked)
 }
 
 func TestApplyQuerySpecsEmptyLabelsNotPremium(t *testing.T) {
@@ -647,6 +665,14 @@ func TestQueryAuth(t *testing.T) {
 		if name == team.Name {
 			return &team, nil
 		} else if name == team2.Name {
+			return &team2, nil
+		}
+		return nil, newNotFoundError()
+	}
+	ds.TeamWithExtrasFunc = func(ctx context.Context, tid uint) (*fleet.Team, error) {
+		if tid == team.ID {
+			return &team, nil
+		} else if tid == team2.ID {
 			return &team2, nil
 		}
 		return nil, newNotFoundError()

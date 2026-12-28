@@ -68,7 +68,6 @@ interface IPoliciesTableProps {
   canAddOrDeletePolicies?: boolean;
   hasPoliciesToDelete?: boolean;
   currentTeam: ITeamSummary | undefined;
-  isPremiumTier?: boolean;
   renderPoliciesCount: () => JSX.Element | null;
   onQueryChange: (newTableQuery: ITableQueryData) => void;
   searchQuery: string;
@@ -103,7 +102,6 @@ const PoliciesTable = ({
   canAddOrDeletePolicies,
   hasPoliciesToDelete,
   currentTeam,
-  isPremiumTier,
   onQueryChange,
   renderPoliciesCount,
   searchQuery,
@@ -157,12 +155,11 @@ const PoliciesTable = ({
   }, [platform, handlePlatformFilterDropdownChange]);
 
   const isAllFleets =
-    isPremiumTier &&
-    (currentTeam?.id === null || currentTeam?.id === APP_CONTEXT_ALL_TEAMS_ID);
+    currentTeam?.id === null || currentTeam?.id === APP_CONTEXT_ALL_TEAMS_ID;
 
   let emptyHeader = "No policies yet";
   // Primo mode uses a generic empty state header
-  if (isPremiumTier && !config?.partnerships?.enable_primo) {
+  if (!config?.partnerships?.enable_primo) {
     emptyHeader = isAllFleets
       ? "No policies apply to all fleets"
       : "No policies for this fleet";
@@ -225,7 +222,6 @@ const PoliciesTable = ({
             inheritedOtherAutomationType,
             onOpenManageAutomationsModal,
           },
-          isPremiumTier,
           config?.partnerships?.enable_primo
         )}
         data={generateDataSet(

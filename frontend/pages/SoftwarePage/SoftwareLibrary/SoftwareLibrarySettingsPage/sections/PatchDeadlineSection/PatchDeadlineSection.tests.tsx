@@ -83,7 +83,6 @@ const SectionWrapper = ({
 
 const premiumAdminContext = {
   app: {
-    isPremiumTier: true,
     isGlobalAdmin: true,
     currentUser: createMockUser({ global_role: "admin" }),
     setCurrentTeam: jest.fn(),
@@ -92,7 +91,6 @@ const premiumAdminContext = {
 
 const premiumObserverContext = {
   app: {
-    isPremiumTier: true,
     isGlobalAdmin: false,
     isGlobalMaintainer: false,
     isTeamAdmin: false,

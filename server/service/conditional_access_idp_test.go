@@ -174,9 +174,23 @@ func TestConditionalAccessGetIdPAppleProfile(t *testing.T) {
 		cfg := config.TestConfig()
 		cfg.Server.PrivateKey = "test-private-key"
 		svc, ctx := newTestServiceWithConfig(t, ds, cfg, nil, nil)
-		profileData, err := svc.ConditionalAccessGetIdPAppleProfile(test.UserContext(ctx, test.UserAdmin))
-		require.ErrorIs(t, err, fleet.ErrMissingLicense)
-		require.Nil(t, profileData)
+		ctx = test.UserContext(ctx, test.UserAdmin)
+
+		ds.GetAllMDMConfigAssetsByNameFunc = func(ctx context.Context, assetNames []fleet.MDMAssetName, _ sqlx.QueryerContext) (map[fleet.MDMAssetName]fleet.MDMConfigAsset, error) {
+			return map[fleet.MDMAssetName]fleet.MDMConfigAsset{
+				fleet.MDMAssetConditionalAccessCACert: {Name: fleet.MDMAssetConditionalAccessCACert, Value: certPEM},
+			}, nil
+		}
+		ds.AppConfigFunc = func(ctx context.Context) (*fleet.AppConfig, error) {
+			return &fleet.AppConfig{
+				ServerSettings: fleet.ServerSettings{ServerURL: "https://fleet.example.com:8080"},
+			}, nil
+		}
+
+		profileData, err := svc.ConditionalAccessGetIdPAppleProfile(ctx)
+		require.NoError(t, err)
+		require.NotEmpty(t, profileData)
+		require.Contains(t, string(profileData), "https://okta.fleet.example.com:8080")
 	})
 
 	t.Run("success - generates valid profile", func(t *testing.T) {

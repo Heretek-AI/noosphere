@@ -3,11 +3,9 @@ import { InjectedRouter } from "react-router";
 import { Params } from "react-router/lib/Router";
 
 import BackButton from "components/BackButton";
-import Card from "components/Card";
 import FleetsDropdown from "components/FleetsDropdown";
 import MainContent from "components/MainContent";
 import PageDescription from "components/PageDescription";
-import PremiumFeatureMessage from "components/PremiumFeatureMessage";
 import { AppContext } from "context/app";
 import useGitOpsMode from "hooks/useGitOpsMode";
 import useTeamIdParam from "hooks/useTeamIdParam";
@@ -31,12 +29,7 @@ const SoftwareLibrarySettingsPage = ({
   location,
   params,
 }: ISoftwareLibrarySettingsPageProps) => {
-  const {
-    config,
-    isPremiumTier,
-    isGlobalAdmin,
-    isGlobalMaintainer,
-  } = useContext(AppContext);
+  const { config, isGlobalAdmin, isGlobalMaintainer } = useContext(AppContext);
   const isPrimoMode = config?.partnerships?.enable_primo || false;
   const { gitOpsModeEnabled } = useGitOpsMode("software");
 
@@ -77,14 +70,12 @@ const SoftwareLibrarySettingsPage = ({
   // stable. router.replace keeps Back usable, and location.search preserves
   // fleet_id and any deep-link params (e.g. add_category=1 from the palette).
   useEffect(() => {
-    if (!isPremiumTier) return;
     if (params.section && currentSection.urlSection === params.section) return;
     router.replace({
       pathname: DEFAULT_SECTION.path,
       search: location.search,
     });
   }, [
-    isPremiumTier,
     params.section,
     currentSection.urlSection,
     DEFAULT_SECTION.path,
@@ -97,7 +88,7 @@ const SoftwareLibrarySettingsPage = ({
   const renderHeader = () => (
     <>
       <BackButton text="Back to software library" path={backToLibraryPath} />
-      {isPremiumTier && !isPrimoMode ? (
+      {!isPrimoMode ? (
         <div className={`${baseClass}__fleet-row`}>
           <FleetsDropdown
             currentUserFleets={userTeams ?? []}
@@ -115,18 +106,6 @@ const SoftwareLibrarySettingsPage = ({
   );
 
   const renderBody = () => {
-    if (!isPremiumTier) {
-      return (
-        <Card
-          color="grey"
-          paddingSize="xxlarge"
-          className={`${baseClass}__premium-card`}
-        >
-          <PremiumFeatureMessage />
-        </Card>
-      );
-    }
-
     return (
       <SideNav
         className={`${baseClass}__side-nav`}

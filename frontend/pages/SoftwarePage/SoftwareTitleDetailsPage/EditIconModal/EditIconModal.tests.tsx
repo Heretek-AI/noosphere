@@ -47,7 +47,6 @@ describe("EditIconModal", () => {
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier: true,
           isGlobalAdmin: true,
           config: createMockConfig({
             gitops: {
@@ -71,7 +70,6 @@ describe("EditIconModal", () => {
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier: true,
           isGlobalAdmin: true,
           config: createMockConfig({
             gitops: {

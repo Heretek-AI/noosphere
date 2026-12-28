@@ -48,7 +48,6 @@ const renderModal = (pkgOverrides?: Partial<ISoftwarePackage>) => {
   const render = createCustomRenderer({
     context: {
       app: {
-        isPremiumTier: true,
         config: {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           gitops: { gitops_mode_enabled: false, repository_url: "" } as any,

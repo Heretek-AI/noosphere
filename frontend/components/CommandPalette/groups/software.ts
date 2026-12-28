@@ -8,7 +8,7 @@ const buildSoftwareItems = (
   ctx: ICommandPaletteContext,
   derived: IDerivedContext
 ): ICommandItem[] => {
-  const { isPremiumTier, withTeamId } = ctx;
+  const { withTeamId } = ctx;
   const { hasTeamOrUnassigned } = derived;
 
   return [
@@ -73,7 +73,7 @@ const buildSoftwareItems = (
       ],
     },
     // Library is available for any team including unassigned, but not "All fleets"
-    ...(isPremiumTier && hasTeamOrUnassigned
+    ...(hasTeamOrUnassigned
       ? [
           {
             id: "software-library",

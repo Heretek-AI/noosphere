@@ -15,7 +15,6 @@ interface IAddUserModalProps {
   defaultTeamRole?: UserRole;
   defaultTeams?: ITeam[];
   availableTeams?: ITeam[];
-  isPremiumTier: boolean;
   smtpConfigured: boolean;
   sesConfigured: boolean;
   currentTeam?: ITeam;
@@ -35,7 +34,6 @@ const AddUserModal = ({
   defaultTeamRole,
   defaultTeams,
   availableTeams,
-  isPremiumTier,
   smtpConfigured,
   sesConfigured,
   canUseSso,
@@ -58,7 +56,6 @@ const AddUserModal = ({
         onCancel={onCancel}
         onSubmit={onSubmit}
         availableTeams={availableTeams || []}
-        isPremiumTier={isPremiumTier}
         smtpConfigured={smtpConfigured}
         sesConfigured={sesConfigured}
         canUseSso={canUseSso}

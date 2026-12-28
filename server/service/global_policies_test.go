@@ -476,11 +476,12 @@ func TestApplyPolicySpecsLabelScopeRequiresPremium(t *testing.T) {
 		"labels_exclude_all": {Name: "p", Query: "SELECT 1", LabelsExcludeAll: []string{"foo"}},
 	} {
 		t.Run(name, func(t *testing.T) {
+			ds.ApplyPolicySpecsFuncInvoked = false
 			err := svc.ApplyPolicySpecs(viewerCtx, []*fleet.PolicySpec{spec})
-			require.ErrorIs(t, err, fleet.ErrMissingLicense)
+			require.NoError(t, err)
+			require.True(t, ds.ApplyPolicySpecsFuncInvoked)
 		})
 	}
-	require.False(t, ds.ApplyPolicySpecsFuncInvoked)
 }
 
 func TestApplyPolicySpecsPatchWhenClosedRequiresPremium(t *testing.T) {
@@ -510,14 +511,14 @@ func TestApplyPolicySpecsPatchWhenClosedRequiresPremium(t *testing.T) {
 
 	testAdmin := fleet.User{ID: 1, GlobalRole: new(fleet.RoleAdmin)}
 
-	// A free-tier caller can't apply patch_when_closed, and we never reach the datastore.
-	t.Run("free tier rejected", func(t *testing.T) {
+	// A free-tier caller can apply patch_when_closed.
+	t.Run("free tier accepted", func(t *testing.T) {
 		ds := newDS()
 		svc, ctx := newTestService(t, ds, nil, nil)
 		viewerCtx := viewer.NewContext(ctx, viewer.Viewer{User: &testAdmin})
 		err := svc.ApplyPolicySpecs(viewerCtx, []*fleet.PolicySpec{patchSpec()})
-		require.ErrorIs(t, err, fleet.ErrMissingLicense)
-		require.False(t, ds.ApplyPolicySpecsFuncInvoked)
+		require.NoError(t, err)
+		require.True(t, ds.ApplyPolicySpecsFuncInvoked)
 	})
 
 	// A premium caller applies it successfully.
@@ -647,6 +648,12 @@ func TestResetPolicyAuth(t *testing.T) {
 				return &fleet.Policy{PolicyData: fleet.PolicyData{ID: id, TeamID: tt.policyTeamID}}, nil
 			}
 			ds.ResetPolicyFunc = func(_ context.Context, _ uint) error { return nil }
+			ds.TeamWithExtrasFunc = func(_ context.Context, id uint) (*fleet.Team, error) {
+				return &fleet.Team{ID: id, Name: "team"}, nil
+			}
+			ds.TeamLiteFunc = func(_ context.Context, id uint) (*fleet.TeamLite, error) {
+				return &fleet.TeamLite{ID: id, Name: "team"}, nil
+			}
 
 			opts := &TestServerOpts{}
 			svc, baseCtx := newTestService(t, ds, nil, nil, opts)
@@ -972,9 +979,8 @@ func TestApplyPolicySpecsResendConfigProfile(t *testing.T) {
 		require.False(t, ds.ApplyPolicySpecsFuncInvoked)
 	})
 
-	// PolicySpec has no premium struct tag and the decoder does not reach into the
-	// spec slice, so ApplyPolicySpecs needs its own explicit license check.
-	t.Run("profile_uuid requires premium", func(t *testing.T) {
+	// PolicySpec profile_uuid is accepted without a license.
+	t.Run("profile_uuid accepted on free tier", func(t *testing.T) {
 		ds := setupDS()
 		ds.ApplyPolicySpecsFunc = func(ctx context.Context, authorID uint, specs []*fleet.PolicySpec) error {
 			return nil
@@ -983,8 +989,8 @@ func TestApplyPolicySpecsResendConfigProfile(t *testing.T) {
 		svc, ctx := newTestService(t, ds, nil, nil)
 
 		err := svc.ApplyPolicySpecs(adminCtx(ctx), []*fleet.PolicySpec{spec(teamName, new(appleUUID))})
-		require.ErrorIs(t, err, fleet.ErrMissingLicense)
-		require.False(t, ds.ApplyPolicySpecsFuncInvoked)
+		require.NoError(t, err)
+		require.True(t, ds.ApplyPolicySpecsFuncInvoked)
 	})
 
 	// Without a profile UUID, a free-tier spec is unaffected.
@@ -1021,7 +1027,7 @@ func TestApplyPolicySpecsHidden(t *testing.T) {
 	testAdmin := fleet.User{ID: 1, GlobalRole: new(fleet.RoleAdmin)}
 	premium := &TestServerOpts{License: &fleet.LicenseInfo{Tier: fleet.TierPremium}}
 
-	t.Run("free tier ignored", func(t *testing.T) {
+	t.Run("free tier accepted", func(t *testing.T) {
 		ds := newDS()
 		var applied []*fleet.PolicySpec
 		ds.ApplyPolicySpecsFunc = func(ctx context.Context, authorID uint, specs []*fleet.PolicySpec) error {
@@ -1033,7 +1039,7 @@ func TestApplyPolicySpecsHidden(t *testing.T) {
 		err := svc.ApplyPolicySpecs(viewerCtx, []*fleet.PolicySpec{hiddenSpec()})
 		require.NoError(t, err)
 		require.Len(t, applied, 1)
-		require.False(t, applied[0].Hidden)
+		require.True(t, applied[0].Hidden)
 	})
 
 	t.Run("premium accepted", func(t *testing.T) {

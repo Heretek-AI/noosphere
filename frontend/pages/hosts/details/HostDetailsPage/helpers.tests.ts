@@ -16,7 +16,7 @@ describe("canShowMyDeviceButton", () => {
       fleet_desktop_version: "1.22.1",
       mdm: { ...createMockHost().mdm, device_status: "unlocked" },
     });
-    expect(canShowMyDeviceButton(host, false, true)).toBe(true);
+    expect(canShowMyDeviceButton(host, false)).toBe(true);
   });
 
   it("returns true for a locked host that still has Fleet Desktop", () => {
@@ -24,7 +24,7 @@ describe("canShowMyDeviceButton", () => {
       fleet_desktop_version: "1.22.1",
       mdm: { ...createMockHost().mdm, device_status: "locked" },
     });
-    expect(canShowMyDeviceButton(host, false, true)).toBe(true);
+    expect(canShowMyDeviceButton(host, false)).toBe(true);
   });
 
   // Android and ChromeOS have no My device page, so the link must be hidden
@@ -35,7 +35,7 @@ describe("canShowMyDeviceButton", () => {
       fleet_desktop_version: "1.22.1",
       mdm: { ...createMockHost().mdm, device_status: "unlocked" },
     });
-    expect(canShowMyDeviceButton(host, false, true)).toBe(false);
+    expect(canShowMyDeviceButton(host, false)).toBe(false);
   });
 
   it("returns false for ChromeOS even with Fleet Desktop reported", () => {
@@ -44,7 +44,7 @@ describe("canShowMyDeviceButton", () => {
       fleet_desktop_version: "1.22.1",
       mdm: { ...createMockHost().mdm, device_status: "unlocked" },
     });
-    expect(canShowMyDeviceButton(host, false, true)).toBe(false);
+    expect(canShowMyDeviceButton(host, false)).toBe(false);
   });
 
   it("returns false for legacy ChromeOS (CrOS) even with Fleet Desktop reported", () => {
@@ -54,7 +54,7 @@ describe("canShowMyDeviceButton", () => {
       fleet_desktop_version: "1.22.1",
       mdm: { ...createMockHost().mdm, device_status: "unlocked" },
     });
-    expect(canShowMyDeviceButton(host, false, true)).toBe(false);
+    expect(canShowMyDeviceButton(host, false)).toBe(false);
   });
 
   it("returns false for tvOS even with Fleet Desktop reported", () => {
@@ -63,7 +63,7 @@ describe("canShowMyDeviceButton", () => {
       fleet_desktop_version: "1.22.1",
       mdm: { ...createMockHost().mdm, device_status: "unlocked" },
     });
-    expect(canShowMyDeviceButton(host, false, true)).toBe(false);
+    expect(canShowMyDeviceButton(host, false)).toBe(false);
   });
 
   // iOS/iPadOS never run Fleet Desktop; they reach the My device page by host
@@ -78,7 +78,7 @@ describe("canShowMyDeviceButton", () => {
         enrollment_status: "On (automatic)",
       },
     });
-    expect(canShowMyDeviceButton(host, false, true)).toBe(true);
+    expect(canShowMyDeviceButton(host, false)).toBe(true);
   });
 
   it("returns true for iPadOS without Fleet Desktop", () => {
@@ -91,7 +91,7 @@ describe("canShowMyDeviceButton", () => {
         enrollment_status: "On (automatic)",
       },
     });
-    expect(canShowMyDeviceButton(host, false, true)).toBe(true);
+    expect(canShowMyDeviceButton(host, false)).toBe(true);
   });
 
   it("returns false for a wiped iOS host", () => {
@@ -104,12 +104,12 @@ describe("canShowMyDeviceButton", () => {
         enrollment_status: "On (automatic)",
       },
     });
-    expect(canShowMyDeviceButton(host, false, true)).toBe(false);
+    expect(canShowMyDeviceButton(host, false)).toBe(false);
   });
 
   it("returns false when Fleet Desktop is not installed", () => {
     const host = createMockHost({ fleet_desktop_version: null });
-    expect(canShowMyDeviceButton(host, false, true)).toBe(false);
+    expect(canShowMyDeviceButton(host, false)).toBe(false);
   });
 
   it("returns false when the host has been wiped", () => {
@@ -117,7 +117,7 @@ describe("canShowMyDeviceButton", () => {
       fleet_desktop_version: "1.22.1",
       mdm: { ...createMockHost().mdm, device_status: "wiped" },
     });
-    expect(canShowMyDeviceButton(host, false, true)).toBe(false);
+    expect(canShowMyDeviceButton(host, false)).toBe(false);
   });
 
   it("returns false when the host has a wipe in flight", () => {
@@ -129,7 +129,7 @@ describe("canShowMyDeviceButton", () => {
         pending_action: "wipe",
       },
     });
-    expect(canShowMyDeviceButton(host, false, true)).toBe(false);
+    expect(canShowMyDeviceButton(host, false)).toBe(false);
   });
 
   it.each([
@@ -143,7 +143,7 @@ describe("canShowMyDeviceButton", () => {
         fleet_desktop_version: "1.22.1",
         mdm: { ...createMockHost().mdm, ...mdmStatus },
       });
-      expect(canShowMyDeviceButton(host, false, true)).toBe(false);
+      expect(canShowMyDeviceButton(host, false)).toBe(false);
     }
   );
 
@@ -158,7 +158,7 @@ describe("canShowMyDeviceButton", () => {
         pending_action: "clear_passcode",
       },
     });
-    expect(canShowMyDeviceButton(host, false, true)).toBe(true);
+    expect(canShowMyDeviceButton(host, false)).toBe(true);
   });
 
   it("returns false for ios when fleet desktop SSO is configured", () => {
@@ -166,11 +166,11 @@ describe("canShowMyDeviceButton", () => {
       platform: "ios",
       fleet_desktop_version: "1.22.1",
     });
-    expect(canShowMyDeviceButton(host, true, true)).toBe(false);
+    expect(canShowMyDeviceButton(host, true)).toBe(false);
   });
 });
 
-describe("canShowMyDeviceButton for iOS/iPadOS enrollment and tier", () => {
+describe("canShowMyDeviceButton for iOS/iPadOS enrollment", () => {
   const iosHost = (enrollmentStatus: MdmEnrollmentStatus | null) =>
     createMockHost({
       platform: "ios",
@@ -185,7 +185,7 @@ describe("canShowMyDeviceButton for iOS/iPadOS enrollment and tier", () => {
   it.each<MdmEnrollmentStatus | null>(["Pending", "Off", null])(
     "returns false when MDM status is %s",
     (status) => {
-      expect(canShowMyDeviceButton(iosHost(status), false, true)).toBe(false);
+      expect(canShowMyDeviceButton(iosHost(status), false)).toBe(false);
     }
   );
 
@@ -196,21 +196,19 @@ describe("canShowMyDeviceButton for iOS/iPadOS enrollment and tier", () => {
     "On (manual - personal)",
     "On (company-owned)",
   ])("returns true when MDM status is %s", (status) => {
-    expect(canShowMyDeviceButton(iosHost(status), false, true)).toBe(true);
+    expect(canShowMyDeviceButton(iosHost(status), false)).toBe(true);
   });
 
   it("returns false when enrolled but the UUID isn't known yet", () => {
     const host = { ...iosHost("On (automatic)"), uuid: "" };
-    expect(canShowMyDeviceButton(host, false, true)).toBe(false);
+    expect(canShowMyDeviceButton(host, false)).toBe(false);
   });
 
-  it("returns false on Fleet Free even when enrolled", () => {
-    expect(canShowMyDeviceButton(iosHost("On (automatic)"), false, false)).toBe(
-      false
-    );
+  it("returns true for enrolled iOS hosts without a license tier", () => {
+    expect(canShowMyDeviceButton(iosHost("On (automatic)"), false)).toBe(true);
   });
 
-  it("does not apply the tier or enrollment checks to macOS", () => {
+  it("does not apply the iOS enrollment checks to macOS", () => {
     const host = createMockHost({
       platform: "darwin",
       fleet_desktop_version: "1.22.1",
@@ -220,7 +218,7 @@ describe("canShowMyDeviceButton for iOS/iPadOS enrollment and tier", () => {
         enrollment_status: "Off",
       },
     });
-    expect(canShowMyDeviceButton(host, false, false)).toBe(true);
+    expect(canShowMyDeviceButton(host, false)).toBe(true);
   });
 });
 
@@ -252,11 +250,10 @@ describe("canViewHostAISessions", () => {
   const teamHost = createMockHost({ platform: "darwin", fleet_id: 1 });
 
   it.each(["darwin", "windows", "ubuntu", "rhel"] as HostPlatform[])(
-    "returns true for a global admin on a Premium %s host",
+    "returns true for a global admin on a %s host",
     (platform) => {
       expect(
         canViewHostAISessions({
-          isPremiumTier: true,
           currentUser: createMockUser({ global_role: "admin" }),
           host: { ...teamHost, platform },
         })
@@ -267,7 +264,6 @@ describe("canViewHostAISessions", () => {
   it("returns true for a global maintainer", () => {
     expect(
       canViewHostAISessions({
-        isPremiumTier: true,
         currentUser: createMockUser({ global_role: "maintainer" }),
         host: teamHost,
       })
@@ -279,7 +275,6 @@ describe("canViewHostAISessions", () => {
     (role) => {
       expect(
         canViewHostAISessions({
-          isPremiumTier: true,
           currentUser: createMockUser({
             global_role: null,
             fleets: [createMockTeam({ id: 1, role })],
@@ -290,14 +285,13 @@ describe("canViewHostAISessions", () => {
     }
   );
 
-  it("returns false on Fleet Free", () => {
+  it("returns true for a global admin on a host without a license tier", () => {
     expect(
       canViewHostAISessions({
-        isPremiumTier: false,
         currentUser: createMockUser({ global_role: "admin" }),
         host: teamHost,
       })
-    ).toBe(false);
+    ).toBe(true);
   });
 
   it.each(["observer", "observer_plus", "technician"] as const)(
@@ -305,7 +299,6 @@ describe("canViewHostAISessions", () => {
     (role) => {
       expect(
         canViewHostAISessions({
-          isPremiumTier: true,
           currentUser: createMockUser({ global_role: role }),
           host: teamHost,
         })
@@ -318,7 +311,6 @@ describe("canViewHostAISessions", () => {
     (role) => {
       expect(
         canViewHostAISessions({
-          isPremiumTier: true,
           currentUser: createMockUser({
             global_role: null,
             fleets: [createMockTeam({ id: 1, role })],
@@ -332,7 +324,6 @@ describe("canViewHostAISessions", () => {
   it("returns true for a global admin on a host with no fleet", () => {
     expect(
       canViewHostAISessions({
-        isPremiumTier: true,
         currentUser: createMockUser({ global_role: "admin" }),
         host: { ...teamHost, fleet_id: null },
       })
@@ -342,7 +333,6 @@ describe("canViewHostAISessions", () => {
   it("returns false for a fleet admin on a host with no fleet", () => {
     expect(
       canViewHostAISessions({
-        isPremiumTier: true,
         currentUser: createMockUser({
           global_role: null,
           fleets: [createMockTeam({ id: 1, role: "admin" })],
@@ -355,7 +345,6 @@ describe("canViewHostAISessions", () => {
   it("returns false for an admin of a different fleet", () => {
     expect(
       canViewHostAISessions({
-        isPremiumTier: true,
         currentUser: createMockUser({
           global_role: null,
           fleets: [createMockTeam({ id: 2, role: "admin" })],
@@ -370,7 +359,6 @@ describe("canViewHostAISessions", () => {
     (platform) => {
       expect(
         canViewHostAISessions({
-          isPremiumTier: true,
           currentUser: createMockUser({ global_role: "admin" }),
           host: { ...teamHost, platform },
         })

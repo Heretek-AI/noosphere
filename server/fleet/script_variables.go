@@ -36,15 +36,11 @@ func FindUnsupportedScriptFleetVar(fleetVars []string) string {
 }
 
 // ValidateFleetVariablesInScript returns an error if the script contents
-// reference a Fleet variable that is not supported in scripts, or if variables
-// are used without a premium license.
-func ValidateFleetVariablesInScript(contents string, isPremium bool) error {
+// reference a Fleet variable that is not supported in scripts.
+func ValidateFleetVariablesInScript(contents string) error {
 	fleetVars := variables.Find(contents)
 	if len(fleetVars) == 0 {
 		return nil
-	}
-	if !isPremium {
-		return ErrMissingLicense
 	}
 	if v := FindUnsupportedScriptFleetVar(fleetVars); v != "" {
 		return NewInvalidArgumentError("script",

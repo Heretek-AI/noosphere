@@ -110,7 +110,6 @@ const makeRenderer = (
     withBackendMock: true,
     context: {
       app: {
-        isPremiumTier: false,
         isGlobalAdmin: true,
         currentUser: createMockUser(),
         currentTeam: createMockTeamSummary({ id: 0, name: "No fleet" }),
@@ -245,7 +244,7 @@ describe("ProfileFormPage", () => {
     expect(await readFile(args.file)).toContain("Payload Name");
     expect(router.push).toHaveBeenCalledTimes(1);
     expect(router.push).toHaveBeenCalledWith(
-      "/controls/os-settings/configuration-profiles"
+      "/controls/os-settings/configuration-profiles?fleet_id=0"
     );
   });
 
@@ -323,7 +322,7 @@ describe("ProfileFormPage", () => {
     expect(args.profile).toBeUndefined();
     expect(router.push).toHaveBeenCalledTimes(1);
     expect(router.push).toHaveBeenCalledWith(
-      "/controls/os-settings/configuration-profiles"
+      "/controls/os-settings/configuration-profiles?fleet_id=0"
     );
   });
 
@@ -339,7 +338,7 @@ describe("ProfileFormPage", () => {
 
     await waitFor(() => expect(router.push).toHaveBeenCalledTimes(1));
     expect(router.push).toHaveBeenCalledWith(
-      "/controls/os-settings/configuration-profiles"
+      "/controls/os-settings/configuration-profiles?fleet_id=0"
     );
     expect(mdmAPI.updateProfile).not.toHaveBeenCalled();
     expect(successSpy).not.toHaveBeenCalled();
@@ -417,7 +416,7 @@ describe("ProfileFormPage", () => {
 
       await waitFor(() =>
         expect(router.replace).toHaveBeenCalledWith(
-          "/controls/os-settings/configuration-profiles"
+          "/controls/os-settings/configuration-profiles?fleet_id=0"
         )
       );
       expect(screen.queryByLabelText("Name")).not.toBeInTheDocument();
@@ -431,11 +430,9 @@ describe("ProfileFormPage", () => {
         userTeams: [createMockTeamSummary({ id: 1, name: "Workstations" })],
         handleTeamChange: jest.fn(),
       });
-      const { router } = renderPage(
-        undefined,
-        makeRenderer({ isPremiumTier: true }, true),
-        { fleet_id: "1" }
-      );
+      const { router } = renderPage(undefined, makeRenderer({}, true), {
+        fleet_id: "1",
+      });
 
       await waitFor(() =>
         expect(router.replace).toHaveBeenCalledWith(
@@ -502,7 +499,7 @@ describe("ProfileFormPage", () => {
   });
 
   describe("Edit targets", () => {
-    const premiumRender = makeRenderer({ isPremiumTier: true });
+    const premiumRender = makeRenderer();
 
     beforeEach(() => {
       mockUseTeamIdParam.mockReturnValue({
@@ -573,7 +570,7 @@ describe("ProfileFormPage", () => {
         .mockResolvedValue({ ...existingProfile, fleet_id: 1 });
       const { user } = renderPage(
         existingProfile.profile_uuid,
-        makeRenderer({ isPremiumTier: true }, false, {
+        makeRenderer({}, false, {
           ...mdmConfig,
           windows_mdm_enabled: false,
         }),
@@ -622,7 +619,7 @@ describe("ProfileFormPage", () => {
         .mockResolvedValue({ ...existingProfile, fleet_id: 1 });
       const { user } = renderPage(
         existingProfile.profile_uuid,
-        makeRenderer({ isPremiumTier: true }, true),
+        makeRenderer({}, true),
         { fleet_id: "1" }
       );
       await waitFor(() =>
@@ -634,11 +631,11 @@ describe("ProfileFormPage", () => {
       expect(screen.getByRole("button", { name: "Done" })).toBeDisabled();
     });
 
-    it("isn't offered on Free", () => {
+    it("is offered without a license tier", () => {
       renderPage();
       expect(
-        screen.queryByRole("button", { name: "Edit targets" })
-      ).not.toBeInTheDocument();
+        screen.getByRole("button", { name: "Edit targets" })
+      ).toBeInTheDocument();
     });
   });
 
@@ -724,7 +721,6 @@ describe("ProfileFormPage", () => {
     const { router } = renderPage(
       existingProfile.profile_uuid,
       makeRenderer({
-        isPremiumTier: true,
         currentTeam: createMockTeamSummary({ id: 1, name: "Workstations" }),
         availableTeams: [
           createMockTeamSummary({ id: 1, name: "Workstations" }),
@@ -760,7 +756,6 @@ describe("ProfileFormPage", () => {
     const { router } = renderPage(
       existingProfile.profile_uuid,
       makeRenderer({
-        isPremiumTier: true,
         isGlobalAdmin: false,
         isAnyTeamMaintainerOrTeamAdmin: true,
         currentTeam: createMockTeamSummary({ id: 1, name: "Workstations" }),
@@ -1021,7 +1016,7 @@ describe("ProfileFormPage", () => {
   });
 
   describe("Advanced options", () => {
-    const premiumRender = makeRenderer({ isPremiumTier: true });
+    const premiumRender = makeRenderer();
     const appleProfile: IMdmProfile = {
       ...existingProfile,
       profile_uuid: "a-123",
@@ -1136,18 +1131,20 @@ describe("ProfileFormPage", () => {
       expect(args.hidden).toBe(true);
     });
 
-    it("isn't offered on Free, which sends neither flag", async () => {
+    it("offers deploy options without a license tier and sends both flags", async () => {
       const { user } = renderPage();
       setContents(MOBILECONFIG);
-      expect(advancedOptionsButton()).not.toBeInTheDocument();
+      expect(advancedOptionsButton()).toBeInTheDocument();
 
+      await openAdvancedOptions(user);
+      await user.click(hiddenCheckbox() as HTMLElement);
       await user.click(screen.getByRole("button", { name: "Add profile" }));
       await waitFor(() =>
         expect(mdmAPI.uploadProfile).toHaveBeenCalledTimes(1)
       );
       const args = jest.mocked(mdmAPI.uploadProfile).mock.calls[0][0];
-      expect(args.selfService).toBeUndefined();
-      expect(args.hidden).toBeUndefined();
+      expect(args.selfService).toBe(false);
+      expect(args.hidden).toBe(true);
     });
 
     it("opens on an edit that isn't on the defaults and saves a deploy-only change without a file", async () => {
@@ -1209,7 +1206,7 @@ describe("ProfileFormPage", () => {
       jest.spyOn(mdmAPI, "downloadProfile").mockResolvedValue(MOBILECONFIG);
       const { user } = renderPage(
         appleProfile.profile_uuid,
-        makeRenderer({ isPremiumTier: true }, true)
+        makeRenderer({}, true)
       );
       await waitForEditForm("Existing Apple");
       await openAdvancedOptions(user);

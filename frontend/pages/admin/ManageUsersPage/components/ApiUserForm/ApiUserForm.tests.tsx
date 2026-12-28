@@ -49,7 +49,6 @@ describe("ApiUserForm - component", () => {
     onCancel: noop,
     onSubmit: noop,
     availableTeams: [createMockTeam({ id: 1, name: "Fleet 1" })],
-    isPremiumTier: true,
   };
 
   it("keeps the submit button enabled while the form is invalid", async () => {
@@ -148,14 +147,10 @@ describe("ApiUserForm - component", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("submits a trimmed name and omits api_endpoints on free tier", async () => {
+  it("submits a trimmed name with all API endpoints selected", async () => {
     const onSubmit = jest.fn();
     const { user } = renderWithSetup(
-      <ApiUserForm
-        {...defaultProps}
-        isPremiumTier={false}
-        onSubmit={onSubmit}
-      />
+      <ApiUserForm {...defaultProps} onSubmit={onSubmit} />
     );
 
     await user.type(screen.getByLabelText("Name"), "  CI token  ");
@@ -165,30 +160,22 @@ describe("ApiUserForm - component", () => {
       name: "CI token",
       global_role: "gitops",
       fleets: [],
-      api_endpoints: undefined,
+      api_endpoints: null,
     });
   });
 
-  it("does not apply premium-only rules on free tier", async () => {
-    const onSubmit = jest.fn();
-    const { user } = renderWithSetup(
-      <ApiUserForm
-        {...defaultProps}
-        isPremiumTier={false}
-        onSubmit={onSubmit}
-      />
-    );
+  it("renders permissions and API access controls without license gating", () => {
+    renderWithSetup(<ApiUserForm {...defaultProps} />);
 
-    // The fleet and endpoint selectors are not rendered on free, so their rules
-    // could never be satisfied and must not block submission.
     expect(
-      screen.queryByRole("radio", { name: "Assign to fleet(s)" })
-    ).not.toBeInTheDocument();
-
-    await user.type(screen.getByLabelText("Name"), "CI token");
-    await user.click(screen.getByRole("button", { name: "Add" }));
-
-    expect(onSubmit).toHaveBeenCalled();
+      screen.getByRole("radio", { name: "Assign to fleet(s)" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("radio", { name: "All API endpoints" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("radio", { name: "Specific API endpoints" })
+    ).toBeInTheDocument();
   });
 
   it("disables the fields and submit button while a submission is in flight", () => {
@@ -251,7 +238,6 @@ describe("ApiUserForm - stored grants the catalog no longer lists", () => {
   const defaultProps = {
     onCancel: noop,
     availableTeams: [createMockTeam({ id: 1, name: "Fleet 1" })],
-    isPremiumTier: true,
     defaultData: WITH_REMOVED_ROUTE_GRANT,
   };
 

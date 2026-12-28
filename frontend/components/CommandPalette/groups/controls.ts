@@ -11,7 +11,6 @@ const buildControlsItems = (
   const {
     canAccessControls,
     canAccessVariables,
-    isPremiumTier,
     isAdminOrMaintainer,
     withTeamId,
   } = ctx;
@@ -23,29 +22,24 @@ const buildControlsItems = (
   if (!canAccessControls || !hasTeamOrUnassigned) return [];
 
   return [
-    // OS updates is Premium-only — OSUpdates renders <PremiumFeatureMessage />
-    // on Free.
-    ...(isPremiumTier
-      ? [
-          {
-            id: "controls-os-updates",
-            label: "OS updates",
-            group: "Controls" as const,
-            path: withTeamId(paths.CONTROLS_OS_UPDATES),
-            keywords: [
-              "minimum version",
-              "deadline",
-              "nudge",
-              "macos",
-              "windows",
-              "ios",
-              "ipados",
-              "tvos",
-              "patch",
-            ],
-          },
-        ]
-      : []),
+    // OS updates
+    {
+      id: "controls-os-updates",
+      label: "OS updates",
+      group: "Controls" as const,
+      path: withTeamId(paths.CONTROLS_OS_UPDATES),
+      keywords: [
+        "minimum version",
+        "deadline",
+        "nudge",
+        "macos",
+        "windows",
+        "ios",
+        "ipados",
+        "tvos",
+        "patch",
+      ],
+    },
     // OS settings sub-routes
     {
       id: "controls-os-settings",
@@ -59,22 +53,12 @@ const buildControlsItems = (
         "operating system settings",
       ],
       subItems: [
-        // Disk encryption is Premium-only.
-        ...(isPremiumTier
-          ? [
-              {
-                id: "controls-disk-encryption",
-                label: "Disk encryption",
-                path: withTeamId(paths.CONTROLS_DISK_ENCRYPTION),
-                keywords: [
-                  "filevault",
-                  "filevault2",
-                  "bitlocker",
-                  "recovery key",
-                ],
-              },
-            ]
-          : []),
+        {
+          id: "controls-disk-encryption",
+          label: "Disk encryption",
+          path: withTeamId(paths.CONTROLS_DISK_ENCRYPTION),
+          keywords: ["filevault", "filevault2", "bitlocker", "recovery key"],
+        },
         {
           id: "controls-custom-settings",
           label: "Configuration profiles",
@@ -88,8 +72,8 @@ const buildControlsItems = (
             "assets",
           ],
         },
-        // Certificates and Passwords — Premium-only, admin/maintainer only.
-        ...(isPremiumTier && isAdminOrMaintainer
+        // Certificates and Passwords — admin/maintainer only.
+        ...(isAdminOrMaintainer
           ? [
               {
                 id: "controls-certificates",
@@ -113,9 +97,9 @@ const buildControlsItems = (
               },
             ]
           : []),
-        // Host names — Premium-only, admin/maintainer only. Supported for
-        // both fleets and "No team" / Unassigned.
-        ...(isPremiumTier && isAdminOrMaintainer
+        // Host names — admin/maintainer only. Supported for both fleets and
+        // "No team" / Unassigned.
+        ...(isAdminOrMaintainer
           ? [
               {
                 id: "controls-host-name-template",
@@ -133,50 +117,46 @@ const buildControlsItems = (
           : []),
       ],
     },
-    // Setup experience sub-routes — Premium-only.
-    ...(isPremiumTier
-      ? [
-          {
-            id: "controls-setup-experience",
-            label: "Setup experience",
-            group: "Controls" as const,
-            path: withTeamId(paths.CONTROLS_SETUP_EXPERIENCE),
-            keywords: [
-              "customize",
-              "end user",
-              "enrollment",
-              "onboarding",
-              "first run",
-            ],
-            subItems: [
-              {
-                id: "controls-users",
-                label: "Users",
-                path: withTeamId(paths.CONTROLS_USERS),
-                keywords: ["idp", "login", "sso"],
-              },
-              {
-                id: "controls-bootstrap-package",
-                label: "Bootstrap package",
-                path: withTeamId(paths.CONTROLS_BOOTSTRAP_PACKAGE),
-                keywords: ["pkg", "deploy"],
-              },
-              {
-                id: "controls-install-software",
-                label: "Install software",
-                path: withTeamId(paths.CONTROLS_INSTALL_SOFTWARE("macos")),
-                keywords: ["automatic install"],
-              },
-              {
-                id: "controls-setup-assistant",
-                label: "Setup Assistant",
-                path: withTeamId(paths.CONTROLS_SETUP_ASSISTANT),
-                keywords: ["apple", "dep", "ade"],
-              },
-            ],
-          },
-        ]
-      : []),
+    // Setup experience sub-routes.
+    {
+      id: "controls-setup-experience",
+      label: "Setup experience",
+      group: "Controls" as const,
+      path: withTeamId(paths.CONTROLS_SETUP_EXPERIENCE),
+      keywords: [
+        "customize",
+        "end user",
+        "enrollment",
+        "onboarding",
+        "first run",
+      ],
+      subItems: [
+        {
+          id: "controls-users",
+          label: "Users",
+          path: withTeamId(paths.CONTROLS_USERS),
+          keywords: ["idp", "login", "sso"],
+        },
+        {
+          id: "controls-bootstrap-package",
+          label: "Bootstrap package",
+          path: withTeamId(paths.CONTROLS_BOOTSTRAP_PACKAGE),
+          keywords: ["pkg", "deploy"],
+        },
+        {
+          id: "controls-install-software",
+          label: "Install software",
+          path: withTeamId(paths.CONTROLS_INSTALL_SOFTWARE("macos")),
+          keywords: ["automatic install"],
+        },
+        {
+          id: "controls-setup-assistant",
+          label: "Setup Assistant",
+          path: withTeamId(paths.CONTROLS_SETUP_ASSISTANT),
+          keywords: ["apple", "dep", "ade"],
+        },
+      ],
+    },
     // Scripts
     {
       id: "controls-scripts",

@@ -85,7 +85,7 @@ func SuggestAgentOptionsCorrection(err error) error {
 // Options payload. It ensures that all fields are known and have valid values.
 // The validation always uses the most recent Osquery version that is available
 // at the time of the Fleet release.
-func ValidateJSONAgentOptions(ctx context.Context, ds Datastore, rawJSON json.RawMessage, isPremium bool, teamID uint) error {
+func ValidateJSONAgentOptions(ctx context.Context, ds Datastore, rawJSON json.RawMessage, teamID uint) error {
 	var opts AgentOptions
 	if err := JSONStrictDecode(bytes.NewReader(rawJSON), &opts); err != nil {
 		return err
@@ -117,10 +117,6 @@ func ValidateJSONAgentOptions(ctx context.Context, ds Datastore, rawJSON json.Ra
 	}
 
 	if len(opts.UpdateChannels) > 0 {
-		if !isPremium {
-			// The update_channels feature is premium only.
-			return ErrMissingLicense
-		}
 		if string(opts.UpdateChannels) == "null" {
 			return errors.New("update_channels cannot be null")
 		}
@@ -163,7 +159,7 @@ func ValidateJSONAgentOptions(ctx context.Context, ds Datastore, rawJSON json.Ra
 	}
 
 	if len(opts.Extensions) > 0 {
-		if err := validateJSONAgentOptionsExtensions(ctx, ds, opts.Extensions, isPremium, teamID); err != nil {
+		if err := validateJSONAgentOptionsExtensions(ctx, ds, opts.Extensions, teamID); err != nil {
 			return err
 		}
 	}
@@ -197,7 +193,7 @@ func checkEmptyFields(prefix string, data json.RawMessage) error {
 	return nil
 }
 
-func validateJSONAgentOptionsExtensions(ctx context.Context, ds Datastore, optsExtensions json.RawMessage, isPremium bool, teamID uint) error {
+func validateJSONAgentOptionsExtensions(ctx context.Context, ds Datastore, optsExtensions json.RawMessage, teamID uint) error {
 	var extensions map[string]ExtensionInfo
 	if err := json.Unmarshal(optsExtensions, &extensions); err != nil {
 		return fmt.Errorf("unmarshal extensions: %w", err)
@@ -208,10 +204,6 @@ func validateJSONAgentOptionsExtensions(ctx context.Context, ds Datastore, optsE
 	teamFilter := TeamFilter{TeamID: &teamID, User: &User{GlobalRole: ptr.String(RoleAdmin)}}
 
 	for _, extensionInfo := range extensions {
-		if !isPremium && len(extensionInfo.Labels) != 0 {
-			// Setting labels settings in the extensions config is premium only.
-			return ErrMissingLicense
-		}
 		for _, labelName := range extensionInfo.Labels {
 			switch _, err := ds.GetLabelSpec(ctx, teamFilter, labelName); {
 			case err == nil:

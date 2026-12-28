@@ -7,22 +7,18 @@ import { createCustomRenderer, createMockRouter } from "test/test-utils";
 import AndroidZeroTouchSection from "./AndroidZeroTouchSection";
 
 describe("AndroidZeroTouchSection", () => {
-  test("shows premium upsell when not premium tier", () => {
+  test("shows the setup card without a premium upsell", () => {
     const render = createCustomRenderer({
       context: {
         app: { isAndroidMdmEnabledAndConfigured: true },
       },
     });
 
-    render(
-      <AndroidZeroTouchSection
-        router={createMockRouter()}
-        isPremiumTier={false}
-      />
-    );
+    render(<AndroidZeroTouchSection router={createMockRouter()} />);
 
     expect(screen.getByText("Android zero-touch")).toBeVisible();
-    expect(screen.getByText(/Fleet Premium/i)).toBeVisible();
+    expect(screen.queryByText(/Fleet Premium/i)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Setup" })).toBeVisible();
   });
 
   test("shows disabled message when Android MDM is off", () => {
@@ -32,24 +28,20 @@ describe("AndroidZeroTouchSection", () => {
       },
     });
 
-    render(
-      <AndroidZeroTouchSection router={createMockRouter()} isPremiumTier />
-    );
+    render(<AndroidZeroTouchSection router={createMockRouter()} />);
 
     expect(screen.getByText("Android enrollment")).toBeVisible();
     expect(screen.getByText(/first turn on Android MDM/i)).toBeVisible();
   });
 
-  test("shows setup button when Android MDM is on and premium", () => {
+  test("shows setup button when Android MDM is on", () => {
     const render = createCustomRenderer({
       context: {
         app: { isAndroidMdmEnabledAndConfigured: true },
       },
     });
 
-    render(
-      <AndroidZeroTouchSection router={createMockRouter()} isPremiumTier />
-    );
+    render(<AndroidZeroTouchSection router={createMockRouter()} />);
 
     expect(
       screen.getByText(/automatically enroll company-owned/i)
@@ -66,9 +58,7 @@ describe("AndroidZeroTouchSection", () => {
       withBackendMock: true,
     });
 
-    const { user } = render(
-      <AndroidZeroTouchSection router={router} isPremiumTier />
-    );
+    const { user } = render(<AndroidZeroTouchSection router={router} />);
 
     await user.click(screen.getByRole("button", { name: "Setup" }));
 

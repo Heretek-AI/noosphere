@@ -63,33 +63,11 @@ var AndroidForbiddenJSONKeys = map[string]string{
 	"encryptionPolicy":              `Android configuration profile can't include "encryptionPolicy" setting. Currently, disk encryption isn't supported.`,
 }
 
-// AndroidSoftwareJSONKeysFree are the software management keys from AndroidForbiddenJSONKeys with the
-// error messages shown instead for non-Premium licenses, since software management is Premium only.
-var AndroidSoftwareJSONKeysFree = map[string]string{
-	"applications":             androidSoftwareKeyErrFree("applications"),
-	"appFunctions":             androidSoftwareKeyErrFree("appFunctions"),
-	"playStoreMode":            androidSoftwareKeyErrFree("playStoreMode"),
-	"installAppsDisabled":      androidSoftwareKeyErrFree("installAppsDisabled"),
-	"uninstallAppsDisabled":    androidSoftwareKeyErrFree("uninstallAppsDisabled"),
-	"blockApplicationsEnabled": androidSoftwareKeyErrFree("blockApplicationsEnabled"),
-	"appAutoUpdatePolicy":      androidSoftwareKeyErrFree("appAutoUpdatePolicy"),
-}
-
 func androidSoftwareKeyErrPremium(key string) string {
 	return fmt.Sprintf(`Android configuration profile can't include %q setting. To manage Android software, add Play Store apps in Fleet. Learn more: https://fleetdm.com/learn-more-about/android-software`, key)
 }
 
-func androidSoftwareKeyErrFree(key string) string {
-	return fmt.Sprintf(`Android configuration profile can't include %q setting. Android software management is Fleet Premium only.`, key)
-}
-
-// AndroidPremiumOnlyJSONKeys are keys that may not be included in user-provided Android
-// configuration profiles for non-Premium licenses and associated error messages when they are included
-var AndroidPremiumOnlyJSONKeys = map[string]string{
-	"systemUpdate": `Android OS updates ("systemUpdate") is Fleet Premium only.`,
-}
-
-func (m *MDMAndroidConfigProfile) ValidateUserProvided(isPremium bool) error {
+func (m *MDMAndroidConfigProfile) ValidateUserProvided() error {
 	if len(bytes.TrimSpace(m.RawJSON)) == 0 {
 		return errors.New("The file should include valid JSON.")
 	}
@@ -111,20 +89,8 @@ func (m *MDMAndroidConfigProfile) ValidateUserProvided(isPremium bool) error {
 		return errors.New("JSON profile is empty")
 	}
 	for key := range profileKeyMap {
-		if !isPremium {
-			if errMsg, ok := AndroidSoftwareJSONKeysFree[key]; ok {
-				return errors.New(errMsg)
-			}
-		}
-
 		if errMsg, ok := AndroidForbiddenJSONKeys[key]; ok {
 			return errors.New(errMsg)
-		}
-
-		if !isPremium {
-			if errMsg, ok := AndroidPremiumOnlyJSONKeys[key]; ok {
-				return errors.New(errMsg)
-			}
 		}
 
 		if !IsAndroidPolicyFieldValid(key) {

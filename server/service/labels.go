@@ -15,7 +15,6 @@ import (
 	authz_ctx "github.com/Heretek-AI/noosphere/server/contexts/authz"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxdb"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/contexts/viewer"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/Heretek-AI/noosphere/server/ptr"
@@ -406,10 +405,6 @@ func (svc *Service) ListLabels(ctx context.Context, opt fleet.ListOptions, teamI
 		return nil, fleet.ErrNoContext
 	}
 
-	if !license.IsPremium(ctx) && teamID != nil && *teamID > 0 {
-		return nil, fleet.ErrMissingLicense
-	}
-
 	// TODO(mna): ListLabels doesn't currently return the hostIDs members of the
 	// label, the quick approach would be an N+1 queries endpoint. Leaving like
 	// that for now because we're in a hurry before merge freeze but the solution
@@ -461,10 +456,6 @@ func (svc *Service) LabelsSummary(ctx context.Context, teamID *uint) ([]*fleet.L
 		return nil, fleet.ErrNoContext
 	}
 
-	if !license.IsPremium(ctx) && teamID != nil && *teamID > 0 {
-		return nil, fleet.ErrMissingLicense
-	}
-
 	return svc.ds.LabelsSummary(ctx, fleet.TeamFilter{User: vc.User, IncludeObserver: true, TeamID: teamID})
 }
 
@@ -511,15 +502,8 @@ func (svc *Service) ListHostsInLabel(ctx context.Context, lid uint, opt fleet.Ho
 		return nil, err
 	}
 
-	premiumLicense := license.IsPremium(ctx)
-	// If issues are enabled, we need to remove the critical vulnerabilities count for non-premium license.
-	// If issues are disabled, we need to explicitly set the critical vulnerabilities count to 0 for premium license.
-	if !opt.DisableIssues && !premiumLicense {
-		// Remove critical vulnerabilities count if not premium license
-		for _, host := range hosts {
-			host.HostIssues.CriticalVulnerabilitiesCount = nil
-		}
-	} else if opt.DisableIssues && premiumLicense {
+	// If issues are disabled, explicitly set the critical vulnerabilities count to 0.
+	if opt.DisableIssues {
 		var zero uint64
 		for _, host := range hosts {
 			host.HostIssues.CriticalVulnerabilitiesCount = &zero
@@ -627,9 +611,6 @@ func (svc *Service) ApplyLabelSpecs(ctx context.Context, specs []*fleet.LabelSpe
 	user, ok := viewer.FromContext(ctx)
 	if !ok || user.User == nil {
 		return fleet.ErrNoContext
-	}
-	if !license.IsPremium(ctx) && teamID != nil && *teamID > 0 {
-		return fleet.ErrMissingLicense
 	}
 
 	regularSpecs := make([]*fleet.LabelSpec, 0, len(specs))
@@ -956,10 +937,6 @@ func (svc *Service) GetLabelSpecs(ctx context.Context, teamID *uint) ([]*fleet.L
 		return nil, err
 	}
 
-	if !license.IsPremium(ctx) && teamID != nil && *teamID > 0 {
-		return nil, fleet.ErrMissingLicense
-	}
-
 	vc, ok := viewer.FromContext(ctx)
 	if !ok {
 		return nil, fleet.ErrNoContext
@@ -984,10 +961,6 @@ func getLabelSpecEndpoint(ctx context.Context, request interface{}, svc fleet.Se
 func (svc *Service) GetLabelSpec(ctx context.Context, name string, fleetID *uint) (*fleet.LabelSpec, error) {
 	if err := svc.authz.Authorize(ctx, &fleet.Label{TeamID: fleetID}, fleet.ActionRead); err != nil {
 		return nil, err
-	}
-
-	if !license.IsPremium(ctx) && fleetID != nil && *fleetID > 0 {
-		return nil, fleet.ErrMissingLicense
 	}
 
 	vc, ok := viewer.FromContext(ctx)
