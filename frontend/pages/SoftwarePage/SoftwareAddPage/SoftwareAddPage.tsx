@@ -80,8 +80,7 @@ const SoftwareAddPage = ({
   const { availableTeams } = useContext(AppContext);
   const { isSidePanelOpen, setSidePanelOpen } = useToggleSidePanel(false);
   // Resolve the fleet name directly from availableTeams instead of via
-  // useTeamIdParam. On Fleet Free, that hook strips any fleet_id from the URL,
-  // but the page guard below immediately re-adds fleet_id=0, which loops.
+  // useTeamIdParam.
   const currentTeamName = availableTeams?.find(
     (t) => t.id === parseInt(location.query.fleet_id ?? "", 10)
   )?.name;

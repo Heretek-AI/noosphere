@@ -73,7 +73,6 @@ describe("SoftwareAppStoreVpp", () => {
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier: true,
           isGlobalAdmin: true,
           isMacMdmEnabledAndConfigured: false,
         },
@@ -100,7 +99,6 @@ describe("SoftwareAppStoreVpp", () => {
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier: true,
           isMacMdmEnabledAndConfigured: true,
           isGlobalAdmin: true,
           isOnGlobalTeam: true,
@@ -131,7 +129,6 @@ describe("SoftwareAppStoreVpp", () => {
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier: true,
           isMacMdmEnabledAndConfigured: true,
           isGlobalAdmin: false,
           isOnGlobalTeam: true,
@@ -166,7 +163,6 @@ describe("SoftwareAppStoreVpp", () => {
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier: true,
           isMacMdmEnabledAndConfigured: true,
           isGlobalAdmin: false,
           isOnGlobalTeam: false,
@@ -210,7 +206,6 @@ describe("SoftwareAppStoreVpp", () => {
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier: true,
           isMacMdmEnabledAndConfigured: true,
           isGlobalAdmin: true,
         },
@@ -250,7 +245,6 @@ describe("SoftwareAppStoreVpp", () => {
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier: true,
           isMacMdmEnabledAndConfigured: true,
           isGlobalAdmin: false,
         },
@@ -290,7 +284,6 @@ describe("SoftwareAppStoreVpp", () => {
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier: true,
           isMacMdmEnabledAndConfigured: true,
           isGlobalAdmin: true,
         },
@@ -327,7 +320,6 @@ describe("SoftwareAppStoreVpp", () => {
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier: true,
           isMacMdmEnabledAndConfigured: true,
           isGlobalAdmin: true,
         },
@@ -384,7 +376,6 @@ describe("SoftwareAppStoreVpp", () => {
         withBackendMock: !client,
         context: {
           app: {
-            isPremiumTier: true,
             isGlobalAdmin,
             isMacMdmEnabledAndConfigured: true,
             config: { gitops: { gitops_mode_enabled: gitOpsModeEnabled } },

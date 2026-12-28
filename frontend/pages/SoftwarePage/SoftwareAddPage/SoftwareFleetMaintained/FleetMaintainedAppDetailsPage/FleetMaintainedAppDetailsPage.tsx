@@ -1,6 +1,6 @@
 import { AxiosResponse } from "axios";
 import { Location } from "history";
-import React, { useContext, useState } from "react";
+import React, { useState } from "react";
 import { useErrorHandler } from "react-error-boundary";
 import { useQuery, useQueryClient } from "react-query";
 import { InjectedRouter } from "react-router";
@@ -12,10 +12,8 @@ import DataError from "components/DataError";
 import MainContent from "components/MainContent";
 import PageDescription from "components/PageDescription";
 import PageLoadingSpinner from "components/PageLoadingSpinner";
-import PremiumFeatureMessage from "components/PremiumFeatureMessage";
 import SidePanelPage from "components/SidePanelPage";
 import { notify } from "components/ToastNotification";
-import { AppContext } from "context/app";
 import { getErrorReason, hasStatusKey } from "interfaces/errors";
 import { Platform, PLATFORM_DISPLAY_NAMES } from "interfaces/platform";
 import { getPatchPolicyFlags } from "pages/SoftwarePage/components/forms/SoftwareDeploySelector";
@@ -130,7 +128,6 @@ const FleetMaintainedAppDetailsPage = ({
   const queryClient = useQueryClient();
 
   const handlePageError = useErrorHandler();
-  const { isPremiumTier } = useContext(AppContext);
 
   const [
     showAddFleetAppSoftwareModal,
@@ -148,7 +145,6 @@ const FleetMaintainedAppDetailsPage = ({
     () => softwareAPI.getFleetMaintainedApp(appId, teamId),
     {
       ...DEFAULT_USE_QUERY_OPTIONS,
-      enabled: isPremiumTier,
       retry: false,
       select: (res) => res.fleet_maintained_app,
       onError: (error) => {
@@ -253,10 +249,6 @@ const FleetMaintainedAppDetailsPage = ({
   };
 
   const renderContent = () => {
-    if (!isPremiumTier) {
-      return <PremiumFeatureMessage />;
-    }
-
     if (isLoadingFleetApp) {
       return <PageLoadingSpinner />;
     }

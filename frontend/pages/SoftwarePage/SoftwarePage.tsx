@@ -7,7 +7,6 @@ import AutomationsButton from "components/buttons/AutomationsButton";
 import Button from "components/buttons/Button";
 import MainContent from "components/MainContent";
 import PageDescription from "components/PageDescription";
-import PageLoadingSpinner from "components/PageLoadingSpinner";
 import TabNav from "components/TabNav";
 import TabText from "components/TabText";
 import TeamsHeader from "components/TeamsHeader";
@@ -18,7 +17,7 @@ import useTeamIdParam from "hooks/useTeamIdParam";
 import { IConfig } from "interfaces/config";
 import { IJiraIntegration, IZendeskIntegration } from "interfaces/integration";
 import { SelectedPlatform } from "interfaces/platform";
-import { getSoftwareTypes } from "interfaces/software";
+import { SOFTWARE_TYPES } from "interfaces/software";
 import { APP_CONTEXT_ALL_TEAMS_ID, ITeamConfig } from "interfaces/team";
 import { IWebhookSoftwareVulnerabilities } from "interfaces/webhook";
 import PATHS from "router/paths";
@@ -36,7 +35,6 @@ import SoftwareFiltersModal from "./components/modals/SoftwareFiltersModal";
 import {
   buildSoftwareFiltersQueryParams,
   getSoftwareFiltersFromQueryParams,
-  removePremiumOnlyFilters,
   ISoftwareFilters,
 } from "./SoftwareInventory/SoftwareInventoryTable/helpers";
 
@@ -58,10 +56,6 @@ export const softwareSubNav: ISoftwareSubNavItem[] = [
     name: "Vulnerabilities",
     pathname: PATHS.SOFTWARE_VULNERABILITIES,
   },
-];
-
-export const premiumSoftwareSubNav: ISoftwareSubNavItem[] = [
-  ...softwareSubNav,
   {
     name: "Library",
     pathname: PATHS.SOFTWARE_LIBRARY,
@@ -177,13 +171,11 @@ interface ISoftwarePageProps {
 const SoftwarePage = ({ children, router, location }: ISoftwarePageProps) => {
   const {
     config: globalConfigFromContext,
-    isFreeTier,
     isGlobalAdmin,
     isGlobalMaintainer,
     isOnGlobalTeam,
     isTeamAdmin,
     isTeamMaintainer,
-    isPremiumTier,
   } = useContext(AppContext);
 
   const isPrimoMode =
@@ -214,10 +206,7 @@ const SoftwarePage = ({ children, router, location }: ISoftwarePageProps) => {
   // Library uses a self-service toggle (boolean), not the old dropdown filter
   const selfServiceOnly = queryParams?.self_service === "true";
 
-  const parsedSoftwareFilters = getSoftwareFiltersFromQueryParams(queryParams);
-  const softwareFilters = isPremiumTier
-    ? parsedSoftwareFilters
-    : removePremiumOnlyFilters(parsedSoftwareFilters);
+  const softwareFilters = getSoftwareFiltersFromQueryParams(queryParams);
 
   const [showManageAutomationsModal, setShowManageAutomationsModal] = useState(
     false
@@ -367,19 +356,15 @@ const SoftwarePage = ({ children, router, location }: ISoftwarePageProps) => {
     [handleTeamChange]
   );
 
-  // Redirect away from Library tab if not allowed:
-  // - Free tier doesn't have Library
-  // - "All fleets" can't view Library
+  // Redirect away from Library tab when "All fleets" is selected:
+  // "All fleets" can't view Library.
   const isOnLibraryTab = location.pathname.startsWith(PATHS.SOFTWARE_LIBRARY);
   useEffect(() => {
-    // Wait for config to load before deciding — isPremiumTier is undefined
-    // until then, and !undefined would incorrectly bounce premium users.
-    if (isPremiumTier === undefined) return;
     // Until the fleets load, isAllTeamsSelected reads as true and would bounce
     // a fleet-scoped user off Library.
     if (!isRouteOk) return;
 
-    if (isOnLibraryTab && (!isPremiumTier || isAllTeamsSelected)) {
+    if (isOnLibraryTab && isAllTeamsSelected) {
       // teamIdForApi, not currentTeamId: "All fleets" is -1 in app context but
       // an absent param in a URL.
       router.replace(
@@ -388,14 +373,7 @@ const SoftwarePage = ({ children, router, location }: ISoftwarePageProps) => {
         })
       );
     }
-  }, [
-    isPremiumTier,
-    isRouteOk,
-    isAllTeamsSelected,
-    isOnLibraryTab,
-    teamIdForApi,
-    router,
-  ]);
+  }, [isRouteOk, isAllTeamsSelected, isOnLibraryTab, teamIdForApi, router]);
 
   const onApplyFilters = (filters: ISoftwareFilters) => {
     const newQueryParams = {
@@ -417,7 +395,7 @@ const SoftwarePage = ({ children, router, location }: ISoftwarePageProps) => {
     toggleSoftwareFiltersModal();
   };
 
-  const navItems = isPremiumTier ? premiumSoftwareSubNav : softwareSubNav;
+  const navItems = softwareSubNav;
 
   const navigateToNav = useCallback(
     (i: number): void => {
@@ -469,9 +447,7 @@ const SoftwarePage = ({ children, router, location }: ISoftwarePageProps) => {
             underline={false}
             tipContent={
               <div className={`${baseClass}__header__tooltip`}>
-                {isPremiumTier
-                  ? "Select a fleet to add software."
-                  : "This feature is included in Fleet Premium."}
+                Select a fleet to add software.
               </div>
             }
             disableTooltip={!isAllTeamsSelected}
@@ -537,30 +513,24 @@ const SoftwarePage = ({ children, router, location }: ISoftwarePageProps) => {
           </Tabs>
         </TabNav>
         <div key={location?.pathname} className="tab-nav-routed-content">
-          {/* Until the tier is known, softwareFilters can't tell a Premium-only
-          filter in the URL from one to drop on Free. */}
-          {isPremiumTier === undefined ? (
-            <PageLoadingSpinner />
-          ) : (
-            React.cloneElement(children, {
-              router,
-              isSoftwareEnabled: Boolean(
-                softwareConfig?.features?.enable_software_inventory
-              ),
-              perPage: DEFAULT_PAGE_SIZE,
-              orderDirection: sortDirection,
-              orderKey: sortHeader,
-              currentPage: page,
-              teamId: teamIdForApi,
-              // TODO: move down into the Software Titles component
-              platform,
-              query,
-              showExploitedVulnerabilitiesOnly,
-              selfServiceOnly,
-              filters: softwareFilters,
-              onAddFiltersClick: toggleSoftwareFiltersModal,
-            })
-          )}
+          {React.cloneElement(children, {
+            router,
+            isSoftwareEnabled: Boolean(
+              softwareConfig?.features?.enable_software_inventory
+            ),
+            perPage: DEFAULT_PAGE_SIZE,
+            orderDirection: sortDirection,
+            orderKey: sortHeader,
+            currentPage: page,
+            teamId: teamIdForApi,
+            // TODO: move down into the Software Titles component
+            platform,
+            query,
+            showExploitedVulnerabilitiesOnly,
+            selfServiceOnly,
+            filters: softwareFilters,
+            onAddFiltersClick: toggleSoftwareFiltersModal,
+          })}
         </div>
       </div>
     );
@@ -574,7 +544,7 @@ const SoftwarePage = ({ children, router, location }: ISoftwarePageProps) => {
             <div className={`${baseClass}__header`}>
               <div className={`${baseClass}__text`}>
                 <div className={`${baseClass}__title`}>
-                  {isPremiumTier && !isPrimoMode ? (
+                  {!isPrimoMode ? (
                     <TeamsHeader
                       isOnGlobalTeam={isOnGlobalTeam}
                       currentTeamId={currentTeamId}
@@ -605,18 +575,14 @@ const SoftwarePage = ({ children, router, location }: ISoftwarePageProps) => {
           />
         )}
         {showAddSoftwareModal && (
-          <AddSoftwareModal
-            onExit={() => setShowAddSoftwareModal(false)}
-            isFreeTier={isFreeTier}
-          />
+          <AddSoftwareModal onExit={() => setShowAddSoftwareModal(false)} />
         )}
         {showSoftwareFiltersModal && (
           <SoftwareFiltersModal
             onExit={toggleSoftwareFiltersModal}
             onSubmit={onApplyFilters}
             filters={softwareFilters}
-            isPremiumTier={isPremiumTier || false}
-            availableTypes={getSoftwareTypes({ premium: isPremiumTier })}
+            availableTypes={SOFTWARE_TYPES}
             showAiToolFilter
           />
         )}

@@ -112,9 +112,7 @@ const SoftwareTitleDetailsPage = ({
   routeParams,
   location,
 }: ISoftwareTitleDetailsPageProps) => {
-  const { isPremiumTier, isOnGlobalTeam, currentUser, config } = useContext(
-    AppContext
-  );
+  const { isOnGlobalTeam, currentUser, config } = useContext(AppContext);
   const handlePageError = useErrorHandler();
   const queryClient = useQueryClient();
 
@@ -223,19 +221,17 @@ const SoftwareTitleDetailsPage = ({
   //      AND collapses the Actions dropdown into a pencil-icon Edit button
   // True for custom non-FMA, non-iOS titles (Mac .pkg, Linux .deb/.rpm/
   // .tar.gz, Windows .msi/.exe, script-only .sh/.ps1). FMA, VPP, Google
-  // Play, and iOS in-house .ipa stay single-package. Premium-only.
+  // Play, and iOS in-house .ipa stay single-package.
   const canActivateMultiplePackages =
-    !!isPremiumTier &&
     !!installerResult?.meta.isCustomPackage &&
     !installerResult.meta.isIosOrIpadosApp;
 
   // Canonical "this title can hold multiple App Store app versions" flag.
   // True for iOS/iPadOS App Store (VPP), Android (Google Play), and Microsoft
   // Store (Windows) titles. macOS VPP and in-house `.ipa` stay single-version.
-  // Premium-only. Windows Store shares the "programs" source with uploaded
+  // Windows Store shares the "programs" source with uploaded
   // .msi/.exe packages, so it keys off app_store_apps[].platform, not source.
   const canActivateMultipleVersions =
-    !!isPremiumTier &&
     !!softwareTitle?.app_store_apps?.length &&
     (isAppleMdmOnlySoftwareSource(softwareTitle.source) ||
       isAndroidSoftwareSource(softwareTitle.source) ||
@@ -334,16 +330,10 @@ const SoftwareTitleDetailsPage = ({
   };
 
   const renderLibrarySection = (title: ISoftwareTitleDetails) => {
-    // Library section is Premium-only
-    // Fleet Free should not see it even when an installer is present.
     // "All fleets" (teamIdForApi undefined) has no team scope for
     // edit/delete/add — the section is a management surface, so hide it
     // entirely rather than surface actions that would target no fleet.
-    if (
-      !isPremiumTier ||
-      !isAvailableForInstall ||
-      typeof teamIdForApi !== "number"
-    ) {
+    if (!isAvailableForInstall || typeof teamIdForApi !== "number") {
       return null;
     }
 
@@ -1077,7 +1067,7 @@ const SoftwareTitleDetailsPage = ({
 
   return (
     <MainContent className={baseClass}>
-      {isPremiumTier && !config?.partnerships?.enable_primo && (
+      {!config?.partnerships?.enable_primo && (
         <TeamsHeader
           isOnGlobalTeam={isOnGlobalTeam}
           currentTeamId={currentTeamId}

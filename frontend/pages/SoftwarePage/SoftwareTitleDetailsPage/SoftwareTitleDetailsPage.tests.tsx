@@ -31,7 +31,6 @@ const renderPage = (titleId: number) => {
     withBackendMock: true,
     context: {
       app: {
-        isPremiumTier: true,
         isGlobalAdmin: true,
         currentUser: createMockUser({ global_role: "admin" }),
         availableTeams: [

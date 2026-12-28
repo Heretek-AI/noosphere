@@ -24,7 +24,6 @@ const renderModal = (props = {}) =>
       onExit={noop}
       onSubmit={noop}
       filters={filtersDefault}
-      isPremiumTier
       {...props}
     />
   );
@@ -35,7 +34,6 @@ const setUpModal = (props = {}) =>
       onExit={noop}
       onSubmit={noop}
       filters={filtersDefault}
-      isPremiumTier
       {...props}
     />
   );
@@ -416,22 +414,16 @@ describe("SoftwareFiltersModal component", () => {
     });
   });
 
-  it("shows only Types and Vulnerable software on Fleet Free", () => {
-    renderModal({ isPremiumTier: false, availableTypes: SOFTWARE_TYPES });
+  it("shows Types and all vulnerability filters", () => {
+    renderModal({ availableTypes: SOFTWARE_TYPES });
 
     expect(screen.getByText("Types")).toBeInTheDocument();
     expect(screen.getByText(/Vulnerable software/i)).toBeInTheDocument();
+    expect(screen.getByText("CISA known exploit (KEV)")).toBeInTheDocument();
+    expect(screen.getByText(/Has known exploit/i)).toBeInTheDocument();
     expect(
-      screen.queryByText("CISA known exploit (KEV)")
-    ).not.toBeInTheDocument();
-    expect(screen.queryByText(/Has known exploit/i)).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: "Advanced" })
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("combobox", { name: "Severity" })
-    ).not.toBeInTheDocument();
-    expect(screen.queryByLabelText(/Min score/i)).not.toBeInTheDocument();
+      screen.getByRole("button", { name: "Advanced" })
+    ).toBeInTheDocument();
   });
 
   it("opens Advanced when a severity filter is already applied", () => {
@@ -498,10 +490,11 @@ describe("SoftwareFiltersModal component", () => {
       expect(aiToolsSwitch()).toHaveAttribute("aria-checked", "true");
     });
 
-    it("is hidden on Fleet Free", () => {
-      renderModal({ showAiToolFilter: true, isPremiumTier: false });
+    it("is shown when the page asks for it", () => {
+      renderModal({ showAiToolFilter: true });
 
-      expect(aiToolsSwitch()).not.toBeInTheDocument();
+      expect(aiToolsSwitch()).toBeInTheDocument();
+      expect(aiToolsSwitch()).toHaveAttribute("aria-checked", "false");
       expect(screen.getByText(/Vulnerable software/i)).toBeInTheDocument();
     });
 

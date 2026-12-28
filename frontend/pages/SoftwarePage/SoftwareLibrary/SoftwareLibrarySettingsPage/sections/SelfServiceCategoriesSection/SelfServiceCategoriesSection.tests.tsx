@@ -93,7 +93,6 @@ const mockTeam = createMockTeamSummary({ id: 1, name: "Workstations" });
 
 const premiumAdminContext = {
   app: {
-    isPremiumTier: true,
     isGlobalAdmin: true,
     currentUser: createMockUser({ global_role: "admin" }),
     availableTeams: [mockTeam],
@@ -147,7 +146,6 @@ describe("SelfServiceCategoriesSection", () => {
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier: true,
           isGlobalAdmin: false,
           isGlobalMaintainer: false,
           isTeamAdmin: false,
@@ -192,7 +190,6 @@ describe("SelfServiceCategoriesSection", () => {
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier: true,
           isGlobalAdmin: false,
           isGlobalMaintainer: false,
           isTeamAdmin: false,
@@ -675,7 +672,6 @@ describe("SelfServiceCategoriesSection ?add_category=1 deep-link", () => {
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier: true,
           isGlobalAdmin: false,
           isGlobalMaintainer: false,
           isTeamAdmin: false,
