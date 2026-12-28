@@ -9,7 +9,6 @@ import (
 // LicenseChecker is the interface for checking license properties.
 // This interface is implemented by fleet.LicenseInfo
 type LicenseChecker interface {
-	IsPremium() bool
 	IsAllowDisableTelemetry() bool
 	// GetTier returns the license tier (e.g., "free", "premium", "trial").
 	GetTier() string
@@ -33,16 +32,6 @@ func NewContext(ctx context.Context, lic LicenseChecker) context.Context {
 func FromContext(ctx context.Context) (LicenseChecker, bool) {
 	v, ok := ctx.Value(licenseKey).(LicenseChecker)
 	return v, ok
-}
-
-// IsPremium is a convenience function that returns true if the license stored
-// in the context is for a premium tier, false otherwise (including if there
-// is no license in the context).
-func IsPremium(ctx context.Context) bool {
-	if lic, ok := FromContext(ctx); ok {
-		return lic.IsPremium()
-	}
-	return false
 }
 
 // IsAllowDisableTelemetry returns true if telemetry can be disabled based on

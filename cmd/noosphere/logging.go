@@ -81,7 +81,7 @@ func buildLoggingConfig(cfg config.FleetConfig) logging.Config {
 // constructed: audit logging is a Fleet Premium feature and must also be
 // explicitly enabled in config.
 func shouldEnableAuditLog(license *fleet.LicenseInfo, cfg config.FleetConfig) bool {
-	return license.IsPremium() && cfg.Activity.EnableAuditLog
+	return cfg.Activity.EnableAuditLog
 }
 
 // initOsqueryLogging constructs the osquery status and result JSON loggers

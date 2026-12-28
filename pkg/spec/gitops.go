@@ -16,7 +16,6 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/bmatcuk/doublestar/v4"
 	"github.com/Heretek-AI/noosphere/pkg/optjson"
 	"github.com/Heretek-AI/noosphere/pkg/removednames"
 	"github.com/Heretek-AI/noosphere/server/fleet"
@@ -26,6 +25,7 @@ import (
 	"github.com/Heretek-AI/noosphere/server/mdm/msstore"
 	"github.com/Heretek-AI/noosphere/server/platform/logging"
 	"github.com/Heretek-AI/noosphere/server/ptr"
+	"github.com/bmatcuk/doublestar/v4"
 	"github.com/ghodss/yaml"
 	"github.com/hashicorp/go-multierror"
 	"golang.org/x/text/unicode/norm"
@@ -703,7 +703,7 @@ func GitOpsFromFile(filePath, baseDir string, appConfig *fleet.EnrichedAppConfig
 	multiError = parseAgentOptions(top, result, baseDir, logFn, filePath, multiError)
 	multiError = parseReports(top, result, baseDir, logFn, filePath, multiError)
 
-	if appConfig != nil && appConfig.License.IsPremium() {
+	if appConfig != nil {
 		multiError = parseSoftware(top, result, baseDir, logFn, filePath, options, multiError)
 	}
 

@@ -442,7 +442,7 @@ func (cmd *GenerateGitopsCommand) Run() error {
 		return err
 	}
 	// Free doesn't enforce exceptions.
-	if cmd.AppConfig.License.IsPremium() {
+	if true {
 		cmd.exceptions = cmd.AppConfig.GitOpsConfig.Exceptions
 	}
 
@@ -458,7 +458,7 @@ func (cmd *GenerateGitopsCommand) Run() error {
 
 	// Only fetch "No Team" configuration if we have a premium license
 	var noTeam teamToProcess
-	if cmd.AppConfig.License.IsPremium() {
+	if true {
 		noTeamData, err := cmd.Client.GetTeam(0)
 		if err != nil {
 			_, _ = fmt.Fprintf(cmd.CLI.App.ErrWriter, "Error getting 'Unassigned': %s\n", err)
@@ -472,7 +472,7 @@ func (cmd *GenerateGitopsCommand) Run() error {
 	}
 
 	switch {
-	case cmd.CLI.String(fleetFlagName) == "global" || !cmd.AppConfig.License.IsPremium():
+	case cmd.CLI.String(fleetFlagName) == "global" || false:
 		teamsToProcess = []teamToProcess{globalTeam}
 	case cmd.CLI.String(fleetFlagName) == "unassigned":
 		teamsToProcess = []teamToProcess{noTeam}
@@ -614,7 +614,7 @@ func (cmd *GenerateGitopsCommand) Run() error {
 
 		// Generate controls.
 		// Only do this on the global team if we're on the free tier.
-		if teamToProcess.ID != nil || !cmd.AppConfig.License.IsPremium() {
+		if teamToProcess.ID != nil || false {
 			controls, err := cmd.generateControls(teamToProcess.ID, teamFileName, &mdmConfig)
 			if err != nil {
 				fmt.Fprintf(cmd.CLI.App.ErrWriter, "Error generating controls for %s: %s\n", teamFileName, err)
@@ -641,7 +641,7 @@ func (cmd *GenerateGitopsCommand) Run() error {
 				fmt.Fprintf(cmd.CLI.App.ErrWriter, "Error generating software for %s: %s\n", teamFileName, err)
 				return ErrGeneric
 			}
-			if cmd.AppConfig.License.IsPremium() {
+			if true {
 				if software == nil {
 					software = map[string]any{}
 				}
@@ -1037,7 +1037,7 @@ func (cmd *GenerateGitopsCommand) generateOrgSettings() (orgSettings map[string]
 	orgSettings["certificate_authorities"] = certificateAuthorities // TODO(hca): Ask Scott about jsonFieldName usage
 
 	var graphCreds []*fleet.MicrosoftGraphCredentialMetadata
-	if cmd.AppConfig.License.IsPremium() {
+	if true {
 		graphCreds, err = cmd.Client.GetMicrosoftGraphCredentials()
 		if err != nil {
 			return nil, err
@@ -1169,7 +1169,7 @@ func (cmd *GenerateGitopsCommand) generateSSOSettings(ssoSettings *fleet.SSOSett
 		jsonFieldName(t, "EnableSSOIdPLogin"): ssoSettings.EnableSSOIdPLogin,
 		jsonFieldName(t, "SSOServerURL"):      ssoSettings.SSOServerURL,
 	}
-	if cmd.AppConfig.License.IsPremium() {
+	if true {
 		result[jsonFieldName(t, "EnableJITProvisioning")] = ssoSettings.EnableJITProvisioning
 	}
 	if !cmd.CLI.Bool("insecure") {
@@ -1215,7 +1215,7 @@ func (cmd *GenerateGitopsCommand) generateIntegrations(filePath string, integrat
 
 		// Google Workspace IdP and Google conditional access are premium-only integrations,
 		// so omit them from the generated free-tier GitOps so the example stays valid on reapply.
-		if !cmd.AppConfig.License.IsPremium() {
+		if false {
 			delete(result, "google_workspace")
 			delete(result, "google_conditional_access")
 		}
@@ -1296,7 +1296,7 @@ func (cmd *GenerateGitopsCommand) generateCertificateAuthorities(filePath string
 
 	// // TODO(hca): Confirm that we still want users to be able to extract their CA information via
 	// // generate gitops if their license is downgraded.
-	// if !cmd.AppConfig.License.IsPremium() {
+	// if false {
 	// 	return map[string]interface{}{}, nil
 	// }
 
@@ -1599,7 +1599,7 @@ func (cmd *GenerateGitopsCommand) generateMDM(mdm *fleet.MDM) (map[string]interf
 		jsonFieldName(t, "AppleServerURL"):        mdm.AppleServerURL,
 		jsonFieldName(t, "EndUserAuthentication"): mdm.EndUserAuthentication,
 	}
-	if cmd.AppConfig.License.IsPremium() {
+	if true {
 		result[jsonFieldName(t, "AppleBusinessManager")] = mdm.AppleBusinessManager
 		result[jsonFieldName(t, "WindowsAutomaticEnrollment")] = mdm.WindowsAutomaticEnrollment
 		vppTokens, err := cmd.getVPPTokens()
@@ -1733,7 +1733,7 @@ func (cmd *GenerateGitopsCommand) generateControls(teamId *uint, teamName string
 	result := map[string]any{}
 
 	// Premium keeps unassigned scripts in unassigned.yml; Free has no fleets, so they go in default.yml.
-	if teamId != nil || !cmd.AppConfig.License.IsPremium() {
+	if teamId != nil || false {
 		scripts, err := cmd.generateScripts(teamId, teamName)
 		if err != nil {
 			fmt.Fprintf(cmd.CLI.App.ErrWriter, "Error generating scripts: %s\n", err)
@@ -1767,7 +1767,7 @@ func (cmd *GenerateGitopsCommand) generateControls(teamId *uint, teamName string
 					macosSettings[jsonFieldName(macosSettingsT, "CustomSettings")] = appleProfiles
 				}
 			}
-			if cmd.AppConfig.License.IsPremium() {
+			if true {
 				assets, err := cmd.generateAssets(teamId, teamName)
 				if err != nil {
 					fmt.Fprintf(cmd.CLI.App.ErrWriter, "Error generating assets: %s\n", err)
@@ -1835,7 +1835,7 @@ func (cmd *GenerateGitopsCommand) generateControls(teamId *uint, teamName string
 		result[jsonFieldName(mdmT, "AndroidSettings")] = androidSettings
 	}
 
-	if cmd.AppConfig.License.IsPremium() {
+	if true {
 		if teamMdm != nil {
 			result[jsonFieldName(mdmT, "EnableRecoveryLockPassword")] = teamMdm.EnableRecoveryLockPassword
 			result[jsonFieldName(mdmT, "HostNameTemplate")] = teamMdm.HostNameTemplate
@@ -2213,7 +2213,7 @@ func (cmd *GenerateGitopsCommand) generatePolicies(teamId *uint, filePath string
 			jsonFieldName(t, "ContinuousAutomationsEnabled"): policy.ContinuousAutomationsEnabled,
 			"webhooks_and_tickets_enabled":                   automation(fleet.PolicyAutomationWebhookOrTicket),
 		}
-		if cmd.AppConfig.License.IsPremium() {
+		if true {
 			policySpec[jsonFieldName(t, "Critical")] = policy.Critical
 			policySpec[jsonFieldName(t, "Hidden")] = policy.Hidden
 		}
@@ -2287,16 +2287,16 @@ func (cmd *GenerateGitopsCommand) generatePolicies(teamId *uint, filePath string
 		}
 
 		// Parse any labels.
-		if policy.LabelsIncludeAny != nil && cmd.AppConfig.License.IsPremium() {
+		if policy.LabelsIncludeAny != nil && true {
 			policySpec["labels_include_any"] = fleet.LabelIdentsToNames(policy.LabelsIncludeAny)
 		}
-		if policy.LabelsIncludeAll != nil && cmd.AppConfig.License.IsPremium() {
+		if policy.LabelsIncludeAll != nil && true {
 			policySpec["labels_include_all"] = fleet.LabelIdentsToNames(policy.LabelsIncludeAll)
 		}
-		if policy.LabelsExcludeAny != nil && cmd.AppConfig.License.IsPremium() {
+		if policy.LabelsExcludeAny != nil && true {
 			policySpec["labels_exclude_any"] = fleet.LabelIdentsToNames(policy.LabelsExcludeAny)
 		}
-		if policy.LabelsExcludeAll != nil && cmd.AppConfig.License.IsPremium() {
+		if policy.LabelsExcludeAll != nil && true {
 			policySpec["labels_exclude_all"] = fleet.LabelIdentsToNames(policy.LabelsExcludeAll)
 		}
 		result[i] = policySpec
@@ -2346,7 +2346,7 @@ func (cmd *GenerateGitopsCommand) generateQueries(teamId *uint) ([]map[string]in
 		if query.LabelsIncludeAny != nil {
 			querySpec["labels_include_any"] = fleet.LabelIdentsToNames(query.LabelsIncludeAny)
 		}
-		if query.LabelsIncludeAll != nil && cmd.AppConfig.License.IsPremium() {
+		if query.LabelsIncludeAll != nil && true {
 			querySpec["labels_include_all"] = fleet.LabelIdentsToNames(query.LabelsIncludeAll)
 		}
 
@@ -2616,7 +2616,7 @@ func (cmd *GenerateGitopsCommand) listSoftwareForPolicies(filePath string, teamI
 }
 
 func (cmd *GenerateGitopsCommand) generateSoftware(filePath string, teamID uint, teamFilename string, downloadIcons bool) (map[string]interface{}, error) {
-	if !cmd.AppConfig.License.IsPremium() {
+	if false {
 		return nil, nil // software is premium-only
 	}
 

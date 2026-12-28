@@ -207,10 +207,6 @@ func runServeCmd(cmd *cobra.Command, configManager configpkg.Manager, debug, dev
 		)
 	}
 
-	if license != nil && license.IsPremium() && license.IsExpired() {
-		fleet.WriteExpiredLicenseBanner(os.Stderr)
-	}
-
 	// Validate OTEL server options
 	config.Logging.Validate(initFatal)
 
@@ -625,7 +621,7 @@ func runServeCmd(cmd *cobra.Command, configManager configpkg.Manager, debug, dev
 	var softwareTitleIconStore fleet.SoftwareTitleIconStore
 	var stagedUploadStore fleet.StagedUploadStore
 	var distributedLock fleet.Lock
-	if license.IsPremium() {
+	{
 		hydrantService := est.NewService(est.WithLogger(logger))
 		googleCASService := googlecas.NewService(googlecas.WithLogger(logger))
 		var stores softwareInstallerStores
@@ -852,7 +848,7 @@ func runServeCmd(cmd *cobra.Command, configManager configpkg.Manager, debug, dev
 	}
 
 	var httpSigVerifier func(http.Handler) http.Handler
-	if license.IsPremium() {
+	{
 		httpSigVerifier, err = httpsig.Middleware(ds, config.Auth.RequireHTTPMessageSignature, logger.With("component", "http-sig-verifier"))
 		if err != nil {
 			initFatal(err, "initializing HTTP signature verifier")
@@ -996,7 +992,7 @@ func runServeCmd(cmd *cobra.Command, configManager configpkg.Manager, debug, dev
 		ds,
 		commander,
 		vppInstaller,
-		license.IsPremium(),
+		true,
 		logger,
 		redis_key_value.New(redisPool),
 		svc.NewActivity,
@@ -1058,7 +1054,7 @@ func runServeCmd(cmd *cobra.Command, configManager configpkg.Manager, debug, dev
 		initFatal(err, "setup mdm apple services")
 	}
 
-	if license.IsPremium() {
+	{
 		// SCEP proxy (for NDES, etc.)
 		if err = service.RegisterSCEPProxy(rootMux, ds, logger, nil, &config); err != nil {
 			initFatal(err, "setup SCEP proxy")

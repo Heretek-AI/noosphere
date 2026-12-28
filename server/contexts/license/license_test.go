@@ -8,20 +8,19 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestIsPremium(t *testing.T) {
-	cases := []struct {
-		desc string
-		ctx  context.Context
-		want bool
-	}{
-		{"no license", context.Background(), false},
-		{"free license", NewContext(context.Background(), &fleet.LicenseInfo{Tier: fleet.TierFree}), false},
-		{"premium license", NewContext(context.Background(), &fleet.LicenseInfo{Tier: fleet.TierPremium}), true},
-	}
-	for _, c := range cases {
-		t.Run(c.desc, func(t *testing.T) {
-			got := IsPremium(c.ctx)
-			require.Equal(t, c.want, got)
-		})
-	}
+func TestLicenseContext(t *testing.T) {
+	free := NewContext(context.Background(), &fleet.LicenseInfo{Tier: fleet.TierFree})
+	got, ok := FromContext(free)
+	require.True(t, ok)
+	require.Equal(t, fleet.TierFree, got.GetTier())
+	require.True(t, got.IsAllowDisableTelemetry())
+
+	premium := NewContext(context.Background(), &fleet.LicenseInfo{Tier: fleet.TierPremium})
+	got, ok = FromContext(premium)
+	require.True(t, ok)
+	require.Equal(t, fleet.TierPremium, got.GetTier())
+	require.True(t, got.IsAllowDisableTelemetry())
+
+	_, ok = FromContext(context.Background())
+	require.False(t, ok)
 }

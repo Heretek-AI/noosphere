@@ -2289,10 +2289,6 @@ type LicenseInfo struct {
 	AllowDisableTelemetry bool `json:"allow_disable_telemetry,omitempty"`
 }
 
-func (l *LicenseInfo) IsPremium() bool {
-	return l.Tier == TierPremium || l.Tier == tierBasicDeprecated || l.Tier == TierTrial
-}
-
 func (l *LicenseInfo) IsExpired() bool {
 	return l.Expiration.Before(time.Now())
 }
@@ -2303,9 +2299,10 @@ func (l *LicenseInfo) ForceUpgrade() {
 	}
 }
 
-// Both free and specific premium users are allowed to disable telemetry
+// IsAllowDisableTelemetry reports whether telemetry can be disabled. Noosphere
+// grants this to everyone.
 func (l *LicenseInfo) IsAllowDisableTelemetry() bool {
-	return !l.IsPremium() || l.AllowDisableTelemetry
+	return true
 }
 
 // Tier returns the license tier.

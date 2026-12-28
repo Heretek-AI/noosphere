@@ -23,7 +23,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/WatchBeam/clock"
 	ma "github.com/Heretek-AI/noosphere/pkg/appcatalog"
 	"github.com/Heretek-AI/noosphere/server/acl/acmeacl"
 	"github.com/Heretek-AI/noosphere/server/acl/activityacl"
@@ -87,6 +86,7 @@ import (
 	"github.com/Heretek-AI/noosphere/server/service/redis_lock"
 	"github.com/Heretek-AI/noosphere/server/sso"
 	"github.com/Heretek-AI/noosphere/server/test"
+	"github.com/WatchBeam/clock"
 	"github.com/go-kit/kit/endpoint"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
@@ -296,9 +296,6 @@ func newTestServiceWithConfig(t *testing.T, ds fleet.Datastore, fleetConfig conf
 	}
 	if len(opts) > 0 && opts[0].ConditionalAccessMicrosoftProxy != nil {
 		conditionalAccessMicrosoftProxy = opts[0].ConditionalAccessMicrosoftProxy
-		// The Conditional Access feature is gated on Fleet Premium; callers that
-		// exercise it must provide a premium license via opts[0].License.
-		require.True(t, lic.IsPremium(), "ConditionalAccessMicrosoftProxy requires a premium license via opts.License")
 	}
 
 	var googleConditionalAccess *GoogleConditionalAccessClient
@@ -370,7 +367,7 @@ func newTestServiceWithConfig(t *testing.T, ds fleet.Datastore, fleetConfig conf
 	if len(opts) > 0 && opts[0].AIProfileGenerator != nil {
 		svc.SetAIProfileGenerator(opts[0].AIProfileGenerator)
 	}
-	if lic.IsPremium() {
+	{
 		if softwareInstallStore == nil {
 			// default to file-based
 			dir := t.TempDir()
@@ -700,7 +697,7 @@ func RunServerForTestsWithServiceWithDS(t *testing.T, ctx context.Context, ds fl
 			if opts[0].NotificationsSvc != nil {
 				notificationsSvc = opts[0].NotificationsSvc
 			}
-			checkInAndCommand := NewMDMAppleCheckinAndCommandService(ds, commander, vppInstaller, opts[0].License.IsPremium(), logger, redis_key_value.New(redisPool), svc.NewActivity,
+			checkInAndCommand := NewMDMAppleCheckinAndCommandService(ds, commander, vppInstaller, true, logger, redis_key_value.New(redisPool), svc.NewActivity,
 				cfg.Activity.FleetInitiatedReleasePerMinute > 0, notificationsSvc, cfg.MDM.AppleCommandCleanupShortRetention)
 			checkInAndCommand.RegisterResultsHandler("InstalledApplicationList", NewInstalledApplicationListResultsHandler(ds, commander, logger, cfg.Server.VPPVerifyTimeout, cfg.Server.VPPVerifyRequestDelay, svc.NewActivity))
 			checkInAndCommand.RegisterResultsHandler(fleet.DeviceLocationCmdName, NewDeviceLocationResultsHandler(ds, commander, logger))
