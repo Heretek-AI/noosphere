@@ -248,7 +248,7 @@
   }
 
   // HostPicker rows: a small status dot sits inline with the host name;
-  // the optional team column (premium + !primo only) is pushed to the
+  // the optional team column (!primo only) is pushed to the
   // right via the default __item flex / space-between.
   &__host-name {
     display: flex;

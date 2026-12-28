@@ -20,7 +20,6 @@ import DeviceUserError from "components/DeviceUserError";
 import IconStatusMessage from "components/IconStatusMessage";
 import Modal from "components/Modal";
 import ModalFooter from "components/ModalFooter";
-import PremiumFeatureMessage from "components/PremiumFeatureMessage";
 import Spinner from "components/Spinner/Spinner";
 import Textarea from "components/Textarea";
 import TooltipTruncatedText from "components/TooltipTruncatedText";
@@ -541,10 +540,7 @@ export const SoftwareInstallDetailsModal = ({
           return deviceAuthToken ? (
             <DeviceUserError />
           ) : (
-            <>
-              <p>Couldn&apos;t get install details.</p>
-              <PremiumFeatureMessage />
-            </>
+            <p>Couldn&apos;t get install details.</p>
           );
         }
       }

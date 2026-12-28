@@ -170,7 +170,6 @@ type InitialStateType = {
   isPreviewMode?: boolean;
   isSandboxMode?: boolean;
   isFreeTier?: boolean;
-  isPremiumTier?: boolean;
   isMacMdmEnabledAndConfigured?: boolean;
   isWindowsMdmEnabledAndConfigured?: boolean;
   isAndroidMdmEnabledAndConfigured?: boolean;
@@ -211,7 +210,7 @@ type InitialStateType = {
   ejbcaExpiry?: string;
   sandboxExpiry?: string;
   noSandboxHosts?: boolean;
-  /** Total hosts across all fleets. Only loaded for global users on Fleet Premium. */
+  /** Total hosts across all fleets. */
   hostCount?: number;
   filteredHostsPath?: string;
   filteredSoftwarePath?: string;
@@ -253,7 +252,6 @@ export const initialState = {
   isPreviewMode: false,
   isSandboxMode: false,
   isFreeTier: undefined,
-  isPremiumTier: undefined,
   isMacMdmEnabledAndConfigured: undefined,
   isWindowsMdmEnabledAndConfigured: undefined,
   isAndroidMdmEnabledAndConfigured: undefined,
@@ -334,7 +332,6 @@ const setPermissions = (
   return {
     isSandboxMode: permissions.isSandboxMode(config),
     isFreeTier: permissions.isFreeTier(config),
-    isPremiumTier: permissions.isPremiumTier(config),
     isMacMdmEnabledAndConfigured: permissions.isMacMdmEnabledAndConfigured(
       config
     ),
@@ -671,7 +668,6 @@ const AppProvider = ({ children }: Props): JSX.Element => {
       isPreviewMode: detectPreview(),
       isSandboxMode: state.isSandboxMode,
       isFreeTier: state.isFreeTier,
-      isPremiumTier: state.isPremiumTier,
       isMacMdmEnabledAndConfigured: state.isMacMdmEnabledAndConfigured,
       isWindowsMdmEnabledAndConfigured: state.isWindowsMdmEnabledAndConfigured,
       isAndroidMdmEnabledAndConfigured: state.isAndroidMdmEnabledAndConfigured,
@@ -748,7 +744,6 @@ const AppProvider = ({ children }: Props): JSX.Element => {
       state.isObserverPlus,
       state.isOnGlobalTeam,
       state.isOnlyObserver,
-      state.isPremiumTier,
       state.isSandboxMode,
       state.isTeamAdmin,
       state.isTeamTechnician,

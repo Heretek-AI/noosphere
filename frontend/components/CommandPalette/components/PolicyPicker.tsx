@@ -20,8 +20,6 @@ const POLICY_SEARCH_LIMIT = 50;
 interface IPolicyPickerProps {
   search: string;
   currentTeam?: ITeamSummary;
-  /** Critical-policy badge is Premium-only (matches PoliciesTable). */
-  isPremiumTier?: boolean;
   onSelect: (policyId: number) => void;
   /** Fires when the results list identity changes, with the cmdk value of
    *  the first item (or null when empty). See HostPicker for rationale. */
@@ -31,7 +29,6 @@ interface IPolicyPickerProps {
 const PolicyPicker = ({
   search,
   currentTeam,
-  isPremiumTier = false,
   onSelect,
   onResultsChange,
 }: IPolicyPickerProps): JSX.Element => {
@@ -91,7 +88,7 @@ const PolicyPicker = ({
   return (
     <Command.Group className={`${baseClass}__group`}>
       {policies.map((policy) => {
-        const showCriticalBadge = isPremiumTier && policy.critical;
+        const showCriticalBadge = policy.critical;
         const showPatchBadge = policy.type === "patch";
         const showInheritedBadge =
           isViewingSpecificTeam && policy.fleet_id === null;

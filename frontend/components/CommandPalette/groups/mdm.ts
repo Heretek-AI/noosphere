@@ -10,7 +10,6 @@ const buildMdmItems = (
 ): ICommandItem[] => {
   const {
     canAccessSettings,
-    isPremiumTier,
     isMacMdmEnabledAndConfigured,
     isWindowsMdmEnabledAndConfigured,
     isAndroidMdmEnabledAndConfigured,
@@ -62,43 +61,38 @@ const buildMdmItems = (
               "macbook",
             ],
           },
-          // AB and VPP pages are Premium-only.
-          ...(isPremiumTier
-            ? [
-                {
-                  id: isAbmConfigured ? "edit-abm" : "add-abm",
-                  label: isAbmConfigured
-                    ? "Edit Apple Business (AB)"
-                    : "Add Apple Business (AB)",
-                  group: "MDM" as const,
-                  path: paths.ADMIN_INTEGRATIONS_APPLE_BUSINESS_MANAGER,
-                  keywords: [
-                    "dep",
-                    "automated enrollment",
-                    "apple",
-                    ...(isAbmConfigured
-                      ? ["update abm", "change abm", "modify abm", "configure"]
-                      : ["create abm", "new abm", "configure", "set up abm"]),
-                  ],
-                },
-                {
-                  id: isVppEnabled ? "edit-vpp" : "add-vpp",
-                  label: isVppEnabled
-                    ? "Edit Volume Purchasing Program (VPP)"
-                    : "Add Volume Purchasing Program (VPP)",
-                  group: "MDM" as const,
-                  path: paths.ADMIN_INTEGRATIONS_VPP,
-                  keywords: [
-                    "app store",
-                    "apple",
-                    "token",
-                    ...(isVppEnabled
-                      ? ["update vpp", "change vpp", "modify vpp", "configure"]
-                      : ["create vpp", "new vpp", "configure", "set up vpp"]),
-                  ],
-                },
-              ]
-            : []),
+          {
+            id: isAbmConfigured ? "edit-abm" : "add-abm",
+            label: isAbmConfigured
+              ? "Edit Apple Business (AB)"
+              : "Add Apple Business (AB)",
+            group: "MDM" as const,
+            path: paths.ADMIN_INTEGRATIONS_APPLE_BUSINESS_MANAGER,
+            keywords: [
+              "dep",
+              "automated enrollment",
+              "apple",
+              ...(isAbmConfigured
+                ? ["update abm", "change abm", "modify abm", "configure"]
+                : ["create abm", "new abm", "configure", "set up abm"]),
+            ],
+          },
+          {
+            id: isVppEnabled ? "edit-vpp" : "add-vpp",
+            label: isVppEnabled
+              ? "Edit Volume Purchasing Program (VPP)"
+              : "Add Volume Purchasing Program (VPP)",
+            group: "MDM" as const,
+            path: paths.ADMIN_INTEGRATIONS_VPP,
+            keywords: [
+              "app store",
+              "apple",
+              "token",
+              ...(isVppEnabled
+                ? ["update vpp", "change vpp", "modify vpp", "configure"]
+                : ["create vpp", "new vpp", "configure", "set up vpp"]),
+            ],
+          },
         ]),
     // Windows MDM — turn on or edit
     ...(!isWindowsMdmEnabledAndConfigured
@@ -152,27 +146,23 @@ const buildMdmItems = (
             ],
           },
         ]),
-    // Microsoft Graph credential — premium only, since the page paywalls on Free. Not gated on Windows MDM: the
+    // Microsoft Graph credential. Not gated on Windows MDM: the
     // Autopilot sync only reads the tenant's registry, so it is useful before Windows MDM is turned on.
-    ...(isPremiumTier
-      ? [
-          {
-            id: "edit-microsoft-graph",
-            label: "Edit Microsoft Graph",
-            group: "MDM" as const,
-            path: paths.ADMIN_INTEGRATIONS_MICROSOFT_GRAPH,
-            keywords: [
-              "entra",
-              "azure ad",
-              "autopilot",
-              "pending hosts",
-              "client secret",
-              "app registration",
-              "tenant",
-            ],
-          },
-        ]
-      : []),
+    {
+      id: "edit-microsoft-graph",
+      label: "Edit Microsoft Graph",
+      group: "MDM" as const,
+      path: paths.ADMIN_INTEGRATIONS_MICROSOFT_GRAPH,
+      keywords: [
+        "entra",
+        "azure ad",
+        "autopilot",
+        "pending hosts",
+        "client secret",
+        "app registration",
+        "tenant",
+      ],
+    },
     // Android MDM — turn on or edit
     ...(!isAndroidMdmEnabledAndConfigured
       ? [
@@ -212,7 +202,7 @@ const buildMdmItems = (
           },
         ]),
     // Android zero-touch enrollment
-    ...(isPremiumTier && isAndroidMdmEnabledAndConfigured
+    ...(isAndroidMdmEnabledAndConfigured
       ? [
           {
             id: "android-zero-touch",

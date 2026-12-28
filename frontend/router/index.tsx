@@ -50,7 +50,6 @@ import AuthAnyMaintainerAnyAdminRoutes from "./components/AuthAnyMaintainerAnyAd
 import AuthenticatedRoutes from "./components/AuthenticatedRoutes";
 import AuthGlobalAdminRoutes from "./components/AuthGlobalAdminRoutes";
 import ExcludeInSandboxRoutes from "./components/ExcludeInSandboxRoutes";
-import PremiumRoutes from "./components/PremiumRoutes";
 import UnauthenticatedRoutes from "./components/UnauthenticatedRoutes";
 
 const CHUNK_RELOAD_KEY = "fleet:chunk-reload";
@@ -547,9 +546,7 @@ const routes = (
                 <Route component={ExcludeInSandboxRoutes}>
                   <Route path="users" component={LazyAdminManageUsersPage} />
                 </Route>
-                <Route component={PremiumRoutes}>
-                  <Route path="fleets" component={LazyAdminManageFleetsPage} />
-                </Route>
+                <Route path="fleets" component={LazyAdminManageFleetsPage} />
               </Route>
             </Route>
             <Route component={AuthGlobalAdminRoutes}>

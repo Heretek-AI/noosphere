@@ -9,11 +9,10 @@ import { createCustomRenderer } from "test/test-utils";
 import UserMenu from ".";
 
 describe("UserMenu - component", () => {
-  it("renders correct menu items for a global admin on the free tier", async () => {
+  it("renders Fleets for a global admin on a free-tier config", async () => {
     const render = createCustomRenderer({
       context: {
         app: {
-          isPremiumTier: false,
           isSandboxMode: false,
         },
       },
@@ -55,15 +54,14 @@ describe("UserMenu - component", () => {
     ).toBeInTheDocument();
 
     expect(
-      screen.queryByRole("menuitem", { name: /fleets/i })
-    ).not.toBeInTheDocument();
+      screen.getByRole("menuitem", { name: /fleets/i })
+    ).toBeInTheDocument();
   });
 
-  it("renders correct menu items for a global admin on the premium tier", async () => {
+  it("renders correct menu items for a global admin", async () => {
     const render = createCustomRenderer({
       context: {
         app: {
-          isPremiumTier: true,
           isSandboxMode: false,
         },
       },
@@ -114,7 +112,6 @@ describe("UserMenu - component", () => {
     const render = createCustomRenderer({
       context: {
         app: {
-          isPremiumTier: true,
           isSandboxMode: false,
         },
       },
@@ -170,7 +167,6 @@ describe("UserMenu - component", () => {
     const render = createCustomRenderer({
       context: {
         app: {
-          isPremiumTier: true,
           isSandboxMode: true,
         },
       },
@@ -217,7 +213,6 @@ describe("UserMenu - component", () => {
     const render = createCustomRenderer({
       context: {
         app: {
-          isPremiumTier: true,
           isSandboxMode: false,
         },
       },

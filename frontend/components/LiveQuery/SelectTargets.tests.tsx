@@ -67,7 +67,6 @@ describe("SelectTargets - team disabling", () => {
         context: {
           app: {
             currentUser: plainObserverOnBothTeams,
-            isPremiumTier: true,
             isOnGlobalTeam: false,
           },
         },
@@ -93,7 +92,6 @@ describe("SelectTargets - team disabling", () => {
         context: {
           app: {
             currentUser: plainObserverOnBothTeams,
-            isPremiumTier: true,
             isOnGlobalTeam: false,
           },
         },
@@ -119,7 +117,6 @@ describe("SelectTargets - team disabling", () => {
         context: {
           app: {
             currentUser: plainObserverOnBothTeams,
-            isPremiumTier: true,
             isOnGlobalTeam: false,
           },
         },
@@ -146,7 +143,6 @@ describe("SelectTargets - team disabling", () => {
         context: {
           app: {
             currentUser: plainObserverOnBothTeams,
-            isPremiumTier: true,
             isOnGlobalTeam: false,
           },
         },
@@ -183,7 +179,6 @@ describe("SelectTargets - team disabling", () => {
         context: {
           app: {
             currentUser: observerPlusOnBothTeams,
-            isPremiumTier: true,
             isOnGlobalTeam: false,
           },
         },
@@ -209,7 +204,6 @@ describe("SelectTargets - team disabling", () => {
         context: {
           app: {
             currentUser: observerPlusOnBothTeams,
-            isPremiumTier: true,
             isOnGlobalTeam: false,
           },
         },
@@ -245,7 +239,6 @@ describe("SelectTargets - team disabling", () => {
         context: {
           app: {
             currentUser: adminObsUser,
-            isPremiumTier: true,
             isOnGlobalTeam: false,
           },
         },
@@ -271,7 +264,6 @@ describe("SelectTargets - team disabling", () => {
         context: {
           app: {
             currentUser: adminObsUser,
-            isPremiumTier: true,
             isOnGlobalTeam: false,
           },
         },
@@ -299,7 +291,6 @@ describe("SelectTargets - team disabling", () => {
         context: {
           app: {
             currentUser: adminObsUser,
-            isPremiumTier: true,
             isOnGlobalTeam: false,
           },
         },
@@ -333,7 +324,6 @@ describe("SelectTargets - team disabling", () => {
         context: {
           app: {
             currentUser: globalObserver,
-            isPremiumTier: true,
             isOnGlobalTeam: true,
           },
         },
@@ -360,7 +350,6 @@ describe("SelectTargets - team disabling", () => {
         context: {
           app: {
             currentUser: globalObserver,
-            isPremiumTier: true,
             isOnGlobalTeam: true,
           },
         },
@@ -387,7 +376,6 @@ describe("SelectTargets - team disabling", () => {
         context: {
           app: {
             currentUser: globalObserver,
-            isPremiumTier: true,
             isOnGlobalTeam: true,
           },
         },
@@ -415,7 +403,6 @@ describe("SelectTargets - team disabling", () => {
         context: {
           app: {
             currentUser: globalObserver,
-            isPremiumTier: true,
             isOnGlobalTeam: true,
           },
         },
@@ -449,7 +436,6 @@ describe("SelectTargets - team disabling", () => {
         context: {
           app: {
             currentUser: plainObserver,
-            isPremiumTier: true,
             isOnGlobalTeam: true,
           },
         },
@@ -481,7 +467,6 @@ describe("SelectTargets - team disabling", () => {
         context: {
           app: {
             currentUser: globalAdmin,
-            isPremiumTier: true,
             isOnGlobalTeam: true,
           },
         },
@@ -517,7 +502,6 @@ describe("SelectTargets - team disabling", () => {
         context: {
           app: {
             currentUser: globalObserverPlus,
-            isPremiumTier: true,
             isOnGlobalTeam: true,
           },
         },
@@ -611,7 +595,6 @@ describe("SelectTargets - host selection (real QueryContext)", () => {
       context: {
         app: {
           currentUser: createMockUser(),
-          isPremiumTier: true,
           isOnGlobalTeam: true,
         },
       },

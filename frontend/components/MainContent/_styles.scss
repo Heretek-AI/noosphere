@@ -37,8 +37,7 @@
 
     // These banners sit directly above page content that already provides
     // its own top spacing, so they don't need this margin.
-    &:has(.apple-bm-token-invalid-message),
-    &:has(.license-host-limit-message) {
+    &:has(.apple-bm-token-invalid-message) {
       margin-bottom: 0;
     }
   }

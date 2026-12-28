@@ -95,8 +95,6 @@ const App = ({ children, location, router }: IAppProps): JSX.Element => {
     currentUser,
     isGlobalAdmin,
     isGlobalMaintainer,
-    isGlobalObserver,
-    isGlobalTechnician,
     setAvailableTeams,
     setUserSettings,
     setCurrentUser,
@@ -109,8 +107,6 @@ const App = ({ children, location, router }: IAppProps): JSX.Element => {
     setEJBCAExpiry,
     setSandboxExpiry,
     setNoSandboxHosts,
-    setHostCount,
-    isPremiumTier,
   } = useContext(AppContext);
 
   const [isLoading, setIsLoading] = useState(false);
@@ -149,10 +145,7 @@ const App = ({ children, location, router }: IAppProps): JSX.Element => {
     () => mdmAppleBMAPI.getTokens(),
     {
       ...DEFAULT_USE_QUERY_OPTIONS,
-      enabled:
-        !!isGlobalAdmin &&
-        !!config?.mdm.enabled_and_configured &&
-        !!isPremiumTier,
+      enabled: !!isGlobalAdmin && !!config?.mdm.enabled_and_configured,
       onSuccess: ({ ab_tokens }) => {
         // Always update the context, even when the list is empty (e.g., the
         // last token was deleted) -- otherwise stale expiry/banner state from
@@ -206,10 +199,7 @@ const App = ({ children, location, router }: IAppProps): JSX.Element => {
     () => mdmAppleAPI.getVppTokens(),
     {
       ...DEFAULT_USE_QUERY_OPTIONS,
-      enabled:
-        !!isGlobalAdmin &&
-        !!config?.mdm.enabled_and_configured &&
-        !!isPremiumTier,
+      enabled: !!isGlobalAdmin && !!config?.mdm.enabled_and_configured,
       onSuccess: ({ vpp_tokens }) => {
         vpp_tokens.length && setVppExpiry(getEarliestExpiry(vpp_tokens));
       },
@@ -223,42 +213,16 @@ const App = ({ children, location, router }: IAppProps): JSX.Element => {
     () => certificatesAPI.getCertificateAuthoritiesList(),
     {
       ...DEFAULT_USE_QUERY_OPTIONS,
-      enabled: !!isGlobalAdmin && !!isPremiumTier,
+      enabled: !!isGlobalAdmin,
       onSuccess: ({ certificate_authorities }) => {
         // react-query runs onSuccess on disabled queries too when another observer shares the key
-        if (!isGlobalAdmin || !isPremiumTier) {
+        if (!isGlobalAdmin) {
           return;
         }
         setEJBCAExpiry(getEarliestEJBCACertExpiry(certificate_authorities));
       },
     }
   );
-
-  // Fleet-level users only see their own fleets' hosts, so only global users
-  // get a total that can be compared against the license.
-  const canCompareHostCountToLicense =
-    !!isPremiumTier &&
-    !!config?.license.device_count &&
-    (!!isGlobalAdmin ||
-      !!isGlobalMaintainer ||
-      !!isGlobalObserver ||
-      !!isGlobalTechnician);
-
-  useQuery(
-    ["hosts_count_for_license"],
-    () => hostCountAPI.load({ status: "enrolled" }),
-    {
-      ...DEFAULT_USE_QUERY_OPTIONS,
-      enabled: canCompareHostCountToLicense,
-      onSuccess: ({ count }) => setHostCount(count),
-    }
-  );
-
-  useEffect(() => {
-    if (!canCompareHostCountToLicense) {
-      setHostCount(undefined);
-    }
-  }, [canCompareHostCountToLicense, setHostCount]);
 
   const fetchConfig = useCallback(async () => {
     try {

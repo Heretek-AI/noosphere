@@ -94,9 +94,7 @@ const UserMenu = ({
   currentUser,
   currentTeam,
 }: IUserMenuProps): JSX.Element => {
-  const { availableTeams, isPremiumTier, isSandboxMode } = useContext(
-    AppContext
-  );
+  const { availableTeams, isSandboxMode } = useContext(AppContext);
 
   // Work around for react-select-5 not having :focus-visible pseudo class that can style dropdown on keyboard tab only
   // Work around preventing react-select-5 from auto focusing first option unless using keyboard
@@ -160,13 +158,11 @@ const UserMenu = ({
       });
     }
 
-    if (isPremiumTier) {
-      dropdownItems.push({
-        label: "Fleets",
-        value: "fleets",
-        onClick: () => onUserMenuItemClick(PATHS.ADMIN_FLEETS),
-      });
-    }
+    dropdownItems.push({
+      label: "Fleets",
+      value: "fleets",
+      onClick: () => onUserMenuItemClick(PATHS.ADMIN_FLEETS),
+    });
   } else if (currentUser && isAnyTeamAdmin) {
     // Resolved at click time so availableTeams is guaranteed to be loaded.
     const getTargetTeamId = () => {
