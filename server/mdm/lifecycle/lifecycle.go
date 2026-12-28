@@ -4,12 +4,12 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/contexts/license"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/mdm/nanomdm/mdm"
-	"github.com/fleetdm/fleet/v4/server/ptr"
-	"github.com/fleetdm/fleet/v4/server/worker"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/contexts/license"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanomdm/mdm"
+	"github.com/Heretek-AI/noosphere/server/ptr"
+	"github.com/Heretek-AI/noosphere/server/worker"
 )
 
 // HostAction is a supported MDM lifecycle action that can be performed on a

@@ -5,7 +5,7 @@ package eval
 import (
 	"regexp"
 
-	"github.com/fleetdm/fleet/v4/pkg/profilegenerator"
+	"github.com/Heretek-AI/noosphere/pkg/profilegenerator"
 )
 
 const (

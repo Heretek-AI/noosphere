@@ -11,17 +11,17 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/fleetdm/fleet/v4/server/config"
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxdb"
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/ptr"
+	"github.com/Heretek-AI/noosphere/server/config"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxdb"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/ptr"
 	"github.com/golang-jwt/jwt/v4"
 
-	apple_mdm "github.com/fleetdm/fleet/v4/server/mdm/apple"
-	"github.com/fleetdm/fleet/v4/server/mdm/nanomdm/mdm"
-	nanomdm_service "github.com/fleetdm/fleet/v4/server/mdm/nanomdm/service"
-	"github.com/fleetdm/fleet/v4/server/mdm/nanomdm/service/certauth"
+	apple_mdm "github.com/Heretek-AI/noosphere/server/mdm/apple"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanomdm/mdm"
+	nanomdm_service "github.com/Heretek-AI/noosphere/server/mdm/nanomdm/service"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanomdm/service/certauth"
 )
 
 // This file contains the Apple MDM Check-in protocol service implementations.

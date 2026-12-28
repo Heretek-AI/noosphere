@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 	"flag"
+	"github.com/Heretek-AI/noosphere/pkg/envcompat"
 	"log"
 	"net/http"
-	"os"
 	"strings"
 	"time"
 
@@ -24,8 +24,8 @@ import (
 // Example: go run stop-channel.go --users john@example.com --channel-id 55ebefd7-4271-4295-a80a-97f4dcb01d93 --resource-id Io5ygBoEZ-FmQus7ziNrS_Jjcz4
 
 var (
-	serviceEmail = os.Getenv("FLEET_TEST_GOOGLE_CALENDAR_SERVICE_EMAIL")
-	privateKey   = os.Getenv("FLEET_TEST_GOOGLE_CALENDAR_PRIVATE_KEY")
+	serviceEmail = envcompat.Getenv("TEST_GOOGLE_CALENDAR_SERVICE_EMAIL")
+	privateKey   = envcompat.Getenv("TEST_GOOGLE_CALENDAR_PRIVATE_KEY")
 )
 
 func main() {

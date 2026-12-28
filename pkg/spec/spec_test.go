@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/pkg/removednames"
-	"github.com/fleetdm/fleet/v4/pkg/testutils"
+	"github.com/Heretek-AI/noosphere/pkg/removednames"
+	"github.com/Heretek-AI/noosphere/pkg/testutils"
 	"github.com/hashicorp/go-multierror"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

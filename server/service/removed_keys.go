@@ -1,8 +1,8 @@
 package service
 
 import (
-	"github.com/fleetdm/fleet/v4/pkg/removednames"
-	"github.com/fleetdm/fleet/v4/server/platform/endpointer"
+	"github.com/Heretek-AI/noosphere/pkg/removednames"
+	"github.com/Heretek-AI/noosphere/server/platform/endpointer"
 )
 
 func init() {

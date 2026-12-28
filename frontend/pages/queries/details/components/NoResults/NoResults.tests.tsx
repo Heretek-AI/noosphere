@@ -91,7 +91,7 @@ describe("NoResults", () => {
       expect(
         screen.getByText(/Results expected in about .+ if hosts are online/)
       ).toBeInTheDocument();
-      // regression test for https://github.com/fleetdm/fleet/issues/52241
+      // regression test for https://github.com/Heretek-AI/noosphere/issues/52241
       expect(screen.queryByText(/about about/)).not.toBeInTheDocument();
     });
   });

@@ -6,13 +6,13 @@ import (
 	"errors"
 	"log/slog"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/mdm/assets"
-	"github.com/fleetdm/fleet/v4/server/mdm/nanomdm/cryptoutil"
-	"github.com/fleetdm/fleet/v4/server/mdm/scep/envelope"
-	"github.com/fleetdm/fleet/v4/server/mdm/scep/kitlogadapter"
-	scepserver "github.com/fleetdm/fleet/v4/server/mdm/scep/server"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/mdm/assets"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanomdm/cryptoutil"
+	"github.com/Heretek-AI/noosphere/server/mdm/scep/envelope"
+	"github.com/Heretek-AI/noosphere/server/mdm/scep/kitlogadapter"
+	scepserver "github.com/Heretek-AI/noosphere/server/mdm/scep/server"
 	"github.com/smallstep/scep"
 )
 

@@ -16,7 +16,7 @@ endif
 REVISION = $(shell git rev-parse HEAD)
 REVSHORT = $(shell git rev-parse --short HEAD)
 USER = $(shell whoami)
-DOCKER_IMAGE_NAME = fleetdm/fleet
+DOCKER_IMAGE_NAME = ghcr.io/heretek-ai/noosphere
 # The tool that was called on the command line (probably `make` or `fdm`).
 TOOL_CMD = "make"
 
@@ -72,13 +72,13 @@ endif
 # -s and -w reduce binary size by stripping debug symbols.
 LDFLAGS_VERSION_RAW = \
 	-s -w \
-	-X github.com/fleetdm/fleet/v4/server/version.appName=${APP_NAME} \
-	-X github.com/fleetdm/fleet/v4/server/version.version=${VERSION} \
-	-X github.com/fleetdm/fleet/v4/server/version.branch=${BRANCH} \
-	-X github.com/fleetdm/fleet/v4/server/version.revision=${REVISION} \
-	-X github.com/fleetdm/fleet/v4/server/version.buildDate=${NOW} \
-	-X github.com/fleetdm/fleet/v4/server/version.buildUser=${USER} \
-	-X github.com/fleetdm/fleet/v4/server/version.goVersion=${GOVERSION}
+	-X github.com/Heretek-AI/noosphere/server/version.appName=${APP_NAME} \
+	-X github.com/Heretek-AI/noosphere/server/version.version=${VERSION} \
+	-X github.com/Heretek-AI/noosphere/server/version.branch=${BRANCH} \
+	-X github.com/Heretek-AI/noosphere/server/version.revision=${REVISION} \
+	-X github.com/Heretek-AI/noosphere/server/version.buildDate=${NOW} \
+	-X github.com/Heretek-AI/noosphere/server/version.buildUser=${USER} \
+	-X github.com/Heretek-AI/noosphere/server/version.goVersion=${GOVERSION}
 LDFLAGS_VERSION = "${LDFLAGS_VERSION_RAW}"
 LDFLAGS_VERSION_STATIC = "${LDFLAGS_VERSION_RAW} -extldflags '-static'"
 
@@ -102,27 +102,27 @@ all: build
 	$(eval GOGC = off)
 	$(eval CGO_ENABLED = 0)
 
-.pre-fleet:
+.pre-noosphere:
 	$(eval APP_NAME = fleet)
 
-.pre-fleetctl:
+.pre-nooctl:
 	$(eval APP_NAME = fleetctl)
 
 # For the build target, decide which binaries to build.
 # Default to building both
-BINS_TO_BUILD = fleet fleetctl
+BINS_TO_BUILD = noosphere nooctl
 ifeq (build,$(filter build,$(MAKECMDGOALS)))
-	BINS_TO_BUILD = fleet fleetctl
-	ifeq ($(ARG1), fleet)
-		BINS_TO_BUILD = fleet
-	else ifeq ($(ARG1), fleetctl)
-		BINS_TO_BUILD = fleetctl
+	BINS_TO_BUILD = noosphere nooctl
+	ifeq ($(ARG1), noosphere)
+		BINS_TO_BUILD = noosphere
+	else ifeq ($(ARG1), nooctl)
+		BINS_TO_BUILD = nooctl
 	endif
 endif
 .help-short--build:
 	@echo "Build binaries"
 .help-long--build:
-	@echo "Builds the specified binaries (defaults to building fleet and fleetctl)"
+	@echo "Builds the specified binaries (defaults to building noosphere and nooctl)"
 .help-usage--build:
 	@echo "$(TOOL_CMD) build [binaries] [options]"
 .help-options--build:
@@ -152,11 +152,11 @@ dibble:
 
 .help-short--tidy-tool-modules:
 	@echo "Re-tidy tool modules that pin the parent fleet module (run after bumping the root go.mod)"
-# Tool modules under tools/ that pin the parent via `replace github.com/fleetdm/fleet/v4 => ../..`
+# Tool modules under tools/ that pin the parent via `replace github.com/Heretek-AI/noosphere => ../..`
 # mirror the root module's transitive dependency graph, so a root go.mod/go.sum bump leaves their
 # go.mod/go.sum out of sync. This discovers those modules and re-tidies each one.
 tidy-tool-modules:
-	@mods=$$(grep -rlF --include=go.mod 'replace github.com/fleetdm/fleet/v4 =>' tools); \
+	@mods=$$(grep -rlF --include=go.mod 'replace github.com/Heretek-AI/noosphere =>' tools); \
 	for mod in $$mods; do \
 		dir=$$(dirname $$mod); \
 		echo "==> go mod tidy in $$dir"; \
@@ -203,13 +203,13 @@ serve:
 	fi
 else ifdef HELP
 serve:
-	@./build/fleet serve --help
+	@./build/noosphere serve --help
 else ifdef RESET
 serve:
 	@touch ~/.fleet/last-serve-invocation && rm ~/.fleet/last-serve-invocation
 else
 serve:
-	@if [[ "$(NO_BUILD)" != "true" ]]; then make fleet; fi
+	@if [[ "$(NO_BUILD)" != "true" ]]; then make noosphere; fi
 	$(call filter_args)
 	@mkdir -p ~/.fleet
 # If FORWARDED_ARGS is not empty, run the command with the forwarded arguments.
@@ -217,35 +217,35 @@ serve:
 # IF FORWARDED_ARGS is empty, attempt to repeat the last invocation.
 	@if [[ "$(FORWARDED_ARGS)" != "" ]]; then \
 		if [[ "$(NO_SAVE)" != "true" ]]; then \
-			echo "./build/fleet serve $(FORWARDED_ARGS)" > ~/.fleet/last-serve-invocation; \
+			echo "./build/noosphere serve $(FORWARDED_ARGS)" > ~/.fleet/last-serve-invocation; \
 		fi; \
-		./build/fleet serve $(FORWARDED_ARGS); \
+		./build/noosphere serve $(FORWARDED_ARGS); \
 	else \
 		if ! [[ -f ~/.fleet/last-serve-invocation ]]; then \
-			echo "./build/fleet serve --server_address=localhost:8080 --dev --dev_license --server_private_key=insecure-serve-dev-private-key-00" > ~/.fleet/last-serve-invocation; \
+			echo "./build/noosphere serve --server_address=localhost:8080 --dev --dev_license --server_private_key=insecure-serve-dev-private-key-00" > ~/.fleet/last-serve-invocation; \
 		fi; \
 		cat ~/.fleet/last-serve-invocation; \
 		$$(cat ~/.fleet/last-serve-invocation); \
 	fi
 endif
 
-fleet: .prefix .pre-build .pre-fleet
-	CGO_ENABLED=1 go build -race=${GO_BUILD_RACE_ENABLED_VAR} -tags full,fts5,netgo -o build/${OUTPUT} -ldflags ${LDFLAGS_VERSION} ./cmd/fleet
+noosphere: .prefix .pre-build .pre-noosphere
+	CGO_ENABLED=1 go build -race=${GO_BUILD_RACE_ENABLED_VAR} -tags full,fts5,netgo -o build/noosphere -ldflags ${LDFLAGS_VERSION} ./cmd/noosphere
 
-fleet-static: .prefix .pre-build .pre-fleet
-	CGO_ENABLED=1 go build -tags full,fts5,netgo -trimpath -o build/${OUTPUT} -ldflags ${LDFLAGS_VERSION_STATIC} ./cmd/fleet
+noosphere-static: .prefix .pre-build .pre-noosphere
+	CGO_ENABLED=1 go build -tags full,fts5,netgo -trimpath -o build/noosphere -ldflags ${LDFLAGS_VERSION_STATIC} ./cmd/noosphere
 
-fleet-dev: GO_BUILD_RACE_ENABLED_VAR=true
-fleet-dev: fleet
+noosphere-dev: GO_BUILD_RACE_ENABLED_VAR=true
+noosphere-dev: noosphere
 
-fleetctl: .prefix .pre-build .pre-fleetctl
+nooctl: .prefix .pre-build .pre-nooctl
 	# Race requires cgo
 	$(eval CGO_ENABLED := $(shell [[ "${GO_BUILD_RACE_ENABLED_VAR}" = "true" ]] && echo 1 || echo 0))
 	$(eval FLEETCTL_LDFLAGS := $(shell echo "${LDFLAGS_VERSION} ${EXTRA_FLEETCTL_LDFLAGS}"))
-	CGO_ENABLED=${CGO_ENABLED} go build -race=${GO_BUILD_RACE_ENABLED_VAR} -o build/fleetctl -ldflags="${FLEETCTL_LDFLAGS}" ./cmd/fleetctl
+	CGO_ENABLED=${CGO_ENABLED} go build -race=${GO_BUILD_RACE_ENABLED_VAR} -o build/nooctl -ldflags="${FLEETCTL_LDFLAGS}" ./cmd/nooctl
 
-fleetctl-dev: GO_BUILD_RACE_ENABLED_VAR=true
-fleetctl-dev: fleetctl
+nooctl-dev: GO_BUILD_RACE_ENABLED_VAR=true
+nooctl-dev: nooctl
 
 .help-short--lint-js:
 	@echo "Run the JavaScript linters"
@@ -262,7 +262,7 @@ ifndef SKIP_INCREMENTAL
 endif
 
 .help-short--check-no-testing-in-prod:
-	@echo "Fail if any Fleet-owned package reachable from cmd/fleet, cmd/fleetctl, or orbit/cmd/orbit imports \"testing\". See https://github.com/fleetdm/fleet/issues/45220."
+	@echo "Fail if any Fleet-owned package reachable from cmd/noosphere, cmd/nooctl, or cmd/noosphered imports \"testing\". See https://github.com/fleetdm/fleet/issues/45220."
 check-no-testing-in-prod:
 	go run ./tools/check-no-testing-in-prod
 
@@ -311,9 +311,9 @@ dump-test-schema: test-schema
 # GO_TEST_EXTRA_FLAGS: Used to specify other arguments to `go test`.
 # GO_TEST_MAKE_FLAGS: Internal var used by other targets to add arguments to `go test`.
 PKG_TO_TEST := ""
-COVER_PKG ?= github.com/fleetdm/fleet/v4/...
+COVER_PKG ?= github.com/Heretek-AI/noosphere/...
 go_test_pkg_to_test := $(addprefix ./,$(PKG_TO_TEST)) # set paths for packages to test
-dlv_test_pkg_to_test := $(addprefix github.com/fleetdm/fleet/v4/,$(PKG_TO_TEST)) # set URIs for packages to debug
+dlv_test_pkg_to_test := $(addprefix github.com/Heretek-AI/noosphere/,$(PKG_TO_TEST)) # set URIs for packages to debug
 .run-go-tests:
 ifeq ($(PKG_TO_TEST), "")
 		@echo "Please specify one or more packages to test. See '$(TOOL_CMD) help run-go-tests' for more info.";
@@ -367,7 +367,7 @@ debug-go-tests:
 	@MYSQL_TEST=1 REDIS_TEST=1 S3_STORAGE_TEST=1 SAML_IDP_TEST=1 NETWORK_TEST=1 make .debug-go-tests
 
 # Set up packages for CI testing.
-DEFAULT_PKGS_TO_TEST := ./cmd/... ./ee/... ./orbit/pkg/... ./orbit/cmd/orbit ./pkg/... ./server/... ./tools/... ./client/...
+DEFAULT_PKGS_TO_TEST := ./cmd/... ./ee/... ./orbit/pkg/... ./cmd/noosphered ./pkg/... ./server/... ./tools/... ./client/...
 # fast tests are quick and do not require out-of-process dependencies (such as MySQL, etc.)
 FAST_PKGS_TO_TEST := \
 	./client \
@@ -383,7 +383,7 @@ FAST_PKGS_TO_TEST := \
 	./server/mdm/scep/challenge \
 	./server/mdm/scep/x509util \
 	./server/policies
-FLEETCTL_PKGS_TO_TEST := ./cmd/fleetctl/...
+FLEETCTL_PKGS_TO_TEST := ./cmd/nooctl/...
 MYSQL_PKGS_TO_TEST := ./server/datastore/mysql/...
 SCRIPTS_PKGS_TO_TEST := ./orbit/pkg/scripts
 SERVICE_PKGS_TO_TEST := ./server/service
@@ -399,7 +399,7 @@ ifeq ($(CI_TEST_PKG), main)
 	go list $(SERVICE_PKGS_TO_TEST) && \
 	go list $(VULN_PKGS_TO_TEST) && \
 	go list $(ACTIVITY_PKGS_TO_TEST) \
-	;} | sort) | sed -e 's|github.com/fleetdm/fleet/v4/||g'")
+	;} | sort) | sed -e 's|github.com/Heretek-AI/noosphere/||g'")
 else ifeq ($(CI_TEST_PKG), fast)
 	CI_PKG_TO_TEST=$(FAST_PKGS_TO_TEST)
 else ifeq ($(CI_TEST_PKG), fleetctl)
@@ -493,14 +493,14 @@ generate-dev: .prefix generate-osquery-sql-parser
 .help-short--mock:
 	@echo "Update mock data store"
 mock: .prefix
-	go generate github.com/fleetdm/fleet/v4/server/mock github.com/fleetdm/fleet/v4/server/mock/mockresult github.com/fleetdm/fleet/v4/server/service/mock github.com/fleetdm/fleet/v4/server/mdm/android/mock
+	go generate github.com/Heretek-AI/noosphere/server/mock github.com/Heretek-AI/noosphere/server/mock/mockresult github.com/Heretek-AI/noosphere/server/service/mock github.com/Heretek-AI/noosphere/server/mdm/android/mock
 generate-mock: mock
 
 .help-short--doc:
 	@echo "Generate updated API documentation for activities, osquery flags"
 doc: .prefix
-	go generate github.com/fleetdm/fleet/v4/server/fleet
-	go generate github.com/fleetdm/fleet/v4/server/service/osquery_utils
+	go generate github.com/Heretek-AI/noosphere/server/fleet
+	go generate github.com/Heretek-AI/noosphere/server/service/osquery_utils
 
 generate-doc: doc
 
@@ -551,14 +551,14 @@ wix-docker:
 	mkdir -p build/binary-bundle/darwin
 
 xp-fleet: .pre-binary-bundle .pre-fleet generate
-	CGO_ENABLED=1 GOOS=linux go build -tags full,fts5,netgo -trimpath -o build/binary-bundle/linux/fleet -ldflags ${LDFLAGS_VERSION} ./cmd/fleet
-	CGO_ENABLED=1 GOOS=darwin go build -tags full,fts5,netgo -trimpath -o build/binary-bundle/darwin/fleet -ldflags ${LDFLAGS_VERSION} ./cmd/fleet
-	CGO_ENABLED=1 GOOS=windows go build -tags full,fts5,netgo -trimpath -o build/binary-bundle/windows/fleet.exe -ldflags ${LDFLAGS_VERSION} ./cmd/fleet
+	CGO_ENABLED=1 GOOS=linux go build -tags full,fts5,netgo -trimpath -o build/binary-bundle/linux/fleet -ldflags ${LDFLAGS_VERSION} ./cmd/noosphere
+	CGO_ENABLED=1 GOOS=darwin go build -tags full,fts5,netgo -trimpath -o build/binary-bundle/darwin/fleet -ldflags ${LDFLAGS_VERSION} ./cmd/noosphere
+	CGO_ENABLED=1 GOOS=windows go build -tags full,fts5,netgo -trimpath -o build/binary-bundle/windows/fleet.exe -ldflags ${LDFLAGS_VERSION} ./cmd/noosphere
 
 xp-fleetctl: .pre-binary-bundle .pre-fleetctl generate-go
-	CGO_ENABLED=0 GOOS=linux go build -trimpath -o build/binary-bundle/linux/fleetctl -ldflags ${LDFLAGS_VERSION} ./cmd/fleetctl
-	CGO_ENABLED=0 GOOS=darwin go build -trimpath -o build/binary-bundle/darwin/fleetctl -ldflags ${LDFLAGS_VERSION} ./cmd/fleetctl
-	CGO_ENABLED=0 GOOS=windows go build -trimpath -o build/binary-bundle/windows/fleetctl.exe -ldflags ${LDFLAGS_VERSION} ./cmd/fleetctl
+	CGO_ENABLED=0 GOOS=linux go build -trimpath -o build/binary-bundle/linux/fleetctl -ldflags ${LDFLAGS_VERSION} ./cmd/nooctl
+	CGO_ENABLED=0 GOOS=darwin go build -trimpath -o build/binary-bundle/darwin/fleetctl -ldflags ${LDFLAGS_VERSION} ./cmd/nooctl
+	CGO_ENABLED=0 GOOS=windows go build -trimpath -o build/binary-bundle/windows/fleetctl.exe -ldflags ${LDFLAGS_VERSION} ./cmd/nooctl
 
 binary-bundle: xp-fleet xp-fleetctl
 	cd build/binary-bundle && zip -r fleet.zip darwin/ linux/ windows/
@@ -600,8 +600,8 @@ endif
 
 binary-arch: .pre-binary-arch .pre-binary-bundle .pre-fleet
 	mkdir -p build/binary-bundle/${GOARCH}-${GOOS}
-	CGO_ENABLED=1 GOARCH=${GOARCH} GOOS=${GOOS} go build -tags full,fts5,netgo -o build/binary-bundle/${GOARCH}-${GOOS}/fleet -ldflags ${LDFLAGS_VERSION} ./cmd/fleet
-	CGO_ENABLED=0 GOARCH=${GOARCH} GOOS=${GOOS} go build -tags full,fts5,netgo -o build/binary-bundle/${GOARCH}-${GOOS}/fleetctl -ldflags ${LDFLAGS_VERSION} ./cmd/fleetctl
+	CGO_ENABLED=1 GOARCH=${GOARCH} GOOS=${GOOS} go build -tags full,fts5,netgo -o build/binary-bundle/${GOARCH}-${GOOS}/fleet -ldflags ${LDFLAGS_VERSION} ./cmd/noosphere
+	CGO_ENABLED=0 GOARCH=${GOARCH} GOOS=${GOOS} go build -tags full,fts5,netgo -o build/binary-bundle/${GOARCH}-${GOOS}/fleetctl -ldflags ${LDFLAGS_VERSION} ./cmd/nooctl
 	cd build/binary-bundle/${GOARCH}-${GOOS} && tar -czf fleetctl-${GOARCH}-${GOOS}.tar.gz fleetctl fleet
 
 
@@ -633,10 +633,10 @@ e2e-setup-with-software:
 	./tools/backup_db/restore_e2e_software_test.sh
 
 e2e-serve-free: e2e-reset-db
-	./build/fleet serve --mysql_address=localhost:$${FLEET_MYSQL_TEST_PORT:-3307} --mysql_username=root --mysql_password=toor --mysql_database=e2e --server_private_key="$$E2E_SERVER_PRIVATE_KEY" --server_address=0.0.0.0:8642
+	./build/noosphere serve --mysql_address=localhost:$${FLEET_MYSQL_TEST_PORT:-3307} --mysql_username=root --mysql_password=toor --mysql_database=e2e --server_private_key="$$E2E_SERVER_PRIVATE_KEY" --server_address=0.0.0.0:8642
 
 e2e-serve-premium: e2e-reset-db
-	./build/fleet serve  --dev_license --mysql_address=localhost:$${FLEET_MYSQL_TEST_PORT:-3307} --mysql_username=root --mysql_password=toor --mysql_database=e2e --server_private_key="$$E2E_SERVER_PRIVATE_KEY" --server_address=0.0.0.0:8642
+	./build/noosphere serve  --dev_license --mysql_address=localhost:$${FLEET_MYSQL_TEST_PORT:-3307} --mysql_username=root --mysql_password=toor --mysql_database=e2e --server_private_key="$$E2E_SERVER_PRIVATE_KEY" --server_address=0.0.0.0:8642
 
 changelog:
 	find changes -type f ! -name .keep -exec awk 'NF' {} + > new-CHANGELOG.md
@@ -1080,7 +1080,7 @@ endef
 #
 # Output: orbit.exe
 orbit-windows:
-	go run ./orbit/tools/build/build-windows.go -version $(ORBIT_VERSION) -input ./orbit/cmd/orbit -output orbit.exe
+	go run ./orbit/tools/build/build-windows.go -version $(ORBIT_VERSION) -input ./cmd/noosphered -output orbit.exe
 
 # Build orbit executable for Windows.
 # This generates orbit executable for Windows that includes versioninfo binary properties
@@ -1093,7 +1093,7 @@ orbit-windows:
 #
 # Output: orbit.exe
 orbit-windows-arm64:
-	go run ./orbit/tools/build/build-windows.go -version $(ORBIT_VERSION) -input ./orbit/cmd/orbit -output orbit.exe -arch arm64
+	go run ./orbit/tools/build/build-windows.go -version $(ORBIT_VERSION) -input ./cmd/noosphered -output orbit.exe -arch arm64
 
 # db-replica-setup setups one main and one read replica MySQL instance for dev/testing.
 #	- Assumes the docker containers are already running (tools/mysql-replica-testing/docker-compose.yml)
@@ -1119,7 +1119,7 @@ db-replica-reset: fleet
 
 # db-replica-run runs fleet serve with one main and one read MySQL instance.
 db-replica-run: fleet
-	FLEET_MYSQL_ADDRESS=127.0.0.1:3308 FLEET_MYSQL_READ_REPLICA_ADDRESS=127.0.0.1:3309 FLEET_MYSQL_READ_REPLICA_USERNAME=fleet FLEET_MYSQL_READ_REPLICA_DATABASE=fleet FLEET_MYSQL_READ_REPLICA_PASSWORD=insecure ./build/fleet serve --dev --dev_license
+	FLEET_MYSQL_ADDRESS=127.0.0.1:3308 FLEET_MYSQL_READ_REPLICA_ADDRESS=127.0.0.1:3309 FLEET_MYSQL_READ_REPLICA_USERNAME=fleet FLEET_MYSQL_READ_REPLICA_DATABASE=fleet FLEET_MYSQL_READ_REPLICA_PASSWORD=insecure ./build/noosphere serve --dev --dev_license
 
 vex-report:
 	sh -c 'echo "<!-- DO NOT EDIT. This document is automatically generated by running \`make vex-report\`. -->\n# Vulnerability Report\n\nFollowing is the vulnerability report of Fleet and its dependencies.\n" > security/status.md'

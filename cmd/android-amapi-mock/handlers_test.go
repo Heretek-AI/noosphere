@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/mdm/android"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/mdm/android"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/api/androidmanagement/v1"
@@ -67,7 +67,7 @@ func certChangesBody(t *testing.T, configs ...android.AgentManagedConfiguration)
 		require.NoError(t, err)
 		req.Changes = append(req.Changes, &androidmanagement.ApplicationPolicyChange{
 			Application: &androidmanagement.ApplicationPolicy{
-				PackageName:          "com.fleetdm.agent",
+				PackageName:          "com.noosphere.agent",
 				ManagedConfiguration: managedConfig,
 			},
 		})
@@ -327,7 +327,7 @@ func TestGetStateReportsAgentEnrollSecret(t *testing.T) {
 		policy, err := json.Marshal(androidmanagement.Policy{Applications: []*androidmanagement.ApplicationPolicy{
 			// Another app's free-form configuration that happens to look like the agent's comes first, as in Fleet's lists.
 			{PackageName: "com.example.other", ManagedConfiguration: []byte(`{"host_uuid":"` + testESID + `","enroll_secret":"not-the-agent"}`)},
-			{PackageName: "com.fleetdm.agent", ManagedConfiguration: agentManagedConfig},
+			{PackageName: "com.noosphere.agent", ManagedConfiguration: agentManagedConfig},
 		}})
 		require.NoError(t, err)
 		rr := httptest.NewRecorder()
@@ -340,7 +340,7 @@ func TestGetStateReportsAgentEnrollSecret(t *testing.T) {
 		mux, store := newTestMux(t)
 		store.agentPackage = "com.example.fleetagent"
 		registerTestDevice(t, mux, defaultRegisterRequest(), http.StatusOK)
-		// certChangesBody sends the configuration as com.fleetdm.agent, which isn't the agent here.
+		// certChangesBody sends the configuration as com.noosphere.agent, which isn't the agent here.
 		rr := postPolicyAction(t, mux, fmt.Sprintf("/v1/enterprises/%s/policies/%s:modifyPolicyApplications", testEnterpriseID, testESID),
 			certChangesBody(t, agentConfig(testESID, "wrong-package")))
 		require.Equal(t, http.StatusOK, rr.Code)

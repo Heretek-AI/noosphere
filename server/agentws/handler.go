@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/gorilla/websocket"
 )
 

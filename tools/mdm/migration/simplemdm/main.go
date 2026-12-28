@@ -12,7 +12,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/fleethttp"
+	"github.com/Heretek-AI/noosphere/pkg/fleethttp"
 )
 
 const DELAY = 10 * time.Second // adjust this to simulate slow webhook response

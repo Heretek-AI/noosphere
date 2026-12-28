@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	maintained_apps "github.com/fleetdm/fleet/v4/pkg/appcatalog"
+	maintained_apps "github.com/Heretek-AI/noosphere/pkg/appcatalog"
 	"github.com/stretchr/testify/require"
 )
 

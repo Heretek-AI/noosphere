@@ -6,14 +6,14 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/server/authz"
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/contexts/license"
-	"github.com/fleetdm/fleet/v4/server/contexts/logging"
-	"github.com/fleetdm/fleet/v4/server/contexts/viewer"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	common_mysql "github.com/fleetdm/fleet/v4/server/platform/mysql"
-	"github.com/fleetdm/fleet/v4/server/ptr"
+	"github.com/Heretek-AI/noosphere/server/authz"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/contexts/license"
+	"github.com/Heretek-AI/noosphere/server/contexts/logging"
+	"github.com/Heretek-AI/noosphere/server/contexts/viewer"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	common_mysql "github.com/Heretek-AI/noosphere/server/platform/mysql"
+	"github.com/Heretek-AI/noosphere/server/ptr"
 )
 
 ////////////////////////////////////////////////////////////////////////////////

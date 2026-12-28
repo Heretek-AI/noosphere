@@ -15,8 +15,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/constant"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/packaging"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/constant"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/packaging"
 	"github.com/josephspurrier/goversioninfo"
 	zlog "github.com/rs/zerolog/log"
 )
@@ -230,7 +230,7 @@ func buildTargetBinary(cmdDir string, version string, binaryPath string, arch st
 		linkFlags := fmt.Sprintf("-s -w -H=windowsgui -X=main.version=%s", version)
 		buildExec = exec.Command("go", "build", "-ldflags", linkFlags, "-o", outputBinary)
 	} else {
-		linkFlags := fmt.Sprintf("-s -w -X=github.com/fleetdm/fleet/v4/orbit/pkg/build.Version=%s", version)
+		linkFlags := fmt.Sprintf("-s -w -X=github.com/Heretek-AI/noosphere/orbit/pkg/build.Version=%s", version)
 		buildExec = exec.Command("go", "build", "-ldflags", linkFlags, "-o", outputBinary)
 	}
 	buildExec.Env = append(os.Environ(), "GOOS=windows", fmt.Sprintf("GOARCH=%s", arch))

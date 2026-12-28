@@ -39,7 +39,7 @@ const NoVulnsDetected = ({ itemName }: INoVulnsDetectedProps): JSX.Element => {
         <>
           Expecting to see vulnerabilities?{" "}
           <CustomLink
-            url={"https://fleetdm.com/guides/vulnerability-processing#coverage"}
+            url={"https://heretek-ai.github.io/noosphere-site/guides/vulnerability-processing#coverage"}
             text="What Fleet covers"
             newTab
           />

@@ -28,7 +28,7 @@ const UploadedPackageView = ({
         automatically enroll to this fleet. Delete the package to upload a new
         one.{" "}
         <CustomLink
-          url="https://fleetdm.com/learn-more-about/setup-experience/bootstrap-package"
+          url="https://heretek-ai.github.io/noosphere-site/learn-more-about/setup-experience/bootstrap-package"
           text="Learn more"
           newTab
         />

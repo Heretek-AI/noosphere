@@ -15,8 +15,8 @@ import (
 	"log/slog"
 	"time"
 
-	scepclient "github.com/fleetdm/fleet/v4/server/mdm/scep/client"
-	"github.com/fleetdm/fleet/v4/server/mdm/scep/kitlogadapter"
+	scepclient "github.com/Heretek-AI/noosphere/server/mdm/scep/client"
+	"github.com/Heretek-AI/noosphere/server/mdm/scep/kitlogadapter"
 	"github.com/smallstep/pkcs7"
 	smallstepscep "github.com/smallstep/scep"
 )

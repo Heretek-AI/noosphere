@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 	osqclient "github.com/osquery/osquery-go"
 	"github.com/osquery/osquery-go/plugin/table"
 )

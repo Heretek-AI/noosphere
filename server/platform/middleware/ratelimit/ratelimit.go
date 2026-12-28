@@ -6,9 +6,9 @@ import (
 	"log/slog"
 	"net/http"
 
-	authz_ctx "github.com/fleetdm/fleet/v4/server/contexts/authz"
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/contexts/publicip"
+	authz_ctx "github.com/Heretek-AI/noosphere/server/contexts/authz"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/contexts/publicip"
 	"github.com/go-kit/kit/endpoint"
 	"github.com/throttled/throttled/v2"
 )

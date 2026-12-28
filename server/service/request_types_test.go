@@ -16,9 +16,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/config"
-	"github.com/fleetdm/fleet/v4/server/mock"
-	"github.com/fleetdm/fleet/v4/server/platform/endpointer"
+	"github.com/Heretek-AI/noosphere/server/config"
+	"github.com/Heretek-AI/noosphere/server/mock"
+	"github.com/Heretek-AI/noosphere/server/platform/endpointer"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

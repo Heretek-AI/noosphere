@@ -13,9 +13,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/constant"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/process"
-	"github.com/fleetdm/fleet/v4/pkg/secure"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/constant"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/process"
+	"github.com/Heretek-AI/noosphere/pkg/secure"
 	"github.com/rs/zerolog/log"
 )
 

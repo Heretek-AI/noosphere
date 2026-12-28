@@ -1,7 +1,7 @@
 package service
 
 import (
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 // GetCertificateTemplates retrieves the list of Certificate Templates for a team.

@@ -19,9 +19,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/constant"
-	"github.com/fleetdm/fleet/v4/pkg/secure"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/constant"
+	"github.com/Heretek-AI/noosphere/pkg/secure"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/rs/zerolog"
 )
 

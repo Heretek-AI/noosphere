@@ -15,7 +15,7 @@ import (
 	"github.com/rs/zerolog/log"
 	"github.com/stretchr/testify/require"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/internal/homes"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/internal/homes"
 )
 
 // setup gives the test one empty home owned by alice and a clean cache,

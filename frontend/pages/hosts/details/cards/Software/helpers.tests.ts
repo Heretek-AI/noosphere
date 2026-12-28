@@ -119,7 +119,7 @@ describe("compareVersions", () => {
     expect(compareVersions("1.2.3 (build foo-bar)", "1.2.3")).toBe(0);
   });
 
-  // https://github.com/fleetdm/fleet/issues/42673
+  // https://github.com/Heretek-AI/noosphere/issues/42673
   it('strips leading "Build " prefix (Sublime Text/Merge)', () => {
     expect(compareVersions("Build 4200", "4200")).toBe(0);
     expect(compareVersions("Build 2123", "2123")).toBe(0);

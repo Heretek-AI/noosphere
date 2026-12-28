@@ -3,7 +3,7 @@ package service
 import (
 	"context"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
 )
 
 // CleanupExpiredActivities deletes up to maxCount activities older than expiryWindowDays

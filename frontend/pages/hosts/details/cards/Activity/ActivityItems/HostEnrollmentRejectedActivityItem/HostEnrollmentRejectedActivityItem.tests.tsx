@@ -60,7 +60,7 @@ describe("HostEnrollmentRejectedActivityItem", () => {
     const link = screen.getByRole("link", { name: /learn more/i });
     expect(link).toHaveAttribute(
       "href",
-      "https://fleetdm.com/learn-more-about/rejected-automatic-enrollment"
+      "https://heretek-ai.github.io/noosphere-site/learn-more-about/rejected-automatic-enrollment"
     );
     expect(link).toHaveAttribute("target", "_blank");
   });

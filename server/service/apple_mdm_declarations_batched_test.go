@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	apple_mdm "github.com/fleetdm/fleet/v4/server/mdm/apple"
-	"github.com/fleetdm/fleet/v4/server/mock"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	apple_mdm "github.com/Heretek-AI/noosphere/server/mdm/apple"
+	"github.com/Heretek-AI/noosphere/server/mock"
 	"github.com/stretchr/testify/require"
 )
 

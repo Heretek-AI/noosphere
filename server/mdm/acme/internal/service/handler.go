@@ -4,12 +4,12 @@ import (
 	"context"
 	"fmt"
 
-	authz_ctx "github.com/fleetdm/fleet/v4/server/contexts/authz"
-	"github.com/fleetdm/fleet/v4/server/mdm/acme/api"
-	api_http "github.com/fleetdm/fleet/v4/server/mdm/acme/api/http"
-	"github.com/fleetdm/fleet/v4/server/mdm/acme/internal/types"
-	eu "github.com/fleetdm/fleet/v4/server/platform/endpointer"
-	platform_http "github.com/fleetdm/fleet/v4/server/platform/http"
+	authz_ctx "github.com/Heretek-AI/noosphere/server/contexts/authz"
+	"github.com/Heretek-AI/noosphere/server/mdm/acme/api"
+	api_http "github.com/Heretek-AI/noosphere/server/mdm/acme/api/http"
+	"github.com/Heretek-AI/noosphere/server/mdm/acme/internal/types"
+	eu "github.com/Heretek-AI/noosphere/server/platform/endpointer"
+	platform_http "github.com/Heretek-AI/noosphere/server/platform/http"
 	"github.com/go-kit/kit/endpoint"
 	kithttp "github.com/go-kit/kit/transport/http"
 )

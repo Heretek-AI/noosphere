@@ -3,9 +3,9 @@ package profilegenerator
 import (
 	"context"
 
-	"github.com/fleetdm/fleet/v4/pkg/profilegenerator/internal/jsjson"
-	"github.com/fleetdm/fleet/v4/pkg/profilegenerator/llm"
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/pkg/profilegenerator/internal/jsjson"
+	"github.com/Heretek-AI/noosphere/pkg/profilegenerator/llm"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
 )
 
 // PolicyInterpretation is what failing an osquery policy risks, and what fixing it during maintenance does.

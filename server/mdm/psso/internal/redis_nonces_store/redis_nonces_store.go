@@ -11,8 +11,8 @@ import (
 	"errors"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/datastore/redis"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/datastore/redis"
 	redigo "github.com/gomodule/redigo/redis"
 )
 

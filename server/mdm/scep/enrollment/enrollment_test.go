@@ -14,11 +14,11 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/server/certs/sceptest"
-	scepclient "github.com/fleetdm/fleet/v4/server/mdm/scep/client"
-	"github.com/fleetdm/fleet/v4/server/mdm/scep/enrollment"
-	scepserver "github.com/fleetdm/fleet/v4/server/mdm/scep/server"
-	"github.com/fleetdm/fleet/v4/server/mdm/scep/x509util"
+	"github.com/Heretek-AI/noosphere/server/certs/sceptest"
+	scepclient "github.com/Heretek-AI/noosphere/server/mdm/scep/client"
+	"github.com/Heretek-AI/noosphere/server/mdm/scep/enrollment"
+	scepserver "github.com/Heretek-AI/noosphere/server/mdm/scep/server"
+	"github.com/Heretek-AI/noosphere/server/mdm/scep/x509util"
 	smallstepscep "github.com/smallstep/scep"
 	"github.com/stretchr/testify/require"
 )

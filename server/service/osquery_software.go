@@ -4,7 +4,7 @@ import (
 	"context"
 
 	"github.com/Masterminds/semver/v3"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 // orbitSoftwareQuery is an extra software query backed by a fleetd table whose sources no other

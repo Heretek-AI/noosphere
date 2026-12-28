@@ -138,7 +138,7 @@ const CalendarEventsModal = forwardRef<
             <p className={`${baseClass}__description`}>
               Schedule maintenance windows for end users failing policies.{" "}
               <CustomLink
-                url="https://www.fleetdm.com/learn-more-about/calendar-events"
+                url="https://heretek-ai.github.io/noosphere-site/learn-more-about/calendar-events"
                 text="Learn more"
                 newTab
               />

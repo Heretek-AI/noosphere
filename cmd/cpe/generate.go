@@ -13,11 +13,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/fleethttp"
-	"github.com/fleetdm/fleet/v4/server/ptr"
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/nvd"
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/nvd/tools/cpedict"
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/nvd/tools/wfn"
+	"github.com/Heretek-AI/noosphere/pkg/fleethttp"
+	"github.com/Heretek-AI/noosphere/server/ptr"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/nvd"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/nvd/tools/cpedict"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/nvd/tools/wfn"
 	"github.com/pandatix/nvdapi/common"
 	"github.com/pandatix/nvdapi/v2"
 )

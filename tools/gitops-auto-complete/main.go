@@ -16,7 +16,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/fleetdm/fleet/v4/pkg/spec"
+	"github.com/Heretek-AI/noosphere/pkg/spec"
 	"github.com/invopop/jsonschema"
 )
 
@@ -143,7 +143,7 @@ func addFleetGoComments(reflector *jsonschema.Reflector, repoRoot string) {
 	}
 	defer func() { _ = os.Chdir(workingDir) }()
 
-	const base = "github.com/fleetdm/fleet/v4"
+	const base = "github.com/Heretek-AI/noosphere"
 	_ = reflector.AddGoComments(base, "server/fleet")
 	_ = reflector.AddGoComments(base, "pkg/spec")
 }

@@ -9,10 +9,10 @@ import (
 	"log/slog"
 	"slices"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	apple_mdm "github.com/fleetdm/fleet/v4/server/mdm/apple"
-	scepserver "github.com/fleetdm/fleet/v4/server/mdm/scep/server"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	apple_mdm "github.com/Heretek-AI/noosphere/server/mdm/apple"
+	scepserver "github.com/Heretek-AI/noosphere/server/mdm/scep/server"
 	"github.com/smallstep/scep"
 )
 

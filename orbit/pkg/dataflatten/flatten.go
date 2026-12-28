@@ -47,7 +47,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	fleetplist "github.com/fleetdm/fleet/v4/pkg/plist"
+	fleetplist "github.com/Heretek-AI/noosphere/pkg/plist"
 	"github.com/micromdm/plist"
 	"github.com/rs/zerolog"
 )

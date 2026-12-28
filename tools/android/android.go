@@ -11,7 +11,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/server/dev_mode"
+	"github.com/Heretek-AI/noosphere/server/dev_mode"
 	"google.golang.org/api/androidmanagement/v1"
 	"google.golang.org/api/option"
 )

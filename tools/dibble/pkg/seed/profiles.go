@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/tools/dibble/pkg/themes"
+	"github.com/Heretek-AI/noosphere/tools/dibble/pkg/themes"
 )
 
 // Profiles seeds MDM configuration profiles. The same endpoint

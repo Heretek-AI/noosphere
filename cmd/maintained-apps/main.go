@@ -13,11 +13,11 @@ import (
 	"slices"
 	"strings"
 
-	maintained_apps "github.com/fleetdm/fleet/v4/pkg/appcatalog"
-	"github.com/fleetdm/fleet/v4/pkg/appcatalog/ingesters/homebrew"
-	"github.com/fleetdm/fleet/v4/pkg/appcatalog/ingesters/winget"
-	"github.com/fleetdm/fleet/v4/pkg/file"
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
+	maintained_apps "github.com/Heretek-AI/noosphere/pkg/appcatalog"
+	"github.com/Heretek-AI/noosphere/pkg/appcatalog/ingesters/homebrew"
+	"github.com/Heretek-AI/noosphere/pkg/appcatalog/ingesters/winget"
+	"github.com/Heretek-AI/noosphere/pkg/file"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
 )
 
 func main() {

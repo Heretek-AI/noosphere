@@ -45,7 +45,7 @@ const SetupAssistantProfileUploader = ({
           <>
             {errMessage}.{" "}
             <CustomLink
-              url="https://fleetdm.com/learn-more-about/dep-profile"
+              url="https://heretek-ai.github.io/noosphere-site/learn-more-about/dep-profile"
               text="Learn more"
               className={`${baseClass}__new-tab`}
               newTab

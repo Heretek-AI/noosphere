@@ -1,5 +1,5 @@
 // Metadata for `fleetctl trigger --name <X>`. Names match the registry in
-// fleet/cmd/fleet/cron.go. Schedules were sourced from that file (Oct 2025
+// fleet/cmd/noosphere/cron.go. Schedules were sourced from that file (Oct 2025
 // snapshot — verify against current code if cadence questions come up).
 //
 // Grouping is opinionated for the Fleet Hangar UX:

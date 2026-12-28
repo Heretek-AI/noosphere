@@ -11,9 +11,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/optjson"
-	"github.com/fleetdm/fleet/v4/server/dev_mode"
-	"github.com/fleetdm/fleet/v4/server/ptr"
+	"github.com/Heretek-AI/noosphere/pkg/optjson"
+	"github.com/Heretek-AI/noosphere/server/dev_mode"
+	"github.com/Heretek-AI/noosphere/server/ptr"
 )
 
 const SoftwareInstallerSignedURLExpiry = 6 * time.Hour

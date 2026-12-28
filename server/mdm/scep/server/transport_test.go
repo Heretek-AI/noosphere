@@ -15,12 +15,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/pkg/mdm/mdmtest"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/mdm/nanomdm/cryptoutil"
-	"github.com/fleetdm/fleet/v4/server/mdm/scep/depot"
-	filedepot "github.com/fleetdm/fleet/v4/server/mdm/scep/depot/file"
-	scepserver "github.com/fleetdm/fleet/v4/server/mdm/scep/server"
+	"github.com/Heretek-AI/noosphere/pkg/mdm/mdmtest"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanomdm/cryptoutil"
+	"github.com/Heretek-AI/noosphere/server/mdm/scep/depot"
+	filedepot "github.com/Heretek-AI/noosphere/server/mdm/scep/depot/file"
+	scepserver "github.com/Heretek-AI/noosphere/server/mdm/scep/server"
 	"github.com/smallstep/scep"
 	"github.com/stretchr/testify/require"
 )

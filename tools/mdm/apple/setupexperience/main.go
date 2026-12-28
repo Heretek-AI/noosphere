@@ -17,8 +17,8 @@ import (
 	"os"
 
 	"github.com/WatchBeam/clock"
-	"github.com/fleetdm/fleet/v4/server/config"
-	"github.com/fleetdm/fleet/v4/server/datastore/mysql"
+	"github.com/Heretek-AI/noosphere/server/config"
+	"github.com/Heretek-AI/noosphere/server/datastore/mysql"
 	"github.com/jmoiron/sqlx"
 )
 

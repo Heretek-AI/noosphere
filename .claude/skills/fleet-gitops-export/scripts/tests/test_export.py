@@ -28,7 +28,7 @@ from planner import ALIASES, Planner, _fma_script_state, _script_platform, _url_
 from yamlio import Doc, EnvRef, ServerText, _shell_name, dump, env_escape  # noqa: E402
 
 REPO = HERE.parents[4]
-TEMPLATES = REPO / "cmd/fleetctl/fleetctl/templates/new"
+TEMPLATES = REPO / "cmd/nooctl/fleetctl/templates/new"
 DEPRECATIONS = REPO / "pkg/spec/gitops_deprecations.go"
 POINTER = REPO / ".agents/skills/fleet-gitops-export/SKILL.md"
 FLEET_SCRIPTS = REPO / "pkg/file"

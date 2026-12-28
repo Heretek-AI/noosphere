@@ -20,11 +20,11 @@ import (
 	"strings"
 	"time"
 
-	maintained_apps "github.com/fleetdm/fleet/v4/pkg/appcatalog"
-	"github.com/fleetdm/fleet/v4/pkg/file"
-	"github.com/fleetdm/fleet/v4/pkg/patch_policy"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	mdm_maintained_apps "github.com/fleetdm/fleet/v4/server/mdm/maintainedapps"
+	maintained_apps "github.com/Heretek-AI/noosphere/pkg/appcatalog"
+	"github.com/Heretek-AI/noosphere/pkg/file"
+	"github.com/Heretek-AI/noosphere/pkg/patch_policy"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	mdm_maintained_apps "github.com/Heretek-AI/noosphere/server/mdm/maintainedapps"
 )
 
 type Config struct {

@@ -8,12 +8,12 @@ import (
 	"slices"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/mdm/android"
-	"github.com/fleetdm/fleet/v4/server/mdm/android/service/androidmgmt"
-	"github.com/fleetdm/fleet/v4/server/mdm/profiles"
-	"github.com/fleetdm/fleet/v4/server/ptr"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/mdm/android"
+	"github.com/Heretek-AI/noosphere/server/mdm/android/service/androidmgmt"
+	"github.com/Heretek-AI/noosphere/server/mdm/profiles"
+	"github.com/Heretek-AI/noosphere/server/ptr"
 	"github.com/google/uuid"
 	"google.golang.org/api/androidmanagement/v1"
 )

@@ -4,8 +4,8 @@ import (
 	"context"
 	"sync"
 
-	activity_api "github.com/fleetdm/fleet/v4/server/activity/api"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	activity_api "github.com/Heretek-AI/noosphere/server/activity/api"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 // NewActivityFunc is the callback function type for MockActivityService.

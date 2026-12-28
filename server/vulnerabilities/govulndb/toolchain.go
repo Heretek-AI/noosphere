@@ -11,7 +11,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 // ToolchainInstallsVersion is the rule format this package reads. Published rules in any other

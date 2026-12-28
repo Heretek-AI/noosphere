@@ -42,9 +42,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/profilegenerator"
-	"github.com/fleetdm/fleet/v4/pkg/profilegenerator/eval"
-	"github.com/fleetdm/fleet/v4/pkg/profilegenerator/llm"
+	"github.com/Heretek-AI/noosphere/pkg/profilegenerator"
+	"github.com/Heretek-AI/noosphere/pkg/profilegenerator/eval"
+	"github.com/Heretek-AI/noosphere/pkg/profilegenerator/llm"
 )
 
 // maxRequestBytes is far more than a request with 2000 characters of instructions takes.
@@ -171,8 +171,8 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 		return 2
 	}
 
-	models := profilegenerator.FleetdmComModels
-	label := "fleetdm.com's tuned models"
+	models := profilegenerator.NoosphereModels
+	label := "heretek-ai.github.io/noosphere-site's tuned models"
 	if *low != "" {
 		models = profilegenerator.BYOModels(*low, *high)
 		withEffort(models.LowModelCalls(), *lowEffort)

@@ -24,8 +24,8 @@ import (
 	"github.com/osquery/osquery-go/plugin/table"
 	"github.com/rs/zerolog/log"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/internal/homes"
-	"github.com/fleetdm/fleet/v4/pkg/str"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/internal/homes"
+	"github.com/Heretek-AI/noosphere/pkg/str"
 )
 
 // Agent identifiers reported in the `agent` column.

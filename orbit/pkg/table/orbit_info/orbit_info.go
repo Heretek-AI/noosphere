@@ -7,10 +7,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/client"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/build"
-	orbit_table "github.com/fleetdm/fleet/v4/orbit/pkg/table"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/token"
+	"github.com/Heretek-AI/noosphere/client"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/build"
+	orbit_table "github.com/Heretek-AI/noosphere/orbit/pkg/table"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/token"
 	"github.com/osquery/osquery-go/plugin/table"
 )
 

@@ -29,15 +29,16 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"github.com/Heretek-AI/noosphere/pkg/envcompat"
 	"log"
 	"net/http"
 	"os"
 	"strings"
 	"time"
 
+	"github.com/Heretek-AI/noosphere/pkg/fleethttp"
+	"github.com/Heretek-AI/noosphere/server/chart"
 	"github.com/RoaringBitmap/roaring"
-	"github.com/fleetdm/fleet/v4/pkg/fleethttp"
-	"github.com/fleetdm/fleet/v4/server/chart"
 	_ "github.com/go-sql-driver/mysql"
 )
 
@@ -54,8 +55,8 @@ const (
 var scdOpenSentinel = time.Date(9999, 12, 31, 0, 0, 0, 0, time.UTC)
 
 func main() {
-	fleetURL := flag.String("fleet-url", os.Getenv("FLEET_URL"), "Fleet server URL (or FLEET_URL env var)")
-	fleetToken := flag.String("fleet-token", os.Getenv("FLEET_TOKEN"), "Fleet API token (or FLEET_TOKEN env var)")
+	fleetURL := flag.String("fleet-url", envcompat.Getenv("URL"), "Fleet server URL (or FLEET_URL env var)")
+	fleetToken := flag.String("fleet-token", envcompat.Getenv("TOKEN"), "Fleet API token (or FLEET_TOKEN env var)")
 	dsn := flag.String("mysql-dsn", os.Getenv("MYSQL_DSN"), "MySQL connection string (or MYSQL_DSN env var; falls back to FLEET_MYSQL_* env vars)")
 	flag.Parse()
 
@@ -100,10 +101,10 @@ func main() {
 // by the fleet server. Returns an error if any required piece is missing so we
 // don't silently fall back to localhost defaults in a production cron.
 func dsnFromEnv() (string, error) {
-	addr := os.Getenv("FLEET_MYSQL_ADDRESS")
-	user := os.Getenv("FLEET_MYSQL_USERNAME")
-	pass := os.Getenv("FLEET_MYSQL_PASSWORD")
-	db := os.Getenv("FLEET_MYSQL_DATABASE")
+	addr := envcompat.Getenv("MYSQL_ADDRESS")
+	user := envcompat.Getenv("MYSQL_USERNAME")
+	pass := envcompat.Getenv("MYSQL_PASSWORD")
+	db := envcompat.Getenv("MYSQL_DATABASE")
 
 	var missing []string
 	if addr == "" {

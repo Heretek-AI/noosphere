@@ -7,7 +7,7 @@
 //
 // IMPORTANT: When updating inlined dependencies, update the versions here to match.
 
-module github.com/fleetdm/fleet/v4/third_party/vuln-check
+module github.com/Heretek-AI/noosphere/third_party/vuln-check
 
 go 1.27.5
 

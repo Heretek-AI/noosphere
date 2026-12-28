@@ -194,7 +194,7 @@ const PatchDeadlineSection = ({
             <strong>Deadline</strong>.{" "}
             {hasApps && <>Apps with this option are listed below. </>}
             <CustomLink
-              url="https://fleetdm.com/learn-more-about/patching-end-user-experience"
+              url="https://heretek-ai.github.io/noosphere-site/learn-more-about/patching-end-user-experience"
               text="See end user experience"
               newTab
             />

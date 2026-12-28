@@ -10,17 +10,17 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server"
-	apiendpoints "github.com/fleetdm/fleet/v4/server/api_endpoints"
-	"github.com/fleetdm/fleet/v4/server/authz"
-	authz_ctx "github.com/fleetdm/fleet/v4/server/contexts/authz"
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxdb"
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/contexts/license"
-	"github.com/fleetdm/fleet/v4/server/contexts/viewer"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/mail"
-	"github.com/fleetdm/fleet/v4/server/ptr"
+	"github.com/Heretek-AI/noosphere/server"
+	apiendpoints "github.com/Heretek-AI/noosphere/server/api_endpoints"
+	"github.com/Heretek-AI/noosphere/server/authz"
+	authz_ctx "github.com/Heretek-AI/noosphere/server/contexts/authz"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxdb"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/contexts/license"
+	"github.com/Heretek-AI/noosphere/server/contexts/viewer"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/mail"
+	"github.com/Heretek-AI/noosphere/server/ptr"
 )
 
 ////////////////////////////////////////////////////////////////////////////////

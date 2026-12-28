@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/pkg/mdm/profilevalidation"
+	"github.com/Heretek-AI/noosphere/pkg/mdm/profilevalidation"
 	"gopkg.in/yaml.v3"
 )
 

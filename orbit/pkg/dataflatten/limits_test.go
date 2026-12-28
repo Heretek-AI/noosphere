@@ -11,7 +11,7 @@ import (
 	"testing"
 
 	"github.com/docker/go-units"
-	"github.com/fleetdm/fleet/v4/pkg/plist"
+	"github.com/Heretek-AI/noosphere/pkg/plist"
 	"github.com/stretchr/testify/require"
 )
 

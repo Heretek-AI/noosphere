@@ -33,7 +33,7 @@ const EmptyFleetAppsTable = () => (
         Can&apos;t find app?{" "}
         <CustomLink
           newTab
-          url="https://fleetdm.com/feature-request"
+          url="https://heretek-ai.github.io/noosphere-site/feature-request"
           text="File an issue on GitHub"
         />
       </>

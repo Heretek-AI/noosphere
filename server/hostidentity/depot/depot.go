@@ -6,9 +6,9 @@ package depot
 import (
 	"log/slog"
 
-	"github.com/fleetdm/fleet/v4/server/config"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	scep_depot "github.com/fleetdm/fleet/v4/server/mdm/scep/depot"
+	"github.com/Heretek-AI/noosphere/server/config"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	scep_depot "github.com/Heretek-AI/noosphere/server/mdm/scep/depot"
 )
 
 // NewHostIdentitySCEPDepot returns a SCEP depot for host identity

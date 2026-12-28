@@ -3,11 +3,11 @@ package service
 import (
 	"context"
 
-	"github.com/fleetdm/fleet/v4/pkg/str"
-	"github.com/fleetdm/fleet/v4/server/chart/api"
-	api_http "github.com/fleetdm/fleet/v4/server/chart/api/http"
-	eu "github.com/fleetdm/fleet/v4/server/platform/endpointer"
-	platform_http "github.com/fleetdm/fleet/v4/server/platform/http"
+	"github.com/Heretek-AI/noosphere/pkg/str"
+	"github.com/Heretek-AI/noosphere/server/chart/api"
+	api_http "github.com/Heretek-AI/noosphere/server/chart/api/http"
+	eu "github.com/Heretek-AI/noosphere/server/platform/endpointer"
+	platform_http "github.com/Heretek-AI/noosphere/server/platform/http"
 	"github.com/go-kit/kit/endpoint"
 	kithttp "github.com/go-kit/kit/transport/http"
 )

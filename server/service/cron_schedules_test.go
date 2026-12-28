@@ -6,13 +6,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/authz"
-	"github.com/fleetdm/fleet/v4/server/contexts/viewer"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/mock"
-	"github.com/fleetdm/fleet/v4/server/ptr"
-	"github.com/fleetdm/fleet/v4/server/service/schedule"
-	"github.com/fleetdm/fleet/v4/server/service/schedule/scheduletest"
+	"github.com/Heretek-AI/noosphere/server/authz"
+	"github.com/Heretek-AI/noosphere/server/contexts/viewer"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/mock"
+	"github.com/Heretek-AI/noosphere/server/ptr"
+	"github.com/Heretek-AI/noosphere/server/service/schedule"
+	"github.com/Heretek-AI/noosphere/server/service/schedule/scheduletest"
 	"github.com/stretchr/testify/require"
 )
 

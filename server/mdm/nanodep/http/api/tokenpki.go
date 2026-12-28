@@ -6,10 +6,10 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/fleetdm/fleet/v4/server/mdm/nanodep/client"
-	"github.com/fleetdm/fleet/v4/server/mdm/nanodep/log"
-	"github.com/fleetdm/fleet/v4/server/mdm/nanodep/log/ctxlog"
-	"github.com/fleetdm/fleet/v4/server/mdm/nanodep/tokenpki"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanodep/client"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanodep/log"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanodep/log/ctxlog"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanodep/tokenpki"
 )
 
 type TokenPKIRetriever interface {

@@ -7,8 +7,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/mdm/nanomdm/mdm"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanomdm/mdm"
 )
 
 // ddmMethods is a helper struct to abstract method calls into their respective user/device methods.
@@ -50,7 +50,7 @@ func (a *agent) doDeclarativeManagement(cmd *mdm.Command, methods ddmMethods) {
 	// (or nothing changed on the first pass). If it differs, we sync
 	// declaration-items and fetch changed declarations, then loop to check
 	// again (mimicking the real device behavior, see
-	// https://github.com/fleetdm/fleet/issues/43050#issuecomment-4252241277).
+	// https://github.com/Heretek-AI/noosphere/issues/43050#issuecomment-4252241277).
 	prevToken := methods.getGlobalToken()
 	var items *fleet.MDMAppleDDMDeclarationItemsResponse
 	var currentTokens map[string]string

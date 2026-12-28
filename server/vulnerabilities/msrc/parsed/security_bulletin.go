@@ -5,7 +5,7 @@ import (
 	"errors"
 	"os"
 
-	"github.com/fleetdm/fleet/v4/server/ptr"
+	"github.com/Heretek-AI/noosphere/server/ptr"
 	"golang.org/x/exp/slices"
 )
 

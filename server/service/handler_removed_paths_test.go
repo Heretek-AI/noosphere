@@ -10,10 +10,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/pkg/removednames"
-	"github.com/fleetdm/fleet/v4/server/config"
-	"github.com/fleetdm/fleet/v4/server/mock"
-	"github.com/fleetdm/fleet/v4/server/platform/endpointer"
+	"github.com/Heretek-AI/noosphere/pkg/removednames"
+	"github.com/Heretek-AI/noosphere/server/config"
+	"github.com/Heretek-AI/noosphere/server/mock"
+	"github.com/Heretek-AI/noosphere/server/platform/endpointer"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/throttled/throttled/v2/store/memstore"
@@ -35,7 +35,7 @@ func TestRemovedPaths(t *testing.T) {
 	for _, template := range removedPathTemplates {
 		served[shape(template)] = struct{}{}
 	}
-	// cmd/fleet/serve.go serves /version on the root mux, outside the API router. TestRemovedRootPath covers it.
+	// cmd/noosphere/serve.go serves /version on the root mux, outside the API router. TestRemovedRootPath covers it.
 	served["/version"] = struct{}{}
 	for _, entry := range removednames.Filter(removednames.KindPath, 0) {
 		assert.Contains(t, served, shape(entry.Old))

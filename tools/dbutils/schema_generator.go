@@ -5,6 +5,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"github.com/Heretek-AI/noosphere/pkg/envcompat"
 	"log/slog"
 	"os"
 	"os/exec"
@@ -14,11 +15,11 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Heretek-AI/noosphere/server/config"
+	"github.com/Heretek-AI/noosphere/server/datastore/mysql"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/platform/mysql/testing_utils"
 	"github.com/WatchBeam/clock"
-	"github.com/fleetdm/fleet/v4/server/config"
-	"github.com/fleetdm/fleet/v4/server/datastore/mysql"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/platform/mysql/testing_utils"
 	"github.com/jmoiron/sqlx"
 )
 
@@ -32,7 +33,7 @@ var (
 )
 
 func getTestAddress() string {
-	if port := os.Getenv("FLEET_MYSQL_TEST_PORT"); port != "" {
+	if port := envcompat.Getenv("MYSQL_TEST_PORT"); port != "" {
 		return "localhost:" + port
 	}
 	return "localhost:3307"

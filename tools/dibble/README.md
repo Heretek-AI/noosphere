@@ -195,7 +195,7 @@ tools/dibble/
 └── README.md
 ```
 
-dibble is a standalone Go module (`github.com/fleetdm/fleet/v4/tools/dibble`)
+dibble is a standalone Go module (`github.com/Heretek-AI/noosphere/tools/dibble`)
 so its dependencies don't bleed into the root Fleet `go.mod`.
 
 - Build: `make dibble` from the repo root, or `go build -o dibble ./cmd/dibble` from `tools/dibble`.

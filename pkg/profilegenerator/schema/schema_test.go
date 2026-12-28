@@ -6,7 +6,7 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/server/archtest"
+	"github.com/Heretek-AI/noosphere/server/archtest"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -50,7 +50,7 @@ func TestSchemasParse(t *testing.T) {
 // fleetctl imports the Fleet server's packages, so it would carry these files if it could reach this package.
 func TestFleetctlLeavesOutSchemas(t *testing.T) {
 	t.Parallel()
-	archtest.NewPackageTest(t, archtest.ModuleName+"/cmd/fleetctl/...").
+	archtest.NewPackageTest(t, archtest.ModuleName+"/cmd/nooctl/...").
 		OnlyInclude(regexp.MustCompile(`^github\.com/fleetdm/`)).
 		ShouldNotDependOn(archtest.ModuleName + "/pkg/profilegenerator/schema").
 		Check()

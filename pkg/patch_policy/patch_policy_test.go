@@ -3,8 +3,8 @@ package patch_policy_test
 import (
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/pkg/patch_policy"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/pkg/patch_policy"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/stretchr/testify/require"
 )
 

@@ -1980,7 +1980,7 @@ describe("Mobile UI gating", () => {
 
 describe("Device User Page - Google conditional access sign-in", () => {
   const SIGN_IN_URL =
-    "https://fleetdm.com/api/v1/google-conditional-access/sign-in?token=abc";
+    "https://heretek-ai.github.io/noosphere-site/api/v1/google-conditional-access/sign-in?token=abc";
   const SIGN_IN_STATUS = { sign_in_url: SIGN_IN_URL };
 
   const renderPage = (platform: HostPlatform, isSignInRequired = true) => {

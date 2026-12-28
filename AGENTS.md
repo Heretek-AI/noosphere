@@ -4,7 +4,7 @@ Instructions for AI coding agents working in this repository. Claude Code users:
 
 ## Orbit (fleetd) startup order
 
-- In `orbit/cmd/orbit/orbit.go`, add new code or sub-systems **after** the early update check (`updateRunner.UpdateAction()`). Code that runs before it and crashes or hangs stops devices from auto-updating to a fix, so they need a manual reinstall.
+- In `cmd/noosphered/orbit.go`, add new code or sub-systems **after** the early update check (`updateRunner.UpdateAction()`). Code that runs before it and crashes or hangs stops devices from auto-updating to a fix, so they need a manual reinstall.
 
 ## Opening a pull request
 

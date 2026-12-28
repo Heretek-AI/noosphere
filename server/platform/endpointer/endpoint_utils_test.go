@@ -16,8 +16,8 @@ import (
 	"strings"
 	"testing"
 
-	authz_ctx "github.com/fleetdm/fleet/v4/server/contexts/authz"
-	platform_http "github.com/fleetdm/fleet/v4/server/platform/http"
+	authz_ctx "github.com/Heretek-AI/noosphere/server/contexts/authz"
+	platform_http "github.com/Heretek-AI/noosphere/server/platform/http"
 	"github.com/go-kit/kit/endpoint"
 	kithttp "github.com/go-kit/kit/transport/http"
 	"github.com/stretchr/testify/assert"

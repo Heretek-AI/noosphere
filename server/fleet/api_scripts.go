@@ -13,9 +13,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/removednames"
-	"github.com/fleetdm/fleet/v4/server/contexts/logging"
-	platform_http "github.com/fleetdm/fleet/v4/server/platform/http"
+	"github.com/Heretek-AI/noosphere/pkg/removednames"
+	"github.com/Heretek-AI/noosphere/server/contexts/logging"
+	platform_http "github.com/Heretek-AI/noosphere/server/platform/http"
 )
 
 ////////////////////////////////////////////////////////////////////////////////

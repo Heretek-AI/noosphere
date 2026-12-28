@@ -476,7 +476,7 @@ describe("CommandPalette helpers", () => {
             gitops: {
               ...createMockConfig().gitops,
               gitops_mode_enabled: true,
-              repository_url: "https://github.com/fleetdm/fleet-config",
+              repository_url: "https://github.com/Heretek-AI/noosphere-config",
             },
           }),
         },
@@ -968,7 +968,7 @@ describe("CommandPalette helpers", () => {
       gitopsConfig.gitops = {
         ...gitopsConfig.gitops,
         gitops_mode_enabled: true,
-        repository_url: "https://github.com/fleetdm/fleet-config",
+        repository_url: "https://github.com/Heretek-AI/noosphere-config",
       };
 
       const ids = buildPaletteItems({
@@ -991,7 +991,7 @@ describe("CommandPalette helpers", () => {
           currentTeam: { id: 1, name: "Engineering" },
         }).map((i) => i.id);
       };
-      const url = "https://github.com/fleetdm/fleet-config";
+      const url = "https://github.com/Heretek-AI/noosphere-config";
 
       it("hides add-self-service-category when GitOps mode is on", () => {
         const ids = fleetIds({

@@ -10,13 +10,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/certs/scep"
-	"github.com/fleetdm/fleet/v4/server/contexts/license"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/mock"
-	scep_mock "github.com/fleetdm/fleet/v4/server/mock/scep"
-	"github.com/fleetdm/fleet/v4/server/test"
-	"github.com/fleetdm/fleet/v4/server/variables"
+	"github.com/Heretek-AI/noosphere/server/certs/scep"
+	"github.com/Heretek-AI/noosphere/server/contexts/license"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/mock"
+	scep_mock "github.com/Heretek-AI/noosphere/server/mock/scep"
+	"github.com/Heretek-AI/noosphere/server/test"
+	"github.com/Heretek-AI/noosphere/server/variables"
 	"github.com/stretchr/testify/require"
 )
 

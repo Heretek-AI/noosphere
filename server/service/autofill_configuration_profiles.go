@@ -12,14 +12,14 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/fleetdm/fleet/v4/pkg/fleethttp"
-	"github.com/fleetdm/fleet/v4/pkg/mdm/profilevalidation"
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/contexts/license"
-	"github.com/fleetdm/fleet/v4/server/contexts/viewer"
-	"github.com/fleetdm/fleet/v4/server/dev_mode"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	platform_errors "github.com/fleetdm/fleet/v4/server/platform/errors"
+	"github.com/Heretek-AI/noosphere/pkg/fleethttp"
+	"github.com/Heretek-AI/noosphere/pkg/mdm/profilevalidation"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/contexts/license"
+	"github.com/Heretek-AI/noosphere/server/contexts/viewer"
+	"github.com/Heretek-AI/noosphere/server/dev_mode"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	platform_errors "github.com/Heretek-AI/noosphere/server/platform/errors"
 	"golang.org/x/sync/singleflight"
 )
 

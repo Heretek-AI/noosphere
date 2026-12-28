@@ -9,10 +9,10 @@ import (
 	"slices"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/profilegenerator/internal/jsjson"
-	"github.com/fleetdm/fleet/v4/pkg/profilegenerator/internal/jstext"
-	"github.com/fleetdm/fleet/v4/pkg/profilegenerator/llm"
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/pkg/profilegenerator/internal/jsjson"
+	"github.com/Heretek-AI/noosphere/pkg/profilegenerator/internal/jstext"
+	"github.com/Heretek-AI/noosphere/pkg/profilegenerator/llm"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
 	"github.com/google/uuid"
 )
 
@@ -43,7 +43,7 @@ type Models struct {
 	PolicyAutofill ModelSettings
 }
 
-// FleetdmComModels is the settings tuned against the test suite.
+// NoosphereModels is the settings tuned against the test suite.
 //
 // Each profile type is generated with the cheapest configuration measured to clear the test suite's 95% bar and its
 // latency budget.  Sonnet 5.5 at low effort was the only model to clear both for every type when models were
@@ -52,7 +52,7 @@ type Models struct {
 // than a judgement, so it uses the small model.  The Apple router uses Sonnet because Haiku routed 91-93% of the test
 // cases correctly, missing keys it had been shown in an index this long, where Sonnet routed 96%, for about 0.8 seconds
 // more.
-var FleetdmComModels = Models{
+var NoosphereModels = Models{
 	WindowsAreaLookup: ModelSettings{Model: "claude-haiku-5-5", Effort: llm.EffortLow, DisableThinking: true},
 	Windows:           ModelSettings{Model: "claude-sonnet-5-5", Effort: llm.EffortLow, DisableThinking: true},
 	AppleRouter:       ModelSettings{Model: "claude-sonnet-5-5", DisableThinking: true},
@@ -66,9 +66,9 @@ var FleetdmComModels = Models{
 }
 
 // BYOModels is the settings for a customer's own models: low for naming, lookups, and policy autofill, and high for
-// the Apple router and every generation, all at low effort, with thinking on or off as in FleetdmComModels.
+// the Apple router and every generation, all at low effort, with thinking on or off as in NoosphereModels.
 func BYOModels(low, high string) Models {
-	models := FleetdmComModels
+	models := NoosphereModels
 	for _, settings := range models.LowModelCalls() {
 		settings.Model, settings.Effort = low, llm.EffortLow
 	}
@@ -79,7 +79,7 @@ func BYOModels(low, high string) Models {
 }
 
 // LowModelCalls is the calls a customer's low model makes, as pointers into m, so call it on a copy of
-// FleetdmComModels rather than on the variable itself.
+// NoosphereModels rather than on the variable itself.
 func (m *Models) LowModelCalls() []*ModelSettings {
 	return []*ModelSettings{&m.WindowsAreaLookup, &m.NameAndDescription, &m.PolicyAutofill}
 }

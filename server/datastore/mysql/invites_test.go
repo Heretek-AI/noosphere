@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	fleetcrypto "github.com/fleetdm/fleet/v4/server/platform/crypto"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	fleetcrypto "github.com/Heretek-AI/noosphere/server/platform/crypto"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gopkg.in/guregu/null.v3"

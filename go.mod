@@ -1,4 +1,4 @@
-module github.com/fleetdm/fleet/v4
+module github.com/Heretek-AI/noosphere
 
 go 1.27.5
 
@@ -391,7 +391,7 @@ require (
 )
 
 tool (
-	github.com/fleetdm/fleet/v4/server/goose
+	github.com/Heretek-AI/noosphere/server/goose
 	github.com/kevinburke/go-bindata
 	github.com/quasilyte/go-ruleguard/dsl
 )

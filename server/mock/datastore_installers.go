@@ -7,7 +7,7 @@ import (
 	"io"
 	"sync"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 var _ fleet.InstallerStore = (*InstallerStore)(nil)

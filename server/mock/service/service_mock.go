@@ -12,11 +12,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/optjson"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/mdm/nanodep/godep"
-	"github.com/fleetdm/fleet/v4/server/version"
-	"github.com/fleetdm/fleet/v4/server/websocket"
+	"github.com/Heretek-AI/noosphere/pkg/optjson"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanodep/godep"
+	"github.com/Heretek-AI/noosphere/server/version"
+	"github.com/Heretek-AI/noosphere/server/websocket"
 )
 
 var _ fleet.Service = (*Service)(nil)

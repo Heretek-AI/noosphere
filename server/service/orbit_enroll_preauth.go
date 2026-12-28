@@ -9,8 +9,8 @@ import (
 	"net/http"
 	"unicode/utf8"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/logging"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/contexts/logging"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 // enrollOrbitRequest holds the leading enroll secret until enrollOrbitEndpoint

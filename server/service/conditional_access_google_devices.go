@@ -14,13 +14,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxdb"
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	hostctx "github.com/fleetdm/fleet/v4/server/contexts/host"
-	"github.com/fleetdm/fleet/v4/server/contexts/license"
-	"github.com/fleetdm/fleet/v4/server/contexts/token"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/service/conditional_access_google"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxdb"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	hostctx "github.com/Heretek-AI/noosphere/server/contexts/host"
+	"github.com/Heretek-AI/noosphere/server/contexts/license"
+	"github.com/Heretek-AI/noosphere/server/contexts/token"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/service/conditional_access_google"
 )
 
 // googleRegistrationTokenTTL bounds the Google sign-in started from the web clip.

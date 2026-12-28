@@ -49,7 +49,7 @@ export const RichContent: Story = {
     content: (
       <>
         Supports <strong>rich</strong> content, including{" "}
-        <CustomLink url="https://fleetdm.com" text="links" newTab />.
+        <CustomLink url="https://heretek-ai.github.io/noosphere-site" text="links" newTab />.
       </>
     ),
   },

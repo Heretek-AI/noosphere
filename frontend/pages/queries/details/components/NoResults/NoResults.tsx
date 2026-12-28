@@ -74,7 +74,7 @@ const NoResults = ({
         Results expected in about {readableCheckbackTime} if hosts are online
         then.{" "}
         <CustomLink
-          url="https://fleetdm.com/guides/reports#schedule-a-report"
+          url="https://heretek-ai.github.io/noosphere-site/guides/reports#schedule-a-report"
           text="Learn more"
           newTab
         />

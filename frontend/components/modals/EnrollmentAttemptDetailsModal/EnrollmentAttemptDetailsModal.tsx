@@ -113,7 +113,7 @@ const EnrollmentAttemptDetailsModal = ({
   const isIdentifierMismatch = reason === "one_time_secret_identifier_mismatch";
 
   const supportLink = (
-    <CustomLink text="Fleet support" url="https://fleetdm.com/support" newTab />
+    <CustomLink text="Fleet support" url="https://heretek-ai.github.io/noosphere-site/support" newTab />
   );
 
   const enrollmentKind =

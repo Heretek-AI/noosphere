@@ -122,7 +122,7 @@ const ActivityFeedAutomationsModal = ({
             documentation for{" "}
             {
               <CustomLink
-                url="https://fleetdm.com/learn-more-about/audit-logs"
+                url="https://heretek-ai.github.io/noosphere-site/learn-more-about/audit-logs"
                 text="audit logs"
                 newTab
               />

@@ -13,12 +13,12 @@ import (
 	"time"
 
 	"github.com/RoaringBitmap/roaring"
-	"github.com/fleetdm/fleet/v4/server/chart"
-	"github.com/fleetdm/fleet/v4/server/chart/api"
-	"github.com/fleetdm/fleet/v4/server/chart/internal/types"
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxdb"
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	platform_mysql "github.com/fleetdm/fleet/v4/server/platform/mysql"
+	"github.com/Heretek-AI/noosphere/server/chart"
+	"github.com/Heretek-AI/noosphere/server/chart/api"
+	"github.com/Heretek-AI/noosphere/server/chart/internal/types"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxdb"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	platform_mysql "github.com/Heretek-AI/noosphere/server/platform/mysql"
 	"github.com/jmoiron/sqlx"
 )
 

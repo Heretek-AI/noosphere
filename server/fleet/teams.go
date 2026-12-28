@@ -9,7 +9,7 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/fleetdm/fleet/v4/pkg/optjson"
+	"github.com/Heretek-AI/noosphere/pkg/optjson"
 	"golang.org/x/text/cases"
 	"golang.org/x/text/unicode/norm"
 )

@@ -20,8 +20,8 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/fleethttp"
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/nvd/tools/cvefeed/nvd/schema"
+	"github.com/Heretek-AI/noosphere/pkg/fleethttp"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/nvd/tools/cvefeed/nvd/schema"
 	"github.com/google/go-cmp/cmp"
 	"github.com/pandatix/nvdapi/v2"
 	"github.com/stretchr/testify/require"

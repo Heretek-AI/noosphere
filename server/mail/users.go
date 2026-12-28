@@ -5,7 +5,7 @@ import (
 	"html/template"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server"
+	"github.com/Heretek-AI/noosphere/server"
 )
 
 type ChangeEmailMailer struct {

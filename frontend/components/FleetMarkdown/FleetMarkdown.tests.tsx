@@ -22,20 +22,20 @@ describe("FleetMarkdown", () => {
   });
 
   it("renders links via CustomLink (opens in new tab)", () => {
-    render(<FleetMarkdown markdown="Visit [Fleet](https://fleetdm.com)" />);
+    render(<FleetMarkdown markdown="Visit [Fleet](https://heretek-ai.github.io/noosphere-site)" />);
     const link = screen.getByRole("link", { name: /Fleet/i });
-    expect(link).toHaveAttribute("href", "https://fleetdm.com");
+    expect(link).toHaveAttribute("href", "https://heretek-ai.github.io/noosphere-site");
     expect(link).toHaveAttribute("target", "_blank");
   });
 
   it("renders the text of a link whose label is inline code", () => {
     render(
-      <FleetMarkdown markdown="See [`sshd_config`](https://fleetdm.com/tables/sshd_config) and more" />
+      <FleetMarkdown markdown="See [`sshd_config`](https://heretek-ai.github.io/noosphere-site/tables/sshd_config) and more" />
     );
     const link = screen.getByRole("link", { name: /sshd_config/ });
     expect(link).toHaveAttribute(
       "href",
-      "https://fleetdm.com/tables/sshd_config"
+      "https://heretek-ai.github.io/noosphere-site/tables/sshd_config"
     );
     expect(link).not.toHaveTextContent("[object Object]");
   });

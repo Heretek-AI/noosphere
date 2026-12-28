@@ -9,8 +9,8 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/lambda"
 	"github.com/aws/aws-sdk-go-v2/service/lambda/types"
-	"github.com/fleetdm/fleet/v4/server/logging/mock"
-	"github.com/fleetdm/fleet/v4/server/test"
+	"github.com/Heretek-AI/noosphere/server/logging/mock"
+	"github.com/Heretek-AI/noosphere/server/test"
 	"github.com/stretchr/testify/assert"
 	tmock "github.com/stretchr/testify/mock"
 )

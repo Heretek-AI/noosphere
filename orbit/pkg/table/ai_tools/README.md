@@ -16,7 +16,7 @@ imported as a Go module dependency.
 
 The upstream `tables` package was renamed to `ai_tools`, and the import prefix
 `github.com/karmine05/agentic-detector/` was rewritten to
-`github.com/fleetdm/fleet/v4/orbit/pkg/table/ai_tools/`. `ai_tools.go` adds the
+`github.com/Heretek-AI/noosphere/orbit/pkg/table/ai_tools/`. `ai_tools.go` adds the
 exported `Columns()`/`Generate()` wrappers used to register the table in
 `orbit/pkg/table/extension.go`.
 

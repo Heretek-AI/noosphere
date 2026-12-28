@@ -49,7 +49,7 @@ const PreviewTicketModal = ({
       <p className="automations-learn-more">
         Want to learn more about how automations in Fleet work?{" "}
         <CustomLink
-          url="https://fleetdm.com/docs/using-fleet/automations"
+          url="https://heretek-ai.github.io/noosphere-site/docs/using-fleet/automations"
           text="Check out the Fleet documentation"
           newTab
         />

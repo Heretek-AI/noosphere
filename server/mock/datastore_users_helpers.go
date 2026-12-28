@@ -3,7 +3,7 @@ package mock
 import (
 	"context"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 func UserByEmailWithUser(u *fleet.User) UserByEmailFunc {

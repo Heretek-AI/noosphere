@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/fleetdm/fleet/v4/tools/dibble/pkg/themes"
+	"github.com/Heretek-AI/noosphere/tools/dibble/pkg/themes"
 )
 
 // Team is the minimal team representation we need to chain seeders. Many

@@ -9,8 +9,8 @@ package activityacl
 import (
 	"context"
 
-	"github.com/fleetdm/fleet/v4/server/activity"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/activity"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 // UsersByIDsLookup is the minimal interface needed to look up user summaries by ID

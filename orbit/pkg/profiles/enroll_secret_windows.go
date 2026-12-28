@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/constant"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/constant"
 	"golang.org/x/sys/windows/registry"
 )
 

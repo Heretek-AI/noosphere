@@ -11,7 +11,7 @@ import (
 	"net"
 	"net/url"
 
-	"github.com/fleetdm/fleet/v4/pkg/fleethttp"
+	"github.com/Heretek-AI/noosphere/pkg/fleethttp"
 	"github.com/google/uuid"
 )
 

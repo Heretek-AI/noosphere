@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 )

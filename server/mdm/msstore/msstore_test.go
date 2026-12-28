@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/dev_mode"
+	"github.com/Heretek-AI/noosphere/server/dev_mode"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

@@ -3,7 +3,7 @@ package mysql
 import (
 	"context"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 // WithDesktopNotifier sets the notifier that tells connected agents to refresh

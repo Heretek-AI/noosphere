@@ -9,8 +9,8 @@ import (
 	"math/big"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/pkg/certificate"
-	microsoft_mdm "github.com/fleetdm/fleet/v4/server/mdm/microsoft"
+	"github.com/Heretek-AI/noosphere/pkg/certificate"
+	microsoft_mdm "github.com/Heretek-AI/noosphere/server/mdm/microsoft"
 )
 
 // CertStore implements storage tasks associated with MS-WSTEP messages in the MS-MDE2

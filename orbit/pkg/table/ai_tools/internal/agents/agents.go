@@ -12,11 +12,11 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/ai_tools/internal/evidence"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/ai_tools/internal/paths"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/ai_tools/internal/proc"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/internal/fsutil"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/internal/homes"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/ai_tools/internal/evidence"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/ai_tools/internal/paths"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/ai_tools/internal/proc"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/internal/fsutil"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/internal/homes"
 )
 
 // Agent is a detected AI agent CLI.

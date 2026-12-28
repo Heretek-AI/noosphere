@@ -3,8 +3,8 @@ package mysql
 import (
 	"log/slog"
 
-	"github.com/fleetdm/fleet/v4/server/config"
-	common_mysql "github.com/fleetdm/fleet/v4/server/platform/mysql"
+	"github.com/Heretek-AI/noosphere/server/config"
+	common_mysql "github.com/Heretek-AI/noosphere/server/platform/mysql"
 	"github.com/ngrok/sqlmw"
 )
 

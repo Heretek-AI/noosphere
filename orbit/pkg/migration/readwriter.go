@@ -6,7 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/constant"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/constant"
 )
 
 type ReadWriter struct {

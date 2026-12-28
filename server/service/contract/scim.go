@@ -1,6 +1,6 @@
 package contract
 
-import "github.com/fleetdm/fleet/v4/server/fleet"
+import "github.com/Heretek-AI/noosphere/server/fleet"
 
 type ScimDetailsResponse struct {
 	fleet.ScimDetails

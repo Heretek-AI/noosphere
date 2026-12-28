@@ -1,8 +1,8 @@
 package oval_parsed
 
 import (
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/utils"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/utils"
 )
 
 // DpkgInfoTest encapsulates a Dpkg info test.

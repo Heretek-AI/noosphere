@@ -10,11 +10,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/bitlocker"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/scripts"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/windows/windowsmdm"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/ptr"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/bitlocker"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/scripts"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/windows/windowsmdm"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/ptr"
 	"github.com/rs/zerolog/log"
 	"github.com/stretchr/testify/require"
 )

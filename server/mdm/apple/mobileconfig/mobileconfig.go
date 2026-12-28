@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/server/mdm"
-	"github.com/fleetdm/fleet/v4/server/variables"
+	"github.com/Heretek-AI/noosphere/server/mdm"
+	"github.com/Heretek-AI/noosphere/server/variables"
 	"github.com/micromdm/plist"
 )
 

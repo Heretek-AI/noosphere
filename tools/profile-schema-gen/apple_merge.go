@@ -13,7 +13,7 @@ import (
 	"strings"
 
 	"github.com/Masterminds/semver/v3"
-	"github.com/fleetdm/fleet/v4/pkg/mdm/profilevalidation"
+	"github.com/Heretek-AI/noosphere/pkg/mdm/profilevalidation"
 )
 
 const (

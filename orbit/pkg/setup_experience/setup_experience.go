@@ -9,12 +9,12 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/constant"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/swiftdialog"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/token"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/update"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/ptr"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/constant"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/swiftdialog"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/token"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/update"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/ptr"
 	"github.com/rs/zerolog/log"
 )
 
@@ -69,7 +69,7 @@ func (s *SetupExperiencer) Run(oc *fleet.OrbitConfig) error {
 
 	// If using the legacy UI, then call that method.
 	if s.UseLegacyUI {
-		// FIXME: We set this flag in the main orbit function https://github.com/fleetdm/fleet/blob/575a47410c2d2a4de569159ee71a5a4ba02682f7/orbit/cmd/orbit/orbit.go#L1217-L1218
+		// FIXME: We set this flag in the main orbit function https://github.com/fleetdm/fleet/blob/575a47410c2d2a4de569159ee71a5a4ba02682f7/cmd/noosphered/orbit.go#L1217-L1218
 		// Is there a potential race here where the server capabilities are not yet loaded
 		// when we check for them? Should we have a more robust way to handle the indeterminate
 		// state?

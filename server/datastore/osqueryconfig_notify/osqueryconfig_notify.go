@@ -24,8 +24,8 @@ import (
 	"log/slog"
 	"reflect"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxdb"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxdb"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 // Datastore decorates a fleet.Datastore so that every successful write

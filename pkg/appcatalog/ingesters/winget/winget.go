@@ -6,7 +6,7 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/fleetdm/fleet/v4/pkg/appcatalog"
+	"github.com/Heretek-AI/noosphere/pkg/appcatalog"
 )
 
 // IngestApps returns the app manifests generated from the WinGet inputs in

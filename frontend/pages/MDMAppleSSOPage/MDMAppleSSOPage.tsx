@@ -107,7 +107,7 @@ const DEPSSOLoginPage = ({
             <p className={`${baseClass}__transparency-link`}>
               <CustomLink
                 text="Why am I seeing this?"
-                url="https://fleetdm.com/better"
+                url="https://heretek-ai.github.io/noosphere-site/better"
                 newTab
               />
             </p>

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/tools/dibble/pkg/themes"
+	"github.com/Heretek-AI/noosphere/tools/dibble/pkg/themes"
 )
 
 // Scripts seeds saved scripts (global + per-team). The endpoint accepts a

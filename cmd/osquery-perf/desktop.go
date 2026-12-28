@@ -5,7 +5,7 @@ import (
 	"math/rand/v2"
 	"time"
 
-	fleetclient "github.com/fleetdm/fleet/v4/client"
+	fleetclient "github.com/Heretek-AI/noosphere/client"
 )
 
 // Fleet Desktop timings, mirroring orbit/cmd/desktop/tick.go.

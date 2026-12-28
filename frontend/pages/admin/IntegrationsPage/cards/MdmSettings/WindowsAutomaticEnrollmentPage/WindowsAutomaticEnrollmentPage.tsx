@@ -161,7 +161,7 @@ const WindowsAutomaticEnrollmentPage = () => {
                 <CustomLink
                   newTab
                   text="guide"
-                  url="https://fleetdm.com/learn-more-about/connect-microsoft-entra"
+                  url="https://heretek-ai.github.io/noosphere-site/learn-more-about/connect-microsoft-entra"
                 />
               </>
             }

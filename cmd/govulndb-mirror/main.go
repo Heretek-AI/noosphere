@@ -1,8 +1,8 @@
 // Command govulndb-mirror mirrors the Go vulnerability database (https://vuln.go.dev) into the
-// gzipped JSON artifact that Fleet servers read from the fleetdm/vulnerabilities releases.
+// gzipped JSON artifact that Fleet servers read from the noosphere/vulnerabilities releases.
 //
 // Fleet never reaches vuln.go.dev directly: mirroring keeps a single egress point for restricted
-// deployments, the same way the OSV feeds are mirrored. A job in fleetdm/vulnerabilities runs
+// deployments, the same way the OSV feeds are mirrored. A job in noosphere/vulnerabilities runs
 // this command and attaches what it writes to a release. The consumer is
 // server/vulnerabilities/govulndb, which also owns the artifact contract this command imports;
 // its README.md documents it.
@@ -27,7 +27,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/govulndb"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/govulndb"
 )
 
 const (

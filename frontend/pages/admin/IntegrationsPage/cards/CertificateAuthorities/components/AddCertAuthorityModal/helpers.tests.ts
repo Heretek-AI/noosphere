@@ -52,7 +52,7 @@ describe("AddCertAuthorityModal helpers", () => {
           null,
           getDisplayErrMessage(
             apiError(
-              'Couldn\'t add certificate authority. The "$FLEET_VAR_HOST_END_USER_EMAIL_IDP" variable is not available anymore. What to use instead: https://fleetdm.com/learn-more-about/fleet-5-upgrade'
+              'Couldn\'t add certificate authority. The "$FLEET_VAR_HOST_END_USER_EMAIL_IDP" variable is not available anymore. What to use instead: https://heretek-ai.github.io/noosphere-site/learn-more-about/fleet-5-upgrade'
             )
           )
         )
@@ -305,7 +305,7 @@ describe("EJBCA server errors", () => {
     const setFieldErrors = jest.fn();
     const notifyError = jest.spyOn(notify, "error").mockImplementation();
     const removed =
-      'The "$FLEET_VAR_HOST_END_USER_EMAIL_IDP" variable is not available anymore. What to use instead: https://fleetdm.com/learn-more-about/fleet-5-upgrade';
+      'The "$FLEET_VAR_HOST_END_USER_EMAIL_IDP" variable is not available anymore. What to use instead: https://heretek-ai.github.io/noosphere-site/learn-more-about/fleet-5-upgrade';
 
     handleEJBCAServerError(
       {

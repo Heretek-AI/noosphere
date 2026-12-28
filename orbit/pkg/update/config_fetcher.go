@@ -1,6 +1,6 @@
 package update
 
-import "github.com/fleetdm/fleet/v4/server/fleet"
+import "github.com/Heretek-AI/noosphere/server/fleet"
 
 // OrbitConfigFetcher allows fetching Orbit configuration.
 type OrbitConfigFetcher interface {

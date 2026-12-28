@@ -4,9 +4,9 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/platform/endpointer"
-	platform_http "github.com/fleetdm/fleet/v4/server/platform/http"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/platform/endpointer"
+	platform_http "github.com/Heretek-AI/noosphere/server/platform/http"
 )
 
 type calendarWebhookRequest struct {

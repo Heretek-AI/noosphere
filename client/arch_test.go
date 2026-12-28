@@ -3,7 +3,7 @@ package client
 import (
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/server/archtest"
+	"github.com/Heretek-AI/noosphere/server/archtest"
 )
 
 const m = archtest.ModuleName

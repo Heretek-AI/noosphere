@@ -4,7 +4,7 @@ package containerd
 
 import (
 	"github.com/containerd/containerd"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/tablehelpers"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/tablehelpers"
 	"github.com/osquery/osquery-go/plugin/table"
 )
 

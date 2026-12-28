@@ -6,7 +6,7 @@
 package licensing
 
 import (
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 // LoadLicense returns the FOSS license context for any input key.

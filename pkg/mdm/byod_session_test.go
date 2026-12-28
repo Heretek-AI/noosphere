@@ -7,8 +7,8 @@ import (
 	"time"
 
 	"github.com/WatchBeam/clock"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	mockredis "github.com/fleetdm/fleet/v4/server/mock/redis"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	mockredis "github.com/Heretek-AI/noosphere/server/mock/redis"
 	"github.com/stretchr/testify/require"
 )
 

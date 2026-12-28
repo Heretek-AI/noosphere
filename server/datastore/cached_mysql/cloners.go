@@ -5,7 +5,7 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 type rawJSONMessage json.RawMessage

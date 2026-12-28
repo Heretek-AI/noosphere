@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/dev_mode"
-	"github.com/fleetdm/fleet/v4/server/mdm/cryptoutil"
+	"github.com/Heretek-AI/noosphere/server/dev_mode"
+	"github.com/Heretek-AI/noosphere/server/mdm/cryptoutil"
 	"github.com/golang-jwt/jwt/v4"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/oauth2/google"

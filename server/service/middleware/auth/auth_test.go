@@ -7,10 +7,10 @@ import (
 	"time"
 
 	"github.com/aws/smithy-go/ptr"
-	"github.com/fleetdm/fleet/v4/server/contexts/authz"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/hostidentity/httpsig"
-	"github.com/fleetdm/fleet/v4/server/hostidentity/types"
+	"github.com/Heretek-AI/noosphere/server/contexts/authz"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/hostidentity/httpsig"
+	"github.com/Heretek-AI/noosphere/server/hostidentity/types"
 	kithttp "github.com/go-kit/kit/transport/http"
 	"github.com/stretchr/testify/assert"
 )

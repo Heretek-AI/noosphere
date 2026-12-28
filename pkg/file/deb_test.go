@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/pkg/file"
+	"github.com/Heretek-AI/noosphere/pkg/file"
 	"github.com/stretchr/testify/require"
 )
 

@@ -8,8 +8,8 @@ import (
 	"time"
 
 	"github.com/crewjam/saml"
-	"github.com/fleetdm/fleet/v4/pkg/fleethttp"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/pkg/fleethttp"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 // GetMetadata returns the parsed IdP metadata from the config.MetadataURL or config.Metadata.

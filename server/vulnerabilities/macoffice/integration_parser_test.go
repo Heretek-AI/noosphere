@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/nettest"
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/macoffice"
+	"github.com/Heretek-AI/noosphere/pkg/nettest"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/macoffice"
 	"github.com/stretchr/testify/require"
 )
 

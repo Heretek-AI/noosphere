@@ -10,12 +10,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/pkg/file"
-	"github.com/fleetdm/fleet/v4/pkg/optjson"
-	"github.com/fleetdm/fleet/v4/pkg/removednames"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/mdm/apple/mobileconfig"
-	"github.com/fleetdm/fleet/v4/server/ptr"
+	"github.com/Heretek-AI/noosphere/pkg/file"
+	"github.com/Heretek-AI/noosphere/pkg/optjson"
+	"github.com/Heretek-AI/noosphere/pkg/removednames"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/mdm/apple/mobileconfig"
+	"github.com/Heretek-AI/noosphere/server/ptr"
 	"github.com/ghodss/yaml"
 	"github.com/hashicorp/go-multierror"
 	"github.com/stretchr/testify/assert"
@@ -1856,7 +1856,7 @@ org_settings:
 	})
 
 	// Note: MDM end-user authentication validation lives at the gitops
-	// CLI group level (cmd/fleetctl/fleetctl/gitops.go), not here in the
+	// CLI group level (cmd/nooctl/fleetctl/gitops.go), not here in the
 	// per-file parser, because the enable flag and the IdP settings can
 	// live in different files (controls in team files, org_settings in
 	// the global file only). See TestValidateGitOpsGroupEUA.

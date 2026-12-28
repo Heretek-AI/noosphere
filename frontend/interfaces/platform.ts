@@ -76,7 +76,7 @@ export type CommaSeparatedPlatformString =
 
 // --- MacAdmins Extension Tables ---
 
-// TODO: revisit this approach pending resolution of https://github.com/fleetdm/fleet/issues/3555.
+// TODO: revisit this approach pending resolution of https://github.com/Heretek-AI/noosphere/issues/3555.
 export const MACADMINS_EXTENSION_TABLES: Record<string, QueryablePlatform[]> = {
   file_lines: ["darwin", "linux", "windows"],
   filevault_users: ["darwin"],

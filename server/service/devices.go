@@ -13,12 +13,12 @@ import (
 	"path"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/authz"
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	hostctx "github.com/fleetdm/fleet/v4/server/contexts/host"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	apple_mdm "github.com/fleetdm/fleet/v4/server/mdm/apple"
-	"github.com/fleetdm/fleet/v4/server/ptr"
+	"github.com/Heretek-AI/noosphere/server/contexts/authz"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	hostctx "github.com/Heretek-AI/noosphere/server/contexts/host"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	apple_mdm "github.com/Heretek-AI/noosphere/server/mdm/apple"
+	"github.com/Heretek-AI/noosphere/server/ptr"
 )
 
 /////////////////////////////////////////////////////////////////////////////////

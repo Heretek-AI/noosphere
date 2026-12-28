@@ -6,8 +6,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/client"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/migration"
+	"github.com/Heretek-AI/noosphere/client"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/migration"
 )
 
 func NewMDMMigrator(path string, frequency time.Duration, handler MDMMigratorHandler, mrw *migration.ReadWriter, fleetURL string, showCh chan struct{}) MDMMigrator {

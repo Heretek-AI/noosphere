@@ -12,11 +12,11 @@ import (
 	"reflect"
 
 	"github.com/docker/go-units"
-	"github.com/fleetdm/fleet/v4/server/mdm/acme/api"
-	"github.com/fleetdm/fleet/v4/server/mdm/acme/internal/types"
-	eu "github.com/fleetdm/fleet/v4/server/platform/endpointer"
-	platform_errors "github.com/fleetdm/fleet/v4/server/platform/errors"
-	platform_http "github.com/fleetdm/fleet/v4/server/platform/http"
+	"github.com/Heretek-AI/noosphere/server/mdm/acme/api"
+	"github.com/Heretek-AI/noosphere/server/mdm/acme/internal/types"
+	eu "github.com/Heretek-AI/noosphere/server/platform/endpointer"
+	platform_errors "github.com/Heretek-AI/noosphere/server/platform/errors"
+	platform_http "github.com/Heretek-AI/noosphere/server/platform/http"
 	"github.com/go-kit/kit/endpoint"
 	kithttp "github.com/go-kit/kit/transport/http"
 )

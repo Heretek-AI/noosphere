@@ -769,7 +769,7 @@ const EditQueryForm = ({
                     Counts time the host is awake. Hosts that sleep will report
                     after longer intervals of calendar time.{" "}
                     <CustomLink
-                      url="https://fleetdm.com/guides/reports#schedule-a-report"
+                      url="https://heretek-ai.github.io/noosphere-site/guides/reports#schedule-a-report"
                       text="Learn more"
                       newTab
                     />

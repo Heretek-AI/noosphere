@@ -10,9 +10,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/macoffice"
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/msrc/parsed"
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/nvd"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/macoffice"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/msrc/parsed"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/nvd"
 	"github.com/jmoiron/sqlx"
 )
 

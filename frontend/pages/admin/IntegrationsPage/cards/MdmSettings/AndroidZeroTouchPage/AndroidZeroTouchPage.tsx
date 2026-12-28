@@ -139,7 +139,7 @@ const AndroidZeroTouchPage = () => {
         <div className={`${baseClass}__description`}>
           To connect Fleet to Android zero-touch, go to the{" "}
           <CustomLink
-            url="https://fleetdm.com/learn-more-about/android-zero-touch-portal"
+            url="https://heretek-ai.github.io/noosphere-site/learn-more-about/android-zero-touch-portal"
             text="Android zero-touch portal"
             newTab
           />

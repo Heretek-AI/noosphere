@@ -8,10 +8,10 @@ import (
 	"sync/atomic"
 	"testing"
 
-	ma "github.com/fleetdm/fleet/v4/pkg/appcatalog"
-	"github.com/fleetdm/fleet/v4/server/dev_mode"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/mock"
+	ma "github.com/Heretek-AI/noosphere/pkg/appcatalog"
+	"github.com/Heretek-AI/noosphere/server/dev_mode"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/mock"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

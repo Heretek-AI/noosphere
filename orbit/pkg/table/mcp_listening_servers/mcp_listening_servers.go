@@ -10,8 +10,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/build"
-	"github.com/fleetdm/fleet/v4/pkg/fleethttp"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/build"
+	"github.com/Heretek-AI/noosphere/pkg/fleethttp"
 	osqclient "github.com/osquery/osquery-go"
 	"github.com/osquery/osquery-go/plugin/table"
 	"github.com/rs/zerolog/log"

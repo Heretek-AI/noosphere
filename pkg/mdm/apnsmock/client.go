@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/fleethttp"
+	"github.com/Heretek-AI/noosphere/pkg/fleethttp"
 )
 
 // Ping is one push notification delivered by the mock APNS server. It is a

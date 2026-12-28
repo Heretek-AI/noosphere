@@ -22,7 +22,7 @@ import (
 )
 
 func TestNewFleetClientLiveQueryWaits(t *testing.T) {
-	// The variable configures the standalone binary (cmd/fleet-mcp reads it); an
+	// The variable configures the standalone binary (cmd/noosphere-mcp reads it); an
 	// embedded MCP shares the Fleet server's environment, where it means the
 	// server's own period, so the package must only use what it's given.
 	t.Setenv("FLEET_LIVE_QUERY_REST_PERIOD", "999h")

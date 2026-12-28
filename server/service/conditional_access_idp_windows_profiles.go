@@ -10,8 +10,8 @@ import (
 	"strings"
 	"text/template"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 // Fleet requires a SCEP profile to contain only SCEP nodes and its Enroll Exec, so the browser configuration is a

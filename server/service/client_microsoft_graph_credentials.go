@@ -1,6 +1,6 @@
 package service
 
-import "github.com/fleetdm/fleet/v4/server/fleet"
+import "github.com/Heretek-AI/noosphere/server/fleet"
 
 // ApplyMicrosoftGraphCredentials declaratively reconciles the server's Microsoft Graph credentials to creds.
 func (c *Client) ApplyMicrosoftGraphCredentials(creds []fleet.MicrosoftGraphCredential, dryRun bool) error {

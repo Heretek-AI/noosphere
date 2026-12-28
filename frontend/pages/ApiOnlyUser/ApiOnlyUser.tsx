@@ -44,7 +44,7 @@ const ApiOnlyUser = ({ router }: IApiOnlyUserProps): JSX.Element => {
             <CustomLink
               text="API only user"
               newTab
-              url="https://fleetdm.com/docs/using-fleet/fleetctl-cli#using-fleetctl-with-an-api-only-user"
+              url="https://heretek-ai.github.io/noosphere-site/docs/using-fleet/fleetctl-cli#using-fleetctl-with-an-api-only-user"
             />
             .
           </p>

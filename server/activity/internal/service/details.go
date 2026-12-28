@@ -6,8 +6,8 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/fleetdm/fleet/v4/pkg/removednames"
-	"github.com/fleetdm/fleet/v4/server/activity/api"
+	"github.com/Heretek-AI/noosphere/pkg/removednames"
+	"github.com/Heretek-AI/noosphere/server/activity/api"
 )
 
 // Note: Drop this translation in Fleet 6.

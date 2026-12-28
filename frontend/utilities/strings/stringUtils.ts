@@ -31,7 +31,7 @@ export const STYLIZATIONS_AND_ACRONYMS = [
   "JSON",
 ];
 
-// fleetdm.com/handbook/marketing/content-style-guide#sentence-case
+// heretek-ai.github.io/noosphere-site/handbook/marketing/content-style-guide#sentence-case
 /** Does not recognize proper nouns! */
 export const enforceFleetSentenceCasing = (s: string) => {
   const resArr = s.split(" ").map((word, i) => {

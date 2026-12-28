@@ -4,8 +4,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/pkg/profilegenerator/internal/jsjson"
-	"github.com/fleetdm/fleet/v4/pkg/profilegenerator/internal/jstext"
+	"github.com/Heretek-AI/noosphere/pkg/profilegenerator/internal/jsjson"
+	"github.com/Heretek-AI/noosphere/pkg/profilegenerator/internal/jstext"
 )
 
 var (

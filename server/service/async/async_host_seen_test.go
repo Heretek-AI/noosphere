@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/mock"
+	"github.com/Heretek-AI/noosphere/server/mock"
 	"github.com/stretchr/testify/require"
 )
 

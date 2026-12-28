@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/notifications/api"
-	common_mysql "github.com/fleetdm/fleet/v4/server/platform/mysql"
-	mysql_testing_utils "github.com/fleetdm/fleet/v4/server/platform/mysql/testing_utils"
+	"github.com/Heretek-AI/noosphere/server/notifications/api"
+	common_mysql "github.com/Heretek-AI/noosphere/server/platform/mysql"
+	mysql_testing_utils "github.com/Heretek-AI/noosphere/server/platform/mysql/testing_utils"
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 	"github.com/stretchr/testify/require"

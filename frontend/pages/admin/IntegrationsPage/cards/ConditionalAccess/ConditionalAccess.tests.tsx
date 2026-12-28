@@ -75,7 +75,7 @@ const SERVICE_ACCOUNT_JSON = `{
   "client_email": "fleet@example.iam.gserviceaccount.com",
   "private_key": "-----BEGIN PRIVATE KEY-----\\nabc\\n-----END PRIVATE KEY-----\\n"
 }`;
-const REGISTRATION_ERROR = "Couldn't register with fleetdm.com: timeout";
+const REGISTRATION_ERROR = "Couldn't register with heretek-ai.github.io/noosphere-site: timeout";
 const GOOGLE_ERROR_MESSAGES: Record<string, string> = {
   delegation_failed: "Google rejected the service account key.",
   registration_failed: REGISTRATION_ERROR,
@@ -497,7 +497,7 @@ BAYTAkFVMRMwEQYDVQQIDApTb21lLVN0YXRlMSEwHwYDVQQKDBhJbnRlcm5ldCBX
       return within(rtlRender(<>{toast}</>).container);
     };
 
-    // fleetdm.com's PartnerTenants provisioning error, saved in
+    // heretek-ai.github.io/noosphere-site's PartnerTenants provisioning error, saved in
     // website/api/controllers/microsoft-proxy/receive-redirect-from-microsoft.js.
     it("Shows the compliance partner error when PartnerTenants provisioning failed", async () => {
       const toast = await renderSetupErrorToast(
@@ -511,7 +511,7 @@ BAYTAkFVMRMwEQYDVQQIDApTb21lLVN0YXRlMSEwHwYDVQQKDBhJbnRlcm5ldCBX
       ).toBeInTheDocument();
       expect(toast.getByRole("link", { name: /Learn more/ })).toHaveAttribute(
         "href",
-        "https://fleetdm.com/guides/entra-conditional-access-integration#troubleshooting"
+        "https://heretek-ai.github.io/noosphere-site/guides/entra-conditional-access-integration#troubleshooting"
       );
     });
 
@@ -1598,7 +1598,7 @@ BAYTAkFVMRMwEQYDVQQIDApTb21lLVN0YXRlMSEwHwYDVQQKDBhJbnRlcm5ldCBX
     });
 
     it("Shows the failed integration on the card when the server saves the settings but can't register", async () => {
-      const reason = "Couldn't register with fleetdm.com";
+      const reason = "Couldn't register with heretek-ai.github.io/noosphere-site";
       mockServer.use(
         http.post(baseUrl("/conditional_access/google"), () =>
           HttpResponse.json(

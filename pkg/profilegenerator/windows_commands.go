@@ -7,8 +7,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/pkg/profilegenerator/internal/jsjson"
-	"github.com/fleetdm/fleet/v4/pkg/profilegenerator/internal/jstext"
+	"github.com/Heretek-AI/noosphere/pkg/profilegenerator/internal/jsjson"
+	"github.com/Heretek-AI/noosphere/pkg/profilegenerator/internal/jstext"
 )
 
 // windowsProfile is a Windows CSP profile written from the commands the model chose.

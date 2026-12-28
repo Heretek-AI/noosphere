@@ -14,7 +14,7 @@ import (
 	"strings"
 	"syscall"
 
-	userpkg "github.com/fleetdm/fleet/v4/orbit/pkg/user"
+	userpkg "github.com/Heretek-AI/noosphere/orbit/pkg/user"
 	"github.com/rs/zerolog/log"
 )
 

@@ -490,7 +490,7 @@ describe("HostDetailsPage - software library", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /learn more/i })).toHaveAttribute(
       "href",
-      "https://fleetdm.com/learn-more-about/nixos-package-management"
+      "https://heretek-ai.github.io/noosphere-site/learn-more-about/nixos-package-management"
     );
     expect(hostAPI.getHostSoftware).not.toHaveBeenCalled();
   });

@@ -31,7 +31,7 @@ type PackageTest struct {
 }
 
 // ModuleName is the module name for the fleet project.
-const ModuleName = "github.com/fleetdm/fleet/v4"
+const ModuleName = "github.com/Heretek-AI/noosphere"
 
 // PackageTest will ignore dependency on this package.
 const thisPackage = ModuleName + "/server/archtest"

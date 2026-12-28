@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	activity_api "github.com/fleetdm/fleet/v4/server/activity/api"
-	hostctx "github.com/fleetdm/fleet/v4/server/contexts/host"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/mock"
+	activity_api "github.com/Heretek-AI/noosphere/server/activity/api"
+	hostctx "github.com/Heretek-AI/noosphere/server/contexts/host"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/mock"
 	"github.com/stretchr/testify/require"
 )
 

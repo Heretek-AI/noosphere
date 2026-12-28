@@ -446,7 +446,7 @@ const MicrosoftGraphPage = () => {
                 <CustomLink
                   newTab
                   text="guide"
-                  url="https://fleetdm.com/learn-more-about/connect-microsoft-graph"
+                  url="https://heretek-ai.github.io/noosphere-site/learn-more-about/connect-microsoft-graph"
                 />
               </>
             }

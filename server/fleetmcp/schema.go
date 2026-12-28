@@ -5,10 +5,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/Heretek-AI/noosphere/pkg/envcompat"
 	"io"
 	"log/slog"
 	"net/http"
-	"os"
 	"regexp"
 	"strconv"
 	"strings"
@@ -16,8 +16,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/fleethttp"
-	"github.com/fleetdm/fleet/v4/schema"
+	"github.com/Heretek-AI/noosphere/pkg/fleethttp"
+	"github.com/Heretek-AI/noosphere/schema"
 )
 
 // SchemaTable is the source-of-truth representation of an osquery/Fleet table.
@@ -120,13 +120,13 @@ func init() {
 // FLEET_MCP_SCHEMA_REFRESH_DISABLE is set, the function returns without
 // spawning anything (useful for offline / air-gapped deployments).
 func StartSchemaRefresh(ctx context.Context, logger *slog.Logger, interval time.Duration) {
-	if os.Getenv("FLEET_MCP_SCHEMA_REFRESH_DISABLE") != "" {
+	if envcompat.Getenv("MCP_SCHEMA_REFRESH_DISABLE") != "" {
 		logger.InfoContext(ctx, "schema refresh disabled via FLEET_MCP_SCHEMA_REFRESH_DISABLE; using embedded snapshot only")
 		return
 	}
 	if interval <= 0 {
 		interval = defaultRefreshInterval
-		if v := os.Getenv("FLEET_MCP_SCHEMA_REFRESH_INTERVAL"); v != "" {
+		if v := envcompat.Getenv("MCP_SCHEMA_REFRESH_INTERVAL"); v != "" {
 			if d, err := time.ParseDuration(v); err == nil && d > 0 {
 				interval = d
 			}

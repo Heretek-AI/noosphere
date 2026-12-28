@@ -8,9 +8,9 @@ import (
 	"net/http"
 	"reflect"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	maintained_apps "github.com/fleetdm/fleet/v4/server/mdm/maintainedapps"
-	"github.com/fleetdm/fleet/v4/server/platform/endpointer"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	maintained_apps "github.com/Heretek-AI/noosphere/server/mdm/maintainedapps"
+	"github.com/Heretek-AI/noosphere/server/platform/endpointer"
 )
 
 type addFleetMaintainedAppRequest struct {

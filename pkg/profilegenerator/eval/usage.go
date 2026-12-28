@@ -9,7 +9,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/fleetdm/fleet/v4/pkg/profilegenerator/llm"
+	"github.com/Heretek-AI/noosphere/pkg/profilegenerator/llm"
 )
 
 // UsageCounter is a client that tallies the tokens each model used, so a run shows whether repeat requests were read

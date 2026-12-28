@@ -216,7 +216,7 @@ Following is the vulnerability report of Fleet and its dependencies.
 #### Statement:
 - **Author:** @lucasmrod
 - **Status:** `fixed`
-- **Products:** `pkg:golang/github.com/fleetdm/fleet/v4`,`cpe:2.3:a:fleetdm:fleet:v4.64.2:*:*:*:*:*:*:*`,`cpe:2.3:a:fleetdm:fleet:v4.63.2:*:*:*:*:*:*:*`,`cpe:2.3:a:fleetdm:fleet:v4.62.4:*:*:*:*:*:*:*`,`cpe:2.3:a:fleetdm:fleet:v4.58.1:*:*:*:*:*:*:*`,`cpe:2.3:a:fleetdm:fleet:v4.53.2:*:*:*:*:*:*:*`
+- **Products:** `pkg:golang/github.com/Heretek-AI/noosphere`,`cpe:2.3:a:fleetdm:fleet:v4.64.2:*:*:*:*:*:*:*`,`cpe:2.3:a:fleetdm:fleet:v4.63.2:*:*:*:*:*:*:*`,`cpe:2.3:a:fleetdm:fleet:v4.62.4:*:*:*:*:*:*:*`,`cpe:2.3:a:fleetdm:fleet:v4.58.1:*:*:*:*:*:*:*`,`cpe:2.3:a:fleetdm:fleet:v4.53.2:*:*:*:*:*:*:*`
 - **Timestamp:** 2025-05-12 16:30:30
 
 #### Statement:
@@ -383,7 +383,7 @@ Following is the vulnerability report of Fleet and its dependencies.
 ### [CVE-2026-78669](https://nvd.nist.gov/vuln/detail/CVE-2026-78669)
 - **Author:** @lucasmrod
 - **Status:** `not_affected`
-- **Status notes:** CVE-2026-78669 (GO-2026-6611) is excessive CPU consumption in golang.org/x/net/http2 when a malicious HTTP/2 peer opens many streams and then sends many small SETTINGS frames with SETTINGS_INITIAL_WINDOW_SIZE values. govulncheck on cmd/fleetctl (GOOS=linux) shows only client-side paths are reachable (net/http and gRPC HTTP/2 transports); fleetctl runs no HTTP/2 server. The peers fleetctl connects to are operator-controlled (the configured Fleet server URL and URLs the operator provides, e.g. in GitOps configuration), so an adversary would need to control one of those servers. The worst case is high CPU usage in a short-lived CLI process, which the operator can terminate, so practical impact is negligible.
+- **Status notes:** CVE-2026-78669 (GO-2026-6611) is excessive CPU consumption in golang.org/x/net/http2 when a malicious HTTP/2 peer opens many streams and then sends many small SETTINGS frames with SETTINGS_INITIAL_WINDOW_SIZE values. govulncheck on cmd/nooctl (GOOS=linux) shows only client-side paths are reachable (net/http and gRPC HTTP/2 transports); fleetctl runs no HTTP/2 server. The peers fleetctl connects to are operator-controlled (the configured Fleet server URL and URLs the operator provides, e.g. in GitOps configuration), so an adversary would need to control one of those servers. The worst case is high CPU usage in a short-lived CLI process, which the operator can terminate, so practical impact is negligible.
 - **Products:** `fleetctl`,`pkg:golang/golang.org/x/net`
 - **Justification:** `vulnerable_code_cannot_be_controlled_by_adversary`
 - **Timestamp:** 2026-10-13 08:44:22
@@ -487,7 +487,7 @@ Following is the vulnerability report of Fleet and its dependencies.
 ### [CVE-2026-56858](https://nvd.nist.gov/vuln/detail/CVE-2026-56858)
 - **Author:** @lucasmrod
 - **Status:** `not_affected`
-- **Status notes:** CVE-2026-56858 (GO-2026-6091) is an escaping bug in html/template's JavaScript regular-expression context tracking that can lead to cross-site scripting when untrusted data is interpolated into a JavaScript regexp context of an HTML template rendered to a browser. fleetctl's only html/template usage is a fixed plain-text template that renders script results to the operator's terminal (cmd/fleetctl/fleetctl/scripts.go renderScriptResult); the template contains no HTML, script, or JavaScript regexp contexts, so the vulnerable escaping code path is never exercised, and the output is written to a terminal, not rendered by a browser. The next fleetctl release (4.91.x) will be built with Go 1.26.6, which includes the fix.
+- **Status notes:** CVE-2026-56858 (GO-2026-6091) is an escaping bug in html/template's JavaScript regular-expression context tracking that can lead to cross-site scripting when untrusted data is interpolated into a JavaScript regexp context of an HTML template rendered to a browser. fleetctl's only html/template usage is a fixed plain-text template that renders script results to the operator's terminal (cmd/nooctl/fleetctl/scripts.go renderScriptResult); the template contains no HTML, script, or JavaScript regexp contexts, so the vulnerable escaping code path is never exercised, and the output is written to a terminal, not rendered by a browser. The next fleetctl release (4.91.x) will be built with Go 1.26.6, which includes the fix.
 - **Products:** `fleetctl`,`pkg:golang/stdlib`
 - **Justification:** `vulnerable_code_not_in_execute_path`
 - **Timestamp:** 2026-08-17 10:36:56
@@ -503,7 +503,7 @@ Following is the vulnerability report of Fleet and its dependencies.
 ### [CVE-2026-56853](https://nvd.nist.gov/vuln/detail/CVE-2026-56853)
 - **Author:** @lucasmrod
 - **Status:** `not_affected`
-- **Status notes:** CVE-2026-56853 (GO-2026-6089) is a denial-of-service in the Go net/http server: ReadHeaderTimeout was not applied while checking for unencrypted HTTP/2 (h2c) connections, allowing a client to hold server connections open indefinitely. fleetctl is a CLI client and does not run an HTTP server. govulncheck on cmd/fleetctl (GOOS=linux, Go 1.26.5) confirms the vulnerable server-side symbols are not reachable; net/http is only linked for client use. Trivy flags it solely because the binary embeds the go1.26.5 toolchain. The next fleetctl release (4.91.x) will be built with Go 1.26.6, which includes the fix.
+- **Status notes:** CVE-2026-56853 (GO-2026-6089) is a denial-of-service in the Go net/http server: ReadHeaderTimeout was not applied while checking for unencrypted HTTP/2 (h2c) connections, allowing a client to hold server connections open indefinitely. fleetctl is a CLI client and does not run an HTTP server. govulncheck on cmd/nooctl (GOOS=linux, Go 1.26.5) confirms the vulnerable server-side symbols are not reachable; net/http is only linked for client use. Trivy flags it solely because the binary embeds the go1.26.5 toolchain. The next fleetctl release (4.91.x) will be built with Go 1.26.6, which includes the fix.
 - **Products:** `fleetctl`,`pkg:golang/stdlib`
 - **Justification:** `vulnerable_code_not_in_execute_path`
 - **Timestamp:** 2026-08-17 10:36:47
@@ -567,7 +567,7 @@ Following is the vulnerability report of Fleet and its dependencies.
 ### [CVE-2026-46600](https://nvd.nist.gov/vuln/detail/CVE-2026-46600)
 - **Author:** @lucasmrod
 - **Status:** `not_affected`
-- **Status notes:** CVE-2026-46600 (GO-2026-5942) is a panic in golang.org/x/net/dns/dnsmessage (vendored into the Go standard library net package) when parsing an invalid SVCB or HTTPS DNS resource record. govulncheck on cmd/fleetctl (GOOS=linux, Go 1.26.5) confirms the vulnerable symbols are never called: the Go resolver paths used by fleetctl's DNS lookups do not request or parse SVCB/HTTPS records. Trivy flags it solely because the binary embeds the go1.26.5 toolchain. The next fleetctl release (4.91.x) will be built with Go 1.26.6, which includes the fix.
+- **Status notes:** CVE-2026-46600 (GO-2026-5942) is a panic in golang.org/x/net/dns/dnsmessage (vendored into the Go standard library net package) when parsing an invalid SVCB or HTTPS DNS resource record. govulncheck on cmd/nooctl (GOOS=linux, Go 1.26.5) confirms the vulnerable symbols are never called: the Go resolver paths used by fleetctl's DNS lookups do not request or parse SVCB/HTTPS records. Trivy flags it solely because the binary embeds the go1.26.5 toolchain. The next fleetctl release (4.91.x) will be built with Go 1.26.6, which includes the fix.
 - **Products:** `fleetctl`,`pkg:golang/stdlib`
 - **Justification:** `vulnerable_code_not_in_execute_path`
 - **Timestamp:** 2026-08-17 10:36:51
@@ -575,7 +575,7 @@ Following is the vulnerability report of Fleet and its dependencies.
 ### [CVE-2026-42504](https://nvd.nist.gov/vuln/detail/CVE-2026-42504)
 - **Author:** @lucasmrod
 - **Status:** `not_affected`
-- **Status notes:** CVE-2026-42504 (GO-2026-5038) is a quadratic-complexity DoS in the Go stdlib mime package's WordDecoder.DecodeHeader (RFC 2047 encoded-word decoding), which is reached when parsing email headers (e.g. via net/mail). fleetctl does not parse email or otherwise decode RFC 2047 headers. govulncheck on ./cmd/fleetctl/... confirms the mime package is only linked transitively (via net/http) and the vulnerable symbol mime.WordDecoder.DecodeHeader is never called (finding stops at the package-import level, no call trace). Trivy flags it solely because the binary embeds the go1.26.3 toolchain. The fix lands in fleetctl 4.87.0, which will be built with Go 1.26.4; upgrading is recommended as routine hygiene.
+- **Status notes:** CVE-2026-42504 (GO-2026-5038) is a quadratic-complexity DoS in the Go stdlib mime package's WordDecoder.DecodeHeader (RFC 2047 encoded-word decoding), which is reached when parsing email headers (e.g. via net/mail). fleetctl does not parse email or otherwise decode RFC 2047 headers. govulncheck on ./cmd/nooctl/... confirms the mime package is only linked transitively (via net/http) and the vulnerable symbol mime.WordDecoder.DecodeHeader is never called (finding stops at the package-import level, no call trace). Trivy flags it solely because the binary embeds the go1.26.3 toolchain. The fix lands in fleetctl 4.87.0, which will be built with Go 1.26.4; upgrading is recommended as routine hygiene.
 - **Products:** `fleetctl`,`pkg:golang/stdlib`
 - **Justification:** `vulnerable_code_not_in_execute_path`
 - **Timestamp:** 2026-06-09 12:57:06
@@ -678,7 +678,7 @@ Following is the vulnerability report of Fleet and its dependencies.
 - **Author:** @lucasmrod
 - **Status:** `not_affected`
 - **Status notes:** Vulnerability in orbit not fleetctl.
-- **Products:** `fleetctl`,`pkg:golang/github.com/fleetdm/fleet/v4`
+- **Products:** `fleetctl`,`pkg:golang/github.com/Heretek-AI/noosphere`
 - **Justification:** `vulnerable_code_not_in_execute_path`
 - **Timestamp:** 2026-04-20 13:46:50
 
@@ -686,7 +686,7 @@ Following is the vulnerability report of Fleet and its dependencies.
 - **Author:** @lucasmrod
 - **Status:** `not_affected`
 - **Status notes:** This is a vulnerability in Fleet, not fleetctl.
-- **Products:** `fleetctl`,`pkg:golang/github.com/fleetdm/fleet/v4`
+- **Products:** `fleetctl`,`pkg:golang/github.com/Heretek-AI/noosphere`
 - **Justification:** `vulnerable_code_not_in_execute_path`
 - **Timestamp:** 2026-03-13 12:33:34
 
@@ -694,7 +694,7 @@ Following is the vulnerability report of Fleet and its dependencies.
 - **Author:** @lucasmrod
 - **Status:** `not_affected`
 - **Status notes:** This is a vulnerability in Fleet, not fleetctl.
-- **Products:** `fleetctl`,`pkg:golang/github.com/fleetdm/fleet/v4`
+- **Products:** `fleetctl`,`pkg:golang/github.com/Heretek-AI/noosphere`
 - **Justification:** `vulnerable_code_not_in_execute_path`
 - **Timestamp:** 2026-05-19 10:30:00
 
@@ -702,7 +702,7 @@ Following is the vulnerability report of Fleet and its dependencies.
 - **Author:** @lucasmrod
 - **Status:** `not_affected`
 - **Status notes:** Vulnerability in fleet server, not fleetctl.
-- **Products:** `fleetctl`,`pkg:golang/github.com/fleetdm/fleet/v4`
+- **Products:** `fleetctl`,`pkg:golang/github.com/Heretek-AI/noosphere`
 - **Justification:** `vulnerable_code_not_in_execute_path`
 - **Timestamp:** 2026-03-31 09:36:31
 
@@ -718,7 +718,7 @@ Following is the vulnerability report of Fleet and its dependencies.
 - **Author:** @lucasmrod
 - **Status:** `not_affected`
 - **Status notes:** This is a vulnerability in Fleet, not fleetctl.
-- **Products:** `fleetctl`,`pkg:golang/github.com/fleetdm/fleet/v4`
+- **Products:** `fleetctl`,`pkg:golang/github.com/Heretek-AI/noosphere`
 - **Justification:** `vulnerable_code_not_in_execute_path`
 - **Timestamp:** 2026-05-19 10:30:00
 
@@ -734,7 +734,7 @@ Following is the vulnerability report of Fleet and its dependencies.
 - **Author:** @lucasmrod
 - **Status:** `not_affected`
 - **Status notes:** This is a vulnerability in Fleet, not fleetctl.
-- **Products:** `fleetctl`,`pkg:golang/github.com/fleetdm/fleet/v4`
+- **Products:** `fleetctl`,`pkg:golang/github.com/Heretek-AI/noosphere`
 - **Justification:** `vulnerable_code_not_in_execute_path`
 - **Timestamp:** 2026-05-19 10:30:00
 
@@ -742,7 +742,7 @@ Following is the vulnerability report of Fleet and its dependencies.
 - **Author:** @lucasmrod
 - **Status:** `not_affected`
 - **Status notes:** This vulnerability affected fleet, not fleetctl, adding it here to avoid false positives.
-- **Products:** `fleetctl`,`pkg:golang/github.com/fleetdm/fleet/v4`
+- **Products:** `fleetctl`,`pkg:golang/github.com/Heretek-AI/noosphere`
 - **Justification:** `component_not_present`
 - **Timestamp:** 2026-01-30 09:25:41
 
@@ -917,7 +917,7 @@ Following is the vulnerability report of Fleet and its dependencies.
 - **Author:** @lucasmrod
 - **Status:** `not_affected`
 - **Status notes:** This vulnerability affected fleet, not fleetctl, adding it here to avoid false positives.
-- **Products:** `fleetctl`,`pkg:golang/github.com/fleetdm/fleet/v4`
+- **Products:** `fleetctl`,`pkg:golang/github.com/Heretek-AI/noosphere`
 - **Justification:** `component_not_present`
 - **Timestamp:** 2025-09-12 09:25:41
 

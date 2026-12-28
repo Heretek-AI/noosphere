@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/tablehelpers"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/windows/windowsupdate"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/tablehelpers"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/windows/windowsupdate"
 	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

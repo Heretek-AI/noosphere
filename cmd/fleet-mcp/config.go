@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"github.com/Heretek-AI/noosphere/pkg/envcompat"
 	"log/slog"
 	"os"
 	"time"
@@ -31,10 +32,10 @@ func LoadConfig() (*Config, error) {
 	return &Config{
 		Port:          getEnv("PORT", "8080"),
 		FleetBaseURL:  getEnv("FLEET_BASE_URL", "https://localhost:8080"),
-		FleetAPIKey:   os.Getenv("FLEET_API_KEY"),
+		FleetAPIKey:   envcompat.Getenv("API_KEY"),
 		LogLevel:      logLevel,
-		TLSSkipVerify: os.Getenv("FLEET_TLS_SKIP_VERIFY") == "true",
-		TLSCAFile:     os.Getenv("FLEET_CA_FILE"),
+		TLSSkipVerify: envcompat.Getenv("TLS_SKIP_VERIFY") == "true",
+		TLSCAFile:     envcompat.Getenv("CA_FILE"),
 		MCPAuthToken:  os.Getenv("MCP_AUTH_TOKEN"),
 	}, nil
 }

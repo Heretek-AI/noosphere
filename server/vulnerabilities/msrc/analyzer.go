@@ -9,12 +9,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/ptr"
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/io"
-	msrc "github.com/fleetdm/fleet/v4/server/vulnerabilities/msrc/parsed"
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/utils"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/ptr"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/io"
+	msrc "github.com/Heretek-AI/noosphere/server/vulnerabilities/msrc/parsed"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/utils"
 )
 
 const (

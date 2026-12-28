@@ -28,7 +28,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/mdm/android"
+	"github.com/Heretek-AI/noosphere/server/mdm/android"
 )
 
 // fakeDevice holds the in-memory state for a single fake Android device.
@@ -100,7 +100,7 @@ type deviceStore struct {
 }
 
 // defaultAgentPackage is Fleet's default mdm.android_agent.package.
-const defaultAgentPackage = "com.fleetdm.agent"
+const defaultAgentPackage = "com.noosphere.agent"
 
 func newDeviceStore() *deviceStore {
 	return &deviceStore{

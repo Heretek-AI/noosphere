@@ -78,7 +78,7 @@ export const isRecentlyEnrolled = (
   return delta >= 0 && delta < RECENTLY_ENROLLED_THRESHOLD_MS;
 };
 
-// Same solution as defined in /templates/enroll-ota.html (https://github.com/fleetdm/fleet/pull/26592)
+// Same solution as defined in /templates/enroll-ota.html (https://github.com/Heretek-AI/noosphere/pull/26592)
 export const isIPhone = (navigator: Navigator) =>
   /iPhone/i.test(navigator.userAgent);
 export const isIPad = (navigator: Navigator) =>

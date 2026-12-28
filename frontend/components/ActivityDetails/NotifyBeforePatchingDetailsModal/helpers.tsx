@@ -97,7 +97,7 @@ export const SKIPPED_INSTALL_DEADLINE_EXPLANATION =
 
 // Shared with the "End user experience" dropdown — keep in sync.
 export const PATCHING_END_USER_EXPERIENCE_URL =
-  "https://fleetdm.com/learn-more-about/patching-end-user-experience";
+  "https://heretek-ai.github.io/noosphere-site/learn-more-about/patching-end-user-experience";
 
 // Exit codes that append the "End user experience" learn-more link.
 export const EXIT_CODES_NEEDING_EUE_LINK: ReadonlySet<number> = new Set([

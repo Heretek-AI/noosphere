@@ -5,12 +5,12 @@ import (
 	"testing"
 
 	"github.com/WatchBeam/clock"
-	"github.com/fleetdm/fleet/v4/server/authz"
-	"github.com/fleetdm/fleet/v4/server/config"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/mail"
-	"github.com/fleetdm/fleet/v4/server/mock"
-	"github.com/fleetdm/fleet/v4/server/test"
+	"github.com/Heretek-AI/noosphere/server/authz"
+	"github.com/Heretek-AI/noosphere/server/config"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/mail"
+	"github.com/Heretek-AI/noosphere/server/mock"
+	"github.com/Heretek-AI/noosphere/server/test"
 	"github.com/stretchr/testify/require"
 )
 

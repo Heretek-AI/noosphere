@@ -17,9 +17,9 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/server/dev_mode"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	maintained_apps "github.com/fleetdm/fleet/v4/server/mdm/maintainedapps"
+	"github.com/Heretek-AI/noosphere/server/dev_mode"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	maintained_apps "github.com/Heretek-AI/noosphere/server/mdm/maintainedapps"
 	"github.com/stretchr/testify/require"
 )
 

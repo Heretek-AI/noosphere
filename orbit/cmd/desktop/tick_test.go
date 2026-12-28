@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/desktopstate"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/desktopstate"
 	"github.com/stretchr/testify/assert"
 )
 

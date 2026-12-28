@@ -11,10 +11,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/io"
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/utils"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/io"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/utils"
 )
 
 // getLatestBulletin returns the most recent Windows Office bulletin (based on the date in the

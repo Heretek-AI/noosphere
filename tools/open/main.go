@@ -7,7 +7,7 @@ import (
 	"flag"
 	"fmt"
 
-	"github.com/fleetdm/fleet/v4/pkg/open"
+	"github.com/Heretek-AI/noosphere/pkg/open"
 )
 
 func main() {

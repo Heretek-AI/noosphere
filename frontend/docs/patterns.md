@@ -1163,8 +1163,8 @@ Candidates for future work:
 ### Frontend pitfalls in AI-assisted code
 
 Fleet engineers are expected to use AI coding tools as part of their daily
-workflow (see [AI tooling](https://fleetdm.com/handbook/engineering#ai-tooling)
-and [AI usage guidelines](https://fleetdm.com/handbook/company/communications#ai-usage-guidelines)).
+workflow (see [AI tooling](https://heretek-ai.github.io/noosphere-site/handbook/engineering#ai-tooling)
+and [AI usage guidelines](https://heretek-ai.github.io/noosphere-site/handbook/company/communications#ai-usage-guidelines)).
 You own the code you submit, AI-assisted or otherwise. The handbook covers the
 general principle; this section lists frontend pitfalls that AI tools produce
 often enough to warrant a deliberate check on every diff:

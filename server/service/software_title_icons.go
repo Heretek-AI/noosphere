@@ -12,8 +12,8 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	platform_http "github.com/fleetdm/fleet/v4/server/platform/http"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	platform_http "github.com/Heretek-AI/noosphere/server/platform/http"
 )
 
 type getSoftwareTitleIconsRequest struct {

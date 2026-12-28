@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/activity/api"
+	"github.com/Heretek-AI/noosphere/server/activity/api"
 )
 
 // Priorities for the upcoming activities queue (higher activates first).

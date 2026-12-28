@@ -8,7 +8,7 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/fleetdm/fleet/v4/server"
+	"github.com/Heretek-AI/noosphere/server"
 	"golang.org/x/crypto/bcrypt"
 )
 

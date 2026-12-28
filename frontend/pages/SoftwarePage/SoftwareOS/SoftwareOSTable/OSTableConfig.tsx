@@ -241,7 +241,7 @@ const generateDefaultTableHeaders = (
                 <br />
                 macOS, Windows, Linux, and Android.{" "}
                 <CustomLink
-                  url="https://fleetdm.com/guides/vulnerability-processing#coverage"
+                  url="https://heretek-ai.github.io/noosphere-site/guides/vulnerability-processing#coverage"
                   variant="tooltip-link"
                   text="Learn more"
                   newTab

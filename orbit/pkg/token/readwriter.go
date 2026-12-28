@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/constant"
-	"github.com/fleetdm/fleet/v4/pkg/retry"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/constant"
+	"github.com/Heretek-AI/noosphere/pkg/retry"
 	"github.com/google/uuid"
 	"github.com/rs/zerolog/log"
 )

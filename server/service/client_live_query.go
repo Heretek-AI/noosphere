@@ -9,10 +9,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 
-	ws "github.com/fleetdm/fleet/v4/server/websocket"
+	ws "github.com/Heretek-AI/noosphere/server/websocket"
 	"github.com/gorilla/websocket"
 )
 

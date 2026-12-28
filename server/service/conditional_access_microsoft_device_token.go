@@ -14,12 +14,12 @@ import (
 	"time"
 
 	"github.com/MicahParks/jwkset"
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	hostctx "github.com/fleetdm/fleet/v4/server/contexts/host"
-	"github.com/fleetdm/fleet/v4/server/contexts/license"
-	"github.com/fleetdm/fleet/v4/server/dev_mode"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	microsoft_mdm "github.com/fleetdm/fleet/v4/server/mdm/microsoft"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	hostctx "github.com/Heretek-AI/noosphere/server/contexts/host"
+	"github.com/Heretek-AI/noosphere/server/contexts/license"
+	"github.com/Heretek-AI/noosphere/server/dev_mode"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	microsoft_mdm "github.com/Heretek-AI/noosphere/server/mdm/microsoft"
 	"github.com/golang-jwt/jwt/v4"
 	"github.com/google/uuid"
 )

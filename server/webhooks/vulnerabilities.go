@@ -6,9 +6,9 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	fleethttp "github.com/fleetdm/fleet/v4/server/platform/http"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	fleethttp "github.com/Heretek-AI/noosphere/server/platform/http"
 )
 
 // TriggerVulnerabilitiesWebhook performs the webhook requests for vulnerabilities.

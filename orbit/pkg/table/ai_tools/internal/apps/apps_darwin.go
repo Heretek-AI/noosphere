@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/internal/fsutil"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/internal/homes"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/internal/fsutil"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/internal/homes"
 	"howett.net/plist"
 )
 

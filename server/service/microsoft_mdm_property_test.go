@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	microsoft_mdm "github.com/fleetdm/fleet/v4/server/mdm/microsoft"
-	"github.com/fleetdm/fleet/v4/server/mock"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	microsoft_mdm "github.com/Heretek-AI/noosphere/server/mdm/microsoft"
+	"github.com/Heretek-AI/noosphere/server/mock"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"pgregory.net/rapid"

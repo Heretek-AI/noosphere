@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/cenkalti/backoff/v4"
-	orbittable "github.com/fleetdm/fleet/v4/orbit/pkg/table"
+	orbittable "github.com/Heretek-AI/noosphere/orbit/pkg/table"
 	"github.com/osquery/osquery-go"
 )
 

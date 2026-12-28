@@ -1,7 +1,7 @@
 // Package http provides HTTP request/response types for the chart bounded context.
 package http
 
-import "github.com/fleetdm/fleet/v4/server/chart/api"
+import "github.com/Heretek-AI/noosphere/server/chart/api"
 
 // GetChartDataRequest is the HTTP request for the chart data endpoint.
 type GetChartDataRequest struct {

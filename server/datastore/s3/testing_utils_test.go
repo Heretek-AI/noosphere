@@ -5,7 +5,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/server/config"
+	"github.com/Heretek-AI/noosphere/server/config"
 	"github.com/stretchr/testify/require"
 )
 

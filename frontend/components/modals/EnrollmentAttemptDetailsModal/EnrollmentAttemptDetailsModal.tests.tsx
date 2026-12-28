@@ -64,7 +64,7 @@ describe("EnrollmentAttemptDetailsModal", () => {
     expect(screen.getByText(/reach out to/i)).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: /fleet support/i })
-    ).toHaveAttribute("href", "https://fleetdm.com/support");
+    ).toHaveAttribute("href", "https://heretek-ai.github.io/noosphere-site/support");
     expect(
       screen.queryByText(/not valid for this host/i)
     ).not.toBeInTheDocument();
@@ -98,7 +98,7 @@ describe("EnrollmentAttemptDetailsModal", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /learn more/i })).toHaveAttribute(
       "href",
-      "https://fleetdm.com/learn-more-about/rejected-automatic-enrollment"
+      "https://heretek-ai.github.io/noosphere-site/learn-more-about/rejected-automatic-enrollment"
     );
   });
 

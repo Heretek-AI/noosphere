@@ -5,12 +5,12 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/fleetdm/fleet/v4/server/notifications"
-	"github.com/fleetdm/fleet/v4/server/notifications/api"
-	api_http "github.com/fleetdm/fleet/v4/server/notifications/api/http"
-	eu "github.com/fleetdm/fleet/v4/server/platform/endpointer"
-	platform_http "github.com/fleetdm/fleet/v4/server/platform/http"
-	"github.com/fleetdm/fleet/v4/server/platform/tracing"
+	"github.com/Heretek-AI/noosphere/server/notifications"
+	"github.com/Heretek-AI/noosphere/server/notifications/api"
+	api_http "github.com/Heretek-AI/noosphere/server/notifications/api/http"
+	eu "github.com/Heretek-AI/noosphere/server/platform/endpointer"
+	platform_http "github.com/Heretek-AI/noosphere/server/platform/http"
+	"github.com/Heretek-AI/noosphere/server/platform/tracing"
 	"github.com/go-kit/kit/endpoint"
 	kithttp "github.com/go-kit/kit/transport/http"
 )

@@ -17,9 +17,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/fleethttp"
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/nvd"
-	nvdsync "github.com/fleetdm/fleet/v4/server/vulnerabilities/nvd/sync"
+	"github.com/Heretek-AI/noosphere/pkg/fleethttp"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/nvd"
+	nvdsync "github.com/Heretek-AI/noosphere/server/vulnerabilities/nvd/sync"
 	"github.com/google/go-github/v93/github"
 )
 

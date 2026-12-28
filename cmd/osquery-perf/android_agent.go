@@ -18,8 +18,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/cmd/osquery-perf/osquery_perf"
-	"github.com/fleetdm/fleet/v4/server/mdm/android"
+	"github.com/Heretek-AI/noosphere/cmd/osquery-perf/osquery_perf"
+	"github.com/Heretek-AI/noosphere/server/mdm/android"
 	"github.com/google/uuid"
 	"google.golang.org/api/androidmanagement/v1"
 )
@@ -186,7 +186,7 @@ var androidApps = []struct {
 	{"Duo Mobile", "com.duosecurity.duomobile", "4.62.0"},
 	{"CrowdStrike Falcon", "com.crowdstrike.android.falcon", "7.19.17004"},
 	{"Intune Company Portal", "com.microsoft.windowsintune.companyportal", "5.0.6233.0"},
-	{"Fleet Agent", "com.fleetdm.agent", "1.3.0"},
+	{"Fleet Agent", "com.noosphere.agent", "1.3.0"},
 	{"Samsung Knox", "com.samsung.android.knox.containercore", "2.7.1"},
 	{"Google Admin", "com.google.android.apps.enterprise.cpanel", "2024.06.30.627"},
 	{"LastPass", "com.lastpass.lpandroid", "5.21.0.13562"},

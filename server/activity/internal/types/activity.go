@@ -5,7 +5,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/activity/api"
+	"github.com/Heretek-AI/noosphere/server/activity/api"
 )
 
 // activityWebhookContextKeyType is the context key type used to indicate that the activity webhook

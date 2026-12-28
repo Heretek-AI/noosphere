@@ -19,7 +19,7 @@ const options = [
   },
   {
     label: "Documentation",
-    onClick: () => window.open("https://fleetdm.com/docs", "_blank"),
+    onClick: () => window.open("https://heretek-ai.github.io/noosphere-site/docs", "_blank"),
   },
   {
     label: "Sign out",

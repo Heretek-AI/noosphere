@@ -1,14 +1,14 @@
 # Fleet MCP Server 🚀
 
-A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for the [Fleet](https://fleetdm.com) endpoint security platform.
+A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for the [Fleet](https://heretek-ai.github.io/noosphere-site) endpoint security platform.
 
 **Transform how you interact with your endpoint data. Query osquery, check compliance, drill into per-host policy results, and investigate CVEs natively from Claude, Cursor, and any MCP-compatible AI agent.**
 
-> In Fleet Premium, the MCP server is built into the Fleet server, so there's nothing extra to deploy. That's the recommended way to use it: see the [Fleet MCP guide](https://fleetdm.com/guides/fleet-mcp). This README covers the standalone server.
+> In Fleet Premium, the MCP server is built into the Fleet server, so there's nothing extra to deploy. That's the recommended way to use it: see the [Fleet MCP guide](https://heretek-ai.github.io/noosphere-site/guides/fleet-mcp). This README covers the standalone server.
 
-🔗 **GitHub Repo:** [https://github.com/fleetdm/fleet/tree/main/cmd/fleet-mcp](https://github.com/fleetdm/fleet/tree/main/cmd/fleet-mcp)
+🔗 **GitHub Repo:** [https://github.com/Heretek-AI/noosphere/tree/main/cmd/noosphere-mcp](https://github.com/Heretek-AI/noosphere/tree/main/cmd/noosphere-mcp)
 🔗 **Learn about MCP:** [https://modelcontextprotocol.io/](https://modelcontextprotocol.io/)
-🔗 **Learn about Fleet:** [https://fleetdm.com/](https://fleetdm.com/)
+🔗 **Learn about Fleet:** [https://heretek-ai.github.io/noosphere-site/](https://heretek-ai.github.io/noosphere-site/)
 
 ---
 
@@ -47,8 +47,8 @@ The server exposes tools across four domains: **hosts**, **queries**, **policies
 | `get_queries` | List all saved Fleet queries (global + per-fleet) |
 | `prepare_live_query` | Step 1 of 2: validate targets and return the osquery schema needed to author a valid SQL statement |
 | `run_live_query` | Step 2 of 2: execute an osquery SQL statement against live Fleet devices. **Schema-first contract**: callers must call `get_osquery_schema` (or `prepare_live_query`) first; SQL is pre-validated against canonical column types — TEXT-vs-bare-integer comparisons are rejected. Targets resolve server-side via direct selectors like `hostnames` / `host_ids` and intersecting filters including `fleet`, `platform`, `label`, `status`, `query`, `policy_id`, `policy_response`, and `cve_id`. **Fleet-scoped**: when `fleet` is set, only hosts in that fleet are targeted. |
-| `get_osquery_schema` | Returns the canonical, source-of-truth schema for Fleet/osquery tables. Sourced from the Fleet monorepo `schema/osquery_fleet_schema.json` (also rendered at <https://fleetdm.com/tables>) and refreshed in the background — column TYPES are always accurate. Defaults to a curated short list filtered by `platform`; pass `tables` (comma-separated) for full canonical coverage of any of the 360+ tables. |
-| `refresh_osquery_schema` | Force-refresh the in-memory schema from <https://raw.githubusercontent.com/fleetdm/fleet/main/schema/osquery_fleet_schema.json>. Use when `get_osquery_schema` returns data that conflicts with the live Fleet docs. Background refresh handles routine drift; this tool is for the rare manual override. |
+| `get_osquery_schema` | Returns the canonical, source-of-truth schema for Fleet/osquery tables. Sourced from the Fleet monorepo `schema/osquery_fleet_schema.json` (also rendered at <https://heretek-ai.github.io/noosphere-site/tables>) and refreshed in the background — column TYPES are always accurate. Defaults to a curated short list filtered by `platform`; pass `tables` (comma-separated) for full canonical coverage of any of the 360+ tables. |
+| `refresh_osquery_schema` | Force-refresh the in-memory schema from <https://raw.githubusercontent.com/Heretek-AI/noosphere/main/schema/osquery_fleet_schema.json>. Use when `get_osquery_schema` returns data that conflicts with the live Fleet docs. Background refresh handles routine drift; this tool is for the rare manual override. |
 | `get_vetted_queries` | Get a library of 100% vetted, production-safe CIS-8.1 policy queries for macOS, Windows, and Linux |
 
 ### Policies & Vulnerabilities
@@ -97,7 +97,7 @@ Configure the server using environment variables. For local development, the `Ma
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `FLEET_BASE_URL` | *(required)* | Base URL of your Fleet instance, e.g. `https://your-fleet.example.com` |
-| `FLEET_API_KEY` | *(required)* | Fleet API token — see [Fleet docs](https://fleetdm.com/docs/using-fleet/rest-api#authentication). **Use the least-privileged Fleet role that covers your tools:** an **observer** / **observer-plus** token is enough for all tools - **admin is not required** |
+| `FLEET_API_KEY` | *(required)* | Fleet API token — see [Fleet docs](https://heretek-ai.github.io/noosphere-site/docs/using-fleet/rest-api#authentication). **Use the least-privileged Fleet role that covers your tools:** an **observer** / **observer-plus** token is enough for all tools - **admin is not required** |
 | `MCP_AUTH_TOKEN` | *(required)* | Bearer token for authenticating MCP clients. Generate with `openssl rand -hex 32` (**min 32 chars — the server refuses a weaker one**). **Required on every transport (including stdio); the server refuses to start without it.** In HTTP mode (Streamable HTTP and SSE) the server validates it on every request; in stdio mode it must be set but is not checked at runtime (the client launches the binary as a local subprocess). |
 | `PORT` | `8080` | Port for the HTTP listener (Streamable HTTP and SSE). Ignored in stdio mode. |
 | `LOG_LEVEL` | `info` | Log verbosity: `debug` / `info` / `warn` / `error`. Note: `debug` logs the route shape of every Fleet API call (path before query string only — no PII identifiers). Avoid `debug` in production deployments where logs are shipped to a centralized aggregator. |
@@ -119,18 +119,18 @@ cp .env.example .env
 ### Prerequisites
 
 - Go 1.25.7+
-- A running [Fleet](https://fleetdm.com) instance
+- A running [Fleet](https://heretek-ai.github.io/noosphere-site) instance
 - A Fleet API token with appropriate read permissions
 
 ### Build
 
 ```bash
-git clone https://github.com/fleetdm/fleet
-cd fleet/cmd/fleet-mcp
+git clone https://github.com/Heretek-AI/noosphere
+cd fleet/cmd/noosphere-mcp
 go build -o fleet-mcp .
 ```
 
-fleet-mcp is part of Fleet's root Go module: the standalone binary lives in `cmd/fleet-mcp`, and the MCP server itself lives in `server/fleetmcp`.
+fleet-mcp is part of Fleet's root Go module: the standalone binary lives in `cmd/noosphere-mcp`, and the MCP server itself lives in `server/fleetmcp`.
 
 ### Generate an MCP auth token
 
@@ -292,7 +292,7 @@ The MCP holds the operator's `FLEET_API_KEY` and acts with exactly that token's 
 - **TLS skip-verify hard-gated to localhost.** `FLEET_TLS_SKIP_VERIFY=true` paired with a non-loopback `FLEET_BASE_URL` makes the binary refuse to start — copying a dev `.env` to a remote deploy can no longer expose the Fleet token to an on-path attacker.
 - **Strong `MCP_AUTH_TOKEN` enforced.** The server refuses to start if `MCP_AUTH_TOKEN` is shorter than 32 characters — a high-entropy token is the real defense against bearer brute force (`openssl rand -hex 32` satisfies it).
 - **Rate limiting / DoS protection belongs upstream.** The MCP runs no limiter of its own — Fleet typically runs behind a reverse proxy / edge that terminates TLS (above) and throttles requests, which is where per-client rate limiting belongs (a reverse proxy / WAF such as nginx / Caddy / Cloudflare). The strong `MCP_AUTH_TOKEN` is the brute-force defense, and failed-auth requests are rejected by the MCP before they ever reach Fleet.
-- **API-only token required.** At startup the MCP calls `GET /api/v1/fleet/me` and **refuses to start unless `FLEET_API_KEY` belongs to an API-only Fleet user**. An API-only user has no UI session, its own audit identity, and — via Fleet's per-user role/team scoping — can be locked down to exactly the endpoints (and teams/fleets) the MCP needs, adding a Fleet-side authorization boundary on top of the MCP's bearer auth. Fails closed: if `/me` can't confirm the principal (Fleet unreachable or token invalid) the MCP won't start. To create one with the right access, see Fleet's docs: [Create an API-only user](https://fleetdm.com/docs/rest-api/rest-api#create-api-only-user), [the endpoints an API-only user can reach](https://fleetdm.com/docs/rest-api/rest-api#list-api-endpoints-for-api-only-user-permissions), and [Using `fleetctl` with an API-only user](https://fleetdm.com/guides/fleetctl#using-fleetctl-with-an-api-only-user). To limit the user to the endpoints the MCP calls, see [Required API endpoints](#required-api-endpoints).
+- **API-only token required.** At startup the MCP calls `GET /api/v1/fleet/me` and **refuses to start unless `FLEET_API_KEY` belongs to an API-only Fleet user**. An API-only user has no UI session, its own audit identity, and — via Fleet's per-user role/team scoping — can be locked down to exactly the endpoints (and teams/fleets) the MCP needs, adding a Fleet-side authorization boundary on top of the MCP's bearer auth. Fails closed: if `/me` can't confirm the principal (Fleet unreachable or token invalid) the MCP won't start. To create one with the right access, see Fleet's docs: [Create an API-only user](https://heretek-ai.github.io/noosphere-site/docs/rest-api/rest-api#create-api-only-user), [the endpoints an API-only user can reach](https://heretek-ai.github.io/noosphere-site/docs/rest-api/rest-api#list-api-endpoints-for-api-only-user-permissions), and [Using `fleetctl` with an API-only user](https://heretek-ai.github.io/noosphere-site/guides/fleetctl#using-fleetctl-with-an-api-only-user). To limit the user to the endpoints the MCP calls, see [Required API endpoints](#required-api-endpoints).
 - **Read vs run = the token's Fleet role.** The MCP acts with exactly the role of `FLEET_API_KEY` (it has no mode of its own), and Fleet enforces it. The read-only tools work with an **observer** token; the one mutating tool, `run_live_query`, needs **observer_plus** (or admin / maintainer / technician) per Fleet's RBAC — an observer token gets a `403`. **No maintainer or admin role is required.** Recommended: an API-only user with the **lowest role** your tools need — **observer** for a read-only deployment, **observer_plus** if you use `run_live_query`. The MCP doesn't infer or log these rights — it only enforces the API-only requirement above.
 - **Live queries run arbitrary osquery (scope the token).** `run_live_query` dispatches arbitrary osquery to devices — exactly like Fleet's own UI / `fleetctl` / live-query REST API, which the MCP proxies. Tables such as `curl` / `curl_certificate` / `carves` can make outbound requests or exfiltrate file content from a managed device (e.g. cloud-metadata credentials). **This is a Fleet/osquery capability, not specific to the MCP** — the MCP does not (and should not) special-case it. The MCP-layer control is a **least-privilege `FLEET_API_KEY`** (an observer token → Fleet rejects live queries entirely). To remove the capability everywhere (UI, `fleetctl`, scheduled, MCP), disable the tables on the osquery agent: `--disable_tables=curl,curl_certificate,carves,yara,yara_events` via fleetd/orbit agent options.
 - **Body size cap on HTTP transports.** `http.MaxBytesReader` caps every incoming request body at 1 MiB. Hostile clients cannot OOM the MCP via oversized JSON-RPC payloads.
@@ -304,42 +304,42 @@ The MCP holds the operator's `FLEET_API_KEY` and acts with exactly that token's 
 
 ### Required API endpoints
 
-In Fleet Premium, you can limit an API-only user to specific endpoints. When you create the user, select **Specific API endpoints** (`api_endpoints` in [Create API-only user](https://fleetdm.com/docs/rest-api/rest-api#create-api-only-user)), then select the endpoints below. Names match what Fleet shows in the endpoint picker.
+In Fleet Premium, you can limit an API-only user to specific endpoints. When you create the user, select **Specific API endpoints** (`api_endpoints` in [Create API-only user](https://heretek-ai.github.io/noosphere-site/docs/rest-api/rest-api#create-api-only-user)), then select the endpoints below. Names match what Fleet shows in the endpoint picker.
 
 Always required (the MCP calls it at startup and won't start without it):
 
-- [Get current user](https://fleetdm.com/docs/rest-api/rest-api#me)
+- [Get current user](https://heretek-ai.github.io/noosphere-site/docs/rest-api/rest-api#me)
 
 Read-only tools:
 
-- [List hosts](https://fleetdm.com/docs/rest-api/rest-api#list-hosts)
-- [Count hosts](https://fleetdm.com/docs/rest-api/rest-api#count-hosts)
-- [Get hosts summary](https://fleetdm.com/docs/rest-api/rest-api#get-hosts-summary)
-- [Get host](https://fleetdm.com/docs/rest-api/rest-api#get-host)
-- [Get host by identifier](https://fleetdm.com/docs/rest-api/rest-api#get-host-by-identifier)
-- [List host's software](https://fleetdm.com/docs/rest-api/rest-api#get-hosts-software)
-- [List software titles](https://fleetdm.com/docs/rest-api/rest-api#list-software)
-- [Get software title](https://fleetdm.com/docs/rest-api/rest-api#get-software)
-- [List policies](https://fleetdm.com/docs/rest-api/rest-api#list-policies)
-- [Get policy](https://fleetdm.com/docs/rest-api/rest-api#get-policy)
-- [List reports](https://fleetdm.com/docs/rest-api/rest-api#list-reports)
-- [List labels](https://fleetdm.com/docs/rest-api/rest-api#list-labels)
-- [List label's hosts](https://fleetdm.com/docs/rest-api/rest-api#list-labels-hosts)
-- [List fleets](https://fleetdm.com/docs/rest-api/rest-api#list-fleets)
+- [List hosts](https://heretek-ai.github.io/noosphere-site/docs/rest-api/rest-api#list-hosts)
+- [Count hosts](https://heretek-ai.github.io/noosphere-site/docs/rest-api/rest-api#count-hosts)
+- [Get hosts summary](https://heretek-ai.github.io/noosphere-site/docs/rest-api/rest-api#get-hosts-summary)
+- [Get host](https://heretek-ai.github.io/noosphere-site/docs/rest-api/rest-api#get-host)
+- [Get host by identifier](https://heretek-ai.github.io/noosphere-site/docs/rest-api/rest-api#get-host-by-identifier)
+- [List host's software](https://heretek-ai.github.io/noosphere-site/docs/rest-api/rest-api#get-hosts-software)
+- [List software titles](https://heretek-ai.github.io/noosphere-site/docs/rest-api/rest-api#list-software)
+- [Get software title](https://heretek-ai.github.io/noosphere-site/docs/rest-api/rest-api#get-software)
+- [List policies](https://heretek-ai.github.io/noosphere-site/docs/rest-api/rest-api#list-policies)
+- [Get policy](https://heretek-ai.github.io/noosphere-site/docs/rest-api/rest-api#get-policy)
+- [List reports](https://heretek-ai.github.io/noosphere-site/docs/rest-api/rest-api#list-reports)
+- [List labels](https://heretek-ai.github.io/noosphere-site/docs/rest-api/rest-api#list-labels)
+- [List label's hosts](https://heretek-ai.github.io/noosphere-site/docs/rest-api/rest-api#list-labels-hosts)
+- [List fleets](https://heretek-ai.github.io/noosphere-site/docs/rest-api/rest-api#list-fleets)
 
 `run_live_query` (also needs the read-only endpoints above to resolve targets):
 
-- [Run live query on host (ad hoc)](https://fleetdm.com/docs/rest-api/rest-api#run-live-report-on-host-ad-hoc)
-- [Run live report (async)](https://fleetdm.com/docs/rest-api/rest-api#run-live-report-ad-hoc)
+- [Run live query on host (ad hoc)](https://heretek-ai.github.io/noosphere-site/docs/rest-api/rest-api#run-live-report-on-host-ad-hoc)
+- [Run live report (async)](https://heretek-ai.github.io/noosphere-site/docs/rest-api/rest-api#run-live-report-ad-hoc)
 
-Live report results stream over a WebSocket, which isn't subject to endpoint restrictions, so there's nothing else to select. The `-seed` flag also needs [Create report](https://fleetdm.com/docs/rest-api/rest-api#create-report).
+Live report results stream over a WebSocket, which isn't subject to endpoint restrictions, so there's nothing else to select. The `-seed` flag also needs [Create report](https://heretek-ai.github.io/noosphere-site/docs/rest-api/rest-api#create-report).
 
 ## Development
 
 ### Project layout
 
 ```
-cmd/fleet-mcp/
+cmd/noosphere-mcp/
   main.go                  # standalone entrypoint: flag parsing, startup checks, transport selection, http.Server timeouts
   config.go                # env-var loading
 server/fleetmcp/
@@ -353,7 +353,7 @@ server/fleetmcp/
   mcp_tools_queries.go     # query-domain MCP tools
   mcp_tools_policies.go    # policy/vuln MCP tools
   mcp_tools_inventory.go   # inventory MCP tools
-  schema.go                # canonical osquery schema (embedded fallback from /schema + live HTTP refresh from raw.githubusercontent.com/fleetdm/fleet/main/schema/osquery_fleet_schema.json) and ValidateSQLForPlatforms (table-vs-platform + TEXT-column type sniff)
+  schema.go                # canonical osquery schema (embedded fallback from /schema + live HTTP refresh from raw.githubusercontent.com/Heretek-AI/noosphere/main/schema/osquery_fleet_schema.json) and ValidateSQLForPlatforms (table-vs-platform + TEXT-column type sniff)
   vetted_queries.go        # vetted CIS-8.1 query library
   seed_fleet.go            # -seed mode
 ```

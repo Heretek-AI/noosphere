@@ -37,7 +37,7 @@ const renderTooltip = (
       utm_table: `table-${selectedTableName}`,
     });
 
-    const href = `https://fleetdm.com/guides/osquery-consider-joining-against-the-users-table?${queryString}`;
+    const href = `https://heretek-ai.github.io/noosphere-site/guides/osquery-consider-joining-against-the-users-table?${queryString}`;
     const classNames = classnames(
       `${baseClass}__footnote`,
       `${baseClass}__footnote-link`

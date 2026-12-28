@@ -1,6 +1,6 @@
 package main
 
-import "github.com/fleetdm/fleet/v4/server/vulnerabilities/govulndb"
+import "github.com/Heretek-AI/noosphere/server/vulnerabilities/govulndb"
 
 // validate reports whether a snapshot is safe to publish.
 //

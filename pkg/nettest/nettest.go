@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/retry"
+	"github.com/Heretek-AI/noosphere/pkg/retry"
 )
 
 func lock(lockFilePath string) {

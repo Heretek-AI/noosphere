@@ -39,7 +39,7 @@
             "mode": "auto",
             "buildFlags": "-tags='full,fts5'",
             "cwd": "${workspaceFolder}",
-            "program": "${workspaceFolder}/cmd/fleet",
+            "program": "${workspaceFolder}/cmd/noosphere",
             "args": [
                 "serve",
                 "--dev",
@@ -53,7 +53,7 @@
             "mode": "auto",
             "buildFlags": "-tags='full,fts5'",
             "cwd": "${workspaceFolder}",
-            "program": "${workspaceFolder}/cmd/fleet",
+            "program": "${workspaceFolder}/cmd/noosphere",
             "args": [
                 "serve",
                 "--dev",
@@ -68,7 +68,7 @@
             "mode": "auto",
             "buildFlags": "-tags='full,fts5'",
             "cwd": "${workspaceFolder}",
-            "program": "${workspaceFolder}/cmd/fleet",
+            "program": "${workspaceFolder}/cmd/noosphere",
             "args": [
                 "vuln_processing",
                 "--dev",

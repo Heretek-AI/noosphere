@@ -324,7 +324,7 @@ export const getErrorMessage = (
           text="Learn more"
           newTab
           variant="flash-message-link"
-          url="https://fleetdm.com/learn-more-about/how-to-craft-android-profile"
+          url="https://heretek-ai.github.io/noosphere-site/learn-more-about/how-to-craft-android-profile"
         />
       </div>
     );
@@ -437,7 +437,7 @@ export const getErrorMessage = (
   ) {
     return generateSCEPLearnMoreErrMsg(
       apiReason,
-      "https://fleetdm.com/learn-more-about/certificate-authorities",
+      "https://heretek-ai.github.io/noosphere-site/learn-more-about/certificate-authorities",
       couldnt
     );
   }
@@ -449,7 +449,7 @@ export const getErrorMessage = (
   ) {
     return generateSCEPLearnMoreErrMsg(
       apiReason,
-      "https://fleetdm.com/learn-more-about/custom-scep-configuration-profile",
+      "https://heretek-ai.github.io/noosphere-site/learn-more-about/custom-scep-configuration-profile",
       couldnt
     );
   }
@@ -461,7 +461,7 @@ export const getErrorMessage = (
   ) {
     return generateSCEPLearnMoreErrMsg(
       apiReason,
-      "https://fleetdm.com/learn-more-about/ndes-scep-configuration-profile",
+      "https://heretek-ai.github.io/noosphere-site/learn-more-about/ndes-scep-configuration-profile",
       couldnt
     );
   }

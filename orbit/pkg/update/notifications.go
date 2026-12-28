@@ -8,13 +8,13 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/client"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/bitlocker"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/profiles"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/scripts"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/windows/windowsmdm"
-	fleetscripts "github.com/fleetdm/fleet/v4/pkg/scripts"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/client"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/bitlocker"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/profiles"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/scripts"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/windows/windowsmdm"
+	fleetscripts "github.com/Heretek-AI/noosphere/pkg/scripts"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/rs/zerolog/log"
 )
 

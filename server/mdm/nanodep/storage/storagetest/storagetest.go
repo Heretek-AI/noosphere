@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/mdm/nanodep/client"
-	"github.com/fleetdm/fleet/v4/server/mdm/nanodep/storage"
-	"github.com/fleetdm/fleet/v4/server/mdm/nanodep/tokenpki"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanodep/client"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanodep/storage"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanodep/tokenpki"
 )
 
 // Run runs a battery of tests on the storage.AllStorage returned by storageFn.

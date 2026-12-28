@@ -24,12 +24,12 @@ const (
 	KindCSVColumn     Kind = "csv_column"     // column header of a CSV export
 	KindSortKey       Kind = "sort_key"       // value of an order_key parameter
 	KindTargetType    Kind = "target_type"    // value of a target type
-	KindFlag          Kind = "flag"           // fleetctl flag, without the leading dashes
-	KindFlagValue     Kind = "flag_value"     // fleetctl flag and value, verbatim
-	KindEnvVar        Kind = "env_var"        // environment variable read by fleetctl
-	KindCommand       Kind = "command"        // fleetctl command, verbatim
+	KindFlag          Kind = "flag"           // nooctl flag, without the leading dashes
+	KindFlagValue     Kind = "flag_value"     // nooctl flag and value, verbatim
+	KindEnvVar        Kind = "env_var"        // environment variable read by nooctl
+	KindCommand       Kind = "command"        // nooctl command, verbatim
 	KindYAMLKey       Kind = "yaml_key"       // GitOps or apply YAML key path, dot notation, [] for array elements
-	KindSpecKind      Kind = "spec_kind"      // kind of a fleetctl apply spec
+	KindSpecKind      Kind = "spec_kind"      // kind of a nooctl apply spec
 	KindFileName      Kind = "file_name"      // name of a GitOps file, without its directory
 	KindYAMLValue     Kind = "yaml_value"     // value of a YAML key, written "key: value" and compared without regard to case
 	KindActivityType  Kind = "activity_type"  // activity type name
@@ -57,7 +57,7 @@ type Entry struct {
 	Old   string
 	// New is the replacement. It is empty for a name that was removed without one.
 	New string
-	// Context narrows the entry to one fleetctl command (for example "fleetctl get hosts") or, for a path, to one HTTP method.
+	// Context narrows the entry to one nooctl command (for example "nooctl get hosts") or, for a path, to one HTTP method.
 	// Empty means it applies everywhere.
 	Context string
 	// Format builds the error message. Nil means the default for the Kind: EndpointFormat for a path, ParameterFormat for a query

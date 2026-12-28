@@ -17,9 +17,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/mdm"
-	"github.com/fleetdm/fleet/v4/server/platform/jsondecode"
-	"github.com/fleetdm/fleet/v4/server/variables"
+	"github.com/Heretek-AI/noosphere/server/mdm"
+	"github.com/Heretek-AI/noosphere/server/platform/jsondecode"
+	"github.com/Heretek-AI/noosphere/server/variables"
 	"google.golang.org/api/androidmanagement/v1"
 )
 

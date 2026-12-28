@@ -20,9 +20,9 @@ import (
 	"strings"
 	"text/template"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/constant"
-	"github.com/fleetdm/fleet/v4/pkg/download"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/constant"
+	"github.com/Heretek-AI/noosphere/pkg/download"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 var (

@@ -131,6 +131,6 @@ func TestNoServerFleetImport(t *testing.T) {
 	out, err := exec.Command("go", "list", "-deps", ".").Output()
 	require.NoError(t, err)
 	for dep := range strings.SplitSeq(string(out), "\n") {
-		assert.False(t, strings.HasPrefix(dep, "github.com/fleetdm/fleet/v4/server/fleet"), "package must not depend on %s", dep)
+		assert.False(t, strings.HasPrefix(dep, "github.com/Heretek-AI/noosphere/server/fleet"), "package must not depend on %s", dep)
 	}
 }

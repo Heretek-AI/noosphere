@@ -4,7 +4,7 @@ import CustomLink from "components/CustomLink";
 import { IApiError } from "interfaces/errors";
 
 export const AI_PROVIDER_MODELS_LEARN_MORE_URL =
-  "https://fleetdm.com/learn-more-about/ai-provider-models";
+  "https://heretek-ai.github.io/noosphere-site/learn-more-about/ai-provider-models";
 
 // Reasons PATCH /config returns for ai_provider. They match the server's text, which the toasts translate.
 const REASON_MODEL_NOT_FOUND = "Model not found. Check the model ID.";

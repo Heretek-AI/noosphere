@@ -8,13 +8,13 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/mdm/apple/appmanifest"
-	"github.com/fleetdm/fleet/v4/server/mdm/apple/mobileconfig"
-	mdmcrypto "github.com/fleetdm/fleet/v4/server/mdm/crypto"
-	"github.com/fleetdm/fleet/v4/server/mdm/nanomdm/mdm"
-	nanomdm_push "github.com/fleetdm/fleet/v4/server/mdm/nanomdm/push"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/mdm/apple/appmanifest"
+	"github.com/Heretek-AI/noosphere/server/mdm/apple/mobileconfig"
+	mdmcrypto "github.com/Heretek-AI/noosphere/server/mdm/crypto"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanomdm/mdm"
+	nanomdm_push "github.com/Heretek-AI/noosphere/server/mdm/nanomdm/push"
 	"github.com/micromdm/plist"
 )
 

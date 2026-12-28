@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	platform_http "github.com/fleetdm/fleet/v4/server/platform/http"
+	platform_http "github.com/Heretek-AI/noosphere/server/platform/http"
 	"github.com/stretchr/testify/require"
 )
 

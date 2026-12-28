@@ -10,12 +10,12 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/goval_dictionary"
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/nvd"
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/nvd/tools/cvefeed"
-	feednvd "github.com/fleetdm/fleet/v4/server/vulnerabilities/nvd/tools/cvefeed/nvd"
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/oval"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/goval_dictionary"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/nvd"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/nvd/tools/cvefeed"
+	feednvd "github.com/Heretek-AI/noosphere/server/vulnerabilities/nvd/tools/cvefeed/nvd"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/oval"
 )
 
 func main() {

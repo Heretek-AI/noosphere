@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/io"
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/utils"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/io"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/utils"
 )
 
 type ProductType int

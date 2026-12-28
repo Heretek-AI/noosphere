@@ -3,7 +3,7 @@ package tables
 import (
 	"testing"
 
-	fleetcrypto "github.com/fleetdm/fleet/v4/server/platform/crypto"
+	fleetcrypto "github.com/Heretek-AI/noosphere/server/platform/crypto"
 	"github.com/stretchr/testify/require"
 )
 

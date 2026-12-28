@@ -1,7 +1,7 @@
 package fleet
 
 import (
-	"os"
+	"github.com/Heretek-AI/noosphere/pkg/envcompat"
 	"runtime"
 	"strings"
 	"sync"
@@ -150,7 +150,7 @@ func GetServerOrbitCapabilities() CapabilityMap {
 
 func GetServerDeviceCapabilities() CapabilityMap {
 	capabilities := CapabilityMap{}
-	if os.Getenv("FLEET_ENABLE_POST_CLIENT_DEBUG_ERRORS") == "1" {
+	if envcompat.Getenv("ENABLE_POST_CLIENT_DEBUG_ERRORS") == "1" {
 		capabilities[CapabilityErrorReporting] = struct{}{}
 	}
 	return capabilities

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/fleetdm/fleet/v4/server/mdm/android"
+	"github.com/Heretek-AI/noosphere/server/mdm/android"
 	"google.golang.org/api/androidmanagement/v1"
 	"google.golang.org/api/googleapi"
 )

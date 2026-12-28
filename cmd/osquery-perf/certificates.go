@@ -51,16 +51,16 @@ func (c simulatedCert) sha1Hex() string {
 var sharedCerts = []simulatedCert{
 	{
 		ca: true, commonName: "Fleet Root CA",
-		subjectCommonName: "Fleet Root CA", subjectOrg: "Fleet Device Management Inc.", subjectCountry: "US",
-		issuerCommonName: "Fleet Root CA", issuerOrg: "Fleet Device Management Inc.", issuerCountry: "US",
+		subjectCommonName: "Fleet Root CA", subjectOrg: "Noosphere Inc.", subjectCountry: "US",
+		issuerCommonName: "Fleet Root CA", issuerOrg: "Noosphere Inc.", issuerCountry: "US",
 		keyAlgorithm: "rsaEncryption", keyStrength: "4096", keyUsage: "Certificate Signing, CRL Signing",
 		signingAlgorithm: "sha256WithRSAEncryption", serial: "osquery-perf-shared-fleet-root-ca",
 		notValidBeforeUnix: "1577836800", notValidAfterUnix: "1893456000", // 2020-01-01 .. 2030-01-01
 	},
 	{
 		ca: true, commonName: "Fleet Intermediate CA",
-		subjectCommonName: "Fleet Intermediate CA", subjectOrg: "Fleet Device Management Inc.", subjectOrgUnit: "Issuing", subjectCountry: "US",
-		issuerCommonName: "Fleet Root CA", issuerOrg: "Fleet Device Management Inc.", issuerCountry: "US",
+		subjectCommonName: "Fleet Intermediate CA", subjectOrg: "Noosphere Inc.", subjectOrgUnit: "Issuing", subjectCountry: "US",
+		issuerCommonName: "Fleet Root CA", issuerOrg: "Noosphere Inc.", issuerCountry: "US",
 		keyAlgorithm: "rsaEncryption", keyStrength: "2048", keyUsage: "Certificate Signing, CRL Signing",
 		signingAlgorithm: "sha256WithRSAEncryption", serial: "osquery-perf-shared-fleet-intermediate-ca",
 		notValidBeforeUnix: "1577836800", notValidAfterUnix: "1893456000",

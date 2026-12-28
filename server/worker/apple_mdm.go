@@ -10,14 +10,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/fleetdbase"
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxdb"
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/contexts/license"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	apple_mdm "github.com/fleetdm/fleet/v4/server/mdm/apple"
-	"github.com/fleetdm/fleet/v4/server/mdm/apple/appmanifest"
-	"github.com/fleetdm/fleet/v4/server/ptr"
+	"github.com/Heretek-AI/noosphere/pkg/fleetdbase"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxdb"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/contexts/license"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	apple_mdm "github.com/Heretek-AI/noosphere/server/mdm/apple"
+	"github.com/Heretek-AI/noosphere/server/mdm/apple/appmanifest"
+	"github.com/Heretek-AI/noosphere/server/ptr"
 	"github.com/google/uuid"
 )
 
@@ -56,7 +56,7 @@ type InHouseAppInstaller interface {
 // AppleMDM is the job processor for the apple_mdm job.
 // CertProfilesLimit is the per-tick CA-profile throttle used by the
 // shared apple_mdm.ReconcileProfilesForEnrollingHost path. Set by the cron
-// constructor in cmd/fleet/cron.go from the config (defaults to 0 in
+// constructor in cmd/noosphere/cron.go from the config (defaults to 0 in
 // tests, which disables CA throttling — fine since tests rarely exercise
 // CA profiles and the per-host path bypasses throttling for recently
 // enrolled hosts anyway).

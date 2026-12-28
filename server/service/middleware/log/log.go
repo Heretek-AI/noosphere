@@ -5,7 +5,7 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/logging"
+	"github.com/Heretek-AI/noosphere/server/contexts/logging"
 	"github.com/go-kit/kit/endpoint"
 	kithttp "github.com/go-kit/kit/transport/http"
 )

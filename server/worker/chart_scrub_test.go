@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	chart_api "github.com/fleetdm/fleet/v4/server/chart/api"
+	chart_api "github.com/Heretek-AI/noosphere/server/chart/api"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

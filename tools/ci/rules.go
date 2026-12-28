@@ -23,7 +23,7 @@ func createHttpClient(m dsl.Matcher) {
 }
 
 func txCheck(m dsl.Matcher) {
-	m.Import("github.com/fleetdm/fleet/v4/server/datastore/mysql")
+	m.Import("github.com/Heretek-AI/noosphere/server/datastore/mysql")
 	m.Import("github.com/jmoiron/sqlx")
 
 	isDatastoreType := func(v dsl.Var) bool {

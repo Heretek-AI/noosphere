@@ -14,11 +14,11 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/pkg/fleethttp"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	microsoft_mdm "github.com/fleetdm/fleet/v4/server/mdm/microsoft"
-	"github.com/fleetdm/fleet/v4/server/mdm/microsoft/syncml"
-	"github.com/fleetdm/fleet/v4/server/ptr"
+	"github.com/Heretek-AI/noosphere/pkg/fleethttp"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	microsoft_mdm "github.com/Heretek-AI/noosphere/server/mdm/microsoft"
+	"github.com/Heretek-AI/noosphere/server/mdm/microsoft/syncml"
+	"github.com/Heretek-AI/noosphere/server/ptr"
 	"github.com/golang-jwt/jwt/v4"
 	"github.com/google/uuid"
 )

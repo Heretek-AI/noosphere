@@ -121,9 +121,9 @@ source ./tools/tuf/test/load_orbit_version_vars.sh
 # Compile a new version of Orbit:
 GOOS=windows GOARCH=amd64 go build \
     -o orbit-windows.exe \
-    -ldflags="-s -w -X github.com/fleetdm/fleet/v4/orbit/pkg/build.Version=$ORBIT_VERSION \
-    -X github.com/fleetdm/fleet/v4/orbit/pkg/build.Commit=$ORBIT_COMMIT" \
-    ./orbit/cmd/orbit
+    -ldflags="-s -w -X github.com/Heretek-AI/noosphere/orbit/pkg/build.Version=$ORBIT_VERSION \
+    -X github.com/Heretek-AI/noosphere/orbit/pkg/build.Commit=$ORBIT_COMMIT" \
+    ./cmd/noosphered
 
 # Push the compiled Orbit as a new version
 ./tools/tuf/test/push_target.sh windows orbit orbit-windows.exe $ORBIT_VERSION

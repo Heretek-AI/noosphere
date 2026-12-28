@@ -3,7 +3,7 @@ package apiparamcheck_test
 import (
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/tools/ci/apiparamcheck"
+	"github.com/Heretek-AI/noosphere/tools/ci/apiparamcheck"
 	"golang.org/x/tools/go/analysis/analysistest"
 )
 

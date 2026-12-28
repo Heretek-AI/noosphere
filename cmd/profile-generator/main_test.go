@@ -10,7 +10,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/pkg/profilegenerator/llm"
+	"github.com/Heretek-AI/noosphere/pkg/profilegenerator/llm"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -170,7 +170,7 @@ func TestModels(t *testing.T) {
 	_, code, _ := runWith(t, client, `{"kind": "profile", "platform": "windows", "instructions": "Turn off the camera"}`, "--low", "small", "--high", "big")
 	assert.Equal(t, 0, code)
 	assert.Equal(t, []string{"small", "big"}, client.models)
-	assert.True(t, client.requests[0].DisableThinking, "Anthropic thinking is off where fleetdm.com turns it off")
+	assert.True(t, client.requests[0].DisableThinking, "Anthropic thinking is off where heretek-ai.github.io/noosphere-site turns it off")
 
 	// --low-effort and --high-effort replace each model's effort.
 	for args, want := range map[string][2]llm.Request{
@@ -308,7 +308,7 @@ func TestEval(t *testing.T) {
 	assert.Equal(t, map[string]string{"small": "", "big": "ultrafast"}, tiers)
 
 	_, output = evaluate(&fakeClient{generation: map[string]any{"couldNotGenerateProfile": true}}, "--case", "csp-device-password", "--latency-budget", "3s")
-	assert.Contains(t, output, "fleetdm.com's tuned models, latency budget 3s")
+	assert.Contains(t, output, "heretek-ai.github.io/noosphere-site's tuned models, latency budget 3s")
 	assert.Contains(t, output, "over the 3s budget")
 
 	// --naming names each case rather than generating it.

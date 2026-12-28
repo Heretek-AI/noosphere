@@ -82,7 +82,7 @@ export interface IHostScriptsResponse {
 /**
  * Request body for POST /scripts/run
  *
- * https://github.com/fleetdm/fleet/blob/main/docs/Contributing/reference/api-for-contributors.md#run-script-asynchronously
+ * https://github.com/Heretek-AI/noosphere/blob/main/docs/Contributing/reference/api-for-contributors.md#run-script-asynchronously
  */
 export interface IScriptRunFormData {
   host_id: number;
@@ -93,7 +93,7 @@ export interface IScriptRunFormData {
 /**
  * Response body for POST /scripts/run
  *
- * https://github.com/fleetdm/fleet/blob/main/docs/Contributing/reference/api-for-contributors.md#run-script-asynchronously
+ * https://github.com/Heretek-AI/noosphere/blob/main/docs/Contributing/reference/api-for-contributors.md#run-script-asynchronously
  */
 export interface IScriptRunResponse {
   host_id: number;

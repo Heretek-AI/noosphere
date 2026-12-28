@@ -5,7 +5,7 @@ package conditional_access_google
 import (
 	"context"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 // Relay registers this server with the relay on fleetdm.com. Customer IDs include the

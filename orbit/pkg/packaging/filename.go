@@ -5,7 +5,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/fleetdm/fleet/v4/pkg/str"
+	"github.com/Heretek-AI/noosphere/pkg/str"
 	"golang.org/x/text/cases"
 	"golang.org/x/text/unicode/norm"
 )

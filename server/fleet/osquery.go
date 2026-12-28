@@ -4,7 +4,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/hostidentity/types"
+	"github.com/Heretek-AI/noosphere/server/hostidentity/types"
 )
 
 // OsqueryDistributedQueryResults represents the format of the results of an

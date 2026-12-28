@@ -4,7 +4,7 @@ import (
 	"maps"
 	"sync"
 
-	"github.com/fleetdm/fleet/v4/client"
+	"github.com/Heretek-AI/noosphere/client"
 )
 
 // QueryCache holds distributed queries fetched from the Fleet server (via

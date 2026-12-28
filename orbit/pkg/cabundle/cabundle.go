@@ -10,7 +10,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/atomicfile"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/atomicfile"
 )
 
 // FileName is the name of the bundle in the orbit root directory.

@@ -7,6 +7,7 @@ import (
 	"crypto/tls"
 	"errors"
 	"fmt"
+	"github.com/Heretek-AI/noosphere/pkg/envcompat"
 	"net"
 	"net/http"
 	"net/netip"
@@ -447,7 +448,7 @@ func NewGithubClient() *http.Client {
 		// that runner's IP is shared with other Actions jobs, so the anonymous
 		// limit of 60 requests an hour can run out before the CVE generator
 		// finds the latest release.
-		githubToken = os.Getenv("FLEET_VULNERABILITIES_GITHUB_TOKEN")
+		githubToken = envcompat.Getenv("VULNERABILITIES_GITHUB_TOKEN")
 	}
 	if githubToken != "" {
 		cli.Transport = &githubTokenTransport{token: githubToken, base: cli.Transport}

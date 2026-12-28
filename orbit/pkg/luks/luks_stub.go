@@ -5,7 +5,7 @@ package luks
 
 import (
 	"context"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 // Run is a placeholder method for non-Linux builds.

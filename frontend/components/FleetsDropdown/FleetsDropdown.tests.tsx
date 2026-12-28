@@ -367,7 +367,7 @@ describe("FleetsDropdown - component", () => {
             config: createMockConfig({
               gitops: {
                 gitops_mode_enabled: true,
-                repository_url: "https://github.com/fleetdm/fleet",
+                repository_url: "https://github.com/Heretek-AI/noosphere",
                 exceptions: { labels: false, software: false, secrets: true },
               },
             }),

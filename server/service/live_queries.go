@@ -4,17 +4,17 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"os"
+	"github.com/Heretek-AI/noosphere/pkg/envcompat"
 	"strings"
 	"sync"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server"
-	"github.com/fleetdm/fleet/v4/server/authz"
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/contexts/logging"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/ptr"
+	"github.com/Heretek-AI/noosphere/server"
+	"github.com/Heretek-AI/noosphere/server/authz"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/contexts/logging"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/ptr"
 )
 
 type runLiveQueryRequest struct {
@@ -191,7 +191,7 @@ const defaultLiveQueryRestPeriod = 25 * time.Second
 // load balancer/proxy between Fleet and the API client. An invalid or
 // non-positive value falls back to the default and is returned as the error.
 func LiveQueryRestPeriod() (time.Duration, error) {
-	period := os.Getenv("FLEET_LIVE_QUERY_REST_PERIOD")
+	period := envcompat.Getenv("LIVE_QUERY_REST_PERIOD")
 	if period == "" {
 		return defaultLiveQueryRestPeriod, nil
 	}

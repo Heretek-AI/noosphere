@@ -3,6 +3,7 @@ package testing_utils
 import (
 	"context"
 	"fmt"
+	"github.com/Heretek-AI/noosphere/pkg/envcompat"
 	"log/slog"
 	"os"
 	"os/exec"
@@ -14,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	common_mysql "github.com/fleetdm/fleet/v4/server/platform/mysql"
+	common_mysql "github.com/Heretek-AI/noosphere/server/platform/mysql"
 	"github.com/jmoiron/sqlx"
 	"github.com/stretchr/testify/require"
 )
@@ -30,7 +31,7 @@ var TestReplicaAddress = getTestReplicaAddress()
 // getTestReplicaAddress returns the MySQL replica test server address from environment variable
 // FLEET_MYSQL_REPLICA_TEST_PORT or defaults to localhost:3310
 func getTestReplicaAddress() string {
-	if port := os.Getenv("FLEET_MYSQL_REPLICA_TEST_PORT"); port != "" {
+	if port := envcompat.Getenv("MYSQL_REPLICA_TEST_PORT"); port != "" {
 		return "localhost:" + port
 	}
 	return "localhost:3310"
@@ -41,7 +42,7 @@ var TestAddress = getTestAddress()
 // getTestAddress returns the MySQL test server address from environment variable
 // FLEET_MYSQL_TEST_PORT or defaults to localhost:3307
 func getTestAddress() string {
-	if port := os.Getenv("FLEET_MYSQL_TEST_PORT"); port != "" {
+	if port := envcompat.Getenv("MYSQL_TEST_PORT"); port != "" {
 		return "localhost:" + port
 	}
 	return "localhost:3307"
@@ -311,7 +312,7 @@ func ProcessOptions(t testing.TB, opts *DatastoreTestOptions) (string, *Datastor
 		}
 
 		cleanTestName = strings.ReplaceAll(
-			strings.TrimPrefix(details.Name(), "github.com/fleetdm/fleet/v4/"), "/", "_",
+			strings.TrimPrefix(details.Name(), "github.com/Heretek-AI/noosphere/"), "/", "_",
 		)
 	}
 

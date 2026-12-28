@@ -6,7 +6,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/fleetdm/fleet/v4/tools/dibble/pkg/seed"
+	"github.com/Heretek-AI/noosphere/tools/dibble/pkg/seed"
 )
 
 // categoryHelp tells reviewers what each subcommand actually plants. Keep

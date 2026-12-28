@@ -1,10 +1,10 @@
 package mock
 
 import (
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	kvmock "github.com/fleetdm/fleet/v4/server/mock/redis"
-	akvmock "github.com/fleetdm/fleet/v4/server/mock/redis_advanced"
-	svcmock "github.com/fleetdm/fleet/v4/server/mock/service"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	kvmock "github.com/Heretek-AI/noosphere/server/mock/redis"
+	akvmock "github.com/Heretek-AI/noosphere/server/mock/redis_advanced"
+	svcmock "github.com/Heretek-AI/noosphere/server/mock/service"
 )
 
 //go:generate go run ./mockimpl/impl.go -o service/service_mock.go "s *Service" "fleet.Service"

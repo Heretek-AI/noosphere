@@ -26,10 +26,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	setupexperience "github.com/fleetdm/fleet/v4/orbit/pkg/setup_experience"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/windows/windowsmdm"
-	"github.com/fleetdm/fleet/v4/pkg/retry"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	setupexperience "github.com/Heretek-AI/noosphere/orbit/pkg/setup_experience"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/windows/windowsmdm"
+	"github.com/Heretek-AI/noosphere/pkg/retry"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/rs/zerolog/log"
 )
 

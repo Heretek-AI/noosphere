@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/Heretek-AI/noosphere/pkg/envcompat"
 	"log"
 	"log/slog"
 	"maps"
@@ -18,8 +19,8 @@ import (
 	"strings"
 	"time"
 
-	configpkg "github.com/fleetdm/fleet/v4/server/config"
-	commonmysql "github.com/fleetdm/fleet/v4/server/platform/mysql"
+	configpkg "github.com/Heretek-AI/noosphere/server/config"
+	commonmysql "github.com/Heretek-AI/noosphere/server/platform/mysql"
 	gomysql "github.com/go-sql-driver/mysql"
 	"github.com/jmoiron/sqlx"
 	"github.com/spf13/cobra"
@@ -853,7 +854,7 @@ func writerConfig(conf configpkg.MysqlConfig, opts options) (*configpkg.MysqlCon
 	}
 	if opts.dbPassword != "" {
 		conf.Password = opts.dbPassword
-	} else if env := os.Getenv("FLEET_DB_PASSWORD"); env != "" {
+	} else if env := envcompat.Getenv("DB_PASSWORD"); env != "" {
 		conf.Password = env
 	}
 	if conf.Password == "" && conf.PasswordPath == "" && conf.Region == "" {

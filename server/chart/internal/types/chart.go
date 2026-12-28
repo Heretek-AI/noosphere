@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/RoaringBitmap/roaring"
-	"github.com/fleetdm/fleet/v4/server/chart/api"
+	"github.com/Heretek-AI/noosphere/server/chart/api"
 )
 
 // HostFilter is the internal filter used by the service and datastore to narrow

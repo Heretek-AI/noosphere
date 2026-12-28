@@ -6,7 +6,7 @@ To use this package, a program would set the package variables at build time, us
 
 Example:
 
-	go build -ldflags "-X github.com/fleetdm/fleet/v4/server/version.version=1.0.0"
+	go build -ldflags "-X github.com/Heretek-AI/noosphere/server/version.version=1.0.0"
 
 Available values and defaults to use with ldflags:
 
@@ -16,7 +16,7 @@ Available values and defaults to use with ldflags:
 	goVersion = "unknown"
 	buildDate = "unknown"
 	buildUser = "unknown"
-	appName   = "unknown"
+	appName   = "noosphere"
 
 This file was copied (on December 2023) from https://github.com/fleetdm/kolide-kit, which is a fork of https://github.com/kolide/kit.
 */
@@ -35,7 +35,7 @@ var (
 	goVersion = runtime.Version()
 	buildDate = "unknown"
 	buildUser = "unknown"
-	appName   = "unknown"
+	appName   = "noosphere"
 )
 
 // Info is a structure with version build information about the current application.

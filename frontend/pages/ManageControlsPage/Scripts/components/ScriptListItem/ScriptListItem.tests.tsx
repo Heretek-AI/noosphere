@@ -193,7 +193,7 @@ describe("ScriptListItem", () => {
             config: {
               gitops: {
                 gitops_mode_enabled: true,
-                repository_url: "https://github.com/fleetdm/fleet",
+                repository_url: "https://github.com/Heretek-AI/noosphere",
               },
             },
           },

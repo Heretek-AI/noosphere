@@ -3,7 +3,7 @@ package webhooks
 import (
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 type VulnArgs struct {

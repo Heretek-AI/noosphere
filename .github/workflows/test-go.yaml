@@ -204,7 +204,7 @@ jobs:
         run: |
           gotestsum --format=testdox --jsonfile=/tmp/test-output.json -- \
             -v -parallel 8 -race=$RACE_ENABLED -timeout=$GO_TEST_TIMEOUT \
-            -coverprofile=coverage.txt -covermode=atomic -coverpkg=github.com/fleetdm/fleet/v4/server/mdm/nanomdm/... \
+            -coverprofile=coverage.txt -covermode=atomic -coverpkg=github.com/Heretek-AI/noosphere/server/mdm/nanomdm/... \
             ./server/mdm/nanomdm/storage/mysql 2>&1 | tee /tmp/gotest.log
 
       - name: Save coverage

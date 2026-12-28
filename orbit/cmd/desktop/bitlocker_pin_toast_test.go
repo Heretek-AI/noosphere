@@ -8,7 +8,7 @@ import (
 	"testing"
 	"testing/synctest"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/toast"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/toast"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

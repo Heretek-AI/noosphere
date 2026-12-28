@@ -9,10 +9,10 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/fleethttp"
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/io"
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/msrc"
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/msrc/parsed"
+	"github.com/Heretek-AI/noosphere/pkg/fleethttp"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/io"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/msrc"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/msrc/parsed"
 	"github.com/google/go-github/v93/github"
 )
 

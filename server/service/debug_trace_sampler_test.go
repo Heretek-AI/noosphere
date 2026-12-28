@@ -11,9 +11,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	mockds "github.com/fleetdm/fleet/v4/server/mock"
-	"github.com/fleetdm/fleet/v4/server/platform/tracing"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	mockds "github.com/Heretek-AI/noosphere/server/mock"
+	"github.com/Heretek-AI/noosphere/server/platform/tracing"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 )

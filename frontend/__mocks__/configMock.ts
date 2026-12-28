@@ -101,7 +101,7 @@ const DEFAULT_CONFIG_MOCK: IConfig = {
     org_name: "fleet",
     org_logo_url_dark_mode: "",
     org_logo_url_light_mode: "",
-    contact_url: "https://fleetdm.com/company/contact",
+    contact_url: "https://heretek-ai.github.io/noosphere-site/company/contact",
   },
   server_settings: {
     server_url: "https://localhost:8080",
@@ -248,7 +248,7 @@ const DEFAULT_CONFIG_MOCK: IConfig = {
     },
   },
   fleet_desktop: {
-    transparency_url: "https://fleetdm.com/transparency",
+    transparency_url: "https://heretek-ai.github.io/noosphere-site/transparency",
     alternative_browser_host: "",
     sso_enabled: false,
   },

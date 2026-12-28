@@ -2100,7 +2100,7 @@ describe("Android vitals", () => {
     );
     expect(learnMore.closest("a")).toHaveAttribute(
       "href",
-      "https://fleetdm.com/learn-more-about/security-posture"
+      "https://heretek-ai.github.io/noosphere-site/learn-more-about/security-posture"
     );
   });
 

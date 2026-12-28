@@ -71,7 +71,7 @@ const buildFullyPopulatedHost = (overrides?: Partial<IHost>): IHost =>
     personal_hotspot_enabled: false,
     last_cloud_backup_date: "2022-01-02T12:00:00Z",
     accessibility_settings: { zoom_enabled: true },
-    organization_info: { organization_name: "Fleet Device Management" },
+    organization_info: { organization_name: "Noosphere" },
     mdm_options: { bootstrap_token_allowed: true },
     device_properties_attestation: ["AAAA"],
     service_subscriptions: [{ slot: "primary" }],
@@ -261,7 +261,7 @@ describe("VitalsModal component", () => {
     it("renders each present sub-key as a label/value pair, with hand-written labels rather than raw API keys", () => {
       const host = buildFullyPopulatedHost({
         organization_info: {
-          organization_name: "Fleet Device Management",
+          organization_name: "Noosphere",
           organization_email: "support@example.com",
         },
       });
@@ -279,7 +279,7 @@ describe("VitalsModal component", () => {
         "Email:",
         "support@example.com",
         "Name:",
-        "Fleet Device Management",
+        "Noosphere",
       ]);
       // Raw snake_case API keys must never reach the UI.
       expect(screen.queryByText("organization_name")).not.toBeInTheDocument();

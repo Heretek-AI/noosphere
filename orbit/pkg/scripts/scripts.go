@@ -6,14 +6,15 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/Heretek-AI/noosphere/pkg/envcompat"
 	"os"
 	"path/filepath"
 	"runtime"
 	"time"
 	"unicode/utf8"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/constant"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/constant"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/rs/zerolog/log"
 )
 
@@ -94,7 +95,7 @@ func (r *Runner) runOne(script *fleet.HostScriptResult) (finalErr error) {
 		return fmt.Errorf("create run directory: %w", err)
 	}
 	// prevent destruction of dir if this env var is set
-	if os.Getenv("FLEET_PREVENT_SCRIPT_TEMPDIR_DELETION") == "" {
+	if envcompat.Getenv("PREVENT_SCRIPT_TEMPDIR_DELETION") == "" {
 		defer func() {
 			fn := os.RemoveAll
 			if r.removeAllFn != nil {

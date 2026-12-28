@@ -255,7 +255,7 @@ const PlatformWrapper = ({
   const renderPanel = (packageType: string) => {
     const CHROME_OS_INFO = {
       extensionId: "fleeedmmihkfkeemmipgmhhjemlljidg",
-      installationUrl: "https://chrome.fleetdm.com/updates.xml",
+      installationUrl: "https://chrome.heretek-ai.github.io/noosphere-site/updates.xml",
       policyForExtension: `{
   "fleet_url": {
     "Value": "${config?.server_settings.server_url}"
@@ -302,7 +302,7 @@ const PlatformWrapper = ({
             <InfoBanner className={`${baseClass}__chromeos--instructions`}>
               For a step-by-step guide, see the documentation page for&nbsp;
               <CustomLink
-                url="https://fleetdm.com/docs/using-fleet/adding-hosts#enroll-chromebooks"
+                url="https://heretek-ai.github.io/noosphere-site/docs/using-fleet/adding-hosts#enroll-chromebooks"
                 text="adding hosts"
                 newTab
                 multiline

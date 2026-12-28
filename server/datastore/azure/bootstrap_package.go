@@ -1,6 +1,6 @@
 package azure
 
-import "github.com/fleetdm/fleet/v4/server/config"
+import "github.com/Heretek-AI/noosphere/server/config"
 
 const bootstrapPackagePrefix = "bootstrap-packages"
 

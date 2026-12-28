@@ -70,7 +70,7 @@ export interface IInitiateDeviceSSOResponse {
 }
 
 export interface IGetDeviceGoogleConditionalAccessResponse {
-  /** fleetdm.com's sign-in page, present only when the host should sign in. */
+  /** heretek-ai.github.io/noosphere-site's sign-in page, present only when the host should sign in. */
   sign_in_url?: string;
 }
 

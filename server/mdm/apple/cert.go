@@ -14,8 +14,8 @@ import (
 	"os"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/server/mdm/nanodep/tokenpki"
-	"github.com/fleetdm/fleet/v4/server/mdm/scep/depot"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanodep/tokenpki"
+	"github.com/Heretek-AI/noosphere/server/mdm/scep/depot"
 )
 
 const (

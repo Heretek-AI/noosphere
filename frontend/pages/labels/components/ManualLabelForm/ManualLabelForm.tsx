@@ -23,7 +23,7 @@ const LABEL_TARGET_HOSTS_INPUT_PLACEHOLDER =
   "Search name, hostname, or serial number";
 const DEBOUNCE_DELAY = 500;
 const LABEL_YAML_DOCS_URL =
-  "https://fleetdm.com/docs/configuration/yaml-files#labels";
+  "https://heretek-ai.github.io/noosphere-site/docs/configuration/yaml-files#labels";
 
 export interface IManualLabelFormData {
   name: string;

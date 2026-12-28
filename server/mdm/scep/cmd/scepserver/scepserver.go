@@ -16,13 +16,13 @@ import (
 	"strconv"
 	"syscall"
 
-	"github.com/fleetdm/fleet/v4/server/mdm/scep/csrverifier"
-	executablecsrverifier "github.com/fleetdm/fleet/v4/server/mdm/scep/csrverifier/executable"
-	scepdepot "github.com/fleetdm/fleet/v4/server/mdm/scep/depot"
-	"github.com/fleetdm/fleet/v4/server/mdm/scep/depot/file"
-	scepserver "github.com/fleetdm/fleet/v4/server/mdm/scep/server"
+	"github.com/Heretek-AI/noosphere/server/mdm/scep/csrverifier"
+	executablecsrverifier "github.com/Heretek-AI/noosphere/server/mdm/scep/csrverifier/executable"
+	scepdepot "github.com/Heretek-AI/noosphere/server/mdm/scep/depot"
+	"github.com/Heretek-AI/noosphere/server/mdm/scep/depot/file"
+	scepserver "github.com/Heretek-AI/noosphere/server/mdm/scep/server"
 
-	"github.com/fleetdm/fleet/v4/server/platform/logging"
+	"github.com/Heretek-AI/noosphere/server/platform/logging"
 )
 
 // version info

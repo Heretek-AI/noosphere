@@ -3,7 +3,7 @@ package service
 import (
 	"net/http"
 
-	"github.com/fleetdm/fleet/v4/server/platform/tracing"
+	"github.com/Heretek-AI/noosphere/server/platform/tracing"
 )
 
 // RegisterTracingTiers populates the trace sampling registry with the tier classifications for routes owned by this package

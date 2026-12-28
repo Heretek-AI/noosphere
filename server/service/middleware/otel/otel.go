@@ -3,7 +3,7 @@ package otel
 import (
 	"net/http"
 
-	"github.com/fleetdm/fleet/v4/server/config"
+	"github.com/Heretek-AI/noosphere/server/config"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 	semconv "go.opentelemetry.io/otel/semconv/v1.43.0"
 	"go.opentelemetry.io/otel/trace"

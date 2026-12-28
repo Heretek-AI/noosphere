@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/mock"
-	"github.com/fleetdm/fleet/v4/server/ptr"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/mock"
+	"github.com/Heretek-AI/noosphere/server/ptr"
 	"github.com/stretchr/testify/require"
 )
 
@@ -443,7 +443,7 @@ func TestAnalyze(t *testing.T) {
 		ds, rec := analyzeTestStore([]*fleet.Software{
 			{ID: 1, Name: "air", Version: "v1.48.0", ExtensionID: "github.com/air-verse/air", Release: "go1.26.1"},
 			{ID: 2, Name: "air", Version: "v1.49.0", ExtensionID: "github.com/air-verse/air", Release: "go1.21.11"},
-			{ID: 3, Name: "devtool", Version: "(devel)", ExtensionID: "github.com/fleetdm/fleet/v4", Release: "go1.26.1"},
+			{ID: 3, Name: "devtool", Version: "(devel)", ExtensionID: "github.com/Heretek-AI/noosphere", Release: "go1.26.1"},
 		}, []*fleet.Software{
 			{ID: 10, Name: "go", Source: "homebrew_packages", Version: "1.22.4"},
 		})

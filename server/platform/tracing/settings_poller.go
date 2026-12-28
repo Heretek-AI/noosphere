@@ -15,7 +15,7 @@ const settingsPollInterval = 60 * time.Second
 
 // pollTracer instruments the poll loop. When OTEL is not configured the global provider returns a no-op tracer, so this is
 // free when tracing is disabled.
-var pollTracer = otel.Tracer("github.com/fleetdm/fleet/v4/server/platform/tracing")
+var pollTracer = otel.Tracer("github.com/Heretek-AI/noosphere/server/platform/tracing")
 
 // settingsReader is the minimal datastore surface the poller needs. The full fleet.Datastore is large. Depending only on this
 // interface keeps the poller's tests cheap and the package free of cross context coupling.

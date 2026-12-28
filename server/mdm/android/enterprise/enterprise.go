@@ -5,7 +5,7 @@
 package enterprise
 
 import (
-	"github.com/fleetdm/fleet/v4/server/mdm/android"
+	"github.com/Heretek-AI/noosphere/server/mdm/android"
 )
 
 // NewService wraps base with the extended Android management service.

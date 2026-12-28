@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 // GitOpsMDMCommandError replaces err, a failed MDM command write authorization, with a Fleet 5 migration message when the

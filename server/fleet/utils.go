@@ -11,7 +11,7 @@ import (
 
 	"github.com/Masterminds/semver/v3"
 	"github.com/fatih/color"
-	"github.com/fleetdm/fleet/v4/server/platform/jsondecode"
+	"github.com/Heretek-AI/noosphere/server/platform/jsondecode"
 	"golang.org/x/text/unicode/norm"
 )
 

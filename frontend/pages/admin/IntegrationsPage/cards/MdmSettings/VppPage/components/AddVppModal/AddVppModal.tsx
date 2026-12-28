@@ -20,9 +20,9 @@ interface IAddVppModalProps {
   onAdded: () => void;
 }
 
-const LEARN_MORE_URL = "https://fleetdm.com/learn-more-about/add-vpp";
+const LEARN_MORE_URL = "https://heretek-ai.github.io/noosphere-site/learn-more-about/add-vpp";
 const FLEETS_LEARN_MORE_URL =
-  "https://fleetdm.com/learn-more-about/vpp-tokens-best-practice";
+  "https://heretek-ai.github.io/noosphere-site/learn-more-about/vpp-tokens-best-practice";
 
 const AddVppModal = ({ onCancel, onAdded }: IAddVppModalProps) => {
   const { config } = useContext(AppContext);

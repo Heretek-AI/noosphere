@@ -8,13 +8,13 @@ paths:
 Orbit is Fleet's lightweight agent that manages osquery, handles updates, and provides device-level functionality. It runs on end-user devices, so reliability and security are critical.
 
 ## Architecture
-- **Entry point**: `orbit/cmd/orbit/` — main binary
+- **Entry point**: `cmd/noosphered/` — main binary
 - **Packages**: `orbit/pkg/` — modular packages for each concern
 - **Update system**: `orbit/pkg/update/` — TUF-based auto-update for osquery, orbit, and desktop
 - **Packaging**: `orbit/pkg/packaging/` — builds installers for macOS (.pkg), Windows (.msi), and Linux (.deb/.rpm)
 - **Platform-specific code**: use build tags (`_darwin.go`, `_windows.go`, `_linux.go`) and `_stub.go` for unsupported platforms
 
-## Startup order in `orbit/cmd/orbit/orbit.go`
+## Startup order in `cmd/noosphered/orbit.go`
 Orbit runs an early update check (`updateRunner.UpdateAction()`) before starting any sub-system. Add new code, sub-systems, or startup logic **after** that check, not before it. If new code runs before the check and crashes, hangs, or errors out on startup, orbit can never reach the update step, so the fix can't ship through auto-update and every affected device needs a manual reinstall. Code before the check should be limited to what the update itself needs (flag parsing, paths, updater setup).
 
 ## Key patterns

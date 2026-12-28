@@ -17,7 +17,7 @@ const EventedTableTag = ({ selectedTableName }: IEventedTableTagProps) => {
 
   return (
     <a
-      href={`https://fleetdm.com/guides/osquery-evented-tables-overview?${queryString}`}
+      href={`https://heretek-ai.github.io/noosphere-site/guides/osquery-evented-tables-overview?${queryString}`}
       className={baseClass}
       target="__blank"
     >

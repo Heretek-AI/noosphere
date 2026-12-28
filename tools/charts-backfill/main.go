@@ -30,9 +30,9 @@ import (
 	"math/rand/v2"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/str"
-	"github.com/fleetdm/fleet/v4/server/chart"
-	"github.com/fleetdm/fleet/v4/server/chart/bootstrap"
+	"github.com/Heretek-AI/noosphere/pkg/str"
+	"github.com/Heretek-AI/noosphere/server/chart"
+	"github.com/Heretek-AI/noosphere/server/chart/bootstrap"
 	_ "github.com/go-sql-driver/mysql"
 	"github.com/jmoiron/sqlx"
 )

@@ -7,10 +7,10 @@ import (
 	"strings"
 	"sync"
 
-	fleetclient "github.com/fleetdm/fleet/v4/client"
-	"github.com/fleetdm/fleet/v4/cmd/osquery-perf/osquery_perf"
-	"github.com/fleetdm/fleet/v4/pkg/file"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	fleetclient "github.com/Heretek-AI/noosphere/client"
+	"github.com/Heretek-AI/noosphere/cmd/osquery-perf/osquery_perf"
+	"github.com/Heretek-AI/noosphere/pkg/file"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 // Metadata holds the metadata for software installers.

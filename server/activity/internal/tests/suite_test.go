@@ -7,12 +7,12 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/server/activity"
-	api_http "github.com/fleetdm/fleet/v4/server/activity/api/http"
-	"github.com/fleetdm/fleet/v4/server/activity/internal/mysql"
-	"github.com/fleetdm/fleet/v4/server/activity/internal/service"
-	"github.com/fleetdm/fleet/v4/server/activity/internal/testutils"
-	"github.com/fleetdm/fleet/v4/server/platform/endpointer"
+	"github.com/Heretek-AI/noosphere/server/activity"
+	api_http "github.com/Heretek-AI/noosphere/server/activity/api/http"
+	"github.com/Heretek-AI/noosphere/server/activity/internal/mysql"
+	"github.com/Heretek-AI/noosphere/server/activity/internal/service"
+	"github.com/Heretek-AI/noosphere/server/activity/internal/testutils"
+	"github.com/Heretek-AI/noosphere/server/platform/endpointer"
 	"github.com/go-kit/kit/endpoint"
 	"github.com/stretchr/testify/require"
 )

@@ -6,7 +6,7 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/mdm/apple/mobileconfig"
+	"github.com/Heretek-AI/noosphere/server/mdm/apple/mobileconfig"
 )
 
 // install/removeTargets are maps from profileUUID -> command uuid and host

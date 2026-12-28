@@ -9,6 +9,6 @@ effort: high
 
 Task: $ARGUMENTS
 
-The `fleet-gitops` skill lives at `cmd/fleetctl/fleetctl/templates/new/.agents/skills/fleet-gitops/`, the copy `fleetctl new` scaffolds into customer repositories. Keeping one copy there means this repository and customers' repositories follow the same instructions.
+The `fleet-gitops` skill lives at `cmd/nooctl/fleetctl/templates/new/.agents/skills/fleet-gitops/`, the copy `fleetctl new` scaffolds into customer repositories. Keeping one copy there means this repository and customers' repositories follow the same instructions.
 
-Read `cmd/fleetctl/fleetctl/templates/new/.agents/skills/fleet-gitops/SKILL.md` now and follow it exactly as if it were this file. Its relative references (`references/...`, `scripts/validate.py`) resolve from that folder.
+Read `cmd/nooctl/fleetctl/templates/new/.agents/skills/fleet-gitops/SKILL.md` now and follow it exactly as if it were this file. Its relative references (`references/...`, `scripts/validate.py`) resolve from that folder.

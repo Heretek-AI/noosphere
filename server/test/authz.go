@@ -4,8 +4,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	platform_authz "github.com/fleetdm/fleet/v4/server/platform/authz"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	platform_authz "github.com/Heretek-AI/noosphere/server/platform/authz"
 	"github.com/stretchr/testify/require"
 )
 

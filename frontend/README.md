@@ -18,7 +18,7 @@ consult the [Contributing documentation](../docs/Contributing/getting-started/RE
 
 Visit the [overview of Fleet UI testing](../docs/Contributing/guides/ui/fleet-ui-testing.md) for more information on our testing strategy, philosophies, and tools.
 
-To run unit or integration tests in `ComponentName.tests.tsx`, run `yarn test -- ComponentName.tests.tsx`. To [test all Javascript components](https://fleetdm.com/docs/contributing/testing-and-local-development#javascript-unit-tests) run `yarn test`.
+To run unit or integration tests in `ComponentName.tests.tsx`, run `yarn test -- ComponentName.tests.tsx`. To [test all Javascript components](https://heretek-ai.github.io/noosphere-site/docs/contributing/testing-and-local-development#javascript-unit-tests) run `yarn test`.
 
 
 [QA Wolf](https://www.qawolf.com/) manages our E2E test and will maintain the tests as well as raise
@@ -71,7 +71,7 @@ component's props.
 
 **Additionally, local interfaces are used for props of local components.**
 
-### [layouts](https://github.com/fleetdm/fleet/tree/main/frontend/layouts)
+### [layouts](https://github.com/Heretek-AI/noosphere/tree/main/frontend/layouts)
 
 The Fleet application has only 1 layout, the [Core Layout](./layouts/CoreLayout/CoreLayout.jsx).
 The Layout is rendered from the [router](./router/index.tsx) and are used to set up the general

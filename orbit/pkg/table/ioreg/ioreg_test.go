@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/pkg/plist"
+	"github.com/Heretek-AI/noosphere/pkg/plist"
 	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/require"
 )

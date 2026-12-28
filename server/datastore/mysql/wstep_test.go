@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/server/mdm/nanomdm/cryptoutil"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanomdm/cryptoutil"
 	"github.com/jmoiron/sqlx"
 	"github.com/stretchr/testify/require"
 )

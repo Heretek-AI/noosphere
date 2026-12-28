@@ -56,7 +56,7 @@ const ApplePushCertSetup = ({
       <p className={`${baseClass}__setup-description`}>
         Follow the step-by-step guide to turn on Apple MDM.{" "}
         <CustomLink
-          url="https://fleetdm.com/learn-more-about/turn-on-apple-mdm"
+          url="https://heretek-ai.github.io/noosphere-site/learn-more-about/turn-on-apple-mdm"
           text="Learn how"
           newTab
         />

@@ -43,7 +43,7 @@ const baseClass = "conditional-access";
 const troubleshootLink = (
   <CustomLink
     text="Learn more"
-    url="https://fleetdm.com/guides/entra-conditional-access-integration#troubleshooting"
+    url="https://heretek-ai.github.io/noosphere-site/guides/entra-conditional-access-integration#troubleshooting"
     newTab
     variant="flash-message-link"
   />

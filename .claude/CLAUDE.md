@@ -18,7 +18,7 @@ HTTP request → `server/service/handler.go` routes → endpoint function (decod
 - **Enterprise features**: `ee/server/service/` — wraps core service with license checks
 - **MDM**: `server/mdm/` — Apple, Microsoft, Android device management
 - **Frontend**: `frontend/pages/` (routes), `frontend/components/` (reusable UI), `frontend/services/` (API client)
-- **CLI tools**: `cmd/fleet/` (server), `cmd/fleetctl/` (management CLI), `orbit/` (agent)
+- **CLI tools**: `cmd/noosphere/` (server), `cmd/nooctl/` (management CLI), `orbit/` (agent)
 
 ### Enterprise vs core
 - Core features: no special build tags, available in all deployments
@@ -98,7 +98,7 @@ make db-reset                       # Reset dev database
 | `integration-core` | `server/service/integration_*_test.go` | `MYSQL_TEST=1 REDIS_TEST=1` |
 | `integration-enterprise` | `ee/server/service/integration_*_test.go` | `MYSQL_TEST=1 REDIS_TEST=1` |
 | `integration-mdm` | MDM integration tests | `MYSQL_TEST=1 REDIS_TEST=1` |
-| `fleetctl` | `cmd/fleetctl/...` | varies |
+| `fleetctl` | `cmd/nooctl/...` | varies |
 | `vuln` | `server/vulnerabilities/...` | varies |
 | `main` | Everything else | varies |
 

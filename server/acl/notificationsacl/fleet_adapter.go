@@ -6,8 +6,8 @@ package notificationsacl
 import (
 	"context"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/notifications"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/notifications"
 )
 
 type FleetServiceAdapter struct {

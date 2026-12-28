@@ -7,8 +7,8 @@ import (
 	"os/exec"
 	"path/filepath"
 
-	"github.com/fleetdm/fleet/v4/pkg/retry"
-	"github.com/fleetdm/fleet/v4/pkg/secure"
+	"github.com/Heretek-AI/noosphere/pkg/retry"
+	"github.com/Heretek-AI/noosphere/pkg/secure"
 )
 
 func rSign(pkgPath, cert string) error {

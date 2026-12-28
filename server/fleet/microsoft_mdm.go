@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/mdm/microsoft/syncml"
+	"github.com/Heretek-AI/noosphere/server/mdm/microsoft/syncml"
 	"github.com/google/uuid"
 )
 

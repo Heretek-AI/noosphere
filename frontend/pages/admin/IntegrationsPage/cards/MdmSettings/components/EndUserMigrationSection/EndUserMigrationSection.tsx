@@ -164,7 +164,7 @@ const EndUserMigrationSection = ({ router }: IEndUserMigrationSectionProps) => {
         <p>
           Control the end user migration workflow for macOS hosts.{" "}
           <CustomLink
-            url="https://fleetdm.com/learn-more-about/end-user-migration-workflow"
+            url="https://heretek-ai.github.io/noosphere-site/learn-more-about/end-user-migration-workflow"
             text="Learn more"
             newTab
           />

@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/mdm/nanomdm/push"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanomdm/push"
 	"golang.org/x/net/http2"
 )
 

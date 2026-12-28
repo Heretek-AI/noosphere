@@ -18,10 +18,10 @@ import (
 	"strings"
 
 	"github.com/beevik/etree"
-	"github.com/fleetdm/fleet/v4/pkg/file"
-	"github.com/fleetdm/fleet/v4/pkg/fleethttp"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	platform_http "github.com/fleetdm/fleet/v4/server/platform/http"
+	"github.com/Heretek-AI/noosphere/pkg/file"
+	"github.com/Heretek-AI/noosphere/pkg/fleethttp"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	platform_http "github.com/Heretek-AI/noosphere/server/platform/http"
 	"github.com/google/uuid"
 	"howett.net/plist"
 )

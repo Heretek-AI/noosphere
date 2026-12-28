@@ -63,7 +63,7 @@ describe("isValidEmail", () => {
 
 describe("isValidURL", () => {
   it("accepts http/https URLs without an explicit protocol list", () => {
-    expect(isValidURL({ url: "https://fleetdm.com" })).toBe(true);
+    expect(isValidURL({ url: "https://heretek-ai.github.io/noosphere-site" })).toBe(true);
     expect(isValidURL({ url: "http://example.com/path?q=1" })).toBe(true);
   });
 

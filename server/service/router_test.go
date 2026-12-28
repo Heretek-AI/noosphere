@@ -9,22 +9,22 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/server/acl/chartacl"
-	activity_bootstrap "github.com/fleetdm/fleet/v4/server/activity/bootstrap"
-	apiendpoints "github.com/fleetdm/fleet/v4/server/api_endpoints"
-	chart_bootstrap "github.com/fleetdm/fleet/v4/server/chart/bootstrap"
-	"github.com/fleetdm/fleet/v4/server/config"
-	"github.com/fleetdm/fleet/v4/server/contexts/viewer"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	acme_bootstrap "github.com/fleetdm/fleet/v4/server/mdm/acme/bootstrap"
-	android_service "github.com/fleetdm/fleet/v4/server/mdm/android/service"
-	"github.com/fleetdm/fleet/v4/server/mock"
-	notifications_bootstrap "github.com/fleetdm/fleet/v4/server/notifications/bootstrap"
-	"github.com/fleetdm/fleet/v4/server/platform/endpointer"
-	platform_http "github.com/fleetdm/fleet/v4/server/platform/http"
-	platform_mysql "github.com/fleetdm/fleet/v4/server/platform/mysql"
-	"github.com/fleetdm/fleet/v4/server/platform/tracing"
-	"github.com/fleetdm/fleet/v4/server/service/middleware/auth"
+	"github.com/Heretek-AI/noosphere/server/acl/chartacl"
+	activity_bootstrap "github.com/Heretek-AI/noosphere/server/activity/bootstrap"
+	apiendpoints "github.com/Heretek-AI/noosphere/server/api_endpoints"
+	chart_bootstrap "github.com/Heretek-AI/noosphere/server/chart/bootstrap"
+	"github.com/Heretek-AI/noosphere/server/config"
+	"github.com/Heretek-AI/noosphere/server/contexts/viewer"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	acme_bootstrap "github.com/Heretek-AI/noosphere/server/mdm/acme/bootstrap"
+	android_service "github.com/Heretek-AI/noosphere/server/mdm/android/service"
+	"github.com/Heretek-AI/noosphere/server/mock"
+	notifications_bootstrap "github.com/Heretek-AI/noosphere/server/notifications/bootstrap"
+	"github.com/Heretek-AI/noosphere/server/platform/endpointer"
+	platform_http "github.com/Heretek-AI/noosphere/server/platform/http"
+	platform_mysql "github.com/Heretek-AI/noosphere/server/platform/mysql"
+	"github.com/Heretek-AI/noosphere/server/platform/tracing"
+	"github.com/Heretek-AI/noosphere/server/service/middleware/auth"
 	"github.com/go-kit/kit/endpoint"
 	kithttp "github.com/go-kit/kit/transport/http"
 	"github.com/stretchr/testify/assert"
@@ -36,7 +36,7 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
-// newAPIHandler builds the real API router the way cmd/fleet does.
+// newAPIHandler builds the real API router the way cmd/noosphere does.
 func newAPIHandler(t *testing.T, cfg config.FleetConfig, featureRoutes []endpointer.HandlerRoutesFunc) *endpointer.Router {
 	t.Helper()
 	ds := new(mock.Store)
@@ -50,7 +50,7 @@ func newAPIHandler(t *testing.T, cfg config.FleetConfig, featureRoutes []endpoin
 	return router
 }
 
-// productionFeatureRoutes returns the same feature-route set cmd/fleet/serve.go passes to MakeHandler.
+// productionFeatureRoutes returns the same feature-route set cmd/noosphere/serve.go passes to MakeHandler.
 func productionFeatureRoutes(t *testing.T, fleetSvc fleet.Service) []endpointer.HandlerRoutesFunc {
 	t.Helper()
 	logger := slog.New(slog.DiscardHandler)

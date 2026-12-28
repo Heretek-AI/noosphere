@@ -93,7 +93,7 @@ const DataError = ({
                 <div className={`${baseClass}__file-issue`}>
                   If this keeps happening please&nbsp;
                   <CustomLink
-                    url="https://github.com/fleetdm/fleet/issues/new/choose"
+                    url="https://github.com/Heretek-AI/noosphere/issues/new/choose"
                     text="file an issue"
                     newTab
                   />
@@ -131,7 +131,7 @@ const DataError = ({
                   <span className={`${baseClass}__file-issue`}>
                     If this keeps happening, please&nbsp;
                     <CustomLink
-                      url="https://github.com/fleetdm/fleet/issues/new/choose"
+                      url="https://github.com/Heretek-AI/noosphere/issues/new/choose"
                       text="file an issue"
                       newTab
                     />

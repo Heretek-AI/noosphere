@@ -2,11 +2,11 @@ package mail
 
 import (
 	"bytes"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 	"html/template"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server"
+	"github.com/Heretek-AI/noosphere/server"
 )
 
 // MFAMailer is used to build an email template for the MFA email.

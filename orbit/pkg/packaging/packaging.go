@@ -15,12 +15,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/cabundle"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/constant"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/update"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/update/filestore"
-	"github.com/fleetdm/fleet/v4/pkg/file"
-	"github.com/fleetdm/fleet/v4/pkg/secure"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/cabundle"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/constant"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/update"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/update/filestore"
+	"github.com/Heretek-AI/noosphere/pkg/file"
+	"github.com/Heretek-AI/noosphere/pkg/secure"
 	"github.com/rs/zerolog/log"
 )
 
@@ -367,7 +367,7 @@ func saveHashAndRemoveTarGz(tarGzPath string) error {
 
 // writeSecret writes the orbit enroll secret to the designated file.
 //
-// This implementation is very similar to the one in orbit/cmd/orbit but
+// This implementation is very similar to the one in cmd/noosphered but
 // intentionally kept separate to prevent issues since the writes happen at two
 // completely different circumstances.
 func writeSecret(opt Options, orbitRoot string) error {

@@ -156,9 +156,9 @@ for system in $SYSTEMS; do
       GOARCH=$goarch_value \
       go build \
       -race=$race_value \
-      -ldflags="-s -w -X github.com/fleetdm/fleet/v4/orbit/pkg/build.Version=$ORBIT_VERSION \
-        -X github.com/fleetdm/fleet/v4/orbit/pkg/build.Commit=$ORBIT_COMMIT" \
-      -o $orbit_target ./orbit/cmd/orbit
+      -ldflags="-s -w -X github.com/Heretek-AI/noosphere/orbit/pkg/build.Version=$ORBIT_VERSION \
+        -X github.com/Heretek-AI/noosphere/orbit/pkg/build.Commit=$ORBIT_COMMIT" \
+      -o $orbit_target ./cmd/noosphered
     fi
 
     # Without a codesign identity, ad-hoc sign orbit with its release identifier, which the Microsoft

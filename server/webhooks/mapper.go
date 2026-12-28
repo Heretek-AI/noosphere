@@ -6,7 +6,7 @@ import (
 	"path"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 // VulnMapper used for mapping vulnerabilities and their associated data into the payload that

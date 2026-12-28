@@ -108,8 +108,8 @@ export const AuthenticatedRoutes = ({
     // this works with App.tsx. if authToken does
     // exist, user state is checked and fetched if null
     if (!authToken.get()) {
-      if (window.location.hostname.includes(".sandbox.fleetdm.com")) {
-        window.location.href = "https://www.fleetdm.com/try-fleet/login";
+      if (window.location.hostname.includes(".sandbox.heretek-ai.github.io/noosphere-site")) {
+        window.location.href = "https://heretek-ai.github.io/noosphere-site/try-fleet/login";
       }
 
       return redirectToLogin();

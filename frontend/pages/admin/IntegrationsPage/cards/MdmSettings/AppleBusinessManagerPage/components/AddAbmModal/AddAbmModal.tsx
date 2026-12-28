@@ -53,7 +53,7 @@ const AddAbmModal = ({ onCancel, onAdded }: IAddAbmModalProps) => {
       <p>
         Follow the step-by-step guide to connect Fleet to Apple Business.{" "}
         <CustomLink
-          url="https://fleetdm.com/learn-more-about/setup-abm"
+          url="https://heretek-ai.github.io/noosphere-site/learn-more-about/setup-abm"
           text="Learn how"
           newTab
         />

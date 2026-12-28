@@ -218,7 +218,7 @@ const ManageQueryAutomationsModal = ({
             <CustomLinkSizeContext.Provider value="small">
               Users with the admin role can&nbsp;
               <CustomLink
-                url="https://fleetdm.com/docs/using-fleet/log-destinations"
+                url="https://heretek-ai.github.io/noosphere-site/docs/using-fleet/log-destinations"
                 text="configure a different log destination"
                 newTab
               />

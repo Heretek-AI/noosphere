@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/chart"
-	"github.com/fleetdm/fleet/v4/server/chart/internal/types"
-	common_mysql "github.com/fleetdm/fleet/v4/server/platform/mysql"
-	mysql_testing_utils "github.com/fleetdm/fleet/v4/server/platform/mysql/testing_utils"
+	"github.com/Heretek-AI/noosphere/server/chart"
+	"github.com/Heretek-AI/noosphere/server/chart/internal/types"
+	common_mysql "github.com/Heretek-AI/noosphere/server/platform/mysql"
+	mysql_testing_utils "github.com/Heretek-AI/noosphere/server/platform/mysql/testing_utils"
 	"github.com/jmoiron/sqlx"
 	"github.com/stretchr/testify/require"
 )

@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/logging"
+	"github.com/Heretek-AI/noosphere/server/contexts/logging"
 	"github.com/stretchr/testify/require"
 )
 

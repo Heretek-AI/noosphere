@@ -211,9 +211,9 @@ const tripleHeightCardClass = `${baseClass}__card--triple-height`;
 export const REFETCH_HOST_DETAILS_POLLING_INTERVAL = 2000; // 2 seconds
 export const REFETCH_HOST_DETAILS_TIMEOUT = 60000; // 60 seconds
 const ANDROID_SW_INSTALL_LEARN_MORE_LINK =
-  "https://fleetdm.com/learn-more-about/install-google-play-apps";
+  "https://heretek-ai.github.io/noosphere-site/learn-more-about/install-google-play-apps";
 const NIXOS_PACKAGE_MANAGEMENT_LINK =
-  "https://fleetdm.com/learn-more-about/nixos-package-management";
+  "https://heretek-ai.github.io/noosphere-site/learn-more-about/nixos-package-management";
 const SOFTWARE_LIBRARY_UNSUPPORTED_HEADER =
   "Software library is currently not supported on this host";
 

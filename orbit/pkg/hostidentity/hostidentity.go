@@ -8,7 +8,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/securehw"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/securehw"
 	"github.com/rs/zerolog"
 )
 

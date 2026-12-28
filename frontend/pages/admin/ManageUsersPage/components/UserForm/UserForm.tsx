@@ -240,7 +240,7 @@ const UserForm = ({
               settings in Fleet.
             </p>
             <CustomLink
-              url="https://fleetdm.com/docs/using-fleet/permissions#user-permissions"
+              url="https://heretek-ai.github.io/noosphere-site/docs/using-fleet/permissions#user-permissions"
               text="Learn more about user permissions"
               newTab
               variant="banner-link"

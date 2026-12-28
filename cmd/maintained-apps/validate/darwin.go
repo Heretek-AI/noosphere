@@ -15,11 +15,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/constant"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/scripts"
-	pkgscripts "github.com/fleetdm/fleet/v4/pkg/scripts"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	queries "github.com/fleetdm/fleet/v4/server/service/osquery_utils"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/constant"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/scripts"
+	pkgscripts "github.com/Heretek-AI/noosphere/pkg/scripts"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	queries "github.com/Heretek-AI/noosphere/server/service/osquery_utils"
 )
 
 var preInstalled = []string{

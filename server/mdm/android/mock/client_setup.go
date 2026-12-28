@@ -3,8 +3,8 @@ package mock
 import (
 	"context"
 
-	"github.com/fleetdm/fleet/v4/server/mdm/android"
-	"github.com/fleetdm/fleet/v4/server/mdm/android/service/androidmgmt"
+	"github.com/Heretek-AI/noosphere/server/mdm/android"
+	"github.com/Heretek-AI/noosphere/server/mdm/android/service/androidmgmt"
 	"google.golang.org/api/androidmanagement/v1"
 )
 

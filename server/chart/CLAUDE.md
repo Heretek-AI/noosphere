@@ -22,5 +22,5 @@ Quick reminders (full detail in the README):
   open rows). Accumulate collectors may skip empty input.
 - Adding a dataset: implement `api.Dataset` in `datasets.go`, add any store method to
   **both** `api.DatasetStore` and `internal/types.Datastore`, register it in
-  `cmd/fleet/serve.go`, and wire config gating + scrub in
+  `cmd/noosphere/serve.go`, and wire config gating + scrub in
   `server/fleet/historical_data.go` if it's opt-in/out.

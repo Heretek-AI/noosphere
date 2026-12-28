@@ -1,6 +1,6 @@
 package oval_parsed
 
-import "github.com/fleetdm/fleet/v4/server/fleet"
+import "github.com/Heretek-AI/noosphere/server/fleet"
 
 type Result interface {
 	// Eval evaluates the current OVAL definition against an OS version and a list of installed software, returns all software

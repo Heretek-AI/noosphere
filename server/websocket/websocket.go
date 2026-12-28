@@ -7,7 +7,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/token"
+	"github.com/Heretek-AI/noosphere/server/contexts/token"
 	"github.com/igm/sockjs-go/v3/sockjs"
 )
 

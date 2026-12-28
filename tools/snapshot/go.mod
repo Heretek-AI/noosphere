@@ -1,4 +1,4 @@
-module github.com/fleetdm/fleet/v4/tools/snapshot
+module github.com/Heretek-AI/noosphere/tools/snapshot
 
 go 1.27.5
 
