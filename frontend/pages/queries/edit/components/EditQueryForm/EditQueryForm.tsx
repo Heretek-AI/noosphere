@@ -110,15 +110,11 @@ const validateQuerySQL = (query: string) => {
 // getLabelsForScope returns customLabels when scope === selectedCustomTarget,
 // and an empty slice otherwise.
 const getLabelsForScope = (
-  isPremiumTier: boolean | undefined,
   selectedTargetType: string,
   selectedCustomTarget: string,
   selectedLabels: Record<string, boolean>,
   scope: LabelScope
-): string[] | undefined => {
-  if (!isPremiumTier) {
-    return undefined;
-  }
+): string[] => {
   if (selectedTargetType !== "Custom" || selectedCustomTarget !== scope) {
     return [];
   }
@@ -185,8 +181,6 @@ const EditQueryForm = ({
     isObserverPlus,
     isAnyTeamObserverPlus,
     config,
-    isPremiumTier,
-    isFreeTier,
   } = useContext(AppContext);
 
   const isExistingQuery = !!queryIdForEdit;
@@ -212,8 +206,8 @@ const EditQueryForm = ({
   );
   const [selectedLabels, setSelectedLabels] = useState({});
   const customTargetOptions = useMemo(
-    () => getCustomTargetOptions({ entity: "report", isPremiumTier }),
-    [isPremiumTier]
+    () => getCustomTargetOptions({ entity: "report" }),
+    []
   );
 
   const platformSelector = usePlatformSelector(
@@ -237,14 +231,12 @@ const EditQueryForm = ({
     logging: lastEditedQueryLoggingType,
     discard_data: lastEditedQueryDiscardData,
     labels_include_any: getLabelsForScope(
-      isPremiumTier,
       selectedTargetType,
       selectedCustomTarget,
       selectedLabels,
       "labelsIncludeAny"
     ),
     labels_include_all: getLabelsForScope(
-      isPremiumTier,
       selectedTargetType,
       selectedCustomTarget,
       selectedLabels,
@@ -255,8 +247,7 @@ const EditQueryForm = ({
   useEffect(() => {
     const includeAnyLabels = storedQuery?.labels_include_any ?? [];
     const includeAllLabels = storedQuery?.labels_include_all ?? [];
-    const hasAnyScope =
-      isPremiumTier && (includeAnyLabels.length || includeAllLabels.length);
+    const hasAnyScope = !!(includeAnyLabels.length || includeAllLabels.length);
 
     setSelectedTargetType(hasAnyScope ? "Custom" : "All hosts");
     setSelectedCustomTarget(
@@ -273,7 +264,7 @@ const EditQueryForm = ({
         };
       }, {}) || {}
     );
-  }, [storedQuery, isPremiumTier]);
+  }, [storedQuery]);
 
   const {
     data: { labels } = { labels: [] },
@@ -284,7 +275,6 @@ const EditQueryForm = ({
     () => labelsAPI.summary(currentTeamId, true),
     {
       ...DEFAULT_USE_QUERY_OPTIONS,
-      enabled: isPremiumTier,
       staleTime: 10000,
       select: (res) => ({ labels: getCustomLabels(res.labels) }),
     }
@@ -582,7 +572,7 @@ const EditQueryForm = ({
     isGlobalAdmin || isGlobalMaintainer || isTeamMaintainerOrTeamAdmin;
 
   const renderQueryTeam = () => {
-    if (isFreeTier || !currentTeamName) return null;
+    if (!currentTeamName) return null;
 
     if (isExistingQuery) {
       return hasSavePermissions ? (
@@ -836,27 +826,25 @@ const EditQueryForm = ({
                 Observers can run
               </Checkbox>
               {isExistingQuery && platformSelector.render(platformError)}
-              {isPremiumTier && (
-                <DropdownTargetLabelSelector
-                  selectedTargetType={selectedTargetType}
-                  selectedCustomTarget={selectedCustomTarget}
-                  customTargetOptions={customTargetOptions}
-                  onSelectCustomTarget={(val) =>
-                    setSelectedCustomTarget(val as LabelScope)
-                  }
-                  selectedLabels={selectedLabels}
-                  className={`${baseClass}__target`}
-                  onSelectTargetType={(val) => {
-                    setSelectedTargetType(val);
-                    if (val === "All hosts") setShowLabelsError(false);
-                  }}
-                  onSelectLabel={onSelectLabel}
-                  labels={labels || []}
-                  labelsError={labelsError}
-                  disableOptions={gitOpsModeEnabled}
-                  suppressTitle
-                />
-              )}
+              <DropdownTargetLabelSelector
+                selectedTargetType={selectedTargetType}
+                selectedCustomTarget={selectedCustomTarget}
+                customTargetOptions={customTargetOptions}
+                onSelectCustomTarget={(val) =>
+                  setSelectedCustomTarget(val as LabelScope)
+                }
+                selectedLabels={selectedLabels}
+                className={`${baseClass}__target`}
+                onSelectTargetType={(val) => {
+                  setSelectedTargetType(val);
+                  if (val === "All hosts") setShowLabelsError(false);
+                }}
+                onSelectLabel={onSelectLabel}
+                labels={labels || []}
+                labelsError={labelsError}
+                disableOptions={gitOpsModeEnabled}
+                suppressTitle
+              />
             </div>
           )}
           <SQLEditor

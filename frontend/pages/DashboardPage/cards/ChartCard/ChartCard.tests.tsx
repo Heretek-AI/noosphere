@@ -110,10 +110,10 @@ describe("ChartCard", () => {
     global.ResizeObserver = origResizeObserver;
   });
 
-  it("renders the checkerboard visualization for uptime (default)", async () => {
+  it("renders the checkerboard visualization for uptime", async () => {
     mockServer.use(chartHandler);
     const render = createCustomRenderer({ withBackendMock: true });
-    const { container } = render(<ChartCard />);
+    const { container } = render(<ChartCard metric="uptime" />);
 
     // Wait for data to load — checkerboard cells should appear
     await waitFor(() => {
@@ -138,10 +138,10 @@ describe("ChartCard", () => {
   it("renders the current dataset heading", async () => {
     mockServer.use(chartHandler);
     const render = createCustomRenderer({ withBackendMock: true });
-    render(<ChartCard />);
+    render(<ChartCard metric="uptime" />);
 
-    // Only one dataset is wired up today, so it renders as a heading rather
-    // than a dropdown. Days selection is fixed at 30 and has no UI yet.
+    // A pinned metric renders as a heading rather than a dropdown. Days
+    // selection is fixed at 30 and has no UI yet.
     await waitFor(() => {
       expect(screen.getByText("Hosts online")).toBeInTheDocument();
     });
@@ -154,6 +154,7 @@ describe("ChartCard", () => {
     });
     render(
       <ChartCard
+        metric="uptime"
         historicalDataEnabled={{ uptime: false, vulnerabilities: true }}
       />
     );
@@ -173,6 +174,7 @@ describe("ChartCard", () => {
     });
     render(
       <ChartCard
+        metric="uptime"
         historicalDataEnabled={{ uptime: false, vulnerabilities: true }}
       />
     );
@@ -268,7 +270,6 @@ describe("ChartCard", () => {
     const renderCard = (metric: "cve" | "uptime") =>
       createCustomRenderer({
         withBackendMock: true,
-        context: { app: { isPremiumTier: true } },
       })(<ChartCard metric={metric} />);
 
     it("requests one point per day for the last 30 days", async () => {
@@ -349,7 +350,6 @@ describe("ChartCard", () => {
     ) =>
       createCustomRenderer({
         withBackendMock: true,
-        context: { app: { isPremiumTier: true } },
       })(<ChartCard {...props} />);
 
     // react-select renders its options as plain divs, so target them by the

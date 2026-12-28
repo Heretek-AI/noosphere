@@ -42,7 +42,6 @@ export interface IQueriesTableProps {
     fleet_id?: string;
   };
   currentTeamId?: number;
-  isPremiumTier?: boolean;
 }
 
 interface IRowProps extends Row {
@@ -91,7 +90,6 @@ const QueriesTable = ({
   router,
   queryParams,
   currentTeamId,
-  isPremiumTier,
 }: IQueriesTableProps): JSX.Element | null => {
   const { currentUser, config } = useContext(AppContext);
   const isFirstNavigation = useRef(true);
@@ -175,14 +173,13 @@ const QueriesTable = ({
   );
 
   const isAllFleets =
-    isPremiumTier &&
-    (typeof currentTeamId === "undefined" ||
-      currentTeamId === null ||
-      currentTeamId === APP_CONTEXT_ALL_TEAMS_ID);
+    typeof currentTeamId === "undefined" ||
+    currentTeamId === null ||
+    currentTeamId === APP_CONTEXT_ALL_TEAMS_ID;
 
   let emptyHeader = "No reports yet";
   // Primo mode uses a generic empty state header
-  if (isPremiumTier && !config?.partnerships?.enable_primo) {
+  if (!config?.partnerships?.enable_primo) {
     emptyHeader = isAllFleets
       ? "No reports apply to all fleets"
       : "No reports for this fleet";

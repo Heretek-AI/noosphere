@@ -222,9 +222,7 @@ const PolicyForm = ({
     isTeamTechnician,
     isGlobalTechnician,
     isOnGlobalTeam,
-    isPremiumTier,
     config,
-    isFreeTier,
   } = useContext(AppContext);
 
   const disabledLiveQuery = config?.server_settings.live_reporting_disabled;
@@ -497,7 +495,7 @@ const PolicyForm = ({
     let automations: IPolicyAutomationsPayload | undefined;
     if (isEditMode) {
       automations = automationsRef.current?.getAutomationsPayload();
-      if (!automations && isPremiumTier && isPatchPolicy) {
+      if (!automations && isPatchPolicy) {
         const patchFlags = getPatchPolicyFlags(patchOption, endUserExperience);
         // Like the loaded fields: manual patching keeps another automation
         // (e.g. a script) and its continuous setting.
@@ -550,12 +548,10 @@ const PolicyForm = ({
         description: lastEditedQueryDescription,
         resolution: lastEditedQueryResolution,
       };
-      if (isPremiumTier) {
-        payload.critical = lastEditedQueryCritical;
-        payload.hidden = lastEditedQueryHidden;
-        if (disablesConditionalAccess) {
-          Object.assign(payload, automations?.policyUpdate);
-        }
+      payload.critical = lastEditedQueryCritical;
+      payload.hidden = lastEditedQueryHidden;
+      if (disablesConditionalAccess) {
+        Object.assign(payload, automations?.policyUpdate);
       }
       await onUpdate(payload);
       persistAutomations();
@@ -603,13 +599,11 @@ const PolicyForm = ({
         resolution: lastEditedQueryResolution,
         platform: newPlatformString,
       };
-      if (isPremiumTier) {
-        Object.assign(payload, getLabelsPayload());
-        payload.critical = lastEditedQueryCritical;
-        payload.hidden = lastEditedQueryHidden;
-        if (disablesConditionalAccess) {
-          Object.assign(payload, automations?.policyUpdate);
-        }
+      Object.assign(payload, getLabelsPayload());
+      payload.critical = lastEditedQueryCritical;
+      payload.hidden = lastEditedQueryHidden;
+      if (disablesConditionalAccess) {
+        Object.assign(payload, automations?.policyUpdate);
       }
       await onUpdate(payload);
       persistAutomations();
@@ -778,8 +772,6 @@ const PolicyForm = ({
   };
 
   const renderPolicyFleetName = () => {
-    if (isFreeTier) return null;
-
     // In edit mode, the displayed Fleet must reflect the policy's actual
     // owner, not the URL/navigation context: a user can land here by clicking
     // an inherited (global) policy from a team's policy list, in which case
@@ -824,7 +816,7 @@ const PolicyForm = ({
     // Patch radios for patch policies (Premium). Rendered inside the Automations
     // block via patchSlot when it's shown, or standalone before the automations
     // config loads so the option stays settable.
-    const patchOptions = isEditMode && isPremiumTier && isPatchPolicy && (
+    const patchOptions = isEditMode && isPatchPolicy && (
       <div className="form-field">
         <div className="form-field__label">Patch</div>
         <GitOpsModeTooltipWrapper
@@ -874,7 +866,7 @@ const PolicyForm = ({
           {isEditMode &&
             !isPatchPolicy &&
             platformSelector.render(platformError)}
-          {isEditMode && isPremiumTier && !isPatchPolicy && (
+          {isEditMode && !isPatchPolicy && (
             <TargetLabelSelector
               {...selectorProps}
               className={`${baseClass}__target`}
@@ -886,7 +878,7 @@ const PolicyForm = ({
           )}
           {showAutomationsBlock && (
             <div className={`${baseClass}__automation`}>
-              {!(isPremiumTier && isPatchPolicy) && (
+              {!isPatchPolicy && (
                 <PatchAutomationCta
                   storedPolicy={storedPolicy}
                   canEditPolicy={isEditMode}
@@ -903,11 +895,9 @@ const PolicyForm = ({
                 automationsConfig={automationsConfig}
                 globalConfig={config ?? undefined}
                 fleetName={automationsFleetName}
-                patchOption={
-                  isPremiumTier && isPatchPolicy ? patchOption : undefined
-                }
+                patchOption={isPatchPolicy ? patchOption : undefined}
                 endUserExperience={
-                  isPremiumTier && isPatchPolicy ? endUserExperience : undefined
+                  isPatchPolicy ? endUserExperience : undefined
                 }
                 patchSlot={patchOptions}
                 selectedPlatforms={getSelectedPlatforms()}
@@ -916,11 +906,8 @@ const PolicyForm = ({
             </div>
           )}
           {!showAutomationsBlock && patchOptions}
-          {isEditMode &&
-            isPremiumTier &&
-            !isPatchPolicy &&
-            renderCriticalPolicy()}
-          {isEditMode && isPremiumTier && renderHiddenPolicy()}
+          {isEditMode && !isPatchPolicy && renderCriticalPolicy()}
+          {isEditMode && renderHiddenPolicy()}
           <SQLEditor
             value={lastEditedQueryBody}
             error={errors.query}

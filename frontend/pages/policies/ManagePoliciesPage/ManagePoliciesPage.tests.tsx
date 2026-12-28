@@ -98,7 +98,6 @@ describe("ManagePoliciesPage - automations filter", () => {
           currentUser: createMockUser({ global_role: "admin" }),
           isGlobalAdmin: true,
           isOnGlobalTeam: true,
-          isPremiumTier: true,
           availableTeams: [
             { id: -1, name: "All fleets" },
             { id: 0, name: "Unassigned" },
@@ -268,7 +267,6 @@ describe("ManagePoliciesPage - fleet's own policies", () => {
           currentUser: createMockUser({ global_role: "admin" }),
           isGlobalAdmin: true,
           isOnGlobalTeam: true,
-          isPremiumTier: true,
           availableTeams: [
             { id: -1, name: "All fleets" },
             { id: 0, name: "Unassigned" },

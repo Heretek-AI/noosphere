@@ -142,7 +142,6 @@ const render = createCustomRenderer({
     app: {
       currentUser: createMockUser({ global_role: "admin" }),
       isGlobalAdmin: true,
-      isPremiumTier: true,
     },
   },
 });
@@ -978,7 +977,6 @@ describe("PolicyAutomationsFields — Automation dropdown", () => {
         app: {
           currentUser: createMockUser({ global_role: "maintainer" }),
           isGlobalAdmin: false,
-          isPremiumTier: true,
         },
       },
     });

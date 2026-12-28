@@ -1,5 +1,5 @@
 import { Location } from "history";
-import React, { useCallback, useContext, useState } from "react";
+import React, { useCallback, useState } from "react";
 import { InjectedRouter } from "react-router";
 
 import Button from "components/buttons/Button";
@@ -7,7 +7,6 @@ import FleetsDropdown from "components/FleetsDropdown";
 import InputField from "components/forms/fields/InputField";
 import Modal from "components/Modal";
 import { notify } from "components/ToastNotification";
-import { AppContext } from "context/app";
 import { useTeamIdParam } from "hooks/useTeamIdParam";
 import { getErrorReason } from "interfaces/errors";
 import { ICreateQueryFormData } from "interfaces/schedulable_query";
@@ -61,8 +60,6 @@ const SaveAsNewQueryModal = ({
   hostId,
   onExit,
 }: ISaveAsNewQueryModal) => {
-  const { isPremiumTier } = useContext(AppContext);
-
   const [formData, setFormData] = useState<ISANQFormData>({
     queryName: `Copy of ${initialQueryData.name}`,
     team: {
@@ -194,7 +191,7 @@ const SaveAsNewQueryModal = ({
           autofocus
           parseTarget
         />
-        {isPremiumTier && (userTeams?.length || 0) > 1 && (
+        {(userTeams?.length || 0) > 1 && (
           <div className="form-field">
             <div className="form-field__label">Fleet</div>
             <FleetsDropdown

@@ -59,7 +59,7 @@ const AutomationsModal = ({
   onExit,
 }: IAutomationsModalProps): JSX.Element | null => {
   const queryClient = useQueryClient();
-  const { setConfig, isPremiumTier } = useContext(AppContext);
+  const { setConfig } = useContext(AppContext);
 
   const otherFormRef = useRef<
     IAutomationFormHandle<IOtherWorkflowsModalSubmit>
@@ -106,9 +106,7 @@ const AutomationsModal = ({
       ? globalConfig?.integrations.conditional_access_enabled
       : teamConfig?.integrations.conditional_access_enabled) ?? false;
 
-  const conditionalAccessProviderText = isPremiumTier
-    ? "Okta or Microsoft Entra"
-    : "Okta";
+  const conditionalAccessProviderText = "Okta or Microsoft Entra";
 
   const updateGlobalConfigCache = (updatedConfig: IConfig) => {
     queryClient.setQueryData(["config"], updatedConfig);

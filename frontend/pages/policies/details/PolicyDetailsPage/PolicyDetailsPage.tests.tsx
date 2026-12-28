@@ -248,13 +248,14 @@ const createProps = () => ({
 const baseAppContext = {
   isGlobalAdmin: true,
   isOnGlobalTeam: true,
-  // Free tier short-circuits useTeamIdParam's redirect logic when no fleet_id is
-  // set, keeping the test focused on which data source the page renders from.
-  isFreeTier: true,
-  isPremiumTier: false,
   currentUser: createMockUser({ global_role: "admin" }),
   config: createMockConfig(),
-  availableTeams: [],
+  availableTeams: [
+    { id: -1, name: "All fleets" },
+    { id: 0, name: "Unassigned" },
+    { id: 2, name: "Workstations" },
+  ],
+  setCurrentTeam: jest.fn(),
 };
 
 describe("PolicyDetailsPage - renders fresh policy data (regression #43310)", () => {
@@ -341,12 +342,10 @@ describe("PolicyDetailsPage - host search", () => {
     automationType,
     query = { fleet_id: "2" },
     state,
-    isFreeTier = false,
   }: {
     automationType: PolicyAutomationType | null;
     query?: Record<string, string>;
     state?: { hostSearch?: string };
-    isFreeTier?: boolean;
   }) => {
     mockServer.use(
       http.get(baseUrl(`/policies/${POLICY_ID}`), () =>
@@ -375,9 +374,6 @@ describe("PolicyDetailsPage - host search", () => {
       context: {
         app: {
           ...baseAppContext,
-          isFreeTier,
-          isPremiumTier: !isFreeTier,
-          availableTeams: isFreeTier ? [] : [{ id: 2, name: "Workstations" }],
           setCurrentTeam: jest.fn(),
         },
       },
@@ -451,17 +447,19 @@ describe("PolicyDetailsPage - host search", () => {
     expect(router.replace).not.toHaveBeenCalled();
   });
 
-  it("keeps the host filter when Free tier drops the fleet from the URL", async () => {
+  it("keeps the host filter when the location changes", async () => {
     const { router, setLocation } = renderPage({
       automationType: "webhook_or_ticket",
-      isFreeTier: true,
-      query: { fleet_id: "0" },
+      query: {},
       state: { hostSearch: "Workstation 1" },
     });
-    // Free tier has no fleets, so the page redirects without fleet_id, and the
-    // string redirect carries no location state.
-    await waitFor(() => expect(router.replace).toHaveBeenCalled());
-    setLocation({ query: {} });
+    await waitFor(() =>
+      expect(router.replace).toHaveBeenLastCalledWith({
+        pathname: `/policies/${POLICY_ID}`,
+        query: { query: "Workstation 1" },
+      })
+    );
+    setLocation({ query: { query: "Workstation 1" } });
 
     expect(await screen.findByTestId("activities-table")).toHaveTextContent(
       "Workstation 1"

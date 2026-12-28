@@ -274,7 +274,6 @@ const generateTableHeaders = (
     inheritedOtherAutomationType?: OtherAutomationType;
     onOpenManageAutomationsModal?: (policy: IPolicyStats) => void;
   },
-  isPremiumTier?: boolean,
   isPrimoMode?: boolean
 ): IDataColumn[] => {
   const {
@@ -305,8 +304,8 @@ const generateTableHeaders = (
             value={cellProps.cell.value}
             suffix={
               <>
-                {isPremiumTier && critical && <CriticalPolicyBadge />}
-                {isPremiumTier && hidden && <HiddenPolicyBadge />}
+                {critical && <CriticalPolicyBadge />}
+                {hidden && <HiddenPolicyBadge />}
                 {type === "patch" && (
                   <Tag tooltip={PATCH_TOOLTIP_CONTENT} size="small">
                     Patch

@@ -11,7 +11,7 @@ import PoliciesTable from "./PoliciesTable";
 const mockRouter = createMockRouter();
 
 describe("Policies table", () => {
-  it("Renders the page-wide empty state when no policies are present (free tier)", async () => {
+  it("Renders the page-wide empty state for all fleets when no policies are present", async () => {
     const render = createCustomRenderer({
       context: {
         app: {
@@ -37,7 +37,9 @@ describe("Policies table", () => {
       />
     );
 
-    expect(screen.getByText("No policies yet")).toBeInTheDocument();
+    expect(
+      screen.getByText("No policies apply to all fleets")
+    ).toBeInTheDocument();
     expect(screen.queryByText("Name")).toBeNull();
     expect(screen.getByPlaceholderText("Search by name")).toBeDisabled();
   });
@@ -59,7 +61,6 @@ describe("Policies table", () => {
         onDeletePoliciesClick={noop}
         onAddPolicyClick={noop}
         currentTeam={{ id: -1, name: "All fleets" }}
-        isPremiumTier
         searchQuery=""
         page={0}
         onQueryChange={noop}
@@ -93,7 +94,6 @@ describe("Policies table", () => {
         onDeletePoliciesClick={noop}
         onAddPolicyClick={noop}
         currentTeam={{ id: 1, name: "Some team" }}
-        isPremiumTier
         searchQuery=""
         page={0}
         onQueryChange={noop}
@@ -125,7 +125,6 @@ describe("Policies table", () => {
         onDeletePoliciesClick={noop}
         onAddPolicyClick={noop}
         currentTeam={{ id: -1, name: "All fleets" }}
-        isPremiumTier
         searchQuery=""
         page={0}
         onQueryChange={noop}
@@ -159,7 +158,6 @@ describe("Policies table", () => {
         onDeletePoliciesClick={noop}
         onAddPolicyClick={noop}
         currentTeam={{ id: 1, name: "Some team" }}
-        isPremiumTier
         searchQuery=""
         page={0}
         onQueryChange={noop}
@@ -192,7 +190,6 @@ describe("Policies table", () => {
         onDeletePoliciesClick={noop}
         onAddPolicyClick={noop}
         currentTeam={{ id: -1, name: "All fleets" }}
-        isPremiumTier
         searchQuery="shouldn't match anything"
         page={0}
         onQueryChange={noop}
@@ -226,7 +223,6 @@ describe("Policies table", () => {
         onDeletePoliciesClick={noop}
         onAddPolicyClick={noop}
         currentTeam={{ id: -1, name: "All fleets" }}
-        isPremiumTier
         searchQuery=""
         page={0}
         onQueryChange={noop}
@@ -266,7 +262,6 @@ describe("Policies table", () => {
         onDeletePoliciesClick={noop}
         onAddPolicyClick={noop}
         currentTeam={{ id: 2, name: "Workstations" }}
-        isPremiumTier
         searchQuery=""
         page={0}
         onQueryChange={noop}
@@ -300,7 +295,6 @@ describe("Policies table", () => {
         onDeletePoliciesClick={noop}
         onAddPolicyClick={noop}
         currentTeam={{ id: 2, name: "Workstations" }}
-        isPremiumTier
         searchQuery=""
         page={0}
         onQueryChange={noop}
@@ -332,7 +326,6 @@ describe("Policies table", () => {
         onDeletePoliciesClick={noop}
         onAddPolicyClick={noop}
         currentTeam={{ id: 2, name: "Team 2" }}
-        isPremiumTier
         searchQuery=""
         page={0}
         onQueryChange={noop}
@@ -372,7 +365,6 @@ describe("Policies table", () => {
         onDeletePoliciesClick={noop}
         onAddPolicyClick={noop}
         currentTeam={{ id: -1, name: "All fleets" }}
-        isPremiumTier
         searchQuery=""
         page={0}
         onQueryChange={noop}
@@ -415,7 +407,6 @@ describe("Policies table", () => {
         onDeletePoliciesClick={noop}
         onAddPolicyClick={noop}
         currentTeam={{ id: 2, name: "Team 2" }}
-        isPremiumTier
         searchQuery=""
         page={0}
         onQueryChange={noop}
@@ -464,7 +455,6 @@ describe("Policies table", () => {
         onDeletePoliciesClick={noop}
         onAddPolicyClick={noop}
         currentTeam={{ id: -1, name: "All fleets" }}
-        isPremiumTier
         searchQuery=""
         page={0}
         onQueryChange={noop}
@@ -496,7 +486,6 @@ describe("Policies table", () => {
         onDeletePoliciesClick={noop}
         onAddPolicyClick={noop}
         currentTeam={{ id: -1, name: "All fleets" }}
-        isPremiumTier
         searchQuery=""
         page={0}
         onQueryChange={noop}
@@ -537,7 +526,6 @@ describe("Policies table", () => {
         onDeletePoliciesClick={noop}
         onAddPolicyClick={noop}
         currentTeam={{ id: -1, name: "All fleets" }}
-        isPremiumTier
         searchQuery=""
         page={0}
         onQueryChange={noop}
@@ -571,7 +559,6 @@ describe("Policies table", () => {
         onDeletePoliciesClick={noop}
         onAddPolicyClick={noop}
         currentTeam={{ id: -1, name: "All fleets" }}
-        isPremiumTier
         searchQuery=""
         page={0}
         onQueryChange={noop}
@@ -616,7 +603,6 @@ describe("Policies table", () => {
         onDeletePoliciesClick={noop}
         onAddPolicyClick={noop}
         currentTeam={{ id: -1, name: "All fleets" }}
-        isPremiumTier
         searchQuery=""
         page={0}
         onQueryChange={noop}
@@ -656,7 +642,6 @@ describe("Policies table", () => {
         onDeletePoliciesClick={noop}
         onAddPolicyClick={noop}
         currentTeam={{ id: 1, name: "Fleet 1" }}
-        isPremiumTier
         searchQuery=""
         page={0}
         onQueryChange={noop}
@@ -702,7 +687,6 @@ describe("Policies table", () => {
         onDeletePoliciesClick={noop}
         onAddPolicyClick={noop}
         currentTeam={{ id: 2, name: "Fleet 2" }}
-        isPremiumTier
         searchQuery=""
         page={0}
         onQueryChange={noop}

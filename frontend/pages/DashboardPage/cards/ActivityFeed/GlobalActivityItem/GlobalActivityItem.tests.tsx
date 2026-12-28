@@ -18,7 +18,7 @@ describe("Activity Feed", () => {
       created_at: currentDate.toISOString(),
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     // waiting for the activity data to render
     await screen.findByText("Test User");
@@ -33,7 +33,7 @@ describe("Activity Feed", () => {
       type: ActivityType.ResetPolicy,
       details: { policy_name: "Test policy", fleet_id: -1 },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText(/reset the policy/i, { exact: false })
@@ -56,7 +56,7 @@ describe("Activity Feed", () => {
         host_display_name: "Anna's MacBook",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText(/for host/i, { exact: false })).toBeInTheDocument();
     expect(screen.getByText("Anna's MacBook")).toBeInTheDocument();
@@ -68,7 +68,7 @@ describe("Activity Feed", () => {
     const activity = createMockActivity({
       type: ActivityType.CreatedPack,
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText("created pack.")).toBeInTheDocument();
   });
@@ -78,7 +78,7 @@ describe("Activity Feed", () => {
       type: ActivityType.CreatedPack,
       details: { pack_name: "Test pack" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText("created pack .")).toBeInTheDocument();
     expect(screen.getByText("Test pack")).toBeInTheDocument();
@@ -86,7 +86,7 @@ describe("Activity Feed", () => {
 
   it("renders a live_query type activity", () => {
     const activity = createMockActivity({ type: ActivityType.LiveQuery });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText("ran a live report .")).toBeInTheDocument();
   });
@@ -98,7 +98,7 @@ describe("Activity Feed", () => {
         targets_count: 10,
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("ran a live report on 10 hosts.")
@@ -113,7 +113,7 @@ describe("Activity Feed", () => {
         query: "SELECT * FROM users",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText(/ran the/)).toBeInTheDocument();
     expect(screen.getByText("Test Query")).toBeInTheDocument();
@@ -133,7 +133,7 @@ describe("Activity Feed", () => {
       },
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText(/ran the/)).toBeInTheDocument();
     expect(screen.getByText("Test Query")).toBeInTheDocument();
@@ -157,7 +157,7 @@ describe("Activity Feed", () => {
       },
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText(/ran the/)).toBeInTheDocument();
     expect(screen.getByText("Test Query")).toBeInTheDocument();
@@ -168,7 +168,7 @@ describe("Activity Feed", () => {
     const activity = createMockActivity({
       type: ActivityType.AppliedSpecPack,
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("edited a pack using fleetctl.")
@@ -179,7 +179,7 @@ describe("Activity Feed", () => {
     const activity = createMockActivity({
       type: ActivityType.AppliedSpecPolicy,
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("edited policies using fleetctl.")
@@ -190,7 +190,7 @@ describe("Activity Feed", () => {
     const activity = createMockActivity({
       type: ActivityType.AppliedSpecSavedQuery,
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("edited a report using fleetctl.")
@@ -202,7 +202,7 @@ describe("Activity Feed", () => {
       type: ActivityType.AppliedSpecSavedQuery,
       details: { specs: [createMockQuery(), createMockQuery()] },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("edited reports using fleetctl.")
@@ -213,7 +213,7 @@ describe("Activity Feed", () => {
     const activity = createMockActivity({
       type: ActivityType.AppliedSpecSoftware,
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("edited software using fleetctl.")
@@ -225,7 +225,7 @@ describe("Activity Feed", () => {
       type: ActivityType.AppliedSpecFleet,
       details: { fleets: [createMockTeamSummary()] },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("edited the fleet using fleetctl.")
@@ -240,7 +240,7 @@ describe("Activity Feed", () => {
         fleets: [createMockTeamSummary(), createMockTeamSummary()],
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("edited multiple fleets using fleetctl.")
@@ -251,7 +251,7 @@ describe("Activity Feed", () => {
     const activity = createMockActivity({
       type: ActivityType.UserAddedBySSO,
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText("was added to Fleet by SSO.")).toBeInTheDocument();
   });
@@ -266,7 +266,7 @@ describe("Activity Feed", () => {
         deadline: "2026-09-01",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText(/updated the minimum macOS version/)
@@ -285,7 +285,7 @@ describe("Activity Feed", () => {
         deadline: "2026-12-01",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText(/updated the minimum tvOS version/)
@@ -305,7 +305,7 @@ describe("Activity Feed", () => {
         deadline: "",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText(/updated macOS version to/)).toBeInTheDocument();
     expect(screen.getByText("latest")).toBeInTheDocument();
@@ -319,7 +319,7 @@ describe("Activity Feed", () => {
       type: ActivityType.EditedAgentOptions,
       details: { fleet_name: "Test Team 1" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("edited agent options on fleet.")
@@ -332,7 +332,7 @@ describe("Activity Feed", () => {
       type: ActivityType.EditedAgentOptions,
       details: { global: true },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText("edited agent options.")).toBeInTheDocument();
   });
@@ -342,7 +342,7 @@ describe("Activity Feed", () => {
       type: ActivityType.UserLoggedIn,
       details: { public_ip: "192.168.0.1" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("successfully logged in from public IP 192.168.0.1.")
@@ -353,7 +353,7 @@ describe("Activity Feed", () => {
       type: ActivityType.UserLoggedIn,
       details: {},
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText("successfully logged in.")).toBeInTheDocument();
   });
@@ -363,7 +363,7 @@ describe("Activity Feed", () => {
       type: ActivityType.UserFailedLogin,
       details: { email: "foo@example.com", public_ip: "192.168.0.1" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText(" failed to log in from public IP 192.168.0.1.", {
@@ -382,7 +382,7 @@ describe("Activity Feed", () => {
       type: ActivityType.UserFailedLogin,
       details: { email: "", public_ip: "192.168.0.1" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("Somebody failed", { exact: false })
@@ -394,7 +394,7 @@ describe("Activity Feed", () => {
       type: ActivityType.UserMFARequested,
       details: { email: "foo@example.com", public_ip: "192.168.0.1" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText(
@@ -414,7 +414,7 @@ describe("Activity Feed", () => {
       type: ActivityType.UserMFARequested,
       details: { email: "", public_ip: "192.168.0.1" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("Somebody submitted valid credentials", { exact: false })
@@ -433,7 +433,7 @@ describe("Activity Feed", () => {
       type: ActivityType.UserCreated,
       details: { user_email: "newuser@example.com" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("created a user", { exact: false })
@@ -450,7 +450,7 @@ describe("Activity Feed", () => {
         user_id: 3,
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     //  If actor_id is the same as user_id:
     // "<name> activated their account."
@@ -464,7 +464,7 @@ describe("Activity Feed", () => {
       type: ActivityType.UserDeleted,
       details: { user_email: "newuser@example.com" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("deleted a user", { exact: false })
@@ -481,7 +481,7 @@ describe("Activity Feed", () => {
       type: ActivityType.UserChangedGlobalRole,
       details: { user_email: "newuser@example.com", role: "maintainer" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText("changed", { exact: false })).toBeInTheDocument();
     expect(screen.getByText("newuser@example.com")).toBeInTheDocument();
@@ -491,18 +491,19 @@ describe("Activity Feed", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders a changed_user_global_role type activity globally for free users", () => {
+  it("renders a changed_user_global_role type activity globally without license gating", () => {
     const activity = createMockActivity({
       type: ActivityType.UserChangedGlobalRole,
       details: { user_email: "newuser@example.com", role: "maintainer" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier={false} />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText("changed", { exact: false })).toBeInTheDocument();
     expect(screen.getByText("newuser@example.com")).toBeInTheDocument();
     expect(screen.getByText("maintainer")).toBeInTheDocument();
-    const forAllTeams = screen.queryByText("for all fleets.");
-    expect(forAllTeams).toBeNull();
+    expect(
+      screen.getByText("for all fleets.", { exact: false })
+    ).toBeInTheDocument();
   });
 
   it("correctly renders a changed_user_global_role type activity for a premium SSO user created by JIT provisioning", () => {
@@ -514,7 +515,7 @@ describe("Activity Feed", () => {
         jit: true,
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     // "<user_email> was assigned the <role> role for all fleets via just-in-time (JIT) provisioning."
     expect(screen.getByText("jit@sso.com")).toBeInTheDocument();
@@ -536,7 +537,7 @@ describe("Activity Feed", () => {
         role: "maintainer",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     //  If actor_id is different from user_id on premium:
     // "<actor_full_name> changed <user_email> to <role> for all fleets."
@@ -548,7 +549,7 @@ describe("Activity Feed", () => {
     expect(screen.getByText(/for all fleets/)).toBeInTheDocument();
   });
 
-  it("correctly renders a changed_user_global_role type activity when changing an existing user's global role, free", () => {
+  it("correctly renders a changed_user_global_role type activity when changing an existing user's global role", () => {
     const activity = createMockActivity({
       actor_id: 1,
       actor_full_name: "Ally Admin",
@@ -559,17 +560,15 @@ describe("Activity Feed", () => {
         role: "maintainer",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier={false} />);
+    render(<GlobalActivityItem activity={activity} />);
 
-    //  If actor_id is different from user_id on free:
-    // "<actor_full_name> changed <user_email> to <role>."
+    // "<actor_full_name> changed <user_email> to <role> for all fleets."
     expect(screen.getByText("Ally Admin")).toBeInTheDocument();
     expect(screen.getByText("changed", { exact: false })).toBeInTheDocument();
     expect(screen.getByText("user@example.com")).toBeInTheDocument();
     expect(screen.getByText("to", { exact: false })).toBeInTheDocument();
     expect(screen.getByText("maintainer")).toBeInTheDocument();
-    const forAllTeams = screen.queryByText("for all fleets.");
-    expect(forAllTeams).toBeNull();
+    expect(screen.getByText(/for all fleets/)).toBeInTheDocument();
   });
 
   // // // // // // // // // // // //
@@ -585,7 +584,7 @@ describe("Activity Feed", () => {
         fleet_name: "Test Team",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText("changed", { exact: false })).toBeInTheDocument();
     expect(screen.getByText("newuser@example.com")).toBeInTheDocument();
@@ -604,7 +603,7 @@ describe("Activity Feed", () => {
         jit: true,
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     // "<user_email> was assigned the <role> role for the <fleet_name> fleet via just-in-time (JIT) provisioning."
     expect(screen.getByText("jit@sso.com")).toBeInTheDocument();
@@ -631,7 +630,7 @@ describe("Activity Feed", () => {
         fleet_name: "Test Team",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText("invited@example.com")).toBeInTheDocument();
     expect(screen.getByText(/was assigned the/)).toBeInTheDocument();
@@ -652,7 +651,7 @@ describe("Activity Feed", () => {
         fleet_name: "Test Team",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     //  If actor_id is different from user_id:
     // "<actor_full_name> changed <user_email> to <role> for the <fleet_name> fleet."
@@ -677,7 +676,7 @@ describe("Activity Feed", () => {
         fleet_name: "Test Team",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText("removed", { exact: false })).toBeInTheDocument();
     expect(screen.getByText("newuser@example.com")).toBeInTheDocument();
@@ -694,7 +693,7 @@ describe("Activity Feed", () => {
         jit: true,
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     // "<user_email> was removed from the <fleet_name> fleet via just-in-time (JIT) provisioning."
     expect(screen.getByText("jit@sso.com")).toBeInTheDocument();
@@ -711,7 +710,7 @@ describe("Activity Feed", () => {
       type: ActivityType.UserDeletedGlobalRole,
       details: { user_email: "newuser@example.com", role: "maintainer" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText("removed", { exact: false })).toBeInTheDocument();
     expect(screen.getByText("newuser@example.com")).toBeInTheDocument();
@@ -721,18 +720,19 @@ describe("Activity Feed", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders a deleted_user_global_role type activity globally for free users", () => {
+  it("renders a deleted_user_global_role type activity globally without license gating", () => {
     const activity = createMockActivity({
       type: ActivityType.UserDeletedGlobalRole,
       details: { user_email: "newuser@example.com", role: "maintainer" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier={false} />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText("removed", { exact: false })).toBeInTheDocument();
     expect(screen.getByText("newuser@example.com")).toBeInTheDocument();
     expect(screen.getByText("maintainer")).toBeInTheDocument();
-    const forAllTeams = screen.queryByText("for all fleets.");
-    expect(forAllTeams).toBeNull();
+    expect(
+      screen.getByText("for all fleets.", { exact: false })
+    ).toBeInTheDocument();
   });
 
   it("renders a deleted_user_global_role via JIT provisioning for premium users", () => {
@@ -745,7 +745,7 @@ describe("Activity Feed", () => {
         jit: true,
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     // "<user_email> was removed as <role> for all fleets via just-in-time (JIT) provisioning."
     expect(screen.getByText("jit@sso.com")).toBeInTheDocument();
@@ -762,7 +762,7 @@ describe("Activity Feed", () => {
       type: ActivityType.EditedDiskEncryptionSettings,
       details: { fleet_name: "Alphas", platform: "windows" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText(
@@ -779,7 +779,7 @@ describe("Activity Feed", () => {
       type: ActivityType.EditedDiskEncryptionSettings,
       details: { platform: "linux" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText(
@@ -801,7 +801,7 @@ describe("Activity Feed", () => {
         type: ActivityType.EditedDiskEncryptionSettings,
         details: diskEncryptionDetails({ platform: "macos" }),
       });
-      render(<GlobalActivityItem activity={activity} isPremiumTier />);
+      render(<GlobalActivityItem activity={activity} />);
 
       expect(
         screen.getByText(
@@ -815,7 +815,7 @@ describe("Activity Feed", () => {
         type: ActivityType.EditedDiskEncryptionSettings,
         details: diskEncryptionDetails({ platform: "plan9" }),
       });
-      render(<GlobalActivityItem activity={activity} isPremiumTier />);
+      render(<GlobalActivityItem activity={activity} />);
 
       expect(
         screen.getByText(
@@ -833,7 +833,7 @@ describe("Activity Feed", () => {
           platform: null,
         }),
       });
-      render(<GlobalActivityItem activity={activity} isPremiumTier />);
+      render(<GlobalActivityItem activity={activity} />);
 
       expect(
         screen.getByText(
@@ -850,7 +850,7 @@ describe("Activity Feed", () => {
         type: ActivityType.EditedDiskEncryptionSettings,
         details: diskEncryptionDetails({ fleet_name: null, platform: null }),
       });
-      render(<GlobalActivityItem activity={activity} isPremiumTier />);
+      render(<GlobalActivityItem activity={activity} />);
 
       expect(
         screen.getByText(
@@ -865,7 +865,7 @@ describe("Activity Feed", () => {
         type: ActivityType.EditedDiskEncryptionSettings,
         details: { fleet_name: "Alphas" },
       });
-      render(<GlobalActivityItem activity={activity} isPremiumTier />);
+      render(<GlobalActivityItem activity={activity} />);
 
       expect(
         screen.getByText(
@@ -881,7 +881,7 @@ describe("Activity Feed", () => {
       type: ActivityType.ReadHostRecoveryLockPassword,
       details: { host_display_name: "Anna's MacBook Pro" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("viewed the Recovery Lock password for", {
@@ -899,7 +899,7 @@ describe("Activity Feed", () => {
         google_device_id: "c3d1a9e2-7b4f-4e8a-9f1d-2a6b8c0e4f12",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText("marked", { exact: false })).toBeInTheDocument();
     expect(screen.getByText("Anna's iPhone")).toBeInTheDocument();
@@ -924,7 +924,7 @@ describe("Activity Feed", () => {
     ],
   ])("renders a '%s' activity", (type, text) => {
     const activity = createMockActivity({ type });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText(text, { exact: false })).toBeInTheDocument();
   });
@@ -940,7 +940,7 @@ describe("Activity Feed", () => {
         google_email: "anna@example.com",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText("Fleet")).toBeInTheDocument();
     expect(screen.getByText("Anna's iPhone")).toBeInTheDocument();
@@ -958,7 +958,7 @@ describe("Activity Feed", () => {
         google_device_id: "c3d1a9e2-7b4f-4e8a-9f1d-2a6b8c0e4f12",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText("unmarked", { exact: false })).toBeInTheDocument();
     expect(screen.getByText("Anna's iPhone")).toBeInTheDocument();
@@ -972,7 +972,7 @@ describe("Activity Feed", () => {
       type: ActivityType.SetHostRecoveryLockPassword,
       details: { host_display_name: "Anna's MacBook Pro" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("set a Recovery Lock password for", {
@@ -987,7 +987,7 @@ describe("Activity Feed", () => {
       type: ActivityType.RotatedHostRecoveryLockPassword,
       details: { host_display_name: "Alex's Macbook Air" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("triggered rotation of the Recovery Lock password for", {
@@ -1003,7 +1003,7 @@ describe("Activity Feed", () => {
       details: { fleet_name: "Workstations", platform: "windows" },
     });
     const { unmount } = render(
-      <GlobalActivityItem activity={windowsActivity} isPremiumTier />
+      <GlobalActivityItem activity={windowsActivity} />
     );
     expect(
       screen.getByText("Windows hosts assigned to the", { exact: false })
@@ -1015,7 +1015,7 @@ describe("Activity Feed", () => {
       type: ActivityType.DisabledManagedLocalAccount,
       details: {},
     });
-    render(<GlobalActivityItem activity={legacyActivity} isPremiumTier />);
+    render(<GlobalActivityItem activity={legacyActivity} />);
     expect(
       screen.getByText("unassigned macOS hosts.", { exact: false })
     ).toBeInTheDocument();
@@ -1026,7 +1026,7 @@ describe("Activity Feed", () => {
       type: ActivityType.RotatedManagedLocalAccountPassword,
       details: { host_display_name: "Marsh's Macbook Air" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText(
@@ -1043,7 +1043,7 @@ describe("Activity Feed", () => {
       fleet_initiated: true,
       details: { host_display_name: "Marsh's Macbook Air" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText("Fleet")).toBeInTheDocument();
     expect(
@@ -1061,7 +1061,7 @@ describe("Activity Feed", () => {
       fleet_initiated: true,
       details: { host_display_name: "Marsh's Macbook Air" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText("Fleet")).toBeInTheDocument();
     expect(
@@ -1078,7 +1078,7 @@ describe("Activity Feed", () => {
       type: ActivityType.RotatedDiskEncryptionKey,
       details: { host_display_name: "Alex's Macbook Air" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("triggered rotation of the disk encryption key for", {
@@ -1103,11 +1103,7 @@ describe("Activity Feed", () => {
       },
     });
     render(
-      <GlobalActivityItem
-        activity={activity}
-        isPremiumTier
-        onDetailsClick={onDetailsClick}
-      />
+      <GlobalActivityItem activity={activity} onDetailsClick={onDetailsClick} />
     );
 
     expect(screen.getByText("Fleet")).toBeInTheDocument();
@@ -1135,7 +1131,7 @@ describe("Activity Feed", () => {
       type: ActivityType.EnabledRecoveryLockPasswords,
       details: { fleet_name: "Alphas" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText(
@@ -1154,7 +1150,7 @@ describe("Activity Feed", () => {
       type: ActivityType.EnabledRecoveryLockPasswords,
       details: {},
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText(
@@ -1169,7 +1165,7 @@ describe("Activity Feed", () => {
       type: ActivityType.DisabledRecoveryLockPasswords,
       details: { fleet_name: "Alphas" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText(
@@ -1188,7 +1184,7 @@ describe("Activity Feed", () => {
       type: ActivityType.DisabledRecoveryLockPasswords,
       details: {},
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText(
@@ -1206,7 +1202,7 @@ describe("Activity Feed", () => {
       type: ActivityType.ChangedMacOSSetupAssistant,
       details: { name: "dep-profile.json" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText((content, node) => {
@@ -1223,7 +1219,7 @@ describe("Activity Feed", () => {
       type: ActivityType.ChangedMacOSSetupAssistant,
       details: { name: "dep-profile.json", fleet_name: "Workstations" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText((content, node) => {
@@ -1240,7 +1236,7 @@ describe("Activity Feed", () => {
       type: ActivityType.DeletedMacOSSetupAssistant,
       details: { name: "dep-profile.json" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText((content, node) => {
@@ -1257,7 +1253,7 @@ describe("Activity Feed", () => {
       type: ActivityType.DeletedMacOSSetupAssistant,
       details: { name: "dep-profile.json", fleet_name: "Workstations" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText((content, node) => {
@@ -1278,7 +1274,7 @@ describe("Activity Feed", () => {
         fleet_name: "Workstations",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText((content, node) => {
@@ -1297,7 +1293,7 @@ describe("Activity Feed", () => {
         fleet_name: "Workstations",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText((content, node) => {
@@ -1309,20 +1305,20 @@ describe("Activity Feed", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders an 'edited_windows_profile' single-profile edit on free tier", () => {
+  it("renders an 'edited_windows_profile' single-profile edit for an unassigned host", () => {
     const activity = createMockActivity({
       type: ActivityType.EditedWindowsProfile,
       details: {
         profile_name: "Test Profile",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier={false} />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText((content, node) => {
         return (
           node?.innerHTML ===
-          "<b>Test User </b> edited the configuration profile <b>Test Profile</b> for all Windows hosts."
+          "<b>Test User </b> edited the configuration profile <b>Test Profile</b> for unassigned Windows hosts."
         );
       })
     ).toBeInTheDocument();
@@ -1336,7 +1332,7 @@ describe("Activity Feed", () => {
         fleet_name: "Mobile",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText((content, node) => {
@@ -1357,7 +1353,7 @@ describe("Activity Feed", () => {
         fleet_name: "Workstations",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText((content, node) => {
@@ -1374,7 +1370,7 @@ describe("Activity Feed", () => {
       type: ActivityType.AddedBootstrapPackage,
       details: { bootstrap_package_name: "foo.pkg", fleet_name: "Alphas" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("added a bootstrap package (", { exact: false })
@@ -1419,7 +1415,7 @@ describe("Activity Feed", () => {
     ],
   ])("renders a '%s' activity for platform %s", (type, platform, expected) => {
     const activity = createMockActivity({ type, details: { platform } });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText(expected, { exact: false })).toBeInTheDocument();
   });
@@ -1429,7 +1425,7 @@ describe("Activity Feed", () => {
       type: ActivityType.DeletedBootstrapPackage,
       details: { bootstrap_package_name: "foo.pkg", fleet_name: "Alphas" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("deleted a bootstrap package (", { exact: false })
@@ -1451,7 +1447,7 @@ describe("Activity Feed", () => {
       type: ActivityType.AddedBootstrapPackage,
       details: { bootstrap_package_name: "foo.pkg" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("added a bootstrap package (", { exact: false })
@@ -1470,7 +1466,7 @@ describe("Activity Feed", () => {
       type: ActivityType.DeletedBootstrapPackage,
       details: { bootstrap_package_name: "foo.pkg" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("deleted a bootstrap package (", { exact: false })
@@ -1489,7 +1485,7 @@ describe("Activity Feed", () => {
       type: ActivityType.EnabledMacOSSetupEndUserAuth,
       details: { fleet_name: "Alphas" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText(
@@ -1506,7 +1502,7 @@ describe("Activity Feed", () => {
     const activity = createMockActivity({
       type: ActivityType.EnabledMacOSSetupEndUserAuth,
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText(
@@ -1521,7 +1517,7 @@ describe("Activity Feed", () => {
       type: ActivityType.DisabledMacOSSetupEndUserAuth,
       details: { fleet_name: "Alphas" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText(
@@ -1538,7 +1534,7 @@ describe("Activity Feed", () => {
     const activity = createMockActivity({
       type: ActivityType.DisabledMacOSSetupEndUserAuth,
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText(
@@ -1553,7 +1549,7 @@ describe("Activity Feed", () => {
       type: ActivityType.EnabledHistoricalDataset,
       details: { dataset: "uptime", fleet_id: null, fleet_name: null },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("enabled data collection for", { exact: false })
@@ -1567,7 +1563,7 @@ describe("Activity Feed", () => {
       type: ActivityType.DisabledHistoricalDataset,
       details: { dataset: "vulnerabilities", fleet_id: null, fleet_name: null },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("disabled data collection for", { exact: false })
@@ -1581,7 +1577,7 @@ describe("Activity Feed", () => {
       type: ActivityType.EnabledHistoricalDataset,
       details: { dataset: "uptime", fleet_id: 7, fleet_name: "Engineering" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("enabled data collection for", { exact: false })
@@ -1600,7 +1596,7 @@ describe("Activity Feed", () => {
         fleet_name: "Engineering",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("disabled data collection for", { exact: false })
@@ -1619,7 +1615,7 @@ describe("Activity Feed", () => {
         fleet_name: null,
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("disabled data collection for", { exact: false })
@@ -1635,7 +1631,7 @@ describe("Activity Feed", () => {
         host_display_names: ["foo"],
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("transferred host", { exact: false })
@@ -1655,7 +1651,7 @@ describe("Activity Feed", () => {
         fleet_name: "Alphas",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("transferred host", { exact: false })
@@ -1672,7 +1668,7 @@ describe("Activity Feed", () => {
         host_display_names: ["foo", "bar", "baz"],
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("transferred 3 hosts", { exact: false })
@@ -1694,7 +1690,7 @@ describe("Activity Feed", () => {
         fleet_name: "Alphas",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("transferred 3 hosts", { exact: false })
@@ -1720,7 +1716,6 @@ describe("Activity Feed", () => {
             created_at: "2026-01-01T00:00:00Z",
             details,
           })}
-          isPremiumTier
           onDetailsClick={onDetailsClick}
         />
       );
@@ -1832,7 +1827,7 @@ describe("Activity Feed", () => {
         host_serial: "ABCD",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText((_, node) => {
@@ -1850,7 +1845,7 @@ describe("Activity Feed", () => {
         host_display_name: "Foobar's Mac",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText((_, node) => {
@@ -1866,7 +1861,7 @@ describe("Activity Feed", () => {
         host_serial: "ABCD",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText((_, node) => {
@@ -1883,7 +1878,7 @@ describe("Activity Feed", () => {
       type: ActivityType.FleetEnrolled,
       details: {},
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText((_, node) => {
@@ -1900,7 +1895,7 @@ describe("Activity Feed", () => {
         host_serial: "ABCD",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText((_, node) => {
@@ -1918,7 +1913,7 @@ describe("Activity Feed", () => {
         host_serial: "ABCD",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText((_, node) => {
@@ -1938,7 +1933,7 @@ describe("Activity Feed", () => {
         mdm_platform: "apple",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText((_, node) => {
@@ -1957,7 +1952,7 @@ describe("Activity Feed", () => {
         host_serial: "ABCD",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText((_, node) => {
@@ -1976,7 +1971,7 @@ describe("Activity Feed", () => {
         host_serial: "ABCD",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText((_, node) => {
@@ -1996,7 +1991,7 @@ describe("Activity Feed", () => {
         platform: "android",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText((content, node) => {
@@ -2013,7 +2008,7 @@ describe("Activity Feed", () => {
         host_display_name: "ABCD",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText((_, node) => {
@@ -2033,7 +2028,7 @@ describe("Activity Feed", () => {
         host_serial: "SERIAL123",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText((_, node) => {
@@ -2054,7 +2049,7 @@ describe("Activity Feed", () => {
         installed_from_dep: true,
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText((_, node) => {
@@ -2074,7 +2069,7 @@ describe("Activity Feed", () => {
         host_serial: "SERIAL123",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText((_, node) => {
@@ -2090,7 +2085,7 @@ describe("Activity Feed", () => {
       type: ActivityType.AddedScript,
       details: { script_name: "foo.sh", fleet_name: "Alphas" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("added script ", { exact: false })
@@ -2112,7 +2107,7 @@ describe("Activity Feed", () => {
       type: ActivityType.EditedScript,
       details: { fleet_name: "Alphas" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("edited scripts", { exact: false })
@@ -2135,7 +2130,7 @@ describe("Activity Feed", () => {
       type: ActivityType.DeletedScript,
       details: { script_name: "foo.sh", fleet_name: "Alphas" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("deleted script ", { exact: false })
@@ -2157,7 +2152,7 @@ describe("Activity Feed", () => {
       type: ActivityType.AddedScript,
       details: { script_name: "foo.sh" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("added script ", { exact: false })
@@ -2173,7 +2168,7 @@ describe("Activity Feed", () => {
       type: ActivityType.EditedScript,
       details: {},
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("edited scripts", { exact: false })
@@ -2188,7 +2183,7 @@ describe("Activity Feed", () => {
       type: ActivityType.DeletedScript,
       details: { script_name: "foo.sh" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("deleted script ", { exact: false })
@@ -2209,7 +2204,7 @@ describe("Activity Feed", () => {
         fleet_name: "Alphas",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText("added", { exact: false })).toBeInTheDocument();
     expect(screen.getByText("Foo (renamed)")).toBeInTheDocument();
@@ -2235,7 +2230,7 @@ describe("Activity Feed", () => {
         fleet_name: "Alphas",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText("Foo bar")).toBeInTheDocument();
     expect(screen.queryByText("foobar.pkg")).toBeNull();
@@ -2251,7 +2246,7 @@ describe("Activity Feed", () => {
         fleet_name: "Alphas",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText("edited", { exact: false })).toBeInTheDocument();
     expect(screen.getByText("Foo (renamed)")).toBeInTheDocument();
@@ -2277,7 +2272,7 @@ describe("Activity Feed", () => {
         fleet_name: "Alphas",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText("deleted", { exact: false })).toBeInTheDocument();
     expect(screen.getByText("Foo (renamed)")).toBeInTheDocument();
@@ -2302,7 +2297,7 @@ describe("Activity Feed", () => {
         software_package: "foobar.pkg",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText("added", { exact: false })).toBeInTheDocument();
     expect(screen.getByText("Foo bar")).toBeInTheDocument();
@@ -2320,7 +2315,7 @@ describe("Activity Feed", () => {
         software_package: "foobar.pkg",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText("edited", { exact: false })).toBeInTheDocument();
     expect(screen.getByText("Foo bar")).toBeInTheDocument();
@@ -2338,7 +2333,7 @@ describe("Activity Feed", () => {
         software_package: "foobar.pkg",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText("deleted", { exact: false })).toBeInTheDocument();
     expect(screen.getByText("Foo bar")).toBeInTheDocument();
@@ -2354,7 +2349,7 @@ describe("Activity Feed", () => {
         report_ids: [1, 2, 3],
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("deleted multiple reports", { exact: false })
@@ -2371,7 +2366,7 @@ describe("Activity Feed", () => {
         host_display_name: "Foo Host",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText(verb, { exact: false })).toBeInTheDocument();
     expect(screen.getByText("Foo Host", { exact: false })).toBeInTheDocument();
@@ -2387,7 +2382,7 @@ describe("Activity Feed", () => {
           host_display_name: "Foo Host",
         },
       });
-      render(<GlobalActivityItem activity={activity} isPremiumTier />);
+      render(<GlobalActivityItem activity={activity} />);
 
       expect(screen.queryByText("Fleet")).not.toBeInTheDocument();
       expect(
@@ -2404,7 +2399,7 @@ describe("Activity Feed", () => {
         triggered_by: "manual",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("deleted host", { exact: false })
@@ -2424,7 +2419,7 @@ describe("Activity Feed", () => {
         host_expiry_window: 30,
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("automatically deleted host", { exact: false })
@@ -2458,7 +2453,7 @@ describe("Activity Feed", () => {
       },
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.getByText("Test Admin")).toBeInTheDocument();
   });
 
@@ -2475,7 +2470,7 @@ describe("Activity Feed", () => {
       },
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.queryByText("An end user")).toBeNull();
     expect(screen.queryByText("Test Admin")).toBeNull();
     expect(screen.getByText(/was installed on/)).toBeInTheDocument();
@@ -2493,7 +2488,7 @@ describe("Activity Feed", () => {
       },
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.getByText("Test Admin")).toBeInTheDocument();
   });
 
@@ -2510,7 +2505,7 @@ describe("Activity Feed", () => {
       },
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.queryByText("An end user")).toBeNull();
     expect(screen.queryByText("Test Admin")).toBeNull();
     expect(screen.getByText(/was installed on/)).toBeInTheDocument();
@@ -2531,7 +2526,7 @@ describe("Activity Feed", () => {
       },
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.getByText("Fleet")).toBeInTheDocument();
     expect(screen.queryByText("Some Admin")).toBeNull();
   });
@@ -2548,7 +2543,7 @@ describe("Activity Feed", () => {
       },
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.getByText("Fleet")).toBeInTheDocument();
     expect(screen.getByText(/failed to install/)).toBeInTheDocument();
   });
@@ -2569,7 +2564,7 @@ describe("Activity Feed", () => {
       },
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.getByText(/\(Production\)/)).toBeInTheDocument();
   });
 
@@ -2586,7 +2581,7 @@ describe("Activity Feed", () => {
       },
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.queryByText(/\(Default version\)/)).toBeNull();
   });
 
@@ -2611,7 +2606,7 @@ describe("Activity Feed", () => {
       },
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.getByText(/\(v1\.2\.3\)/)).toBeInTheDocument();
   });
 
@@ -2628,7 +2623,7 @@ describe("Activity Feed", () => {
       },
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.queryByText(/\(Default version\)/)).toBeNull();
   });
 
@@ -2649,7 +2644,7 @@ describe("Activity Feed", () => {
       },
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.getByText(/\(Production\)/)).toBeInTheDocument();
   });
 
@@ -2666,7 +2661,7 @@ describe("Activity Feed", () => {
       },
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.getByText(/\(Production\)/)).toBeInTheDocument();
   });
 
@@ -2689,7 +2684,7 @@ describe("Activity Feed", () => {
         },
       });
 
-      render(<GlobalActivityItem activity={activity} isPremiumTier />);
+      render(<GlobalActivityItem activity={activity} />);
       expect(screen.getByText(verbRe)).toBeInTheDocument();
       expect(screen.getByText(/\(Production\)/)).toBeInTheDocument();
     }
@@ -2710,7 +2705,7 @@ describe("Activity Feed", () => {
       },
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.queryByText(/\(Default version\)/)).toBeNull();
   });
 
@@ -2729,7 +2724,7 @@ describe("Activity Feed", () => {
       },
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.getByText(/\(Pilot\)/)).toBeInTheDocument();
   });
 
@@ -2745,7 +2740,7 @@ describe("Activity Feed", () => {
       },
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.getByText("Mozilla Firefox (managed)")).toBeInTheDocument();
     expect(screen.queryByText("Firefox")).toBeNull();
   });
@@ -2762,7 +2757,7 @@ describe("Activity Feed", () => {
       },
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.getByText("Mozilla Firefox (managed)")).toBeInTheDocument();
     expect(screen.queryByText("Firefox")).toBeNull();
   });
@@ -2778,7 +2773,7 @@ describe("Activity Feed", () => {
       },
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.getByText("Firefox")).toBeInTheDocument();
   });
 
@@ -2794,7 +2789,7 @@ describe("Activity Feed", () => {
       },
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.getByText("Logic Pro (approved)")).toBeInTheDocument();
     expect(screen.queryByText("Logic Pro")).toBeNull();
   });
@@ -2811,7 +2806,7 @@ describe("Activity Feed", () => {
       },
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.getByText("Logic Pro (approved)")).toBeInTheDocument();
     expect(screen.queryByText("Logic Pro")).toBeNull();
   });
@@ -2827,7 +2822,7 @@ describe("Activity Feed", () => {
       },
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.getByText("Mozilla Firefox (managed)")).toBeInTheDocument();
     expect(screen.queryByText("Firefox")).toBeNull();
   });
@@ -2843,7 +2838,7 @@ describe("Activity Feed", () => {
       },
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.getByText("Mozilla Firefox (managed)")).toBeInTheDocument();
     expect(screen.queryByText("Firefox")).toBeNull();
   });
@@ -2859,7 +2854,7 @@ describe("Activity Feed", () => {
       },
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.getByText("Logic Pro (approved)")).toBeInTheDocument();
     expect(screen.queryByText("Logic Pro")).toBeNull();
   });
@@ -2876,7 +2871,7 @@ describe("Activity Feed", () => {
       },
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.getByText("Logic Pro (approved)")).toBeInTheDocument();
     expect(screen.queryByText("Logic Pro")).toBeNull();
   });
@@ -2893,7 +2888,7 @@ describe("Activity Feed", () => {
       },
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.getByText("Logic Pro (approved)")).toBeInTheDocument();
     expect(screen.queryByText("Logic Pro")).toBeNull();
   });
@@ -2909,7 +2904,7 @@ describe("Activity Feed", () => {
       },
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.getByText("Mozilla Firefox (managed)")).toBeInTheDocument();
     expect(screen.queryByText("Firefox")).toBeNull();
   });
@@ -2927,7 +2922,7 @@ describe("Activity Feed", () => {
       },
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.getByText(/ran/i)).toBeInTheDocument(); // For status: "installed"
     expect(screen.getByText("Script-only Software")).toBeInTheDocument();
   });
@@ -2945,7 +2940,7 @@ describe("Activity Feed", () => {
       },
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.getByText(/told Fleet to run/i)).toBeInTheDocument(); // For status: "pending_install"
     expect(screen.getByText("Script-only Software")).toBeInTheDocument();
   });
@@ -2963,7 +2958,7 @@ describe("Activity Feed", () => {
       },
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.getByText(/failed to run/i)).toBeInTheDocument(); // For status: "failed_install"
     expect(screen.getByText("Script-only Software")).toBeInTheDocument();
   });
@@ -2983,7 +2978,7 @@ describe("Activity Feed", () => {
       },
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.getByText(/skipped install of/)).toBeInTheDocument();
     expect(screen.getByText("Firefox")).toBeInTheDocument();
     expect(screen.getByText("Work Mac")).toBeInTheDocument();
@@ -3004,7 +2999,7 @@ describe("Activity Feed", () => {
       },
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.getByText(/failed to install/)).toBeInTheDocument();
     expect(screen.queryByText(/skipped install/)).not.toBeInTheDocument();
   });
@@ -3022,7 +3017,7 @@ describe("Activity Feed", () => {
       },
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.getByText(/ran/i)).toBeInTheDocument();
     expect(screen.getByText("Python Script Software")).toBeInTheDocument();
   });
@@ -3040,7 +3035,7 @@ describe("Activity Feed", () => {
       },
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.getByText(/told Fleet to run/i)).toBeInTheDocument();
     expect(screen.getByText("Python Script Software")).toBeInTheDocument();
   });
@@ -3058,7 +3053,7 @@ describe("Activity Feed", () => {
       },
     });
 
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.getByText(/failed to run/i)).toBeInTheDocument();
     expect(screen.getByText("Python Script Software")).toBeInTheDocument();
   });
@@ -3067,7 +3062,7 @@ describe("Activity Feed", () => {
     const activity = createMockActivity({
       type: ActivityType.AddedNdesScepProxy,
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier={false} />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText(/Test User/)).toBeInTheDocument();
     expect(
@@ -3080,7 +3075,7 @@ describe("Activity Feed", () => {
     const activity = createMockActivity({
       type: ActivityType.EditedNdesScepProxy,
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier={false} />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText(/Test User/)).toBeInTheDocument();
     expect(
@@ -3093,7 +3088,7 @@ describe("Activity Feed", () => {
     const activity = createMockActivity({
       type: ActivityType.DeletedNdesScepProxy,
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier={false} />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText(/Test User/)).toBeInTheDocument();
     expect(
@@ -3111,7 +3106,7 @@ describe("Activity Feed", () => {
       type,
       details: { name: "GOOGLE_WIFI" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText(text)).toBeInTheDocument();
     expect(screen.getByText("GOOGLE_WIFI")).toBeInTheDocument();
@@ -3124,7 +3119,7 @@ describe("Activity Feed", () => {
         name: "CUSTOM_SCEP_TEST",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier={false} />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText(/Test User/)).toBeInTheDocument();
     expect(
@@ -3140,7 +3135,7 @@ describe("Activity Feed", () => {
         name: "CUSTOM_SCEP_TEST",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier={false} />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText(/Test User/)).toBeInTheDocument();
     expect(
@@ -3156,7 +3151,7 @@ describe("Activity Feed", () => {
         name: "CUSTOM_SCEP_TEST",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier={false} />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText(/Test User/)).toBeInTheDocument();
     expect(
@@ -3172,7 +3167,7 @@ describe("Activity Feed", () => {
         name: "DIGICERT_TEST",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier={false} />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText(/Test User/)).toBeInTheDocument();
     expect(
@@ -3188,7 +3183,7 @@ describe("Activity Feed", () => {
         name: "DIGICERT_TEST",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier={false} />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText(/Test User/)).toBeInTheDocument();
     expect(
@@ -3204,7 +3199,7 @@ describe("Activity Feed", () => {
         name: "DIGICERT_TEST",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier={false} />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText(/Test User/)).toBeInTheDocument();
     expect(
@@ -3222,7 +3217,7 @@ describe("Activity Feed", () => {
       type,
       details: { name: "EJBCA_TEST" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier={false} />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText(/Test User/)).toBeInTheDocument();
     expect(screen.getByText(text)).toBeInTheDocument();
@@ -3236,7 +3231,7 @@ describe("Activity Feed", () => {
         name: "HYDRANT_TEST",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier={false} />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText(/Test User/)).toBeInTheDocument();
     expect(
@@ -3252,7 +3247,7 @@ describe("Activity Feed", () => {
         name: "HYDRANT_TEST",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier={false} />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText(/Test User/)).toBeInTheDocument();
     expect(
@@ -3268,7 +3263,7 @@ describe("Activity Feed", () => {
         name: "HYDRANT_TEST",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier={false} />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText(/Test User/)).toBeInTheDocument();
     expect(
@@ -3286,7 +3281,7 @@ describe("Activity Feed", () => {
         host_display_name: "Test Host",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText(/Test User/)).toBeInTheDocument();
     expect(screen.getByText(/told Fleet to unenroll/)).toBeInTheDocument();
@@ -3302,7 +3297,7 @@ describe("Activity Feed", () => {
         host_display_name: "Test Host",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText(/Test Host/)).toBeInTheDocument();
     expect(screen.getByText(/is unenrolled from Fleet/)).toBeInTheDocument();
@@ -3316,7 +3311,7 @@ describe("Activity Feed", () => {
         fleet_id: 1,
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(
       screen.getByText(
         /edited setup experience software for macOS hosts that enroll to the/i
@@ -3334,7 +3329,7 @@ describe("Activity Feed", () => {
         fleet_id: 1,
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(
       screen.getByText(/added setup experience script/i)
     ).toBeInTheDocument();
@@ -3350,7 +3345,7 @@ describe("Activity Feed", () => {
         fleet_id: null,
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(
       screen.getByText(/deleted setup experience script/i)
     ).toBeInTheDocument();
@@ -3365,7 +3360,7 @@ describe("Activity Feed", () => {
         fleet_id: 1,
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(
       screen.getByText(/enabled OS updates for all new/i)
     ).toBeInTheDocument();
@@ -3381,7 +3376,7 @@ describe("Activity Feed", () => {
         fleet_id: 1,
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(
       screen.getByText(/disabled updates for all new/i)
     ).toBeInTheDocument();
@@ -3395,7 +3390,7 @@ describe("Activity Feed", () => {
       type: ActivityType.EnabledGitOpsException,
       details: { exception: "labels" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(
       screen.getByText("enabled the labels exception for GitOps.")
     ).toBeInTheDocument();
@@ -3406,7 +3401,7 @@ describe("Activity Feed", () => {
       type: ActivityType.DisabledGitOpsException,
       details: { exception: "software" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(
       screen.getByText("disabled the software exception for GitOps.")
     ).toBeInTheDocument();
@@ -3417,7 +3412,7 @@ describe("Activity Feed", () => {
       type: ActivityType.CreatedLabel,
       details: { label_id: 1, label_name: "Workstations" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.getByText("created a label .")).toBeInTheDocument();
     expect(screen.getByText("Workstations")).toBeInTheDocument();
   });
@@ -3432,7 +3427,7 @@ describe("Activity Feed", () => {
         fleet_name: "Engineering",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(
       screen.getByText("edited the label on the fleet.")
     ).toBeInTheDocument();
@@ -3445,7 +3440,7 @@ describe("Activity Feed", () => {
       type: ActivityType.DeletedLabel,
       details: { label_id: 1, label_name: "Workstations" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.getByText("deleted the label .")).toBeInTheDocument();
     expect(screen.getByText("Workstations")).toBeInTheDocument();
   });
@@ -3460,7 +3455,7 @@ describe("Activity Feed", () => {
         label_name: "Workstations",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.getByText("added the label to .")).toBeInTheDocument();
     expect(screen.getByText("Workstations")).toBeInTheDocument();
     expect(screen.getByText("Anna's MacBook Pro")).toBeInTheDocument();
@@ -3476,7 +3471,7 @@ describe("Activity Feed", () => {
         label_name: "Workstations",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
     expect(screen.getByText("removed the label from .")).toBeInTheDocument();
     expect(screen.getByText("Workstations")).toBeInTheDocument();
     expect(screen.getByText("Anna's MacBook Pro")).toBeInTheDocument();
@@ -3497,9 +3492,7 @@ describe("Activity Feed", () => {
           fleet_name: "qa-fma-gitops-1028",
         },
       });
-      const { container } = render(
-        <GlobalActivityItem activity={activity} isPremiumTier />
-      );
+      const { container } = render(<GlobalActivityItem activity={activity} />);
 
       expect(container).toHaveTextContent(
         `E2E ${action} 🛠️ Utilities self-service category ${preposition} the qa-fma-gitops-1028 fleet.`
@@ -3513,7 +3506,7 @@ describe("Activity Feed", () => {
       actor_full_name: "Test User",
       details: {},
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText("End user")).toBeInTheDocument();
     expect(
@@ -3528,7 +3521,7 @@ describe("Activity Feed", () => {
       type: ActivityType.InstalledAllSelfServiceSoftware,
       details: { self_service_category_name: "Productivity" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText("End user")).toBeInTheDocument();
     expect(screen.getByText("Install all")).toBeInTheDocument();
@@ -3541,7 +3534,7 @@ describe("Activity Feed", () => {
       type: ActivityType.InstalledAllSelfServiceSoftware,
       details: { self_service_category_name: null },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText(/installed all the software in self service/i)
@@ -3556,7 +3549,7 @@ describe("Activity Feed", () => {
         host_display_name: "Huck's MacBook Pro",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText(".../EntDMID")).toBeInTheDocument();
     expect(screen.getByText("Huck's MacBook Pro")).toBeInTheDocument();
@@ -3567,7 +3560,7 @@ describe("Activity Feed", () => {
       type: ActivityType.RanCustomMdmCommand,
       details: { host_display_name: "Huck's MacBook Pro" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText(/a custom MDM command/i)).toBeInTheDocument();
     expect(screen.getByText("Huck's MacBook Pro")).toBeInTheDocument();
@@ -3578,7 +3571,7 @@ describe("Activity Feed", () => {
       type: ActivityType.CreatedCustomHostVital,
       details: { custom_host_vital_id: 1, custom_host_vital_name: "Function" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("created a custom host vital", { exact: false })
@@ -3591,7 +3584,7 @@ describe("Activity Feed", () => {
       type: ActivityType.EditedCustomHostVital,
       details: { custom_host_vital_id: 1, custom_host_vital_name: "Asset tag" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("edited custom host vital", { exact: false })
@@ -3608,7 +3601,7 @@ describe("Activity Feed", () => {
       type: ActivityType.ChangedAIProvider,
       details: { provider },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(screen.getByText(want, { exact: false })).toBeInTheDocument();
   });
@@ -3618,7 +3611,7 @@ describe("Activity Feed", () => {
       type: ActivityType.EditedCustomAIProvider,
       details: { provider: "anthropic" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("edited custom AI settings.", { exact: false })
@@ -3630,7 +3623,7 @@ describe("Activity Feed", () => {
       type: ActivityType.DeletedCustomHostVital,
       details: { custom_host_vital_id: 1, custom_host_vital_name: "Asset tag" },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("deleted custom host vital", { exact: false })
@@ -3650,9 +3643,7 @@ describe("Activity Feed", () => {
           time_before: 3600,
         },
       });
-      const { container } = render(
-        <GlobalActivityItem activity={activity} isPremiumTier />
-      );
+      const { container } = render(<GlobalActivityItem activity={activity} />);
 
       expect(container.textContent).toContain(
         "notified end user 1 hour before patching 1Password on John's MacBook Pro."
@@ -3677,9 +3668,7 @@ describe("Activity Feed", () => {
           time_before: 3600,
         },
       });
-      const { container } = render(
-        <GlobalActivityItem activity={activity} isPremiumTier />
-      );
+      const { container } = render(<GlobalActivityItem activity={activity} />);
 
       expect(container.textContent).toContain(
         "1Password, Slack, and Docker Desktop on John's MacBook Pro."
@@ -3703,9 +3692,7 @@ describe("Activity Feed", () => {
           time_before: 3600,
         },
       });
-      const { container } = render(
-        <GlobalActivityItem activity={activity} isPremiumTier />
-      );
+      const { container } = render(<GlobalActivityItem activity={activity} />);
 
       expect(container.textContent).toContain(
         "1Password, Slack, Docker Desktop, and 2 more apps"
@@ -3723,9 +3710,7 @@ describe("Activity Feed", () => {
           time_before: 3600,
         },
       });
-      const { container } = render(
-        <GlobalActivityItem activity={activity} isPremiumTier />
-      );
+      const { container } = render(<GlobalActivityItem activity={activity} />);
 
       expect(container.textContent).toContain(
         "1Password, Slack, Docker Desktop, and Zoom"
@@ -3744,9 +3729,7 @@ describe("Activity Feed", () => {
           time_before: 300,
         },
       });
-      const { container } = render(
-        <GlobalActivityItem activity={activity} isPremiumTier />
-      );
+      const { container } = render(<GlobalActivityItem activity={activity} />);
 
       expect(container.textContent).toContain(
         "notified end user 5 minutes before patching"
@@ -3764,9 +3747,7 @@ describe("Activity Feed", () => {
           time_before: 3600,
         },
       });
-      const { container } = render(
-        <GlobalActivityItem activity={activity} isPremiumTier />
-      );
+      const { container } = render(<GlobalActivityItem activity={activity} />);
 
       expect(container.textContent).toContain(
         "failed to notify end user 1 hour before patching 1Password on Josh's MacBook Pro."
@@ -3790,9 +3771,7 @@ describe("Activity Feed", () => {
           time_before: 3600,
         },
       });
-      const { container } = render(
-        <GlobalActivityItem activity={activity} isPremiumTier />
-      );
+      const { container } = render(<GlobalActivityItem activity={activity} />);
 
       expect(container.textContent).toContain(
         "notified end user 1 hour before patching 1Password 8 on John's MacBook Pro."
@@ -3822,9 +3801,7 @@ describe("Activity Feed", () => {
           time_before: 3600,
         },
       });
-      const { container } = render(
-        <GlobalActivityItem activity={activity} isPremiumTier />
-      );
+      const { container } = render(<GlobalActivityItem activity={activity} />);
 
       // First inline slot renders the override, not the raw title.
       expect(container.textContent).toContain(
@@ -3842,7 +3819,7 @@ describe("Activity Feed", () => {
         host_display_name: "Anna's MacBook Pro",
       },
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("canceled the pending", { exact: false })
@@ -3855,7 +3832,7 @@ describe("Activity Feed", () => {
     const activity = createMockActivity({
       type: ActivityType.EnabledAppleBusinessOnlyEnrollment,
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("enabled Apple Business only enrollment", {
@@ -3868,7 +3845,7 @@ describe("Activity Feed", () => {
     const activity = createMockActivity({
       type: ActivityType.DisabledAppleBusinessOnlyEnrollment,
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText("disabled Apple Business only enrollment", {
@@ -3881,7 +3858,7 @@ describe("Activity Feed", () => {
     const activity = createMockActivity({
       type: ActivityType.EnabledAndroidZeroTouchOnlyEnrollment,
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText(
@@ -3897,7 +3874,7 @@ describe("Activity Feed", () => {
     const activity = createMockActivity({
       type: ActivityType.DisabledAndroidZeroTouchOnlyEnrollment,
     });
-    render(<GlobalActivityItem activity={activity} isPremiumTier />);
+    render(<GlobalActivityItem activity={activity} />);
 
     expect(
       screen.getByText(
@@ -3913,9 +3890,7 @@ describe("Activity Feed", () => {
       fleet_initiated: true,
       details: { host_uuid: "host-uuid-1", idp_email: "anna@example.com" },
     });
-    const { container } = render(
-      <GlobalActivityItem activity={activity} isPremiumTier />
-    );
+    const { container } = render(<GlobalActivityItem activity={activity} />);
 
     expect(container).toHaveTextContent(
       "Fleet unlinked host-uuid-1 from the identity provider account anna@example.com."
@@ -3926,8 +3901,8 @@ describe("Activity Feed", () => {
     ActivityType.InstalledSoftware,
     ActivityType.UninstalledSoftware,
     ActivityType.InstalledAppStoreApp,
-  ])("premium-only install-details gating for %s", (type) => {
-    it("hides Show details on Fleet Free", () => {
+  ])("install-details for %s", (type) => {
+    it("shows Show details without license gating", () => {
       const activity = createMockActivity({
         type,
         details: {
@@ -3935,14 +3910,14 @@ describe("Activity Feed", () => {
           host_display_name: "Foo Host",
         },
       });
-      render(<GlobalActivityItem activity={activity} isPremiumTier={false} />);
+      render(<GlobalActivityItem activity={activity} />);
 
       expect(
-        screen.queryByRole("button", { name: /show info/i })
-      ).not.toBeInTheDocument();
+        screen.getByRole("button", { name: /show info/i })
+      ).toBeInTheDocument();
     });
 
-    it("shows Show details on Fleet Premium", () => {
+    it("shows Show details", () => {
       const activity = createMockActivity({
         type,
         details: {
@@ -3950,7 +3925,7 @@ describe("Activity Feed", () => {
           host_display_name: "Foo Host",
         },
       });
-      render(<GlobalActivityItem activity={activity} isPremiumTier />);
+      render(<GlobalActivityItem activity={activity} />);
 
       expect(
         screen.getByRole("button", { name: /show info/i })
@@ -3970,9 +3945,7 @@ describe("opt-in configuration profile activities", () => {
       type: ActivityType.InstalledOptInConfigurationProfile,
       details: { ...details, self_service: false },
     });
-    const { container } = render(
-      <GlobalActivityItem activity={activity} isPremiumTier />
-    );
+    const { container } = render(<GlobalActivityItem activity={activity} />);
     expect(screen.getByText("Test User")).toBeInTheDocument();
     expect(container).toHaveTextContent(
       "Test User installed the opt-in Wi-Fi profile on Foo Host."
@@ -3984,9 +3957,7 @@ describe("opt-in configuration profile activities", () => {
       type: ActivityType.UninstalledOptInConfigurationProfile,
       details: { ...details, self_service: true },
     });
-    const { container } = render(
-      <GlobalActivityItem activity={activity} isPremiumTier />
-    );
+    const { container } = render(<GlobalActivityItem activity={activity} />);
     expect(screen.queryByText("Test User")).not.toBeInTheDocument();
     expect(container).toHaveTextContent(
       "End user uninstalled the opt-in Wi-Fi profile on Foo Host."
@@ -4003,9 +3974,7 @@ describe("opt-in configuration profile activities", () => {
           time: "17:00",
         },
       });
-      const { container } = render(
-        <GlobalActivityItem activity={activity} isPremiumTier />
-      );
+      const { container } = render(<GlobalActivityItem activity={activity} />);
       expect(container).toHaveTextContent(
         "edited patch deadline for Workstations fleet to Monday, Wednesday, and Friday at 17:00."
       );
@@ -4020,9 +3989,7 @@ describe("opt-in configuration profile activities", () => {
           time: "17:00",
         },
       });
-      const { container } = render(
-        <GlobalActivityItem activity={activity} isPremiumTier />
-      );
+      const { container } = render(<GlobalActivityItem activity={activity} />);
       expect(container).toHaveTextContent(
         "edited patch deadline for Unassigned to Tuesday at 17:00."
       );
@@ -4037,9 +4004,7 @@ describe("opt-in configuration profile activities", () => {
           time: "09:30",
         },
       });
-      const { container } = render(
-        <GlobalActivityItem activity={activity} isPremiumTier />
-      );
+      const { container } = render(<GlobalActivityItem activity={activity} />);
       // Sorted Mon-first regardless of input order.
       expect(container).toHaveTextContent("to Tuesday and Friday at 09:30.");
     });
@@ -4055,9 +4020,7 @@ describe("opt-in configuration profile activities", () => {
           time: "17:00",
         },
       });
-      const { container } = render(
-        <GlobalActivityItem activity={activity} isPremiumTier />
-      );
+      const { container } = render(<GlobalActivityItem activity={activity} />);
       expect(container).toHaveTextContent("to Monday and Friday at 17:00.");
       expect(container).not.toHaveTextContent("Fooday");
     });
@@ -4071,9 +4034,7 @@ describe("viewed_host_unlock_pin activity", () => {
       actor_full_name: "Test User",
       details: { host_display_name: "Test Samsung" },
     });
-    const { container } = render(
-      <GlobalActivityItem activity={activity} isPremiumTier />
-    );
+    const { container } = render(<GlobalActivityItem activity={activity} />);
 
     expect(container).toHaveTextContent(
       "Test User viewed the unlock PIN for Test Samsung."
