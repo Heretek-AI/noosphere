@@ -6,7 +6,6 @@ import (
 	"strings"
 
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	apple_mdm "github.com/Heretek-AI/noosphere/server/mdm/apple"
 	"github.com/Heretek-AI/noosphere/server/mdm/nanodep/godep"
@@ -57,7 +56,7 @@ func (svc *Service) checkDEPAssignmentsForDelete(ctx context.Context, hosts []*f
 
 	// Mirrors the gates the restore path itself applies: if it cannot run, no
 	// host can come back and there is nothing worth asking Apple about.
-	if !license.IsPremium(ctx) || svc.depStorage == nil {
+	if svc.depStorage == nil {
 		return checks, nil
 	}
 	appCfg, err := svc.ds.AppConfig(ctx)

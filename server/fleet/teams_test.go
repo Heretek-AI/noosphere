@@ -53,7 +53,7 @@ func TestValidateUserRoles(t *testing.T) {
 			checkErr: checkErrCode(ErrAPIOnlyRole),
 		},
 		{
-			name:   "team-gitops-create-not-premium",
+			name:   "team-gitops-create-free-tier",
 			create: true,
 			payload: UserPayload{
 				Teams:   &[]UserTeam{{Role: RoleGitOps}},
@@ -62,9 +62,7 @@ func TestValidateUserRoles(t *testing.T) {
 			license: LicenseInfo{
 				Tier: TierFree,
 			},
-			checkErr: func(err error) bool {
-				return err == ErrMissingLicense
-			},
+			checkErr: nil,
 		},
 		{
 			name:   "global-gitops-create-api-only",

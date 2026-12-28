@@ -214,15 +214,18 @@ func TestCheckDEPAssignmentsForDelete(t *testing.T) {
 		require.Zero(t, env.requests(), "there is no organization to ask")
 	})
 
-	t.Run("free tier never calls apple", func(t *testing.T) {
+	t.Run("free tier verifies assignments like premium", func(t *testing.T) {
 		env := newDEPVerifyEnv(t, func(string) string { return "SUCCESS" }, false)
 		env.ctx = license.NewContext(env.ctx, &fleet.LicenseInfo{Tier: fleet.TierFree})
+		env.ds.GetHostDEPAssignmentsByHostIDsFunc = func(ctx context.Context, ids []uint) ([]*fleet.HostDEPAssignment, error) {
+			return []*fleet.HostDEPAssignment{liveAssignment(1, "SERIAL1")}, nil
+		}
 
 		checks, err := env.svc.checkDEPAssignmentsForDelete(env.ctx, []*fleet.Host{{ID: 1, HardwareSerial: "SERIAL1"}})
 		require.NoError(t, err)
-		require.Equal(t, depDeleteNoAssignment, checks[1].check)
-		require.Zero(t, env.requests())
-		require.False(t, env.ds.GetHostDEPAssignmentsByHostIDsFuncInvoked)
+		require.Equal(t, depDeleteAssigned, checks[1].check)
+		require.Equal(t, 1, env.requests())
+		require.True(t, env.ds.GetHostDEPAssignmentsByHostIDsFuncInvoked)
 	})
 
 	t.Run("serials are chunked to Apple's per-request ceiling", func(t *testing.T) {

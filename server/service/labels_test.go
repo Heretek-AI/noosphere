@@ -13,7 +13,6 @@ import (
 	activity_api "github.com/Heretek-AI/noosphere/server/activity/api"
 	authz_ctx "github.com/Heretek-AI/noosphere/server/contexts/authz"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/contexts/viewer"
 	"github.com/Heretek-AI/noosphere/server/datastore/mysql"
 	"github.com/Heretek-AI/noosphere/server/datastore/mysql/mysqltest"
@@ -282,30 +281,6 @@ func TestLabelsAuth(t *testing.T) {
 			} {
 				t.Run(tc.label.Name, func(t *testing.T) {
 					ctx2 := ctx
-					if tc.label.TeamID != nil {
-						// license check is after auth check
-						if !tc.shouldFailRead {
-							_, err = svc.GetLabelSpecs(ctx2, tc.label.TeamID)
-							require.ErrorIs(t, err, fleet.ErrMissingLicense)
-
-							_, err = svc.GetLabelSpec(ctx2, "abc", tc.label.TeamID)
-							require.ErrorIs(t, err, fleet.ErrMissingLicense)
-
-							_, err = svc.ListLabels(ctx2, fleet.ListOptions{}, tc.label.TeamID, true)
-							require.ErrorIs(t, err, fleet.ErrMissingLicense)
-
-							_, err = svc.LabelsSummary(ctx2, tc.label.TeamID)
-							require.ErrorIs(t, err, fleet.ErrMissingLicense)
-						}
-						if !tc.shouldFailWrite {
-							require.ErrorIs(t, svc.ApplyLabelSpecs(ctx2, []*fleet.LabelSpec{}, tc.label.TeamID, nil), fleet.ErrMissingLicense)
-
-							// We'll let global admins clean up team labels if they downgraded to Free
-							require.NoError(t, svc.DeleteLabelByID(ctx2, tc.label.ID))
-						}
-
-						ctx2 = license.NewContext(ctx2, &fleet.LicenseInfo{Tier: fleet.TierPremium})
-					}
 
 					err = svc.ApplyLabelSpecs(ctx2, []*fleet.LabelSpec{}, tc.label.TeamID, nil)
 					checkAuthErr(t, tc.shouldFailWrite, err)

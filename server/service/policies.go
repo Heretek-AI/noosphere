@@ -6,7 +6,6 @@ import (
 
 	"github.com/Heretek-AI/noosphere/server/authz"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/contexts/viewer"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 )
@@ -206,12 +205,8 @@ func (svc Service) ListPolicyAutomationActivities(ctx context.Context, policyID 
 /////////////////////////////////////////////////////////////////////////////////
 
 // authorizePolicyScope authorizes an action on the policies of a scope. A nil teamID is "All fleets" and 0 is
-// "Unassigned"; any fleet_id is Premium.
+// "Unassigned"; any fleet_id is authorized without a license.
 func (svc *Service) authorizePolicyScope(ctx context.Context, teamID *uint, action string) error {
-	if teamID != nil && !license.IsPremium(ctx) {
-		svc.authz.SkipAuthorization(ctx)
-		return fleet.ErrMissingLicense
-	}
 	return svc.authz.Authorize(ctx, &fleet.Policy{TeamID: teamID}, action)
 }
 
@@ -306,10 +301,6 @@ func (svc *Service) NewPolicy(ctx context.Context, req fleet.CreatePolicyRequest
 	}
 
 	if req.TeamID != nil {
-		if !license.IsPremium(ctx) {
-			svc.authz.SkipAuthorization(ctx)
-			return nil, fleet.ErrMissingLicense
-		}
 		return svc.NewTeamPolicy(ctx, *req.TeamID, fleet.NewTeamPolicyPayload{
 			Name:                         req.Name,
 			Query:                        req.Query,

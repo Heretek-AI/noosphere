@@ -9,7 +9,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/WatchBeam/clock"
 	activity_api "github.com/Heretek-AI/noosphere/server/activity/api"
 	"github.com/Heretek-AI/noosphere/server/authz"
 	"github.com/Heretek-AI/noosphere/server/config"
@@ -23,6 +22,7 @@ import (
 	"github.com/Heretek-AI/noosphere/server/mock"
 	"github.com/Heretek-AI/noosphere/server/ptr"
 	"github.com/Heretek-AI/noosphere/server/test"
+	"github.com/WatchBeam/clock"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -603,7 +603,7 @@ func TestMFAHandling(t *testing.T) {
 	}
 	user, _, err := svc.CreateUser(ctx, payload)
 	require.NoError(t, err)
-	require.False(t, user.MFAEnabled)
+	require.True(t, user.MFAEnabled)
 
 	premiumCtx := license.NewContext(ctx, &fleet.LicenseInfo{Tier: fleet.TierPremium})
 	user, _, err = svc.CreateUser(premiumCtx, payload)
@@ -622,12 +622,15 @@ func TestMFAHandling(t *testing.T) {
 	user.SSOEnabled = true
 	user.MFAEnabled = false
 	_, err = svc.ModifyUser(ctx, user.ID, fleet.UserPayload{MFAEnabled: ptr.Bool(true)})
-	require.ErrorContains(t, err, "license")
+	require.ErrorContains(t, err, "SSO")
 
 	_, err = svc.ModifyUser(premiumCtx, user.ID, fleet.UserPayload{MFAEnabled: ptr.Bool(true)})
 	require.ErrorContains(t, err, "SSO")
 
 	user.SSOEnabled = false
+	_, err = svc.ModifyUser(ctx, user.ID, fleet.UserPayload{MFAEnabled: ptr.Bool(true)})
+	require.ErrorContains(t, err, "mail")
+
 	_, err = svc.ModifyUser(premiumCtx, user.ID, fleet.UserPayload{MFAEnabled: ptr.Bool(true)})
 	require.ErrorContains(t, err, "mail")
 
@@ -642,6 +645,8 @@ func TestMFAHandling(t *testing.T) {
 
 	user.MFAEnabled = false
 	appConfig.SMTPSettings.SMTPConfigured = true
+	_, err = svc.ModifyUser(ctx, user.ID, fleet.UserPayload{MFAEnabled: ptr.Bool(true)})
+	require.NoError(t, err)
 	_, err = svc.ModifyUser(premiumCtx, user.ID, fleet.UserPayload{MFAEnabled: ptr.Bool(true)})
 	require.NoError(t, err)
 }

@@ -13,7 +13,6 @@ import (
 
 	shared_mdm "github.com/Heretek-AI/noosphere/pkg/mdm"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/contexts/logging"
 	"github.com/Heretek-AI/noosphere/server/contexts/publicip"
 	"github.com/Heretek-AI/noosphere/server/contexts/viewer"
@@ -238,14 +237,6 @@ func (svc *Service) Login(ctx context.Context, email, password string, supportsE
 
 		err = sendingMFAEmail
 		return nil, nil, err
-	}
-
-	// Do not allow login if on Fleet Free and the user has a Premium-only role.
-	if !license.IsPremium(ctx) {
-		if fleet.PremiumRolesPresent(user.GlobalRole, user.Teams) {
-			err = fleet.ErrMissingLicense
-			return nil, nil, err
-		}
 	}
 
 	session, err := svc.ds.NewSession(ctx, user.ID, svc.config.Session.KeySize)
@@ -846,13 +837,6 @@ func (svc *Service) LoginSSOUser(ctx context.Context, user *fleet.User, redirect
 	if !user.SSOEnabled {
 		err := ctxerr.New(ctx, "user not configured to use sso")
 		return nil, ctxerr.Wrap(ctx, newSSOError(err, ssoAccountDisabled))
-	}
-
-	// Do not allow login if on Fleet Free and the user has a Premium-only role.
-	if !license.IsPremium(ctx) {
-		if fleet.PremiumRolesPresent(user.GlobalRole, user.Teams) {
-			return nil, fleet.ErrMissingLicense
-		}
 	}
 
 	session, err := svc.ds.NewSession(ctx, user.ID, svc.config.Session.KeySize)

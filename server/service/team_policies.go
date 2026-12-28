@@ -12,7 +12,6 @@ import (
 
 	"github.com/Heretek-AI/noosphere/server/authz"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/contexts/logging"
 	"github.com/Heretek-AI/noosphere/server/contexts/viewer"
 	"github.com/Heretek-AI/noosphere/server/fleet"
@@ -37,9 +36,6 @@ func (svc Service) NewTeamPolicy(ctx context.Context, teamID uint, tp fleet.NewT
 		return nil, errors.New("user must be authenticated to create fleet policies")
 	}
 
-	if err := checkAutomationTypeLicense(ctx, tp.AutomationType); err != nil {
-		return nil, err
-	}
 	// Check the patch options against each other before the checks for each option.
 	if fleet.PatchOptionsConflict(tp.PatchWhenClosed, tp.NotifyBeforePatching, tp.PatchDeadline, tp.ForcePatch) {
 		return nil, ctxerr.Wrap(ctx, fleet.NewUserMessageError(fleet.ErrPolicyPatchOptionsMutuallyExclusive, http.StatusUnprocessableEntity))
@@ -76,14 +72,6 @@ func (svc Service) NewTeamPolicy(ctx context.Context, teamID uint, tp fleet.NewT
 	}
 	if err := svc.checkNewPolicyAutomations(ctx, &teamID, p); err != nil {
 		return nil, err
-	}
-
-	if (len(tp.LabelsIncludeAll) > 0 || len(tp.LabelsExcludeAll) > 0 || len(tp.LabelsIncludeAny) > 0 || len(tp.LabelsExcludeAny) > 0) && !license.IsPremium(ctx) {
-		return nil, fleet.ErrMissingLicense
-	}
-
-	if tp.ProfileUUID != nil && !license.IsPremium(ctx) {
-		return nil, fleet.ErrMissingLicense
 	}
 
 	if err := verifyLabelsToAssociate(ctx, svc.ds, &teamID, slices.Concat(tp.LabelsIncludeAny, tp.LabelsIncludeAll, tp.LabelsExcludeAny, tp.LabelsExcludeAll), vc.User); err != nil {
@@ -666,11 +654,6 @@ func (svc *Service) modifyPolicy(ctx context.Context, teamID *uint, id uint, p f
 	automationsBefore := policy.Automations()
 	webhookOrTicketBefore := policy.WebhooksAndTicketsEnabled
 	webhookOrTicketAfter := webhookOrTicketBefore
-	if p.AutomationType.Valid {
-		if err := checkAutomationTypeLicense(ctx, &p.AutomationType.Value); err != nil {
-			return nil, err
-		}
-	}
 	if p.AutomationType.Set {
 		if webhookOrTicketAfter, err = applyAutomationType(teamID, &p); err != nil {
 			return nil, ctxerr.Wrap(ctx, err, "apply automation type")
@@ -709,14 +692,6 @@ func (svc *Service) modifyPolicy(ctx context.Context, teamID *uint, id uint, p f
 		return nil, ctxerr.Wrap(ctx, &fleet.BadRequestError{
 			Message: fmt.Sprintf("policy payload verification: %s", err),
 		})
-	}
-
-	if (len(p.LabelsIncludeAll) > 0 || len(p.LabelsExcludeAll) > 0 || len(p.LabelsIncludeAny) > 0 || len(p.LabelsExcludeAny) > 0) && !license.IsPremium(ctx) {
-		return nil, fleet.ErrMissingLicense
-	}
-
-	if p.ProfileUUID.Valid && p.ProfileUUID.Value != "" && !license.IsPremium(ctx) {
-		return nil, fleet.ErrMissingLicense
 	}
 
 	if err := verifyLabelsToAssociate(ctx, svc.ds, teamID, slices.Concat(p.LabelsIncludeAny, p.LabelsIncludeAll, p.LabelsExcludeAny, p.LabelsExcludeAll), authz.UserFromContext(ctx)); err != nil {
