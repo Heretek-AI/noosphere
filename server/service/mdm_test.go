@@ -1724,30 +1724,38 @@ func newUpdateMDMConfigProfileRequest(t *testing.T, profileUUID string, fields m
 }
 
 func TestDeleteMDMConfigProfileFreeLicenseTeam(t *testing.T) {
-	// team profiles can survive a premium-to-free downgrade; deletes must
-	// fail with a license error, not panic on the nil EnterpriseOverrides
-	// that free servers never populate.
+	// team profiles can survive a premium-to-free downgrade; deleting them
+	// must work on Fleet Free without panicking on a nil EnterpriseOverrides.
 	svc, ctx, ds, _ := setupAppleMDMService(t, &fleet.LicenseInfo{Tier: fleet.TierFree})
 	ctx = viewer.NewContext(ctx, viewer.Viewer{User: &fleet.User{GlobalRole: new(fleet.RoleAdmin)}})
 	teamID := uint(5)
+	ds.TeamWithExtrasFunc = func(ctx context.Context, teamID uint) (*fleet.Team, error) {
+		return &fleet.Team{ID: teamID, Name: "team-5"}, nil
+	}
 
 	ds.GetMDMWindowsConfigProfileFunc = func(ctx context.Context, puid string) (*fleet.MDMWindowsConfigProfile, error) {
 		return &fleet.MDMWindowsConfigProfile{ProfileUUID: puid, Name: "Test Profile", TeamID: &teamID}, nil
 	}
+	ds.DeleteMDMWindowsConfigProfileFunc = func(ctx context.Context, puid string) error { return nil }
 	err := svc.DeleteMDMWindowsConfigProfile(ctx, "w"+uuid.NewString())
-	require.ErrorIs(t, err, fleet.ErrMissingLicense)
+	require.NoError(t, err)
+	require.True(t, ds.DeleteMDMWindowsConfigProfileFuncInvoked)
 
 	ds.GetMDMAndroidConfigProfileFunc = func(ctx context.Context, puid string) (*fleet.MDMAndroidConfigProfile, error) {
 		return &fleet.MDMAndroidConfigProfile{ProfileUUID: puid, Name: "Test Profile", TeamID: &teamID}, nil
 	}
+	ds.DeleteMDMAndroidConfigProfileFunc = func(ctx context.Context, puid string) error { return nil }
 	err = svc.DeleteMDMAndroidConfigProfile(ctx, "g"+uuid.NewString())
-	require.ErrorIs(t, err, fleet.ErrMissingLicense)
+	require.NoError(t, err)
+	require.True(t, ds.DeleteMDMAndroidConfigProfileFuncInvoked)
 
 	ds.GetMDMAppleConfigProfileFunc = func(ctx context.Context, puid string) (*fleet.MDMAppleConfigProfile, error) {
 		return &fleet.MDMAppleConfigProfile{ProfileUUID: puid, Identifier: "com.fleetdm.test", Name: "Test Profile", TeamID: &teamID}, nil
 	}
+	ds.DeleteMDMAppleConfigProfileFunc = func(ctx context.Context, puid string) error { return nil }
 	err = svc.DeleteMDMAppleConfigProfile(ctx, "a"+uuid.NewString())
-	require.ErrorIs(t, err, fleet.ErrMissingLicense)
+	require.NoError(t, err)
+	require.True(t, ds.DeleteMDMAppleConfigProfileFuncInvoked)
 
 	ds.GetMDMAppleDeclarationFunc = func(ctx context.Context, duid string) (*fleet.MDMAppleDeclaration, error) {
 		return &fleet.MDMAppleDeclaration{
@@ -1758,8 +1766,10 @@ func TestDeleteMDMConfigProfileFreeLicenseTeam(t *testing.T) {
 			RawJSON:         declBytesForTest("D1", "d1content"),
 		}, nil
 	}
+	ds.DeleteMDMAppleDeclarationFunc = func(ctx context.Context, duid string) error { return nil }
 	err = svc.DeleteMDMAppleDeclaration(ctx, "d"+uuid.NewString())
-	require.ErrorIs(t, err, fleet.ErrMissingLicense)
+	require.NoError(t, err)
+	require.True(t, ds.DeleteMDMAppleDeclarationFuncInvoked)
 }
 
 func TestUpdateMDMConfigProfileDecodeRequest(t *testing.T) {
@@ -1954,11 +1964,10 @@ func TestUploadWindowsMDMConfigProfileBitLockerLicense(t *testing.T) {
 		name          string
 		tier          string
 		legacySetting bool // the server setting has no effect either way
-		wantLicense   bool
 	}{
 		{name: "allowed on Premium", tier: fleet.TierPremium},
-		{name: "license error on Free", tier: fleet.TierFree, wantLicense: true},
-		{name: "license error on Free with the legacy setting on", tier: fleet.TierFree, legacySetting: true, wantLicense: true},
+		{name: "allowed on Free", tier: fleet.TierFree},
+		{name: "allowed on Free with the legacy setting on", tier: fleet.TierFree, legacySetting: true},
 	}
 
 	for _, c := range cases {
@@ -1971,14 +1980,9 @@ func TestUploadWindowsMDMConfigProfileBitLockerLicense(t *testing.T) {
 			ctx = test.UserContext(ctx, test.UserAdmin)
 
 			_, err := svc.NewMDMWindowsConfigProfile(ctx, 0, "foo", bitLockerProfile, nil, fleet.LabelsIncludeAll, nil, "", false, false)
-			if c.wantLicense {
-				require.ErrorIs(t, err, fleet.ErrMissingLicense)
-				require.False(t, ds.NewMDMWindowsConfigProfileFuncInvoked)
-			} else {
-				require.NoError(t, err)
-				require.True(t, ds.NewMDMWindowsConfigProfileFuncInvoked)
-				require.True(t, storedTargetsBitLocker)
-			}
+			require.NoError(t, err)
+			require.True(t, ds.NewMDMWindowsConfigProfileFuncInvoked)
+			require.True(t, storedTargetsBitLocker)
 		})
 	}
 
@@ -1998,7 +2002,7 @@ func TestUploadWindowsMDMConfigProfileBitLockerLicense(t *testing.T) {
 		require.True(t, storedTargetsBitLocker)
 	})
 
-	t.Run("Free never runs the disk encryption conflict check", func(t *testing.T) {
+	t.Run("Free runs the disk encryption conflict check too", func(t *testing.T) {
 		ds := newDS()
 		ds.ExpandEmbeddedSecretsFunc = func(ctx context.Context, document string) (string, error) {
 			return strings.ReplaceAll(document, "$FLEET_SECRET_BL_NODE", "./Device/Vendor/MSFT/BitLocker/RequireDeviceEncryption"), nil
@@ -2010,13 +2014,10 @@ func TestUploadWindowsMDMConfigProfileBitLockerLicense(t *testing.T) {
 		svc, ctx := newTestServiceWithConfig(t, ds, config.TestConfig(), nil, nil, opts)
 		ctx = test.UserContext(ctx, test.UserAdmin)
 
-		// A secret-supplied target slips past Free's license check (#61979); either way it's never a conflict.
 		_, err := svc.NewMDMWindowsConfigProfile(ctx, 0, "secret", []byte(`<Replace><Item><Target><LocURI>$FLEET_SECRET_BL_NODE</LocURI></Target></Item></Replace>`),
 			nil, fleet.LabelsIncludeAll, nil, "", false, false)
-		if err != nil {
-			require.ErrorIs(t, err, fleet.ErrMissingLicense)
-		}
-		require.False(t, ds.GetConfigEnableDiskEncryptionFuncInvoked)
+		require.ErrorContains(t, err, fleet.DiskEncryptionAlreadyEnforcedReason)
+		require.True(t, ds.GetConfigEnableDiskEncryptionFuncInvoked)
 	})
 }
 
@@ -3018,15 +3019,16 @@ func TestMDMBatchSetProfilesDiskEncryptionFlags(t *testing.T) {
 		"Disk W": true, "Other W": false,
 	}, stored)
 
-	// Free accepts dontAllowFDEEnable and never runs the conflict check, even with enforcement saved before a downgrade.
+	// Free also runs the conflict check, even with enforcement saved before a downgrade.
 	freeSvc, freeCtx := newTestService(t, ds, nil, nil, &TestServerOpts{License: &fleet.LicenseInfo{Tier: fleet.TierFree}, SkipCreateTestUsers: true})
 	freeCtx = viewer.NewContext(freeCtx, viewer.Viewer{User: &fleet.User{GlobalRole: new(fleet.RoleAdmin)}})
 	enforced = true
 	dontAllowFDEEnable := strings.Replace(string(mobileconfigForTestWithContent("MCX", "I5", "II5", mobileconfig.FleetCustomSettingsPayloadType, "")),
 		"<key>ShowRecoveryKey</key>", "<key>dontAllowFDEEnable</key><true/><key>ShowRecoveryKey</key>", 1)
-	require.NoError(t, freeSvc.BatchSetMDMProfiles(freeCtx, nil, nil, []fleet.MDMProfileBatchPayload{{Name: "MCX", Contents: []byte(dontAllowFDEEnable)}},
-		false, false, nil, nil, false, false))
-	require.True(t, stored["MCX"])
+	err := freeSvc.BatchSetMDMProfiles(freeCtx, nil, nil, []fleet.MDMProfileBatchPayload{{Name: "MCX", Contents: []byte(dontAllowFDEEnable)}},
+		false, false, nil, nil, false, false)
+	require.ErrorContains(t, err, fleet.DiskEncryptionAlreadyEnforcedReason)
+	require.False(t, stored["MCX"])
 }
 
 // TestMDMBatchSetProfilesWindowsAssumeEnabled is a regression test ensuring the assume_enabled flag is only honored on dry runs

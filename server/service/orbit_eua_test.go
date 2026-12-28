@@ -16,7 +16,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/WatchBeam/clock"
 	activity_api "github.com/Heretek-AI/noosphere/server/activity/api"
 	"github.com/Heretek-AI/noosphere/server/config"
 	"github.com/Heretek-AI/noosphere/server/contexts/license"
@@ -25,6 +24,7 @@ import (
 	microsoft_mdm "github.com/Heretek-AI/noosphere/server/mdm/microsoft"
 	"github.com/Heretek-AI/noosphere/server/mock"
 	mysql_errors "github.com/Heretek-AI/noosphere/server/platform/mysql"
+	"github.com/WatchBeam/clock"
 	"github.com/golang-jwt/jwt/v4"
 	"github.com/stretchr/testify/require"
 )
@@ -949,7 +949,6 @@ func TestProcessLinuxEntraIDToken(t *testing.T) {
 	}{
 		"integration missing":      {ctx: premium, clientID: clientID},
 		"integration not set up":   {ctx: premium, clientID: clientID, integration: &fleet.ConditionalAccessMicrosoftIntegration{TenantID: tenantID, ProxyServerSecret: secret}},
-		"Fleet Free":               {ctx: license.NewContext(t.Context(), &fleet.LicenseInfo{Tier: fleet.TierFree}), clientID: clientID, integration: setUp},
 		"client ID not configured": {ctx: premium, integration: setUp},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -965,6 +964,18 @@ func TestProcessLinuxEntraIDToken(t *testing.T) {
 			require.False(t, ds.GetMDMIdPAccountByEmailFuncInvoked)
 		})
 	}
+
+	t.Run("Fleet Free gets the token request too", func(t *testing.T) {
+		svc, _ := newSvc(setUp)
+		svc.clock = clock.NewMockClock(now)
+		free := license.NewContext(t.Context(), &fleet.LicenseInfo{Tier: fleet.TierFree})
+		require.Equal(t, &fleet.OrbitEntraDeviceTokenRequest{TenantID: tenantID, ClientID: clientID, Nonce: nonce},
+			svc.entraEUATokenRequest(free, "linux", hostUUID))
+
+		got, err := svc.processLinuxEntraIDToken(free, hostUUID, signer.sign(t, validClaims()))
+		require.NoError(t, err)
+		require.Equal(t, acctUUID, got)
+	})
 
 	t.Run("token request is for Linux hosts with a usable UUID", func(t *testing.T) {
 		svc, _ := newSvc(setUp)

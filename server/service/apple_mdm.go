@@ -167,6 +167,39 @@ func (svc *Service) NewMDMAppleConfigProfile(ctx context.Context, teamID uint, d
 	return newCP, nil
 }
 
+// profileTeamByID looks up a team for a profile operation. EnterpriseOverrides
+// is only wired when an enterprise extension is installed, so fall back to the
+// datastore to keep team-scoped profiles available without one.
+func (svc *Service) profileTeamByID(ctx context.Context, teamID uint) (*fleet.Team, error) {
+	if svc.EnterpriseOverrides != nil && svc.EnterpriseOverrides.TeamByIDOrName != nil {
+		return svc.EnterpriseOverrides.TeamByIDOrName(ctx, &teamID, nil)
+	}
+	return svc.ds.TeamWithExtras(ctx, teamID)
+}
+
+// resolveProfileTeamUnlocked resolves a profile's team id and name without a
+// license gate.
+func (svc *Service) resolveProfileTeamUnlocked(ctx context.Context, teamID *uint) (uint, string, error) {
+	id := ptr.ValOrZero(teamID)
+	if id == 0 {
+		return 0, "", nil
+	}
+	tm, err := svc.profileTeamByID(ctx, id)
+	if err != nil {
+		return 0, "", ctxerr.Wrap(ctx, err)
+	}
+	return id, tm.Name, nil
+}
+
+// checkProfileLabelsOnlyUpdateUnlocked checks label overlap for a labels-only
+// profile edit without a license gate.
+func checkProfileLabelsOnlyUpdateUnlocked(ctx context.Context, labelsInclude, labelsExcludeAny []string) error {
+	if overlap := fleet.LabelOverlap(labelsInclude, labelsExcludeAny); overlap != "" {
+		return ctxerr.Wrap(ctx, fleet.NewInvalidArgumentError("labels", fmt.Sprintf("label %q cannot appear in both include and exclude lists", overlap)))
+	}
+	return nil
+}
+
 // parseAndValidateAppleConfigProfile runs the validation shared by the
 // create and update paths. It returns the constructed profile (with labels
 // and the original unexpanded Mobileconfig set), the Fleet variable names it
@@ -193,20 +226,11 @@ func (svc *Service) parseAndValidateAppleConfigProfile(ctx context.Context, team
 
 	var teamName string
 	if teamID > 0 {
-		if lic == nil || !lic.IsPremium() {
-			return nil, nil, "", ctxerr.Wrap(ctx, fleet.ErrMissingLicense)
-		}
-		tm, err := svc.EnterpriseOverrides.TeamByIDOrName(ctx, &teamID, nil)
+		tm, err := svc.profileTeamByID(ctx, teamID)
 		if err != nil {
 			return nil, nil, "", ctxerr.Wrap(ctx, err)
 		}
 		teamName = tm.Name
-	}
-
-	if len(labelsInclude) > 0 || len(labelsExcludeAny) > 0 {
-		if lic == nil || !lic.IsPremium() {
-			return nil, nil, "", ctxerr.Wrap(ctx, fleet.NewLicenseErrorWithCause(fleet.ConfigProfileLabelScopingPremiumCauseMsg), "checking license for profile label scoping")
-		}
 	}
 
 	// Check for secrets in profile name before expansion
@@ -250,7 +274,7 @@ func (svc *Service) parseAndValidateAppleConfigProfile(ctx context.Context, team
 
 	// Screens the PayloadDisplayName too, so a reserved payload can't be
 	// smuggled in under a custom name.
-	if err := cp.ValidateUserProvided(license.IsPremium(ctx)); err != nil {
+	if err := cp.ValidateUserProvided(true); err != nil {
 		if errors.Is(err, fleet.ErrMissingLicense) {
 			return nil, nil, "", ctxerr.Wrap(ctx, err)
 		}
@@ -341,9 +365,6 @@ func validateConfigProfileFleetVariables(contents string, lic *fleet.LicenseInfo
 	}
 
 	if slices.Contains(fleetVars, string(fleet.FleetVarPSSODeviceRegistrationToken)) {
-		if lic == nil || !lic.IsPremium() {
-			return nil, &fleet.BadRequestError{Message: fmt.Sprintf("Variable %s requires a Fleet Premium license.", fleet.FleetVarPSSODeviceRegistrationToken.WithPrefix())}
-		}
 		if err := validatePSSORegistrationTokenVariable(contents); err != nil {
 			return nil, err
 		}
@@ -822,11 +843,6 @@ func (svc *Service) validateActivation(ctx context.Context, activation []byte, c
 	}
 
 	lic, _ := license.FromContext(ctx)
-	if lic == nil || !lic.IsPremium() {
-		return nil, ctxerr.Wrap(ctx,
-			fleet.NewLicenseErrorWithCause(fleet.DDMCustomActivationPremiumCauseMsg),
-			"checking license for DDM custom activation")
-	}
 
 	// Validate against the document the device will receive.
 	expanded, secretsUpdatedAt, err := svc.ds.ExpandEmbeddedSecretsAndUpdatedAt(ctx, string(activation))
@@ -957,19 +973,11 @@ func (svc *Service) parseAndValidateAppleDeclaration(ctx context.Context, teamID
 
 	var teamName string
 	if teamID > 0 {
-		if lic == nil || !lic.IsPremium() {
-			return nil, nil, "", ctxerr.Wrap(ctx, fleet.ErrMissingLicense)
-		}
-		tm, err := svc.EnterpriseOverrides.TeamByIDOrName(ctx, &teamID, nil)
+		tm, err := svc.profileTeamByID(ctx, teamID)
 		if err != nil {
 			return nil, nil, "", ctxerr.Wrap(ctx, err)
 		}
 		teamName = tm.Name
-	}
-	if len(labelsInclude) > 0 || len(labelsExcludeAny) > 0 {
-		if lic == nil || !lic.IsPremium() {
-			return nil, nil, "", ctxerr.Wrap(ctx, fleet.NewLicenseErrorWithCause(fleet.ConfigProfileLabelScopingPremiumCauseMsg), "checking license for declaration profile label scoping")
-		}
 	}
 
 	if overlap := fleet.LabelOverlap(labelsInclude, labelsExcludeAny); overlap != "" {
@@ -1086,7 +1094,7 @@ func (svc *Service) updateMDMAppleDeclaration(ctx context.Context, profileUUID s
 		return ctxerr.Wrap(ctx, err)
 	}
 
-	teamID, teamName, err := svc.resolveProfileTeam(ctx, existing.TeamID)
+	teamID, teamName, err := svc.resolveProfileTeamUnlocked(ctx, existing.TeamID)
 	if err != nil {
 		return err
 	}
@@ -1145,7 +1153,7 @@ func (svc *Service) updateMDMAppleDeclaration(ctx context.Context, profileUUID s
 		}
 	} else {
 		// no new content -- only labels are being changed.
-		if err := svc.checkLabelsOnlyProfileUpdate(ctx, labelsInclude, labelsExcludeAny); err != nil {
+		if err := checkProfileLabelsOnlyUpdateUnlocked(ctx, labelsInclude, labelsExcludeAny); err != nil {
 			return err
 		}
 		includeLabels, excludeLabels, err := svc.validateDeclarationLabelSets(ctx, teamID, labelsInclude, labelsExcludeAny)
@@ -1356,11 +1364,6 @@ func validateDeclarationFleetVariables(contents string, lic license.LicenseCheck
 		return nil, nil
 	}
 
-	// Check premium license
-	if lic == nil || !lic.IsPremium() {
-		return nil, fleet.ErrMissingLicense
-	}
-
 	// Validate against allowed list
 	for _, fleetVar := range fleetVars {
 		if !slices.Contains(fleetVarsSupportedInDDMDeclarations, fleet.FleetVarName(fleetVar)) {
@@ -1374,9 +1377,9 @@ func validateDeclarationFleetVariables(contents string, lic license.LicenseCheck
 }
 
 // handleDeclarationSoftwareUpdate validates the preconditions for an OS-update
-// (software update) declaration: premium license and OS updates not already
-// configured via settings. The "already exists" check and tracking-table insert
-// happen atomically in ds.NewMDMAppleDeclaration.
+// (software update) declaration: OS updates not already configured via settings.
+// The "already exists" check and tracking-table insert happen atomically in
+// ds.NewMDMAppleDeclaration.
 func (svc *Service) handleDeclarationSoftwareUpdate(
 	ctx context.Context,
 	rawDecl *fleet.MDMAppleRawDeclaration,
@@ -1384,11 +1387,6 @@ func (svc *Service) handleDeclarationSoftwareUpdate(
 ) error {
 	if rawDecl.Type != apple_mdm.DeclarationTypeSoftwareUpdate {
 		return nil
-	}
-
-	lic, _ := license.FromContext(ctx)
-	if lic == nil || !lic.IsPremium() {
-		return fleet.ErrMissingLicense
 	}
 
 	osUpdatesConfigured, err := isAppleOSUpdatesConfigured(ctx, teamID, svc)
@@ -1405,9 +1403,9 @@ func (svc *Service) handleDeclarationSoftwareUpdate(
 }
 
 // checkAppleProfileDiskEncryption rejects a profile that conflicts with its fleet's saved macOS disk encryption
-// settings. Free is left to the license check in ValidateUserProvided.
+// settings.
 func (svc *Service) checkAppleProfileDiskEncryption(ctx context.Context, cp *fleet.MDMAppleConfigProfile, teamID uint) error {
-	if !cp.HasFileVaultPayload || !license.IsPremium(ctx) {
+	if !cp.HasFileVaultPayload {
 		return nil
 	}
 	cfg, err := svc.ds.GetConfigEnableDiskEncryption(ctx, &teamID)
@@ -1813,7 +1811,7 @@ func (svc *Service) updateMDMAppleConfigProfile(ctx context.Context, profileUUID
 		return ctxerr.Wrap(ctx, err)
 	}
 
-	teamID, teamName, err := svc.resolveProfileTeam(ctx, existing.TeamID)
+	teamID, teamName, err := svc.resolveProfileTeamUnlocked(ctx, existing.TeamID)
 	if err != nil {
 		return err
 	}
@@ -1867,7 +1865,7 @@ func (svc *Service) updateMDMAppleConfigProfile(ctx context.Context, profileUUID
 		}
 	} else {
 		// no new content -- only labels are being changed.
-		if err := svc.checkLabelsOnlyProfileUpdate(ctx, labelsInclude, labelsExcludeAny); err != nil {
+		if err := checkProfileLabelsOnlyUpdateUnlocked(ctx, labelsInclude, labelsExcludeAny); err != nil {
 			return err
 		}
 		includeLabels, excludeLabels, err := svc.validateProfileLabelSets(ctx, &teamID, labelsInclude, labelsExcludeAny)
@@ -1936,7 +1934,7 @@ func (svc *Service) DeleteMDMAppleConfigProfile(ctx context.Context, profileUUID
 		return ctxerr.Wrap(ctx, err)
 	}
 
-	teamID, teamName, err := svc.resolveProfileTeam(ctx, cp.TeamID)
+	teamID, teamName, err := svc.resolveProfileTeamUnlocked(ctx, cp.TeamID)
 	if err != nil {
 		return err
 	}
@@ -2013,7 +2011,7 @@ func (svc *Service) DeleteMDMAppleDeclaration(ctx context.Context, declUUID stri
 		}
 	}
 
-	teamID, teamName, err := svc.resolveProfileTeam(ctx, decl.TeamID)
+	teamID, teamName, err := svc.resolveProfileTeamUnlocked(ctx, decl.TeamID)
 	if err != nil {
 		return err
 	}

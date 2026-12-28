@@ -7,7 +7,6 @@ import (
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxdb"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
 	hostctx "github.com/Heretek-AI/noosphere/server/contexts/host"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
@@ -100,10 +99,6 @@ func (svc *Service) SetBitLockerPINOutcome(
 // needs it. The caller only calls it while a PIN is waiting for a capable agent, which is rare and short-lived. Turning
 // the requirement off, or another session setting a PIN first, drops the submission rather than applying it late.
 func (svc *Service) setBitLockerPINNotification(ctx context.Context, notifs *fleet.OrbitConfigNotifications, host *fleet.Host) error {
-	if lic, _ := license.FromContext(ctx); lic == nil || !lic.IsPremium() {
-		return nil
-	}
-
 	// Primary-routed: a stale replica read here would delete a submission the user just made and is waiting on.
 	de, err := svc.ds.GetMDMWindowsBitLockerStatus(ctxdb.RequirePrimary(ctx, true), host)
 	if err != nil {

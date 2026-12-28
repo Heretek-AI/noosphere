@@ -458,7 +458,7 @@ func TestAppleMDMAuthorization(t *testing.T) {
 			})
 		}
 
-		// test with a command that requires a premium license
+		// commands that used to require a premium license work on Fleet Free too
 		ctx = test.UserContext(ctx, test.UserAdmin)
 		ctx = license.NewContext(ctx, &fleet.LicenseInfo{Tier: fleet.TierFree})
 		rawB64PremiumCmd := base64.RawStdEncoding.EncodeToString([]byte(fmt.Sprintf(`<?xml version="1.0" encoding="UTF-8"?>
@@ -474,9 +474,11 @@ func TestAppleMDMAuthorization(t *testing.T) {
     <string>uuid</string>
 </dict>
 </plist>`, "DeviceLock")))
+		enqueuedIDs, activityHostUUIDs = nil, nil
 		_, err = svc.RunMDMCommand(ctx, rawB64PremiumCmd, []string{"host1"})
-		require.Error(t, err)
-		require.ErrorContains(t, err, fleet.ErrMissingLicense.Error())
+		require.NoError(t, err)
+		require.ElementsMatch(t, []string{"host1"}, enqueuedIDs)
+		require.ElementsMatch(t, []string{"host1"}, activityHostUUIDs)
 
 		rawB64PremiumCmd = base64.RawStdEncoding.EncodeToString(fmt.Appendf([]byte{}, `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -491,9 +493,11 @@ func TestAppleMDMAuthorization(t *testing.T) {
     <string>uuid</string>
 </dict>
 </plist>`, "ClearPasscode"))
+		enqueuedIDs, activityHostUUIDs = nil, nil
 		_, err = svc.RunMDMCommand(ctx, rawB64PremiumCmd, []string{"host1"})
-		require.Error(t, err)
-		require.ErrorContains(t, err, fleet.ErrMissingLicense.Error())
+		require.NoError(t, err)
+		require.ElementsMatch(t, []string{"host1"}, enqueuedIDs)
+		require.ElementsMatch(t, []string{"host1"}, activityHostUUIDs)
 	})
 
 	cmdUUIDToHostUUIDs := map[string][]string{
@@ -783,6 +787,20 @@ func TestNewMDMAppleConfigProfile(t *testing.T) {
 		ds.GetGroupedCertificateAuthoritiesFunc = func(ctx context.Context, includeSecrets bool) (*fleet.GroupedCertificateAuthorities, error) {
 			return &fleet.GroupedCertificateAuthorities{}, nil
 		}
+		ds.LabelIDsByNameFunc = func(ctx context.Context, labels []string, filter fleet.TeamFilter) (map[string]uint, error) {
+			m := make(map[string]uint)
+			for i, label := range labels {
+				m[label] = uint(i + 1) //nolint:gosec // dismiss G115
+			}
+			return m, nil
+		}
+		ds.LabelsByNameFunc = func(ctx context.Context, names []string, filter fleet.TeamFilter) (map[string]*fleet.Label, error) {
+			m := make(map[string]*fleet.Label)
+			for i, name := range names {
+				m[name] = &fleet.Label{ID: uint(i + 1), Name: name} //nolint:gosec // dismiss G115
+			}
+			return m, nil
+		}
 
 		return svc, ctx, ds, nil
 	}
@@ -806,16 +824,18 @@ func TestNewMDMAppleConfigProfile(t *testing.T) {
 	_, err = svc.NewMDMAppleConfigProfile(ctx, 0, mcBytes, nil, fleet.LabelsIncludeAll, nil, "", "", false, false)
 	assert.ErrorContains(t, err, "PayloadDisplayName cannot contain FLEET_SECRET variables")
 
-	// Fails on free license with labels
+	// Labels are allowed on a free license too
 	mcBytes = mcBytesForTest("Foo", "identifier", "UUID")
 	svc, ctx, _, _ = setup(t, &fleet.LicenseInfo{Tier: fleet.TierFree}, "identifier")
-	_, err = svc.NewMDMAppleConfigProfile(ctx, 0, mcBytes, []string{"test-label"}, fleet.LabelsIncludeAll, nil, "", "", false, false)
-	require.ErrorIs(t, err, fleet.ErrMissingLicense)
-	require.ErrorContains(t, err, "Scoping configuration profiles")
+	cp, err = svc.NewMDMAppleConfigProfile(ctx, 0, mcBytes, []string{"test-label"}, fleet.LabelsIncludeAll, nil, "", "", false, false)
+	require.NoError(t, err)
+	require.Len(t, cp.LabelsIncludeAll, 1)
+	require.Equal(t, "test-label", cp.LabelsIncludeAll[0].LabelName)
 
-	_, err = svc.NewMDMAppleConfigProfile(ctx, 0, mcBytes, nil, fleet.LabelsIncludeAll, []string{"test-label"}, "", "", false, false)
-	require.ErrorIs(t, err, fleet.ErrMissingLicense)
-	require.ErrorContains(t, err, "Scoping configuration profiles")
+	cp, err = svc.NewMDMAppleConfigProfile(ctx, 0, mcBytes, nil, fleet.LabelsIncludeAll, []string{"test-label"}, "", "", false, false)
+	require.NoError(t, err)
+	require.Len(t, cp.LabelsExcludeAny, 1)
+	require.Equal(t, "test-label", cp.LabelsExcludeAny[0].LabelName)
 
 	// succeeds without labels on free license
 	_, err = svc.NewMDMAppleConfigProfile(ctx, 0, mcBytes, nil, fleet.LabelsIncludeAll, nil, "", "", false, false)
@@ -828,13 +848,12 @@ func TestNewMDMAppleConfigProfileDiskEncryptionLicense(t *testing.T) {
 		tier          string
 		payloadType   string
 		legacySetting bool // the server setting has no effect either way
-		wantLicense   bool
 	}{
 		{name: "FileVault allowed on Premium", tier: fleet.TierPremium, payloadType: mobileconfig.FleetFileVaultPayloadType},
 		{name: "escrow allowed on Premium", tier: fleet.TierPremium, payloadType: mobileconfig.FleetRecoveryKeyEscrowPayloadType},
-		{name: "FileVault license error on Free", tier: fleet.TierFree, payloadType: mobileconfig.FleetFileVaultPayloadType, wantLicense: true},
-		{name: "escrow license error on Free", tier: fleet.TierFree, payloadType: mobileconfig.FleetRecoveryKeyEscrowPayloadType, wantLicense: true},
-		{name: "license error on Free with the legacy setting on", tier: fleet.TierFree, payloadType: mobileconfig.FleetFileVaultPayloadType, legacySetting: true, wantLicense: true},
+		{name: "FileVault allowed on Free", tier: fleet.TierFree, payloadType: mobileconfig.FleetFileVaultPayloadType},
+		{name: "escrow allowed on Free", tier: fleet.TierFree, payloadType: mobileconfig.FleetRecoveryKeyEscrowPayloadType},
+		{name: "FileVault allowed on Free with the legacy setting on", tier: fleet.TierFree, payloadType: mobileconfig.FleetFileVaultPayloadType, legacySetting: true},
 	}
 
 	for _, c := range cases {
@@ -860,21 +879,16 @@ func TestNewMDMAppleConfigProfileDiskEncryptionLicense(t *testing.T) {
 
 			mc := mobileconfigForTestWithContent("Disk", "com.example.disk", "com.example.disk.payload", c.payloadType, "Disk payload")
 			_, err := svc.NewMDMAppleConfigProfile(ctx, 0, mc, nil, fleet.LabelsIncludeAll, nil, "", "", false, false)
-			if c.wantLicense {
-				require.ErrorIs(t, err, fleet.ErrMissingLicense)
-				require.False(t, ds.NewMDMAppleConfigProfileFuncInvoked)
-			} else {
-				require.NoError(t, err)
-				require.True(t, ds.NewMDMAppleConfigProfileFuncInvoked)
-				require.True(t, stored.HasFileVaultPayload)
-				require.Equal(t, c.payloadType == mobileconfig.FleetRecoveryKeyEscrowPayloadType, stored.HasFDERecoveryKeyEscrowPayload)
-			}
+			require.NoError(t, err)
+			require.True(t, ds.NewMDMAppleConfigProfileFuncInvoked)
+			require.True(t, stored.HasFileVaultPayload)
+			require.Equal(t, c.payloadType == mobileconfig.FleetRecoveryKeyEscrowPayloadType, stored.HasFDERecoveryKeyEscrowPayload)
 		})
 	}
 }
 
-// Settings saved before a downgrade don't make Free run the Premium conflict check.
-func TestNewMDMAppleConfigProfileDiskEncryptionConflictSkippedOnFree(t *testing.T) {
+// The disk encryption conflict check runs on Free too.
+func TestNewMDMAppleConfigProfileDiskEncryptionConflictOnFree(t *testing.T) {
 	svc, ctx, ds, _ := setupAppleMDMService(t, &fleet.LicenseInfo{Tier: fleet.TierFree})
 	ctx = viewer.NewContext(ctx, viewer.Viewer{User: &fleet.User{GlobalRole: new(fleet.RoleAdmin)}})
 	ds.NewMDMAppleConfigProfileFunc = func(ctx context.Context, cp fleet.MDMAppleConfigProfile, usesVars []fleet.FleetVarName) (*fleet.MDMAppleConfigProfile, error) {
@@ -893,9 +907,9 @@ func TestNewMDMAppleConfigProfileDiskEncryptionConflictSkippedOnFree(t *testing.
 	mc := []byte(strings.Replace(string(mobileconfigForTestWithContent("MCX", "com.example.mcx", "com.example.mcx.payload",
 		mobileconfig.FleetCustomSettingsPayloadType, "MCX")), "<key>ShowRecoveryKey</key>", "<key>dontAllowFDEEnable</key><true/><key>ShowRecoveryKey</key>", 1))
 	_, err := svc.NewMDMAppleConfigProfile(ctx, 0, mc, nil, fleet.LabelsIncludeAll, nil, "", "", false, false)
-	require.NoError(t, err)
-	require.True(t, ds.NewMDMAppleConfigProfileFuncInvoked)
-	require.False(t, ds.GetConfigEnableDiskEncryptionFuncInvoked)
+	require.ErrorContains(t, err, fleet.DiskEncryptionAlreadyEnforcedReason)
+	require.False(t, ds.NewMDMAppleConfigProfileFuncInvoked)
+	require.True(t, ds.GetConfigEnableDiskEncryptionFuncInvoked)
 }
 
 func TestNewMDMAppleConfigProfileCustomHostVitalErrors(t *testing.T) {
@@ -1289,55 +1303,55 @@ func TestUpdateMDMAppleConfigProfile(t *testing.T) {
 		assert.ErrorIs(t, err, wantErr)
 	})
 
-	t.Run("labels require a premium license, content-only edits do not", func(t *testing.T) {
+	t.Run("labels are allowed on a free license too, content-only edits still work", func(t *testing.T) {
 		svc, ctx, ds, _ := setup(t, &fleet.LicenseInfo{Tier: fleet.TierFree})
 		existing := newExistingProfile("com.fleetdm.test", "Test Profile", 0)
 
 		ds.GetMDMAppleConfigProfileFunc = func(ctx context.Context, puid string) (*fleet.MDMAppleConfigProfile, error) {
 			return existing, nil
 		}
+		var updated fleet.MDMAppleConfigProfile
 		ds.UpdateMDMAppleConfigProfileFunc = func(ctx context.Context, p fleet.MDMAppleConfigProfile, usesFleetVars []fleet.FleetVarName) (*fleet.MDMAppleConfigProfile, error) {
-			t.Fatal("should not reach the datastore update")
-			return nil, nil
+			updated = p
+			return &p, nil
 		}
 
 		err := svc.UpdateMDMConfigProfile(ctx, existing.ProfileUUID, "", nil, []string{"label1"}, fleet.LabelsIncludeAny, nil, optjson.Slice[byte]{}, nil, nil, nil)
-		require.ErrorIs(t, err, fleet.ErrMissingLicense)
-		require.ErrorContains(t, err, "Scoping configuration profiles")
+		require.NoError(t, err)
+		require.Len(t, updated.LabelsIncludeAny, 1)
+		assert.Equal(t, "label1", updated.LabelsIncludeAny[0].LabelName)
 
 		// content-only edit (no labels) still succeeds on a free license
-		ds.UpdateMDMAppleConfigProfileFunc = func(ctx context.Context, p fleet.MDMAppleConfigProfile, usesFleetVars []fleet.FleetVarName) (*fleet.MDMAppleConfigProfile, error) {
-			return &p, nil
-		}
 		mcBytes := mcBytesForTest("Test Profile", "com.fleetdm.test", "UUID")
 		err = svc.UpdateMDMConfigProfile(ctx, existing.ProfileUUID, "", mcBytes, nil, fleet.LabelsIncludeAll, nil, optjson.Slice[byte]{}, nil, nil, nil)
 		require.NoError(t, err)
+		assert.Equal(t, mcBytes, []byte(updated.Mobileconfig))
 	})
 
-	t.Run("team-scoped update on a free license returns a license error", func(t *testing.T) {
-		// team profiles can survive a premium-to-free downgrade; the update
-		// must fail with a license error, not panic on the nil
-		// EnterpriseOverrides that free servers never populate.
+	t.Run("team-scoped update succeeds on a free license", func(t *testing.T) {
 		svc, ctx, ds, _ := setup(t, &fleet.LicenseInfo{Tier: fleet.TierFree})
 		existing := newExistingProfile("com.fleetdm.test", "Test Profile", 5)
 
 		ds.GetMDMAppleConfigProfileFunc = func(ctx context.Context, puid string) (*fleet.MDMAppleConfigProfile, error) {
 			return existing, nil
 		}
+		var updated fleet.MDMAppleConfigProfile
 		ds.UpdateMDMAppleConfigProfileFunc = func(ctx context.Context, p fleet.MDMAppleConfigProfile, usesFleetVars []fleet.FleetVarName) (*fleet.MDMAppleConfigProfile, error) {
-			t.Fatal("should not reach the datastore update")
-			return nil, nil
+			updated = p
+			return &p, nil
 		}
 
 		mcBytes := mcBytesForTest("Test Profile", "com.fleetdm.test", "UUID")
 		err := svc.UpdateMDMConfigProfile(ctx, existing.ProfileUUID, "", mcBytes, nil, fleet.LabelsIncludeAll, nil, optjson.Slice[byte]{}, nil, nil, nil)
-		require.ErrorIs(t, err, fleet.ErrMissingLicense)
+		require.NoError(t, err)
+		assert.Equal(t, mcBytes, []byte(updated.Mobileconfig))
 
 		err = svc.UpdateMDMConfigProfile(ctx, existing.ProfileUUID, "", nil, []string{"label1"}, fleet.LabelsIncludeAny, nil, optjson.Slice[byte]{}, nil, nil, nil)
-		require.ErrorIs(t, err, fleet.ErrMissingLicense)
+		require.NoError(t, err)
+		require.Len(t, updated.LabelsIncludeAny, 1)
 
 		err = svc.UpdateMDMConfigProfile(ctx, existing.ProfileUUID, "", nil, nil, fleet.LabelsIncludeAll, nil, optjson.Slice[byte]{}, nil, nil, nil)
-		require.ErrorIs(t, err, fleet.ErrMissingLicense)
+		require.NoError(t, err)
 	})
 
 	t.Run("fails if Apple MDM is not configured", func(t *testing.T) {
@@ -1421,28 +1435,58 @@ func TestSetABMTokenDefaultFreeLicense(t *testing.T) {
 }
 
 func TestNewMDMAppleDeclarationFreeLicenseTeam(t *testing.T) {
-	svc, ctx, _, _ := setupAppleMDMService(t, &fleet.LicenseInfo{Tier: fleet.TierFree})
+	svc, ctx, ds, _ := setupAppleMDMService(t, &fleet.LicenseInfo{Tier: fleet.TierFree})
 	ctx = viewer.NewContext(ctx, viewer.Viewer{User: &fleet.User{GlobalRole: ptr.String(fleet.RoleAdmin)}})
+	ds.TeamWithExtrasFunc = func(ctx context.Context, teamID uint) (*fleet.Team, error) {
+		return &fleet.Team{ID: teamID, Name: "team-1"}, nil
+	}
+	ds.NewMDMAppleDeclarationFunc = func(ctx context.Context, d *fleet.MDMAppleDeclaration, usesFleetVars []fleet.FleetVarName) (*fleet.MDMAppleDeclaration, error) {
+		d.DeclarationUUID = "decl-uuid"
+		return d, nil
+	}
+	ds.BulkSetPendingMDMHostProfilesFunc = func(ctx context.Context, hids, tids []uint, puuids, uuids []string,
+	) (updates fleet.MDMProfilesUpdates, err error) {
+		return fleet.MDMProfilesUpdates{}, nil
+	}
 
 	b := declBytesForTest("D1", "d1content")
 
-	_, err := svc.NewMDMAppleDeclaration(ctx, 1, b, nil, "name", fleet.LabelsIncludeAll, nil, nil, "", false, false)
-	assert.ErrorIs(t, err, fleet.ErrMissingLicense)
+	d, err := svc.NewMDMAppleDeclaration(ctx, 1, b, nil, "name", fleet.LabelsIncludeAll, nil, nil, "", false, false)
+	require.NoError(t, err)
+	require.NotNil(t, d)
+	assert.True(t, ds.NewMDMAppleDeclarationFuncInvoked)
 }
 
 func TestNewMDMAppleDeclarationFreeLicenseLabels(t *testing.T) {
-	svc, ctx, _, _ := setupAppleMDMService(t, &fleet.LicenseInfo{Tier: fleet.TierFree})
+	svc, ctx, ds, _ := setupAppleMDMService(t, &fleet.LicenseInfo{Tier: fleet.TierFree})
 	ctx = viewer.NewContext(ctx, viewer.Viewer{User: &fleet.User{GlobalRole: new(fleet.RoleAdmin)}})
+	ds.NewMDMAppleDeclarationFunc = func(ctx context.Context, d *fleet.MDMAppleDeclaration, usesFleetVars []fleet.FleetVarName) (*fleet.MDMAppleDeclaration, error) {
+		d.DeclarationUUID = "decl-uuid"
+		return d, nil
+	}
+	ds.BulkSetPendingMDMHostProfilesFunc = func(ctx context.Context, hids, tids []uint, puuids, uuids []string,
+	) (updates fleet.MDMProfilesUpdates, err error) {
+		return fleet.MDMProfilesUpdates{}, nil
+	}
+	ds.LabelIDsByNameFunc = func(ctx context.Context, labels []string, filter fleet.TeamFilter) (map[string]uint, error) {
+		m := make(map[string]uint)
+		for i, label := range labels {
+			m[label] = uint(i + 1) //nolint:gosec // dismiss G115
+		}
+		return m, nil
+	}
 
 	b := declBytesForTest("D1", "d1content")
 
-	_, err := svc.NewMDMAppleDeclaration(ctx, 0, b, []string{"label-1"}, "name", fleet.LabelsIncludeAll, nil, nil, "", false, false)
-	require.ErrorIs(t, err, fleet.ErrMissingLicense)
-	require.ErrorContains(t, err, "Scoping configuration profile")
+	d, err := svc.NewMDMAppleDeclaration(ctx, 0, b, []string{"label-1"}, "name", fleet.LabelsIncludeAll, nil, nil, "", false, false)
+	require.NoError(t, err)
+	require.Len(t, d.LabelsIncludeAll, 1)
+	assert.Equal(t, "label-1", d.LabelsIncludeAll[0].LabelName)
 
-	_, err = svc.NewMDMAppleDeclaration(ctx, 0, b, nil, "name", fleet.LabelsIncludeAll, []string{"label-1"}, nil, "", false, false)
-	require.ErrorIs(t, err, fleet.ErrMissingLicense)
-	require.ErrorContains(t, err, "Scoping configuration profile")
+	d, err = svc.NewMDMAppleDeclaration(ctx, 0, b, nil, "name", fleet.LabelsIncludeAll, []string{"label-1"}, nil, "", false, false)
+	require.NoError(t, err)
+	require.Len(t, d.LabelsExcludeAny, 1)
+	assert.Equal(t, "label-1", d.LabelsExcludeAny[0].LabelName)
 }
 
 func TestNewMDMAppleDeclaration(t *testing.T) {
@@ -1828,27 +1872,28 @@ func TestUpdateMDMAppleDeclaration(t *testing.T) {
 		assert.Equal(t, fleet.PayloadScopeUser, capturedDecl.Scope)
 	})
 
-	t.Run("team-scoped update on a free license returns a license error", func(t *testing.T) {
-		// team declarations can survive a premium-to-free downgrade; the
-		// update must fail with a license error, not panic on the nil
-		// EnterpriseOverrides that free servers never populate.
+	t.Run("team-scoped update succeeds on a free license", func(t *testing.T) {
 		svc, ctx, ds, _ := setup(t, &fleet.LicenseInfo{Tier: fleet.TierFree})
 		existing := newExistingDeclaration("Test Declaration", "com.fleet.configD1", 5)
 
 		ds.GetMDMAppleDeclarationFunc = func(ctx context.Context, duid string) (*fleet.MDMAppleDeclaration, error) {
 			return existing, nil
 		}
+		var updated *fleet.MDMAppleDeclaration
 		ds.SetOrUpdateMDMAppleDeclarationFunc = func(ctx context.Context, d *fleet.MDMAppleDeclaration, usesFleetVars []fleet.FleetVarName, activationAction fleet.MDMAppleActivationAction) (*fleet.MDMAppleDeclaration, error) {
-			t.Fatal("should not reach the datastore update")
-			return nil, nil
+			updated = d
+			return d, nil
 		}
 
 		newContent := declBytesForTest("D1", "updated-content")
 		err := svc.UpdateMDMConfigProfile(ctx, existing.DeclarationUUID, "", newContent, nil, fleet.LabelsIncludeAll, nil, optjson.Slice[byte]{}, nil, nil, nil)
-		require.ErrorIs(t, err, fleet.ErrMissingLicense)
+		require.NoError(t, err)
+		require.NotNil(t, updated)
+		assert.Equal(t, newContent, []byte(updated.RawJSON))
 
 		err = svc.UpdateMDMConfigProfile(ctx, existing.DeclarationUUID, "", nil, []string{"label1"}, fleet.LabelsIncludeAny, nil, optjson.Slice[byte]{}, nil, nil, nil)
-		require.ErrorIs(t, err, fleet.ErrMissingLicense)
+		require.NoError(t, err)
+		require.Len(t, updated.LabelsIncludeAny, 1)
 	})
 
 	t.Run("content and labels update atomically in one call", func(t *testing.T) {
@@ -2246,14 +2291,15 @@ func TestNewMDMAppleDeclarationSoftwareUpdate(t *testing.T) {
 		assert.False(t, ds.TeamMDMConfigFuncInvoked)
 	})
 
-	t.Run("software-update declaration requires premium license", func(t *testing.T) {
+	t.Run("software-update declaration allowed on free license", func(t *testing.T) {
 		svc, ctx, ds := setup(t, false)
+		ds.AppConfigFunc = appConfigWith(nil)
 
-		_, err := svc.NewMDMAppleDeclaration(ctx, 0, []byte(osUpdateDecl), nil, "test-os-update", fleet.LabelsIncludeAll, nil, nil, "", false, false)
-		require.ErrorIs(t, err, fleet.ErrMissingLicense)
-		// The gate fails before the declaration is inserted.
-		assert.False(t, ds.NewMDMAppleDeclarationFuncInvoked)
+		d, err := svc.NewMDMAppleDeclaration(ctx, 0, []byte(osUpdateDecl), nil, "test-os-update", fleet.LabelsIncludeAll, nil, nil, "", false, false)
+		require.NoError(t, err)
+		assert.NotNil(t, d)
 		assert.False(t, ds.TeamMDMConfigFuncInvoked)
+		assert.True(t, ds.NewMDMAppleDeclarationFuncInvoked)
 	})
 
 	t.Run("no team - app config has no OS updates configured", func(t *testing.T) {
@@ -5229,7 +5275,7 @@ func TestUpdateMDMAppleSettings(t *testing.T) {
 			&fleet.User{GlobalRole: ptr.String(fleet.RoleAdmin)},
 			false,
 			nil,
-			fleet.ErrMissingLicense.Error(),
+			"",
 		},
 		{
 			"global admin premium",
@@ -5250,7 +5296,7 @@ func TestUpdateMDMAppleSettings(t *testing.T) {
 			&fleet.User{GlobalRole: ptr.String(fleet.RoleMaintainer)},
 			false,
 			nil,
-			fleet.ErrMissingLicense.Error(),
+			"",
 		},
 		{
 			"global maintainer premium",
@@ -5327,7 +5373,7 @@ func TestUpdateMDMAppleSettings(t *testing.T) {
 			&fleet.User{GlobalRole: ptr.String(fleet.RoleAdmin)},
 			false,
 			ptr.Uint(1),
-			fleet.ErrMissingLicense.Error(),
+			"",
 		},
 	}
 
@@ -5423,7 +5469,7 @@ func TestUpdateMDMHostNameTemplate(t *testing.T) {
 			teamID  *uint
 			wantErr string
 		}{
-			{"free tier", &fleet.User{GlobalRole: new(fleet.RoleAdmin)}, false, teamOne, fleet.ErrMissingLicense.Error()},
+			{"free tier", &fleet.User{GlobalRole: new(fleet.RoleAdmin)}, false, teamOne, ""},
 			{"no fleet_id targets No team, global admin", &fleet.User{GlobalRole: new(fleet.RoleAdmin)}, true, nil, ""},
 			{"No team is a global-scope write, team admin denied", &fleet.User{Teams: []fleet.UserTeam{{Team: fleet.Team{ID: 1}, Role: fleet.RoleAdmin}}}, true, nil, authz.ForbiddenErrorMessage},
 			{"fleet_id 0 targets No team, global admin", &fleet.User{GlobalRole: new(fleet.RoleAdmin)}, true, teamZero, ""},
@@ -9329,16 +9375,16 @@ func TestValidateConfigProfileFleetVariablesLicense(t *testing.T) {
 </dict>
 </plist>`
 
-	// Test with free license
+	// Fleet variables are allowed without a license
 	freeLic := &fleet.LicenseInfo{Tier: fleet.TierFree}
-	_, err := validateConfigProfileFleetVariables(profileWithVars, freeLic, nil)
-	require.ErrorIs(t, err, fleet.ErrMissingLicense)
+	vars, err := validateConfigProfileFleetVariables(profileWithVars, freeLic, nil)
+	require.NoError(t, err)
+	require.Contains(t, vars, "HOST_END_USER_IDP_USERNAME")
 
 	// Test with premium license
 	premiumLic := &fleet.LicenseInfo{Tier: fleet.TierPremium}
-	vars, err := validateConfigProfileFleetVariables(profileWithVars, premiumLic, &fleet.GroupedCertificateAuthorities{})
+	_, err = validateConfigProfileFleetVariables(profileWithVars, premiumLic, &fleet.GroupedCertificateAuthorities{})
 	require.NoError(t, err)
-	require.Contains(t, vars, "HOST_END_USER_IDP_USERNAME")
 
 	// A removed variable gets its Fleet 5 error whatever the license.
 	profileWithRemovedVar := strings.ReplaceAll(profileWithVars, "$FLEET_VAR_HOST_END_USER_IDP_USERNAME", "${FLEET_VAR_HOST_END_USER_EMAIL_IDP}")
@@ -9476,13 +9522,14 @@ func TestValidatePSSORegistrationTokenVariable(t *testing.T) {
 		})
 	}
 
-	t.Run("requires premium license", func(t *testing.T) {
+	t.Run("allowed on free license", func(t *testing.T) {
 		freeLic := &fleet.LicenseInfo{Tier: fleet.TierFree}
-		_, err := validateConfigProfileFleetVariables(
+		vars, err := validateConfigProfileFleetVariables(
 			pssoProfileForValidation(fleetExt, "$FLEET_VAR_PSSO_DEVICE_REGISTRATION_TOKEN", true, ""),
 			freeLic, &fleet.GroupedCertificateAuthorities{},
 		)
-		assert.ErrorContains(t, err, "requires a Fleet Premium license")
+		require.NoError(t, err)
+		assert.Contains(t, vars, string(fleet.FleetVarPSSODeviceRegistrationToken))
 	})
 }
 
@@ -10070,13 +10117,15 @@ func TestValidateDeclarationFleetVariables(t *testing.T) {
 	})
 
 	t.Run("supported variable without premium license", func(t *testing.T) {
-		_, err := validateDeclarationFleetVariables(makeDecl("$FLEET_VAR_HOST_HARDWARE_SERIAL"), freeLic)
-		require.ErrorIs(t, err, fleet.ErrMissingLicense)
+		vars, err := validateDeclarationFleetVariables(makeDecl("$FLEET_VAR_HOST_HARDWARE_SERIAL"), freeLic)
+		require.NoError(t, err)
+		require.Equal(t, []string{"HOST_HARDWARE_SERIAL"}, vars)
 	})
 
 	t.Run("supported variable with nil license", func(t *testing.T) {
-		_, err := validateDeclarationFleetVariables(makeDecl("$FLEET_VAR_HOST_UUID"), nil)
-		require.ErrorIs(t, err, fleet.ErrMissingLicense)
+		vars, err := validateDeclarationFleetVariables(makeDecl("$FLEET_VAR_HOST_UUID"), nil)
+		require.NoError(t, err)
+		require.Equal(t, []string{"HOST_UUID"}, vars)
 	})
 
 	t.Run("unsupported variable", func(t *testing.T) {
@@ -11715,16 +11764,15 @@ func TestNewMDMAppleDeclarationWithActivation(t *testing.T) {
 		require.ErrorContains(t, err, "$FLEET_VAR_BOZO is not supported")
 	})
 
-	t.Run("activation requires premium even where the declaration doesn't", func(t *testing.T) {
-		// Fleet-less (team 0) and unlabeled declarations are allowed on Fleet
-		// Free, so this proves the activation carries its own license gate
-		// rather than inheriting the declaration's.
+	t.Run("activation allowed on free license too", func(t *testing.T) {
 		svc, ctx := setup(t, fleet.TierFree)
 		activation := activationBytesForTest("com.fleet.actD1", declIdentifier)
 
-		_, err := svc.NewMDMAppleDeclaration(ctx, 0, decl, nil, "name", fleet.LabelsIncludeAll, nil, activation, "", false, false)
-		require.ErrorIs(t, err, fleet.ErrMissingLicense)
-		require.ErrorContains(t, err, "Custom activations")
+		d, err := svc.NewMDMAppleDeclaration(ctx, 0, decl, nil, "name", fleet.LabelsIncludeAll, nil, activation, "", false, false)
+		require.NoError(t, err)
+		require.NotNil(t, d)
+		require.NotNil(t, d.Activation)
+		assert.Equal(t, "com.fleet.actD1", d.Activation.Identifier)
 
 		// ...and the same declaration without an activation still works.
 		_, err = svc.NewMDMAppleDeclaration(ctx, 0, decl, nil, "name", fleet.LabelsIncludeAll, nil, nil, "", false, false)

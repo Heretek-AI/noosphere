@@ -117,7 +117,12 @@ func (f *fakeConfigProfileGenerator) setDelay(t *testing.T, delay time.Duration)
 // newAutofillTestService returns a service with an unexpired license of the given tier and a license key.  On
 // Fleet Free it has already registered with fleetdm.com, so requests go straight to the generator.
 func newAutofillTestService(t *testing.T, tier string, mutateConfig func(*fleet.AppConfig)) (fleet.Service, context.Context, *mock.Store) {
-	return newAutofillTestServiceWithLicense(t, &fleet.LicenseInfo{Tier: tier, Expiration: time.Now().Add(time.Hour)}, "test-license-key", mutateConfig)
+	licenseKey := "test-license-key"
+	if tier == fleet.TierFree {
+		// A Fleet Free server has no license key and uses the registered secret.
+		licenseKey = ""
+	}
+	return newAutofillTestServiceWithLicense(t, &fleet.LicenseInfo{Tier: tier, Expiration: time.Now().Add(time.Hour)}, licenseKey, mutateConfig)
 }
 
 func newAutofillTestServiceWithLicense(t *testing.T, lic *fleet.LicenseInfo, licenseKey string, mutateConfig func(*fleet.AppConfig)) (fleet.Service, context.Context, *mock.Store) {
@@ -400,11 +405,12 @@ func TestAutofillConfigProfileFleetFree(t *testing.T) {
 	gen := newFakeConfigProfileGenerator(t)
 	svc, ctx, ds := newAutofillTestService(t, fleet.TierFree, nil)
 
-	t.Run("an OS updates declaration gets the license message", func(t *testing.T) {
+	t.Run("an OS updates declaration is accepted on Fleet Free", func(t *testing.T) {
 		ds.ExpandEmbeddedSecretsAndUpdatedAtFunc = func(ctx context.Context, document string) (string, *time.Time, error) {
 			return document, nil, nil
 		}
 		ds.ValidateReferencedCustomHostVitalsFunc = func(ctx context.Context, documents []string) error { return nil }
+		ds.IncrementAIGeneratedProfileCountFunc = func(ctx context.Context, platform string) error { return nil }
 		declaration, err := json.Marshal(map[string]any{
 			"Type":       "com.apple.configuration.softwareupdate.enforcement.specific",
 			"Identifier": "com.example.os-update",
@@ -415,8 +421,9 @@ func TestAutofillConfigProfileFleetFree(t *testing.T) {
 		require.NoError(t, err)
 		gen.respond(http.StatusOK, string(body))
 
-		_, err = svc.AutofillConfigProfileContent(ctx, "Update Macs to macOS 26.1 by December 15", "apple", 0)
-		requireAutofillError(t, err, "natural_language_instructions", "Fleet Premium", true)
+		profile, err := svc.AutofillConfigProfileContent(ctx, "Update Macs to macOS 26.1 by December 15", "apple", 0)
+		require.NoError(t, err)
+		require.Equal(t, fleet.AutofillConfigProfileTypeDeclaration, profile.Type)
 	})
 }
 

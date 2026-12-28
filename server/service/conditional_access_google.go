@@ -12,7 +12,6 @@ import (
 	"github.com/Heretek-AI/noosphere/server/authz"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxdb"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/dev_mode"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/Heretek-AI/noosphere/server/service/conditional_access_google"
@@ -67,9 +66,6 @@ func connectGoogleConditionalAccessEndpoint(ctx context.Context, request any, sv
 func (svc *Service) ConnectGoogleConditionalAccess(ctx context.Context, customerID, adminEmail string, serviceAccountKey json.RawMessage) error {
 	if err := svc.authz.Authorize(ctx, &fleet.ConditionalAccessGoogleIntegration{}, fleet.ActionWrite); err != nil {
 		return ctxerr.Wrap(ctx, err, "failed to authorize")
-	}
-	if lic, _ := license.FromContext(ctx); lic == nil || !lic.IsPremium() {
-		return fleet.ErrMissingLicense
 	}
 	if svc.googleConditionalAccess == nil {
 		return ctxerr.New(ctx, "google conditional access client is not configured")
@@ -209,9 +205,6 @@ func (svc *Service) UpdateGoogleConditionalAccess(ctx context.Context, customerI
 	if err := svc.authz.Authorize(ctx, &fleet.ConditionalAccessGoogleIntegration{}, fleet.ActionWrite); err != nil {
 		return ctxerr.Wrap(ctx, err, "failed to authorize")
 	}
-	if lic, _ := license.FromContext(ctx); lic == nil || !lic.IsPremium() {
-		return fleet.ErrMissingLicense
-	}
 	if svc.googleConditionalAccess == nil {
 		return ctxerr.New(ctx, "google conditional access client is not configured")
 	}
@@ -270,9 +263,6 @@ func (svc *Service) GetGoogleConditionalAccess(ctx context.Context) (*fleet.Goog
 	if err := svc.authz.Authorize(ctx, &fleet.AppConfig{}, fleet.ActionRead); err != nil {
 		return nil, nil, ctxerr.Wrap(ctx, err, "failed to authorize")
 	}
-	if lic, _ := license.FromContext(ctx); lic == nil || !lic.IsPremium() {
-		return nil, nil, nil
-	}
 	appConfig, err := svc.ds.AppConfig(ctx)
 	if err != nil {
 		return nil, nil, ctxerr.Wrap(ctx, err, "load app config")
@@ -320,9 +310,6 @@ func deleteGoogleConditionalAccessEndpoint(ctx context.Context, _ any, svc fleet
 func (svc *Service) DeleteGoogleConditionalAccess(ctx context.Context) error {
 	if err := svc.authz.Authorize(ctx, &fleet.ConditionalAccessGoogleIntegration{}, fleet.ActionWrite); err != nil {
 		return ctxerr.Wrap(ctx, err, "failed to authorize")
-	}
-	if lic, _ := license.FromContext(ctx); lic == nil || !lic.IsPremium() {
-		return fleet.ErrMissingLicense
 	}
 
 	ctx = ctxdb.RequirePrimary(ctx, true)
