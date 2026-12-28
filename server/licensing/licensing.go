@@ -15,7 +15,7 @@ import (
 // no proprietary license keys.
 func LoadLicense(_ string) (*fleet.LicenseInfo, error) {
 	return &fleet.LicenseInfo{
-		Tier:                  fleet.TierFree,
+		Tier:                  fleet.TierPremium,
 		Organization:          "Noosphere",
 		AllowDisableTelemetry: true,
 	}, nil
