@@ -9,7 +9,6 @@ import (
 
 	"github.com/Heretek-AI/noosphere/pkg/optjson"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/Heretek-AI/noosphere/server/ptr"
 	"golang.org/x/text/unicode/norm"
@@ -23,15 +22,6 @@ type policyAutomationCompanions struct {
 	softwareTitleID bool
 	scriptID        bool
 	profileUUID     bool
-}
-
-// checkAutomationTypeLicense checks that the automation type is available on the license. Fleet Free has webhook or
-// ticket and no automation; the rest are Premium, like the fields they stand for.
-func checkAutomationTypeLicense(ctx context.Context, automationType *fleet.PolicyAutomation) error {
-	if automationType != nil && *automationType != fleet.PolicyAutomationWebhookOrTicket && !license.IsPremium(ctx) {
-		return fleet.ErrMissingLicense
-	}
-	return nil
 }
 
 // checkAutomationTypeCompanions checks that the request sets the field the automation type needs, and no field of

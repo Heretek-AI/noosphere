@@ -8,7 +8,6 @@ import (
 
 	"github.com/Heretek-AI/noosphere/server/authz"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/contexts/logging"
 	"github.com/Heretek-AI/noosphere/server/contexts/viewer"
 	"github.com/Heretek-AI/noosphere/server/fleet"
@@ -296,11 +295,6 @@ func (svc *Service) NewQuery(ctx context.Context, p fleet.QueryPayload) (*fleet.
 		p.Logging = ptr.String(fleet.LoggingSnapshot)
 	}
 
-	// Targeting queries by label is a premium feature only.
-	if (len(p.LabelsIncludeAny) > 0 || len(p.LabelsIncludeAll) > 0) && !license.IsPremium(ctx) {
-		return nil, fleet.ErrMissingLicense
-	}
-
 	if err := p.Verify(); err != nil {
 		return nil, ctxerr.Wrap(ctx, &fleet.BadRequestError{
 			Message: fmt.Sprintf("query payload verification: %s", err),
@@ -428,11 +422,6 @@ func (svc *Service) ModifyQuery(ctx context.Context, id uint, p fleet.QueryPaylo
 
 	if p.Logging != nil && *p.Logging == "" {
 		p.Logging = ptr.String(fleet.LoggingSnapshot)
-	}
-
-	// Targeting queries by label is a premium feature only.
-	if (len(p.LabelsIncludeAny) > 0 || len(p.LabelsIncludeAll) > 0) && !license.IsPremium(ctx) {
-		return nil, fleet.ErrMissingLicense
 	}
 
 	if err := p.Verify(); err != nil {
@@ -723,9 +712,8 @@ func (svc *Service) validateQueryNamesUnderCollation(ctx context.Context, querie
 }
 
 func (svc *Service) ApplyQuerySpecs(ctx context.Context, specs []*fleet.QuerySpec) error {
-	// 1. Validate each spec (nil, premium label scoping, payload verification)
-	// and turn it into a query. Fail-fast on the first invalid spec.
-	isPremium := license.IsPremium(ctx)
+	// 1. Validate each spec (nil, payload verification) and turn it into a query.
+	// Fail-fast on the first invalid spec.
 	queries := make([]*fleet.Query, 0, len(specs))
 	for _, spec := range specs {
 		if spec == nil {
@@ -733,10 +721,6 @@ func (svc *Service) ApplyQuerySpecs(ctx context.Context, specs []*fleet.QuerySpe
 			return ctxerr.Wrap(ctx, &fleet.BadRequestError{
 				Message: "invalid query spec: nil",
 			})
-		}
-		if !isPremium && (len(spec.LabelsIncludeAny) > 0 || len(spec.LabelsIncludeAll) > 0) {
-			setAuthCheckedOnPreAuthErr(ctx)
-			return fleet.ErrMissingLicense
 		}
 		if err := spec.Verify(); err != nil {
 			setAuthCheckedOnPreAuthErr(ctx)

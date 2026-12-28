@@ -43,9 +43,6 @@ func (svc *Service) newUser(ctx context.Context, p fleet.UserPayload, create fun
 	if err := fleet.ValidateUserRoles(true, p, *lic); err != nil {
 		return nil, ctxerr.Wrap(ctx, err, "validate role")
 	}
-	if !lic.IsPremium() {
-		p.MFAEnabled = ptr.Bool(false)
-	}
 
 	user, err := p.User(svc.config.Auth.SaltKeySize, svc.config.Auth.BcryptCost)
 	if err != nil {

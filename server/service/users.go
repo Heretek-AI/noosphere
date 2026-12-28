@@ -141,23 +141,6 @@ func (svc *Service) CreateUser(ctx context.Context, p fleet.UserPayload) (*fleet
 		return nil, nil, ctxerr.Wrap(ctx, err, "verify user payload")
 	}
 
-	// Do not allow creating a user with any Premium-only features on Fleet Free.
-	if !license.IsPremium(ctx) {
-		var teamRoles []fleet.UserTeam
-		if p.Teams != nil {
-			teamRoles = *p.Teams
-		}
-		if fleet.PremiumRolesPresent(p.GlobalRole, teamRoles) {
-			return nil, nil, fleet.ErrMissingLicense
-		}
-		if p.APIOnly != nil && *p.APIOnly && p.APIEndpoints != nil && *p.APIEndpoints != nil {
-			return nil, nil, fleet.ErrMissingLicense
-		}
-		if p.APIOnly != nil && *p.APIOnly && len(teamRoles) > 0 {
-			return nil, nil, fleet.ErrMissingLicense
-		}
-	}
-
 	if teams != nil {
 		// Validate that the teams exist
 		teamsSummary, err := svc.ds.TeamsSummary(ctx)
@@ -730,23 +713,6 @@ func (svc *Service) ModifyUser(ctx context.Context, userID uint, p fleet.UserPay
 		return nil, err
 	}
 
-	// Do not allow setting any Premium-only features on Fleet Free.
-	if !license.IsPremium(ctx) {
-		var teamRoles []fleet.UserTeam
-		if p.Teams != nil {
-			teamRoles = *p.Teams
-		}
-		if fleet.PremiumRolesPresent(p.GlobalRole, teamRoles) {
-			return nil, fleet.ErrMissingLicense
-		}
-		if user.APIOnly && p.APIEndpoints != nil && *p.APIEndpoints != nil {
-			return nil, fleet.ErrMissingLicense
-		}
-		if p.APIOnly != nil && *p.APIOnly && len(teamRoles) > 0 {
-			return nil, fleet.ErrMissingLicense
-		}
-	}
-
 	vc, ok := viewer.FromContext(ctx)
 	if !ok {
 		return nil, ctxerr.New(ctx, "viewer not present") // should never happen, authorize would've failed
@@ -775,13 +741,6 @@ func (svc *Service) ModifyUser(ctx context.Context, userID uint, p fleet.UserPay
 
 	if p.MFAEnabled != nil {
 		if *p.MFAEnabled && !user.MFAEnabled {
-			lic, _ := license.FromContext(ctx)
-			if lic == nil {
-				return nil, ctxerr.New(ctx, "license not found")
-			}
-			if !lic.IsPremium() {
-				return nil, fleet.ErrMissingLicense
-			}
 			if (p.SSOEnabled != nil && *p.SSOEnabled) || (p.SSOEnabled == nil && user.SSOEnabled) {
 				return nil, SSOMFAConflict
 			}
