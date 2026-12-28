@@ -20,7 +20,7 @@ import (
 	"strings"
 	"time"
 
-	maintained_apps "github.com/fleetdm/fleet/v4/ee/maintained-apps"
+	maintained_apps "github.com/fleetdm/fleet/v4/pkg/appcatalog"
 	"github.com/fleetdm/fleet/v4/pkg/file"
 	"github.com/fleetdm/fleet/v4/pkg/patch_policy"
 	"github.com/fleetdm/fleet/v4/server/fleet"
@@ -379,9 +379,9 @@ func main() {
 	// paths
 	switch cfg.operatingSystem {
 	case "darwin":
-		cfg.inputsPath = "ee/maintained-apps/inputs/homebrew"
+		cfg.inputsPath = "pkg/appcatalog/inputs/homebrew"
 	case "windows":
-		cfg.inputsPath = "ee\\maintained-apps\\inputs\\winget"
+		cfg.inputsPath = "pkg\\appcatalog\\inputs\\winget"
 	}
 	cfg.outputsPath = maintained_apps.OutputPath
 

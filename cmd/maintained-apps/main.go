@@ -13,9 +13,9 @@ import (
 	"slices"
 	"strings"
 
-	maintained_apps "github.com/fleetdm/fleet/v4/ee/maintained-apps"
-	"github.com/fleetdm/fleet/v4/ee/maintained-apps/ingesters/homebrew"
-	"github.com/fleetdm/fleet/v4/ee/maintained-apps/ingesters/winget"
+	maintained_apps "github.com/fleetdm/fleet/v4/pkg/appcatalog"
+	"github.com/fleetdm/fleet/v4/pkg/appcatalog/ingesters/homebrew"
+	"github.com/fleetdm/fleet/v4/pkg/appcatalog/ingesters/winget"
 	"github.com/fleetdm/fleet/v4/pkg/file"
 	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
 )
@@ -34,8 +34,8 @@ func main() {
 	logger.InfoContext(ctx, "starting maintained app ingestion")
 
 	ingesters := map[string]maintained_apps.Ingester{
-		"ee/maintained-apps/inputs/homebrew": homebrew.IngestApps,
-		"ee/maintained-apps/inputs/winget":   winget.IngestApps,
+		"pkg/appcatalog/inputs/homebrew": homebrew.IngestApps,
+		"pkg/appcatalog/inputs/winget":   winget.IngestApps,
 	}
 
 	for inputDir, ingest := range ingesters {

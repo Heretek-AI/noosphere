@@ -29,8 +29,7 @@ import (
 	"testing"
 	"time"
 
-	ma "github.com/fleetdm/fleet/v4/ee/maintained-apps"
-	eeservice "github.com/fleetdm/fleet/v4/ee/server/service"
+	ma "github.com/fleetdm/fleet/v4/pkg/appcatalog"
 	"github.com/fleetdm/fleet/v4/server/config"
 	"github.com/fleetdm/fleet/v4/server/datastore/mysql"
 	"github.com/fleetdm/fleet/v4/server/datastore/mysql/mysqltest"
@@ -38,6 +37,7 @@ import (
 	"github.com/fleetdm/fleet/v4/server/fleet"
 	maintained_apps "github.com/fleetdm/fleet/v4/server/mdm/maintainedapps"
 	"github.com/fleetdm/fleet/v4/server/mdm/maintainedapps/maintainedappstest"
+	eeservice "github.com/fleetdm/fleet/v4/server/service/extensions"
 	"github.com/fleetdm/fleet/v4/server/service/osquery_utils"
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"

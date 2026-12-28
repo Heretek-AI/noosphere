@@ -536,6 +536,6 @@ Columns: total gate hits, per-token counts, mapped feature(s), and every line nu
 ## 4. M1 Acceptance Evidence
 
 - `docs/GROUND_TRUTH.md` and `docs/FEATURE_DISCOVERY.md` exist in `Heretek-AI/noosphere`.
-- Every `ee/` import site (113 imports across 62 files + 6 license notices + 1 `ee/LICENSE` ref) is listed in `docs/GROUND_TRUTH.md` section 2 and `docs/spikes/ee-taint.txt`.
+- Every `ee/` import site (113 imports across 62 files + 6 license notices + 1 `ee/[LICENSE]` ref) is listed in `docs/GROUND_TRUTH.md` section 2 and `docs/spikes/ee-taint.txt`.
 - Every premium-gate site (2,329 hits across 420 files) is listed in section 3 above and `docs/spikes/premium-gates.txt`.
 - `docs/spikes/fleetdm-com.txt` and `docs/spikes/fleetdm-com-classified.tsv` contain the exhaustive 6,460-line `fleetdm.com` inventory and category assignment.

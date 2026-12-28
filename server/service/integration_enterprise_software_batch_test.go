@@ -28,7 +28,7 @@ import (
 	"testing"
 	"time"
 
-	ma "github.com/fleetdm/fleet/v4/ee/maintained-apps"
+	ma "github.com/fleetdm/fleet/v4/pkg/appcatalog"
 	"github.com/fleetdm/fleet/v4/pkg/file"
 	"github.com/fleetdm/fleet/v4/pkg/optjson"
 	"github.com/fleetdm/fleet/v4/server"

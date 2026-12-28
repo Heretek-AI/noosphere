@@ -7,7 +7,7 @@ import (
 	"os"
 	"strings"
 
-	eefleetctl "github.com/fleetdm/fleet/v4/ee/fleetctl"
+	"github.com/fleetdm/fleet/v4/cmd/fleetctl/fleetctl/enterprise"
 	"github.com/fleetdm/fleet/v4/server/contexts/redact"
 	"github.com/fleetdm/fleet/v4/server/fleet"
 	"github.com/fleetdm/fleet/v4/server/version"
@@ -71,7 +71,7 @@ func CreateApp(
 		userCommand(),
 		debugCommand(),
 		previewCommand(),
-		eefleetctl.UpdatesCommand(),
+		enterprise.UpdatesCommand(),
 		hostsCommand(),
 		vulnerabilityDataStreamCommand(),
 		packageCommand(),
