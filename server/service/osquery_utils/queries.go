@@ -25,7 +25,6 @@ import (
 	"github.com/Heretek-AI/noosphere/server/config"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxdb"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/contexts/preservedsources"
 	"github.com/Heretek-AI/noosphere/server/contexts/publicip"
 	"github.com/Heretek-AI/noosphere/server/fleet"
@@ -4544,9 +4543,7 @@ func GetDetailQueries(
 		generatedMap["software_jetbrains_plugins"] = softwareJetbrainsPlugins
 		generatedMap["software_adobe_plugins"] = softwareAdobePlugins
 		generatedMap["software_go_binaries"] = softwareGoBinaries
-		if license.IsPremium(ctx) {
-			generatedMap["software_ai_tools"] = softwareAITools
-		}
+		generatedMap["software_ai_tools"] = softwareAITools
 
 		for key, query := range SoftwareOverrideQueries {
 			generatedMap["software_"+key] = query
@@ -4594,15 +4591,13 @@ func GetDetailQueries(
 		}
 	}
 
-	// IdP host vitals and AI agent sessions are premium features.
-	if license.IsPremium(ctx) {
-		generatedMap["entra_join_user_windows"] = windowsEntraJoinUser
-		if appConfig == nil || !appConfig.ServerSettings.AISessionsDisabled {
-			generatedMap["ai_agent_sessions"] = aiAgentSessions
-			if fleetConfig.Osquery.AISessionMaxToolCalls > 0 {
-				generatedMap["ai_agent_session_events"] = aiAgentSessionEventsQuery(
-					fleetConfig.Osquery.AISessionMaxToolCalls, fleetConfig.Osquery.AISessionMaxToolCallsPerRefresh)
-			}
+	// IdP host vitals and AI agent sessions.
+	generatedMap["entra_join_user_windows"] = windowsEntraJoinUser
+	if appConfig == nil || !appConfig.ServerSettings.AISessionsDisabled {
+		generatedMap["ai_agent_sessions"] = aiAgentSessions
+		if fleetConfig.Osquery.AISessionMaxToolCalls > 0 {
+			generatedMap["ai_agent_session_events"] = aiAgentSessionEventsQuery(
+				fleetConfig.Osquery.AISessionMaxToolCalls, fleetConfig.Osquery.AISessionMaxToolCallsPerRefresh)
 		}
 	}
 

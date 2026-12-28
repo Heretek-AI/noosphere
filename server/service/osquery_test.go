@@ -24,7 +24,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/WatchBeam/clock"
 	"github.com/Heretek-AI/noosphere/pkg/optjson"
 	activity_api "github.com/Heretek-AI/noosphere/server/activity/api"
 	"github.com/Heretek-AI/noosphere/server/agentws"
@@ -46,6 +45,7 @@ import (
 	"github.com/Heretek-AI/noosphere/server/service/async"
 	"github.com/Heretek-AI/noosphere/server/service/osquery_utils"
 	"github.com/Heretek-AI/noosphere/server/service/redis_policy_set"
+	"github.com/WatchBeam/clock"
 	kithttp "github.com/go-kit/kit/transport/http"
 	"github.com/stretchr/testify/assert"
 	testify_mock "github.com/stretchr/testify/mock"
@@ -2128,6 +2128,9 @@ func verifyDiscovery(t *testing.T, queries, discovery map[string]string) {
 		hostDetailQueryPrefix + "bitlocker_startup_policy_relax":            {},
 		hostDetailQueryPrefix + "bitlocker_key_protectors_verify":           {},
 		hostDetailQueryPrefix + "timezone_unix":                             {},
+		hostDetailQueryPrefix + "software_ai_tools":                         {},
+		hostDetailQueryPrefix + "ai_agent_sessions":                         {},
+		hostDetailQueryPrefix + "ai_agent_session_events":                   {},
 	}
 	for name := range queries {
 		require.NotEmpty(t, discovery[name])
@@ -2149,6 +2152,9 @@ func TestHostDetailQueries(t *testing.T) {
 			EnableHostUsers:         true,
 			EnableSoftwareInventory: true,
 		}}, nil
+	}
+	ds.ListHostAISessionsNeedingEventsFunc = func(ctx context.Context, hostID uint, limit int, maxEvents uint) ([]*fleet.HostAISessionEventsCursor, error) {
+		return nil, nil
 	}
 
 	mockClock := clock.NewMockClock()
@@ -2268,6 +2274,9 @@ func TestHostDetailQueriesTeamBitLockerPIN(t *testing.T) {
 	ds.TeamMDMConfigFunc = func(ctx context.Context, teamID uint) (*fleet.TeamMDM, error) {
 		return &teamMDMConfig, nil
 	}
+	ds.ListHostAISessionsNeedingEventsFunc = func(ctx context.Context, hostID uint, limit int, maxEvents uint) ([]*fleet.HostAISessionEventsCursor, error) {
+		return nil, nil
+	}
 
 	host := fleet.Host{
 		ID:               1,
@@ -2306,6 +2315,12 @@ func TestHostDetailQueriesTeamBitLockerPIN(t *testing.T) {
 		assert.NotContains(t, queries, queryName)
 	}
 	assert.Contains(t, queries, keyProtectorsQueryName)
+}
+
+func stubHostAISessionEvents(ds *mock.Store) {
+	ds.ListHostAISessionsNeedingEventsFunc = func(ctx context.Context, hostID uint, limit int, maxEvents uint) ([]*fleet.HostAISessionEventsCursor, error) {
+		return nil, nil
+	}
 }
 
 func TestQueriesAndHostFeatures(t *testing.T) {
@@ -2452,6 +2467,7 @@ func TestGetDistributedQueriesMissingHost(t *testing.T) {
 func TestGetDistributedQueriesEmptyQuery(t *testing.T) {
 	mockClock := clock.NewMockClock()
 	ds := new(mock.Store)
+	stubHostAISessionEvents(ds)
 	lq := live_query_mock.New(t)
 	svc, ctx := newTestServiceWithClock(t, ds, nil, lq, mockClock)
 
@@ -2495,6 +2511,7 @@ func TestGetDistributedQueriesEmptyQuery(t *testing.T) {
 func TestLabelQueries(t *testing.T) {
 	mockClock := clock.NewMockClock()
 	ds := new(mock.Store)
+	stubHostAISessionEvents(ds)
 	lq := live_query_mock.New(t)
 	svc, ctx := newTestServiceWithClock(t, ds, nil, lq, mockClock)
 
@@ -2727,6 +2744,7 @@ func TestLabelQueries(t *testing.T) {
 
 func TestDistributedReadSkipsUnsavedResend(t *testing.T) {
 	ds := new(mock.Store)
+	stubHostAISessionEvents(ds)
 	mockClock := clock.NewMockClock()
 	lq := live_query_mock.New(t)
 	kv := memoryKVStore()
@@ -2840,6 +2858,7 @@ func TestDistributedReadSkipsUnsavedResend(t *testing.T) {
 
 func TestDistributedReadDoesNotHoldBackNewHosts(t *testing.T) {
 	ds := new(mock.Store)
+	stubHostAISessionEvents(ds)
 	mockClock := clock.NewMockClock()
 	lq := live_query_mock.New(t)
 	svc, ctx := newTestServiceWithConfig(t, ds, config.TestConfig(), nil, lq, &TestServerOpts{Clock: mockClock, KeyValueStore: memoryKVStore()})
@@ -2902,6 +2921,7 @@ func TestDistributedReadDoesNotHoldBackNewHosts(t *testing.T) {
 
 func TestDetailQueriesWithEmptyStrings(t *testing.T) {
 	ds := new(mock.Store)
+	stubHostAISessionEvents(ds)
 	mockClock := clock.NewMockClock()
 	lq := live_query_mock.New(t)
 	svc, ctx := newTestServiceWithClock(t, ds, nil, lq, mockClock)
@@ -3107,6 +3127,7 @@ func TestDetailQueriesWithEmptyStrings(t *testing.T) {
 
 func TestDetailQueries(t *testing.T) {
 	ds := new(mock.Store)
+	stubHostAISessionEvents(ds)
 	mockClock := clock.NewMockClock()
 	lq := live_query_mock.New(t)
 	svc, ctx := newTestServiceWithClock(t, ds, nil, lq, mockClock)
@@ -3560,6 +3581,9 @@ func TestMDMQueries(t *testing.T) {
 	ds.GetNanoMDMUserEnrollmentUsernameAndUUIDFunc = func(ctx context.Context, deviceID string) (string, string, error) {
 		return "", "", nil
 	}
+	ds.ListHostAISessionsNeedingEventsFunc = func(ctx context.Context, hostID uint, limit int, maxEvents uint) ([]*fleet.HostAISessionEventsCursor, error) {
+		return nil, nil
+	}
 
 	host := fleet.Host{
 		ID:       1,
@@ -3685,6 +3709,7 @@ func TestNewDistributedQueryCampaign(t *testing.T) {
 func TestDistributedQueryResults(t *testing.T) {
 	mockClock := clock.NewMockClock()
 	ds := new(mock.Store)
+	stubHostAISessionEvents(ds)
 	rs := pubsub.NewInmemQueryResults()
 	lq := live_query_mock.New(t)
 	svc, ctx := newTestServiceWithClock(t, ds, rs, lq, mockClock)
@@ -4669,6 +4694,7 @@ func mockPolicyQueriesForHostFiltered(ds *mock.Store) {
 func TestPolicyQueries(t *testing.T) {
 	mockClock := clock.NewMockClock()
 	ds := new(mock.Store)
+	stubHostAISessionEvents(ds)
 	lq := live_query_mock.New(t)
 	svc, ctx := newTestServiceWithClock(t, ds, nil, lq, mockClock)
 
@@ -5156,6 +5182,7 @@ func TestOutOfScopePolicyResultsAreDiscarded(t *testing.T) {
 
 func TestPolicyQueriesDuringSetupExperience(t *testing.T) {
 	ds := new(mock.Store)
+	stubHostAISessionEvents(ds)
 	lq := live_query_mock.New(t)
 	svc, ctx := newTestService(t, ds, nil, lq)
 
@@ -5237,6 +5264,7 @@ func TestPolicyQueriesDuringSetupExperience(t *testing.T) {
 func TestPolicyWebhooks(t *testing.T) {
 	mockClock := clock.NewMockClock()
 	ds := new(mock.Store)
+	stubHostAISessionEvents(ds)
 	lq := live_query_mock.New(t)
 	pool := redistest.SetupRedis(t, t.Name(), false, false, false)
 	failingPolicySet := redis_policy_set.NewFailingTest(t, pool)
@@ -5590,6 +5618,7 @@ func TestPolicyWebhooks(t *testing.T) {
 // want hosts to get queries and continue to check in.
 func TestLiveQueriesFailing(t *testing.T) {
 	ds := new(mock.Store)
+	stubHostAISessionEvents(ds)
 	lq := live_query_mock.New(t)
 	cfg := config.TestConfig()
 	buf := new(bytes.Buffer)

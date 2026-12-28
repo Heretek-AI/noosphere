@@ -14,7 +14,6 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/WatchBeam/clock"
 	shared_mdm "github.com/Heretek-AI/noosphere/pkg/mdm"
 	"github.com/Heretek-AI/noosphere/pkg/optjson"
 	activity_api "github.com/Heretek-AI/noosphere/server/activity/api"
@@ -35,6 +34,7 @@ import (
 	"github.com/Heretek-AI/noosphere/server/platform/mysql/testing_utils"
 	"github.com/Heretek-AI/noosphere/server/ptr"
 	"github.com/Heretek-AI/noosphere/server/test"
+	"github.com/WatchBeam/clock"
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 	"github.com/stretchr/testify/assert"
@@ -2191,11 +2191,11 @@ func TestGetOrbitConfigWindowsManagedLocalAccount(t *testing.T) {
 		assert.False(t, cfg.Notifications.CreateWindowsManagedLocalAccount)
 	})
 
-	t.Run("free license does not set it", func(t *testing.T) {
+	t.Run("free license sets it too", func(t *testing.T) {
 		_, svc, ctx := setupSvc(t, fleet.TierFree, true, fleet.WindowsMDMAwaitingConfigurationPending, false)
 		cfg, err := svc.GetOrbitConfig(withMLACapability(ctx))
 		require.NoError(t, err)
-		assert.False(t, cfg.Notifications.CreateWindowsManagedLocalAccount)
+		assert.True(t, cfg.Notifications.CreateWindowsManagedLocalAccount)
 	})
 
 	// withRotationRequested puts the host in the state a rotation leaves behind: it has already escrowed a password for
@@ -2238,12 +2238,12 @@ func TestGetOrbitConfigWindowsManagedLocalAccount(t *testing.T) {
 		assert.False(t, cfg.Notifications.CreateWindowsManagedLocalAccount)
 	})
 
-	t.Run("rotation requested still needs premium", func(t *testing.T) {
+	t.Run("rotation requested works without premium", func(t *testing.T) {
 		ds, svc, ctx := setupSvc(t, fleet.TierFree, true, fleet.WindowsMDMAwaitingConfigurationNone, true)
 		withRotationRequested(ds)
 		cfg, err := svc.GetOrbitConfig(withMLACapability(ctx))
 		require.NoError(t, err)
-		assert.False(t, cfg.Notifications.CreateWindowsManagedLocalAccount)
+		assert.True(t, cfg.Notifications.CreateWindowsManagedLocalAccount)
 	})
 }
 
@@ -3124,7 +3124,7 @@ func TestEnrollOrbitWindowsZeroTouchHold(t *testing.T) {
 		{name: "back from a reset, not allowed", platform: "windows", windowsMDM: true, premium: true, reset: true,
 			refusal: fleet.WindowsZeroTouchRefusedUUID, checksAllowed: true},
 		{name: "Windows MDM off", platform: "windows", premium: true, refusal: fleet.WindowsZeroTouchRefusedMDMOff},
-		{name: "Fleet Free", platform: "windows", windowsMDM: true, refusal: fleet.WindowsZeroTouchRefusedNotPremium},
+		{name: "Fleet Free", platform: "windows", windowsMDM: true, wantHold: fleet.WindowsZeroTouchEnrollHoldNew, checksAllowed: true},
 		{name: "not Windows", platform: "darwin", windowsMDM: true, premium: true,
 			refusal: fleet.WindowsZeroTouchRefusedNotWindows},
 		{name: "no hardware UUID", platform: "windows", windowsMDM: true, premium: true, noUUID: true,

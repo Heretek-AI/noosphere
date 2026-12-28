@@ -192,8 +192,8 @@ func TestCreateEnrollmentTokenZeroTouchOnly(t *testing.T) {
 		{name: "android not configured keeps conflict", validSecret: true, zeroTouchOnly: true, wantStatus: http.StatusConflict},
 		{name: "fully managed allowed when off", validSecret: true, androidConfigured: true, fullyManaged: true, wantStatus: http.StatusOK},
 		{name: "work profile allowed when off", validSecret: true, androidConfigured: true, wantStatus: http.StatusOK},
-		{name: "fully managed allowed on free when left on", validSecret: true, androidConfigured: true, zeroTouchOnly: true, fullyManaged: true, free: true, wantStatus: http.StatusOK},
-		{name: "work profile allowed on free when left on", validSecret: true, androidConfigured: true, zeroTouchOnly: true, free: true, wantStatus: http.StatusOK},
+		{name: "fully managed blocked on free when enabled", validSecret: true, androidConfigured: true, zeroTouchOnly: true, fullyManaged: true, free: true, wantStatus: http.StatusForbidden},
+		{name: "work profile blocked on free when enabled", validSecret: true, androidConfigured: true, zeroTouchOnly: true, free: true, wantStatus: http.StatusForbidden},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

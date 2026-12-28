@@ -213,14 +213,12 @@ func TestServiceSoftwareTitlesAuth(t *testing.T) {
 			})
 			checkAuthErr(t, tc.shouldFailTeamRead, err)
 
-			// List software for a team should fail no matter what
-			// with a non-premium context
-			if !tc.shouldFailTeamRead {
-				_, _, _, err = svc.ListSoftwareTitles(ctx, fleet.SoftwareTitleListOptions{
-					TeamID: ptr.Uint(1),
-				})
-				require.ErrorContains(t, err, "Requires Fleet Premium license")
-			}
+			// Listing software for a team follows the same authorization rules
+			// without a premium license.
+			_, _, _, err = svc.ListSoftwareTitles(ctx, fleet.SoftwareTitleListOptions{
+				TeamID: ptr.Uint(1),
+			})
+			checkAuthErr(t, tc.shouldFailTeamRead, err)
 
 			// Get a software title for a team
 			_, err = svc.SoftwareTitleByID(ctx, 1, ptr.Uint(1))

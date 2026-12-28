@@ -14,7 +14,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/WatchBeam/clock"
 	"github.com/Heretek-AI/noosphere/pkg/mdm"
 	shared_mdm "github.com/Heretek-AI/noosphere/pkg/mdm"
 	"github.com/Heretek-AI/noosphere/server"
@@ -22,7 +21,6 @@ import (
 	"github.com/Heretek-AI/noosphere/server/config"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxdb"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/contexts/logging"
 	"github.com/Heretek-AI/noosphere/server/contexts/viewer"
 	"github.com/Heretek-AI/noosphere/server/dev_mode"
@@ -30,6 +28,7 @@ import (
 	"github.com/Heretek-AI/noosphere/server/mdm/android"
 	"github.com/Heretek-AI/noosphere/server/mdm/android/service/androidmgmt"
 	common_mysql "github.com/Heretek-AI/noosphere/server/platform/mysql"
+	"github.com/WatchBeam/clock"
 	"github.com/google/uuid"
 	"google.golang.org/api/androidmanagement/v1"
 	"google.golang.org/api/googleapi"
@@ -623,8 +622,7 @@ func (svc *Service) CreateEnrollmentToken(ctx context.Context, enrollSecret, idp
 	if err != nil {
 		return nil, err
 	}
-	// The setting is Premium-only; a value left on after a downgrade to Free is ignored.
-	if appCfg.MDM.OnlyAllowAndroidZeroTouchEnrollment && license.IsPremium(ctx) {
+	if appCfg.MDM.OnlyAllowAndroidZeroTouchEnrollment {
 		return nil, &fleet.ZeroTouchOnlyEnrollmentForbiddenError{}
 	}
 

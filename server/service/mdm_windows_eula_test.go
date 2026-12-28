@@ -94,12 +94,14 @@ func TestCustomWindowsTOSContent(t *testing.T) {
 	require.Empty(t, svc.customWindowsTOSContent(ctx))
 	metaErr = nil
 
-	// Fleet Free shows the default terms, and the downgrade clears the cache.
+	// Fleet Free serves the uploaded agreement too; the license tier does not gate it.
 	require.NotEmpty(t, svc.customWindowsTOSContent(ctx))
 	freeCtx := license.NewContext(t.Context(), &fleet.LicenseInfo{Tier: fleet.TierFree})
-	require.Empty(t, svc.customWindowsTOSContent(freeCtx))
+	require.Contains(t, string(svc.customWindowsTOSContent(freeCtx)), "New terms")
+	// A database error keeps the cached agreement on Free as well.
 	metaErr = errors.New("connection refused")
-	require.Empty(t, svc.customWindowsTOSContent(ctx))
+	require.Contains(t, string(svc.customWindowsTOSContent(freeCtx)), "New terms")
+	require.Contains(t, string(svc.customWindowsTOSContent(ctx)), "New terms")
 	metaErr = nil
 
 	// A database error while loading keeps the cached agreement.

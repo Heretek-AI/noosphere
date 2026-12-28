@@ -42,8 +42,8 @@ func TestWindowsZeroTouchOrbitConfig(t *testing.T) {
 		// Nobody can sign in, so fleetd waits at the sign-in screen, and the host stays held until the sign-in comes back.
 		{name: "Windows MDM is off", status: fleet.WindowsZeroTouchAwaitingSignIn,
 			wantStatus: fleet.WindowsZeroTouchCanceled, wantHeld: true},
-		{name: "the license isn't Premium", status: fleet.WindowsZeroTouchAwaitingSignIn, free: true, windowsMDM: true,
-			wantStatus: fleet.WindowsZeroTouchCanceled, wantHeld: true},
+		{name: "a free license is treated like Premium", status: fleet.WindowsZeroTouchAwaitingSignIn, free: true, windowsMDM: true,
+			wantStatus: fleet.WindowsZeroTouchAwaitingSignIn, wantHeld: true},
 		{name: "a host that's setting up keeps setting up", status: fleet.WindowsZeroTouchSettingUp, free: true, hasEndUser: true,
 			wantStatus: fleet.WindowsZeroTouchSettingUp},
 	} {

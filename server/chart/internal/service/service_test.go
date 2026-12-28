@@ -10,13 +10,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/RoaringBitmap/roaring"
 	"github.com/Heretek-AI/noosphere/server/chart"
 	"github.com/Heretek-AI/noosphere/server/chart/api"
 	"github.com/Heretek-AI/noosphere/server/chart/internal/types"
 	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	platform_authz "github.com/Heretek-AI/noosphere/server/platform/authz"
 	platform_http "github.com/Heretek-AI/noosphere/server/platform/http"
+	"github.com/RoaringBitmap/roaring"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -76,14 +76,6 @@ func (s stubLicense) GetTier() string {
 }
 func (s stubLicense) GetOrganization() string { return "test" }
 func (s stubLicense) GetDeviceCount() int     { return 1 }
-
-func requirePremiumRequired(t *testing.T, err error) {
-	t.Helper()
-	var msgErr *platform_http.UserMessageError
-	require.ErrorAs(t, err, &msgErr)
-	require.Equal(t, http.StatusPaymentRequired, msgErr.StatusCode())
-	require.Contains(t, err.Error(), "Fleet Premium")
-}
 
 func premiumCtx(t *testing.T) context.Context {
 	t.Helper()
@@ -773,16 +765,16 @@ func TestGetChartDataCVEAlwaysResolvesEntities(t *testing.T) {
 	})
 }
 
-func TestGetChartDataCVERequiresPremium(t *testing.T) {
+func TestGetChartDataCVEAvailableWithoutLicense(t *testing.T) {
 	// The uptime dataset is registered alongside CVE so the "other metrics"
-	// case exercises a real free-tier chart rather than an unknown metric.
+	// case exercises a real chart rather than an unknown metric.
 	newSvc := func(ds *mockDatastore) *Service {
 		svc := newCVEService(ds)
 		svc.RegisterDataset(&chart.UptimeDataset{})
 		return svc
 	}
 
-	t.Run("free tier is refused before any query runs", func(t *testing.T) {
+	t.Run("free tier resolves entities and returns the chart", func(t *testing.T) {
 		ds := &mockDatastore{}
 		resolveCalled := false
 		ds.resolveCVEEntitiesFn = func(_ context.Context, _ types.CVEChartFilter) ([]string, error) {
@@ -791,24 +783,30 @@ func TestGetChartDataCVERequiresPremium(t *testing.T) {
 		}
 
 		_, err := newSvc(ds).GetChartData(freeCtx(t), "cve", api.RequestOpts{Days: 7})
-		requirePremiumRequired(t, err)
-		require.False(t, resolveCalled, "the gate must short-circuit before entity resolution")
+		require.NoError(t, err)
+		require.True(t, resolveCalled, "the CVE chart must run without a license")
 	})
 
-	t.Run("a missing license is treated as free", func(t *testing.T) {
-		_, err := newSvc(&mockDatastore{}).GetChartData(t.Context(), "cve", api.RequestOpts{Days: 7})
-		requirePremiumRequired(t, err)
+	t.Run("a missing license is allowed", func(t *testing.T) {
+		ds := &mockDatastore{}
+		resolveCalled := false
+		ds.resolveCVEEntitiesFn = func(_ context.Context, _ types.CVEChartFilter) ([]string, error) {
+			resolveCalled = true
+			return []string{}, nil
+		}
+		_, err := newSvc(ds).GetChartData(t.Context(), "cve", api.RequestOpts{Days: 7})
+		require.NoError(t, err)
+		require.True(t, resolveCalled, "the CVE chart must run without a license")
 	})
 
-	t.Run("the license is checked before request validation", func(t *testing.T) {
-		// Ordering matters: an unlicensed caller gets the license error, not a
-		// validation error that would tell them how the filter behaves.
+	t.Run("request validation still applies without a license", func(t *testing.T) {
 		_, err := newSvc(&mockDatastore{}).GetChartData(freeCtx(t), "cve", api.RequestOpts{
 			Days:        7,
 			SeverityMin: new(8.0),
-			SeverityMax: new(2.0), // inverted, would otherwise be a 400
+			SeverityMax: new(2.0), // inverted, must be rejected
 		})
-		requirePremiumRequired(t, err)
+		require.Error(t, err)
+		require.ErrorContains(t, err, "invalid severity range")
 	})
 
 	t.Run("premium is allowed", func(t *testing.T) {
@@ -818,9 +816,9 @@ func TestGetChartDataCVERequiresPremium(t *testing.T) {
 		require.NoError(t, err)
 	})
 
-	t.Run("the gate does not apply to other metrics", func(t *testing.T) {
+	t.Run("other metrics are allowed without a license", func(t *testing.T) {
 		_, err := newSvc(&mockDatastore{}).GetChartData(freeCtx(t), "uptime", api.RequestOpts{Days: 7})
-		require.NoError(t, err, "only the cve metric is premium-gated")
+		require.NoError(t, err, "the uptime chart is not gated")
 	})
 }
 

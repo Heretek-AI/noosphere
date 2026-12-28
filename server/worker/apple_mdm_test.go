@@ -2377,7 +2377,7 @@ func TestAppleMDMBootstrapPackageManualEnrollment(t *testing.T) {
 		requireNoBootstrap(t, h)
 	})
 
-	t.Run("does not install bootstrap package without a premium license", func(t *testing.T) {
+	t.Run("installs bootstrap package without a premium license", func(t *testing.T) {
 		mysqltest.SetTestABMAssets(t, ds, testOrgName)
 		defer mysqltest.TruncateTables(t, ds)
 
@@ -2387,8 +2387,8 @@ func TestAppleMDMBootstrapPackageManualEnrollment(t *testing.T) {
 
 		runTestAppleMDMJob(t.Context(), t, ds, AppleMDMPostManualEnrollmentTask, h, "darwin", nil, false)
 
-		require.ElementsMatch(t, []string{"InstallEnterpriseApplication"}, getEnqueuedAppleCommandTypes(t, ds))
-		requireNoBootstrap(t, h)
+		require.ElementsMatch(t, []string{"InstallEnterpriseApplication", "InstallEnterpriseApplication"}, getEnqueuedAppleCommandTypes(t, ds))
+		requireBootstrapPending(t, h, "manual-bootstrap")
 	})
 
 	t.Run("installs fleetd with manual agent install when the bootstrap package is disabled for manual enrollments", func(t *testing.T) {
@@ -2406,7 +2406,7 @@ func TestAppleMDMBootstrapPackageManualEnrollment(t *testing.T) {
 		requireNoBootstrap(t, h)
 	})
 
-	t.Run("installs fleetd with manual agent install without a premium license", func(t *testing.T) {
+	t.Run("skips fleetd and installs bootstrap with manual agent install without a premium license", func(t *testing.T) {
 		mysqltest.SetTestABMAssets(t, ds, testOrgName)
 		defer mysqltest.TruncateTables(t, ds)
 
@@ -2417,7 +2417,7 @@ func TestAppleMDMBootstrapPackageManualEnrollment(t *testing.T) {
 		runTestAppleMDMJob(t.Context(), t, ds, AppleMDMPostManualEnrollmentTask, h, "darwin", nil, false)
 
 		require.ElementsMatch(t, []string{"InstallEnterpriseApplication"}, getEnqueuedAppleCommandTypes(t, ds))
-		requireNoBootstrap(t, h)
+		requireBootstrapPending(t, h, "manual-bootstrap")
 	})
 
 	t.Run("installs fleetd when the bootstrap package fails", func(t *testing.T) {
@@ -2551,7 +2551,7 @@ func TestAppleMDMBootstrapPackageDuringMigration(t *testing.T) {
 		require.Equal(t, "custom-team-bootstrap", setup.BootstrapPackageName)
 	})
 
-	t.Run("skips bootstrap package during migration when enabled in config without a premium license", func(t *testing.T) {
+	t.Run("installs bootstrap package during migration when enabled in config without a premium license", func(t *testing.T) {
 		mysqltest.SetTestABMAssets(t, ds, testOrgName)
 		defer mysqltest.TruncateTables(t, ds)
 
@@ -2561,7 +2561,10 @@ func TestAppleMDMBootstrapPackageDuringMigration(t *testing.T) {
 
 		runTestAppleMDMJob(t.Context(), t, ds, AppleMDMPostDEPEnrollmentTask, h, "darwin", nil, true)
 
-		requireSkipped(t, h)
+		require.ElementsMatch(t, []string{"InstallEnterpriseApplication", "InstallEnterpriseApplication"}, getEnqueuedAppleCommandTypes(t, ds))
+		setup, err := ds.GetHostMDMMacOSSetup(t.Context(), h.ID)
+		require.NoError(t, err)
+		require.Equal(t, "custom-bootstrap", setup.BootstrapPackageName)
 	})
 
 	t.Run("enabled config of another team does not apply", func(t *testing.T) {

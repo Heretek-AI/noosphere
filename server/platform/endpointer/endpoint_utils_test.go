@@ -728,41 +728,32 @@ type premiumGatedRequest struct {
 	Free        string `json:"free"`
 }
 
-func TestMakeDecoderPremiumErrorNamesTheJSONField(t *testing.T) {
+func TestMakeDecoderIgnoresPremiumTagOnJSONFields(t *testing.T) {
 	decode := MakeDecoder(premiumGatedRequest{}, defaultJSONUnmarshal, nil, nil, nil, nil, -1)
 
-	// No license in the context, so these decode as free-tier requests.
-	decodeBody := func(t *testing.T, body string) error {
+	// No license in the context: premium-tagged options decode like any other.
+	decodeBody := func(t *testing.T, body string) *premiumGatedRequest {
 		t.Helper()
 		r := httptest.NewRequest("POST", "/", strings.NewReader(body))
-		_, err := decode(t.Context(), r)
-		return err
+		req, err := decode(t.Context(), r)
+		require.NoError(t, err)
+		return req.(*premiumGatedRequest)
 	}
 
-	t.Run("names the field as the caller wrote it", func(t *testing.T) {
-		for _, tc := range []struct {
-			body string
-			want string
-		}{
-			{body: `{"critical":true}`, want: "option critical requires a premium license"},
-			{body: `{"profile_uuid":"abc"}`, want: "option profile_uuid requires a premium license"},
-		} {
-			err := decodeBody(t, tc.body)
-			require.Error(t, err)
-			// Naming the Go field sends the caller looking for a key that isn't
-			// in the payload they sent.
-			require.ErrorContains(t, err, tc.want)
-		}
+	t.Run("premium-tagged fields decode", func(t *testing.T) {
+		req := decodeBody(t, `{"critical":true,"profile_uuid":"abc"}`)
+		require.True(t, req.Critical)
+		require.Equal(t, "abc", req.ProfileUUID)
 	})
 
-	t.Run("falls back to the Go field name when there is no json tag", func(t *testing.T) {
-		err := decodeBody(t, `{"Untagged":"x"}`)
-		require.Error(t, err)
-		require.ErrorContains(t, err, "option Untagged requires a premium license")
+	t.Run("a premium-tagged field without a json tag decodes", func(t *testing.T) {
+		req := decodeBody(t, `{"Untagged":"x"}`)
+		require.Equal(t, "x", req.Untagged)
 	})
 
 	t.Run("a field that is not premium gated still decodes", func(t *testing.T) {
-		require.NoError(t, decodeBody(t, `{"free":"ok"}`))
+		req := decodeBody(t, `{"free":"ok"}`)
+		require.Equal(t, "ok", req.Free)
 	})
 }
 
@@ -770,16 +761,18 @@ type premiumGatedQueryRequest struct {
 	IncludeHidden bool `query:"include_hidden,optional" premium:"true"`
 }
 
-func TestMakeDecoderPremiumErrorNamesTheQueryParam(t *testing.T) {
+func TestMakeDecoderIgnoresPremiumTagOnQueryParams(t *testing.T) {
 	decode := MakeDecoder(premiumGatedQueryRequest{}, defaultJSONUnmarshal, nil, nil, nil, nil, -1)
 
 	r := httptest.NewRequest("GET", "/?include_hidden=true", nil)
-	_, err := decode(t.Context(), r)
-	require.ErrorContains(t, err, "option include_hidden requires a premium license")
+	req, err := decode(t.Context(), r)
+	require.NoError(t, err)
+	require.True(t, req.(*premiumGatedQueryRequest).IncludeHidden)
 
 	r = httptest.NewRequest("GET", "/?include_hidden=false", nil)
-	_, err = decode(t.Context(), r)
+	req, err = decode(t.Context(), r)
 	require.NoError(t, err)
+	require.False(t, req.(*premiumGatedQueryRequest).IncludeHidden)
 }
 
 type renamedPremiumRequest struct {
@@ -787,22 +780,43 @@ type renamedPremiumRequest struct {
 	InstallerID uint   `json:"software_installer_id" renameto:"software_package_id,inline" premium:"true"`
 }
 
-func TestMakeDecoderPremiumErrorNamesTheRenamedFieldAsSent(t *testing.T) {
+func TestMakeDecoderIgnoresPremiumTagOnRenamedFields(t *testing.T) {
 	decode := MakeDecoder(renamedPremiumRequest{}, defaultJSONUnmarshal, nil, nil, nil, nil, -1)
 
 	for _, tc := range []struct {
 		body string
-		want string
+		want func(t *testing.T, req *renamedPremiumRequest)
 	}{
-		{body: `{"fleet_ids":[1]}`, want: "option fleet_ids requires a premium license"},
-		{body: `{"team_ids":[1]}`, want: "option team_ids requires a premium license"},
-		{body: `{"software_package_id":1}`, want: "option software_package_id requires a premium license"},
-		{body: `{"software_installer_id":1}`, want: "option software_installer_id requires a premium license"},
+		{
+			body: `{"fleet_ids":[1]}`,
+			want: func(t *testing.T, req *renamedPremiumRequest) {
+				require.Equal(t, []uint{1}, req.TeamIDs)
+			},
+		},
+		{
+			body: `{"team_ids":[1]}`,
+			want: func(t *testing.T, req *renamedPremiumRequest) {
+				require.Equal(t, []uint{1}, req.TeamIDs)
+			},
+		},
+		{
+			body: `{"software_package_id":1}`,
+			want: func(t *testing.T, req *renamedPremiumRequest) {
+				require.Equal(t, uint(1), req.InstallerID)
+			},
+		},
+		{
+			body: `{"software_installer_id":1}`,
+			want: func(t *testing.T, req *renamedPremiumRequest) {
+				require.Equal(t, uint(1), req.InstallerID)
+			},
+		},
 	} {
 		t.Run(tc.body, func(t *testing.T) {
 			r := httptest.NewRequest("POST", "/", strings.NewReader(tc.body))
-			_, err := decode(t.Context(), r)
-			require.ErrorContains(t, err, tc.want)
+			req, err := decode(t.Context(), r)
+			require.NoError(t, err)
+			tc.want(t, req.(*renamedPremiumRequest))
 		})
 	}
 }

@@ -13,7 +13,6 @@ import (
 	"strings"
 
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/Heretek-AI/noosphere/server/ptr"
 )
@@ -245,9 +244,6 @@ func IsCustomSCEPConfigured(ctx context.Context,
 	customSCEPCAs map[string]*fleet.CustomSCEPProxyCA, caName string, fleetVar string,
 	onError func(string) error, // A function that allows the caller to run some code on errors, if an error is returned it will be returned by IsCustomSCEPConfigured
 ) error {
-	if !license.IsPremium(ctx) {
-		return onError("Custom SCEP integration requires a Fleet Premium license.")
-	}
 	if _, ok := customSCEPCAs[caName]; !ok {
 		return onError(fmt.Sprintf("Fleet couldn't populate $%s because %s certificate authority doesn't exist.", fleetVar, caName))
 	}
