@@ -11,12 +11,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MicahParks/jwkset"
 	"github.com/Heretek-AI/noosphere/server/config"
 	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/dev_mode"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/Heretek-AI/noosphere/server/mock"
+	"github.com/MicahParks/jwkset"
 	"github.com/golang-jwt/jwt/v4"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

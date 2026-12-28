@@ -150,7 +150,7 @@ func (svc *Service) AutofillConfigProfileContent(ctx context.Context, instructio
 
 	if teamID > 0 {
 		// the request decoder checks the license if "fleet_id" is set
-		if _, err := svc.EnterpriseOverrides.TeamByIDOrName(ctx, &teamID, nil); err != nil {
+		if _, err := svc.profileTeamByID(ctx, teamID); err != nil {
 			return nil, ctxerr.Wrap(ctx, err, "get fleet")
 		}
 	}
@@ -400,12 +400,12 @@ type profileGeneratorCredential struct {
 // Concurrent first requests in one process share a registration: the UI asks for a name and a profile at once.
 var profileGeneratorRegistrations singleflight.Group
 
-// profileGeneratorCredential returns the license key for an unexpired Premium license, and otherwise the stored
+// profileGeneratorCredential returns the configured license key for an unexpired license, and otherwise the stored
 // registration secret, registering first if there is none.
 func (svc *Service) profileGeneratorCredential(ctx context.Context, errMessage string) (profileGeneratorCredential, error) {
-	// fleetdm.com treats an expired license as Fleet Free, but IsPremium is still true for one.
+	// fleetdm.com treats an expired license as Fleet Free, so fall back to registration for one.
 	if lic, ok := license.FromContext(ctx); ok {
-		if licInfo, ok := lic.(*fleet.LicenseInfo); ok && licInfo.IsPremium() && !licInfo.IsExpired() && svc.config.License.Key != "" {
+		if licInfo, ok := lic.(*fleet.LicenseInfo); ok && !licInfo.IsExpired() && svc.config.License.Key != "" {
 			return profileGeneratorCredential{licenseKey: svc.config.License.Key}, nil
 		}
 	}

@@ -11,7 +11,6 @@ import (
 	"time"
 
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/Heretek-AI/noosphere/server/mdm"
 	"github.com/Heretek-AI/noosphere/server/mdm/profiles"
@@ -138,10 +137,6 @@ func isPKCS12CAConfigured(ctx context.Context, logger *slog.Logger, groupedCAs *
 	userEnrollmentsToHostUUIDsMap map[string]string, cache map[string]pkcs12CA, profUUID string, target *fleet.CmdTarget,
 	variable pkcs12CAVariable, fleetVar string,
 ) (bool, error) {
-	if !license.IsPremium(ctx) {
-		return fleet.MarkProfilesFailed(ctx, ds, logger, target, hostProfilesToInstallMap, userEnrollmentsToHostUUIDsMap, profUUID,
-			variable.caType.vendor+" integration requires a Fleet Premium license.", new(time.Now().UTC()))
-	}
 	if _, ok := cache[variable.cacheKey()]; ok {
 		return true, nil
 	}

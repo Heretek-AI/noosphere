@@ -17,7 +17,6 @@ import (
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxdb"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
 	hostctx "github.com/Heretek-AI/noosphere/server/contexts/host"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/contexts/token"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/Heretek-AI/noosphere/server/service/conditional_access_google"
@@ -32,11 +31,10 @@ type activeGoogleConditionalAccess struct {
 	integration *fleet.ConditionalAccessGoogleIntegration
 }
 
-// activeGoogleConditionalAccess returns nil when the device flows are off: on Fleet Free,
-// without the setting, before fleetdm.com registered this server, and while the
-// integration is deleted.
+// activeGoogleConditionalAccess returns nil when the device flows are off: without the
+// setting, before fleetdm.com registered this server, and while the integration is deleted.
 func (svc *Service) activeGoogleConditionalAccess(ctx context.Context) (*activeGoogleConditionalAccess, error) {
-	if lic, _ := license.FromContext(ctx); lic == nil || !lic.IsPremium() || svc.googleConditionalAccess == nil {
+	if svc.googleConditionalAccess == nil {
 		return nil, nil
 	}
 	appConfig, err := svc.ds.AppConfig(ctx)

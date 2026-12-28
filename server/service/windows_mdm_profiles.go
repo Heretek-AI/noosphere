@@ -14,7 +14,6 @@ import (
 	"github.com/Heretek-AI/noosphere/pkg/mdm/profilevalidation"
 	"github.com/Heretek-AI/noosphere/server/authz"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/Heretek-AI/noosphere/server/mdm"
 	microsoft_mdm "github.com/Heretek-AI/noosphere/server/mdm/microsoft"
@@ -95,20 +94,11 @@ func (svc *Service) parseAndValidateWindowsConfigProfile(ctx context.Context, te
 
 	var teamName string
 	if teamID > 0 {
-		if lic == nil || !lic.IsPremium() {
-			return nil, nil, "", ctxerr.Wrap(ctx, fleet.ErrMissingLicense)
-		}
-		tm, err := svc.EnterpriseOverrides.TeamByIDOrName(ctx, &teamID, nil)
+		tm, err := svc.profileTeamByID(ctx, teamID)
 		if err != nil {
 			return nil, nil, "", ctxerr.Wrap(ctx, err)
 		}
 		teamName = tm.Name
-	}
-
-	if len(labelsInclude) > 0 || len(labelsExcludeAny) > 0 {
-		if lic == nil || !lic.IsPremium() {
-			return nil, nil, "", ctxerr.Wrap(ctx, fleet.NewLicenseErrorWithCause(fleet.ConfigProfileLabelScopingPremiumCauseMsg), "checking license for profile label scoping")
-		}
 	}
 
 	cp := fleet.MDMWindowsConfigProfile{
@@ -116,7 +106,7 @@ func (svc *Service) parseAndValidateWindowsConfigProfile(ctx context.Context, te
 		Name:   profileName,
 		SyncML: data,
 	}
-	if err := cp.ValidateUserProvided(license.IsPremium(ctx)); err != nil {
+	if err := cp.ValidateUserProvided(true); err != nil {
 		if errors.Is(err, fleet.ErrMissingLicense) {
 			return nil, nil, "", ctxerr.Wrap(ctx, err)
 		}
@@ -223,7 +213,7 @@ func (svc *Service) updateMDMWindowsConfigProfile(ctx context.Context, profileUU
 		return ctxerr.Wrap(ctx, err)
 	}
 
-	teamID, teamName, err := svc.resolveProfileTeam(ctx, existing.TeamID)
+	teamID, teamName, err := svc.resolveProfileTeamUnlocked(ctx, existing.TeamID)
 	if err != nil {
 		return err
 	}
@@ -274,7 +264,7 @@ func (svc *Service) updateMDMWindowsConfigProfile(ctx context.Context, profileUU
 		}
 	} else {
 		// no new content -- only labels are being changed.
-		if err := svc.checkLabelsOnlyProfileUpdate(ctx, labelsInclude, labelsExcludeAny); err != nil {
+		if err := checkProfileLabelsOnlyUpdateUnlocked(ctx, labelsInclude, labelsExcludeAny); err != nil {
 			return err
 		}
 		includeLabels, excludeLabels, err := svc.validateProfileLabelSets(ctx, &teamID, labelsInclude, labelsExcludeAny)
@@ -331,9 +321,9 @@ func (svc *Service) updateMDMWindowsConfigProfile(ctx context.Context, profileUU
 }
 
 // handleWindowsProfileSoftwareUpdate validates the preconditions for an OS-update
-// (software update) profile: premium license and OS updates not already configured
-// via settings. The "already exists" check and tracking-table insert happen
-// atomically in ds.NewMDMWindowsConfigProfile.
+// (software update) profile: OS updates not already configured via settings.
+// The "already exists" check and tracking-table insert happen atomically in
+// ds.NewMDMWindowsConfigProfile.
 func (svc *Service) handleWindowsProfileSoftwareUpdate(
 	ctx context.Context,
 	syncML []byte,
@@ -341,11 +331,6 @@ func (svc *Service) handleWindowsProfileSoftwareUpdate(
 ) error {
 	if !fleet.ProfileTargetsReservedLocURI(syncML, syncml.FleetOSUpdateTargetLocURI) {
 		return nil
-	}
-
-	lic, _ := license.FromContext(ctx)
-	if lic == nil || !lic.IsPremium() {
-		return fleet.ErrMissingLicense
 	}
 
 	osUpdatesConfigured, err := isWindowsOSUpdatesConfigured(ctx, teamID, svc)
@@ -362,9 +347,9 @@ func (svc *Service) handleWindowsProfileSoftwareUpdate(
 }
 
 // checkWindowsProfileDiskEncryption rejects a profile whose secret-expanded content conflicts with its fleet's saved
-// Windows disk encryption settings. Free is left to the license check in ValidateUserProvided.
+// Windows disk encryption settings.
 func (svc *Service) checkWindowsProfileDiskEncryption(ctx context.Context, cp *fleet.MDMWindowsConfigProfile, expanded []byte, teamID uint) error {
-	if !cp.TargetsBitLockerCSP || !license.IsPremium(ctx) {
+	if !cp.TargetsBitLockerCSP {
 		return nil
 	}
 	cfg, err := svc.ds.GetConfigEnableDiskEncryption(ctx, &teamID)
@@ -487,11 +472,6 @@ func validateWindowsProfileFleetVariables(contents string, lic *fleet.LicenseInf
 	foundVars := variables.Find(contents)
 	if len(foundVars) == 0 {
 		return nil, nil
-	}
-
-	// Check for premium license if the profile contains Fleet variables
-	if lic == nil || !lic.IsPremium() {
-		return nil, fleet.ErrMissingLicense
 	}
 
 	// Check if all found variables are supported

@@ -179,16 +179,27 @@ func TestConditionalAccessGetIdPWindowsProfiles(t *testing.T) {
 		}
 	})
 
-	// The shared preconditions are covered by the Apple profile tests; this one shows the Windows endpoint applies them.
 	t.Run("free license", func(t *testing.T) {
 		t.Parallel()
 		ds := new(mock.Store)
 		cfg := config.TestConfig()
 		cfg.Server.PrivateKey = "test-private-key"
 		svc, ctx := newTestServiceWithConfig(t, ds, cfg, nil, nil)
-		profiles, err := svc.ConditionalAccessGetIdPWindowsProfiles(test.UserContext(ctx, test.UserAdmin))
-		require.ErrorIs(t, err, fleet.ErrMissingLicense)
-		require.Nil(t, profiles)
+		ctx = test.UserContext(ctx, test.UserAdmin)
+
+		ds.GetAllMDMConfigAssetsByNameFunc = func(ctx context.Context, assetNames []fleet.MDMAssetName, _ sqlx.QueryerContext) (map[fleet.MDMAssetName]fleet.MDMConfigAsset, error) {
+			return map[fleet.MDMAssetName]fleet.MDMConfigAsset{
+				fleet.MDMAssetConditionalAccessCACert: {Name: fleet.MDMAssetConditionalAccessCACert, Value: certPEM},
+			}, nil
+		}
+		ds.AppConfigFunc = func(ctx context.Context) (*fleet.AppConfig, error) {
+			return &fleet.AppConfig{ServerSettings: fleet.ServerSettings{ServerURL: "https://fleet.example.com:8080"}}, nil
+		}
+
+		profiles, err := svc.ConditionalAccessGetIdPWindowsProfiles(ctx)
+		require.NoError(t, err)
+		require.NotEmpty(t, profiles.SCEPProfile)
+		require.NotEmpty(t, profiles.BrowserProfile)
 	})
 }
 

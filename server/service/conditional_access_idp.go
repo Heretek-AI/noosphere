@@ -14,7 +14,6 @@ import (
 	"text/template"
 
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/contexts/logging"
 	"github.com/Heretek-AI/noosphere/server/dev_mode"
 	"github.com/Heretek-AI/noosphere/server/fleet"
@@ -334,11 +333,6 @@ type conditionalAccessProfileInputs struct {
 // loadConditionalAccessProfileInputs checks the preconditions shared by the Apple and Windows profiles and loads their
 // inputs, so the platforms can't drift on either.
 func (svc *Service) loadConditionalAccessProfileInputs(ctx context.Context) (*conditionalAccessProfileInputs, error) {
-	// The CA outlives a downgrade, but the SCEP server and IdP are only served on Premium.
-	if !license.IsPremium(ctx) {
-		return nil, fleet.ErrMissingLicense
-	}
-
 	// Load CA certificate for SCEP from mdm_config_assets
 	assets, err := svc.ds.GetAllMDMConfigAssetsByName(ctx, []fleet.MDMAssetName{
 		fleet.MDMAssetConditionalAccessCACert,

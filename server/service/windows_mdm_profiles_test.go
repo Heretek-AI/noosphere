@@ -33,14 +33,15 @@ func TestValidateWindowsProfileFleetVariablesLicense(t *testing.T) {
 			</Item>
 		</Replace>`
 
-	// Test with free license
+	// Fleet variables are allowed without a license
 	freeLic := &fleet.LicenseInfo{Tier: fleet.TierFree}
-	_, err := validateWindowsProfileFleetVariables(profileWithVars, freeLic, nil)
-	require.ErrorIs(t, err, fleet.ErrMissingLicense)
+	vars, err := validateWindowsProfileFleetVariables(profileWithVars, freeLic, nil)
+	require.NoError(t, err)
+	require.Contains(t, vars, "HOST_UUID")
 
 	// Test with premium license
 	premiumLic := &fleet.LicenseInfo{Tier: fleet.TierPremium}
-	vars, err := validateWindowsProfileFleetVariables(profileWithVars, premiumLic, nil)
+	vars, err = validateWindowsProfileFleetVariables(profileWithVars, premiumLic, nil)
 	require.NoError(t, err)
 	require.Contains(t, vars, "HOST_UUID")
 
@@ -688,15 +689,15 @@ func TestNewMDMWindowsConfigProfileSoftwareUpdate(t *testing.T) {
 		assert.False(t, ds.TeamMDMConfigFuncInvoked)
 	})
 
-	t.Run("software-update profile requires premium license", func(t *testing.T) {
+	t.Run("software-update profile allowed on free license", func(t *testing.T) {
 		svc, ctx, ds := setup(t, false)
 		ds.AppConfigFunc = appConfigWith(nil)
 
-		_, err := svc.NewMDMWindowsConfigProfile(ctx, 0, "other", osUpdateSyncML, nil, fleet.LabelsIncludeAll, nil, "", false, false)
-		require.ErrorIs(t, err, fleet.ErrMissingLicense)
-		// The gate fails before the profile is inserted.
-		assert.False(t, ds.NewMDMWindowsConfigProfileFuncInvoked)
+		p, err := svc.NewMDMWindowsConfigProfile(ctx, 0, "os-update", osUpdateSyncML, nil, fleet.LabelsIncludeAll, nil, "", false, false)
+		require.NoError(t, err)
+		assert.NotNil(t, p)
 		assert.False(t, ds.TeamMDMConfigFuncInvoked)
+		assert.True(t, ds.NewMDMWindowsConfigProfileFuncInvoked)
 	})
 
 	t.Run("no team - app config has no OS updates configured", func(t *testing.T) {
@@ -796,18 +797,21 @@ func TestNewMDMWindowsConfigProfileLicense(t *testing.T) {
 		return svc, ctx, ds
 	}
 
-	t.Run("labels not allowed on free tier", func(t *testing.T) {
+	t.Run("labels allowed on free tier", func(t *testing.T) {
 		svc, ctx, ds := setup(t, false)
 
-		_, err := svc.NewMDMWindowsConfigProfile(ctx, 0, "with-labels", syncML, nil, fleet.LabelsIncludeAll, []string{"label1"}, "", false, false)
-		require.ErrorIs(t, err, fleet.ErrMissingLicense)
-		require.ErrorContains(t, err, "Scoping configuration profile")
-		assert.False(t, ds.NewMDMWindowsConfigProfileFuncInvoked)
+		p, err := svc.NewMDMWindowsConfigProfile(ctx, 0, "with-labels", syncML, nil, fleet.LabelsIncludeAll, []string{"label1"}, "", false, false)
+		require.NoError(t, err)
+		require.Len(t, p.LabelsExcludeAny, 1)
+		assert.Equal(t, "label1", p.LabelsExcludeAny[0].LabelName)
+		assert.True(t, ds.NewMDMWindowsConfigProfileFuncInvoked)
 
-		_, err = svc.NewMDMWindowsConfigProfile(ctx, 0, "with-labels", syncML, []string{"label1"}, fleet.LabelsIncludeAll, nil, "", false, false)
-		require.ErrorIs(t, err, fleet.ErrMissingLicense)
-		require.ErrorContains(t, err, "Scoping configuration profile")
-		assert.False(t, ds.NewMDMWindowsConfigProfileFuncInvoked)
+		ds.NewMDMWindowsConfigProfileFuncInvoked = false
+		p, err = svc.NewMDMWindowsConfigProfile(ctx, 0, "with-labels", syncML, []string{"label1"}, fleet.LabelsIncludeAll, nil, "", false, false)
+		require.NoError(t, err)
+		require.Len(t, p.LabelsIncludeAll, 1)
+		assert.Equal(t, "label1", p.LabelsIncludeAll[0].LabelName)
+		assert.True(t, ds.NewMDMWindowsConfigProfileFuncInvoked)
 	})
 
 	t.Run("profile without labels allowed on free tier", func(t *testing.T) {
@@ -1167,52 +1171,51 @@ func TestUpdateMDMWindowsConfigProfile(t *testing.T) {
 		assert.ErrorIs(t, err, wantErr)
 	})
 
-	t.Run("labels require a premium license, content-only edits do not", func(t *testing.T) {
+	t.Run("labels are allowed on a free license too, content-only edits still work", func(t *testing.T) {
 		svc, ctx, ds, _ := setup(t, &fleet.LicenseInfo{Tier: fleet.TierFree})
 		existing := newExistingProfile("Test Profile", 0)
 
 		ds.GetMDMWindowsConfigProfileFunc = func(ctx context.Context, puid string) (*fleet.MDMWindowsConfigProfile, error) {
 			return existing, nil
 		}
+		var updated fleet.MDMWindowsConfigProfile
 		ds.UpdateMDMWindowsConfigProfileFunc = func(ctx context.Context, p fleet.MDMWindowsConfigProfile, usesFleetVars []fleet.FleetVarName) (*fleet.MDMWindowsConfigProfile, error) {
-			t.Fatal("should not reach the datastore update")
-			return nil, nil
+			updated = p
+			return &p, nil
 		}
 
 		err := svc.UpdateMDMConfigProfile(ctx, existing.ProfileUUID, "", nil, []string{"label1"}, fleet.LabelsIncludeAny, nil, optjson.Slice[byte]{}, nil, nil, nil)
-		require.ErrorIs(t, err, fleet.ErrMissingLicense)
-		require.ErrorContains(t, err, "Scoping configuration profiles with labels requires Fleet Premium license")
+		require.NoError(t, err)
+		require.Len(t, updated.LabelsIncludeAny, 1)
+		assert.Equal(t, "label1", updated.LabelsIncludeAny[0].LabelName)
 
 		// content-only edit (no labels) still succeeds on a free license
-		ds.UpdateMDMWindowsConfigProfileFunc = func(ctx context.Context, p fleet.MDMWindowsConfigProfile, usesFleetVars []fleet.FleetVarName) (*fleet.MDMWindowsConfigProfile, error) {
-			return &p, nil
-		}
 		syncML := syncMLForTest("./Device/Vendor/MSFT/Policy/Config/Bluetooth/AllowDiscoverableMode")
 		err = svc.UpdateMDMConfigProfile(ctx, existing.ProfileUUID, existing.Name, syncML, nil, fleet.LabelsIncludeAll, nil, optjson.Slice[byte]{}, nil, nil, nil)
 		require.NoError(t, err)
 	})
 
-	t.Run("team-scoped update on a free license returns a license error", func(t *testing.T) {
-		// team profiles can survive a premium-to-free downgrade; the update
-		// must fail with a license error, not panic on the nil
-		// EnterpriseOverrides that free servers never populate.
+	t.Run("team-scoped update succeeds on a free license", func(t *testing.T) {
 		svc, ctx, ds, _ := setup(t, &fleet.LicenseInfo{Tier: fleet.TierFree})
 		existing := newExistingProfile("Test Profile", 5)
 
 		ds.GetMDMWindowsConfigProfileFunc = func(ctx context.Context, puid string) (*fleet.MDMWindowsConfigProfile, error) {
 			return existing, nil
 		}
+		var updated fleet.MDMWindowsConfigProfile
 		ds.UpdateMDMWindowsConfigProfileFunc = func(ctx context.Context, p fleet.MDMWindowsConfigProfile, usesFleetVars []fleet.FleetVarName) (*fleet.MDMWindowsConfigProfile, error) {
-			t.Fatal("should not reach the datastore update")
-			return nil, nil
+			updated = p
+			return &p, nil
 		}
 
 		syncML := syncMLForTest("./Device/Vendor/MSFT/Policy/Config/Bluetooth/AllowDiscoverableMode")
 		err := svc.UpdateMDMConfigProfile(ctx, existing.ProfileUUID, "", syncML, nil, fleet.LabelsIncludeAll, nil, optjson.Slice[byte]{}, nil, nil, nil)
-		require.ErrorIs(t, err, fleet.ErrMissingLicense)
+		require.NoError(t, err)
+		assert.Equal(t, syncML, updated.SyncML)
 
 		err = svc.UpdateMDMConfigProfile(ctx, existing.ProfileUUID, "", nil, []string{"label1"}, fleet.LabelsIncludeAny, nil, optjson.Slice[byte]{}, nil, nil, nil)
-		require.ErrorIs(t, err, fleet.ErrMissingLicense)
+		require.NoError(t, err)
+		require.Len(t, updated.LabelsIncludeAny, 1)
 	})
 
 	t.Run("Fleet variables used in the upload are threaded through to the datastore call", func(t *testing.T) {
@@ -1282,20 +1285,22 @@ func TestUpdateMDMWindowsConfigProfile(t *testing.T) {
 			assert.ErrorContains(t, err, fleet.OSUpdatesAlreadyConfiguredErrorMessage)
 		})
 
-		t.Run("update requires a premium license", func(t *testing.T) {
+		t.Run("update is allowed on a free license", func(t *testing.T) {
 			svc, ctx, ds, _ := setup(t, &fleet.LicenseInfo{Tier: fleet.TierFree})
 			existing := newExistingProfile("Test Profile", 0)
 
 			ds.GetMDMWindowsConfigProfileFunc = func(ctx context.Context, puid string) (*fleet.MDMWindowsConfigProfile, error) {
 				return existing, nil
 			}
+			var updated fleet.MDMWindowsConfigProfile
 			ds.UpdateMDMWindowsConfigProfileFunc = func(ctx context.Context, p fleet.MDMWindowsConfigProfile, usesFleetVars []fleet.FleetVarName) (*fleet.MDMWindowsConfigProfile, error) {
-				t.Fatal("should not reach the datastore update")
-				return nil, nil
+				updated = p
+				return &p, nil
 			}
 
 			err := svc.UpdateMDMConfigProfile(ctx, existing.ProfileUUID, existing.Name, osUpdateSyncML, nil, fleet.LabelsIncludeAll, nil, optjson.Slice[byte]{}, nil, nil, nil)
-			require.ErrorIs(t, err, fleet.ErrMissingLicense)
+			require.NoError(t, err)
+			assert.Equal(t, osUpdateSyncML, updated.SyncML)
 		})
 	})
 

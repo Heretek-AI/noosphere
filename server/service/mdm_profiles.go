@@ -530,11 +530,6 @@ func validateProfileCertificateAuthorityVariables(profileContents string, lic *f
 		return nil
 	}
 
-	// Check for premium license if the profile contains Fleet variables
-	if lic == nil || !lic.IsPremium() {
-		return fleet.ErrMissingLicense
-	}
-
 	knownCAs := caNameSet(groupedCAs)
 	var (
 		digiCertVars          *DigiCertVarsFound
