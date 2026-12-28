@@ -173,7 +173,7 @@ func (ds *Datastore) ShouldSendStatistics(ctx context.Context, frequency time.Du
 		stats.StoredErrors = storedErrs
 		stats.NumHostsNotResponding = amountHostsNotResponding
 		stats.Organization = "unknown"
-		if lic != nil && lic.IsPremium() {
+		if lic != nil && lic.GetOrganization() != "" {
 			stats.Organization = lic.GetOrganization()
 		}
 		stats.AIFeaturesDisabled = appConfig.ServerSettings.AIFeaturesDisabled
@@ -431,13 +431,6 @@ func fleetMaintainedAppsInUseDB(ctx context.Context, db sqlx.QueryerContext) (ma
 }
 
 func (ds *Datastore) entraConditionalAccessConfigured(ctx context.Context) (bool, error) {
-	// Conditional access is a Fleet Premium feature. Gate on the current license
-	// tier so that an integration left over from a previous Premium license
-	// (e.g. after a downgrade or expiry) isn't reported as configured.
-	if !license.IsPremium(ctx) {
-		return false, nil
-	}
-
 	// Check if the integration is fully configured.
 	integration, err := ds.ConditionalAccessMicrosoftGet(ctx)
 	if err != nil {
@@ -450,11 +443,6 @@ func (ds *Datastore) entraConditionalAccessConfigured(ctx context.Context) (bool
 }
 
 func (ds *Datastore) googleConditionalAccessConfigured(ctx context.Context) (bool, error) {
-	// Gated on the current license tier, like the Entra integration, so a row left over
-	// from a previous Premium license isn't reported as configured.
-	if !license.IsPremium(ctx) {
-		return false, nil
-	}
 	integration, err := ds.GetGoogleConditionalAccessIntegration(ctx)
 	if err != nil {
 		if fleet.IsNotFound(err) {

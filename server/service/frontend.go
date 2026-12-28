@@ -14,13 +14,12 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/WatchBeam/clock"
-	assetfs "github.com/elazarl/go-bindata-assetfs"
 	shared_mdm "github.com/Heretek-AI/noosphere/pkg/mdm"
 	"github.com/Heretek-AI/noosphere/server/bindata"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/Heretek-AI/noosphere/server/platform/endpointer"
+	"github.com/WatchBeam/clock"
+	assetfs "github.com/elazarl/go-bindata-assetfs"
 	"github.com/klauspost/compress/gzhttp"
 )
 
@@ -127,8 +126,7 @@ func ServeEndUserEnrollOTA(
 			return
 		}
 		appleManualEnrollmentBlocked := appCfg.MDM.OnlyAllowAppleBusinessEnrollment
-		// The setting is Premium-only; a value left on after a downgrade to Free is ignored.
-		androidManualEnrollmentBlocked := appCfg.MDM.OnlyAllowAndroidZeroTouchEnrollment && license.IsPremium(ctx)
+		androidManualEnrollmentBlocked := appCfg.MDM.OnlyAllowAndroidZeroTouchEnrollment
 
 		errorMsg := r.URL.Query().Get("error")
 		if errorMsg != "" {

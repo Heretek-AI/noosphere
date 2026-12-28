@@ -23,7 +23,6 @@ import (
 	"golang.org/x/text/unicode/norm"
 	"gopkg.in/yaml.v2"
 
-	"github.com/Heretek-AI/noosphere/client"
 	"github.com/Heretek-AI/noosphere/pkg/markdown"
 	"github.com/Heretek-AI/noosphere/pkg/optjson"
 	"github.com/Heretek-AI/noosphere/pkg/spec"
@@ -339,9 +338,6 @@ func (c *Client) CheckAppleMDMEnabled() error {
 
 func (c *Client) CheckPremiumMDMEnabled() error {
 	return c.runAppConfigChecks(func(ac *fleet.EnrichedAppConfig) error {
-		if ac.License == nil || !ac.License.IsPremium() {
-			return errors.New("missing or invalid license")
-		}
 		if !ac.MDM.EnabledAndConfigured {
 			return errors.New(fleet.AppleMDMNotConfiguredMessage)
 		}
@@ -675,13 +671,8 @@ func (c *Client) ApplyGroup(
 		}
 	}
 
-	// The endpoint is Premium only.
-	if specs.MicrosoftGraphCredentials != nil && appconfig != nil && appconfig.License != nil && appconfig.License.IsPremium() {
+	if specs.MicrosoftGraphCredentials != nil && appconfig != nil {
 		if err := c.ApplyMicrosoftGraphCredentials(*specs.MicrosoftGraphCredentials, opts.ApplySpecOptions.DryRun); err != nil {
-			// The server answers 402, which ParseResponse converts to client.ErrMissingLicense.
-			if errors.Is(err, client.ErrMissingLicense) && viaGitOps && filename != nil {
-				return nil, nil, nil, nil, fmt.Errorf("Couldn't edit \"%s\" at \"microsoft_graph_credentials\": Missing or invalid license. Microsoft Graph credentials are available in Fleet Premium only.", *filename)
-			}
 			return nil, nil, nil, nil, fmt.Errorf("applying microsoft graph credentials: %w", err)
 		}
 	}
@@ -857,12 +848,12 @@ func (c *Client) ApplyGroup(
 		// shouldn't that clear the windows ones?
 		// Apply DDM assets before profiles/declarations so a declaration in the
 		// same GitOps run can reference an asset uploaded alongside it. Assets
-		// require premium and turned-on MDM (the batch endpoint rejects the call
-		// otherwise), so skip it when either is missing. A non-nil spec means
-		// apple_settings is managed, so reconcile even when the asset set is empty
-		// (that clears any existing assets).
+		// require turned-on MDM (the batch endpoint rejects the call otherwise),
+		// so skip it when MDM is off. A non-nil spec means apple_settings is
+		// managed, so reconcile even when the asset set is empty (that clears any
+		// existing assets).
 		if macosAssets := extractAppCfgMacOSAssets(specs.AppConfig); macosAssets != nil &&
-			appconfig != nil && appconfig.License.IsPremium() && appconfig.MDM.EnabledAndConfigured {
+			appconfig != nil && appconfig.MDM.EnabledAndConfigured {
 			assetContents, err := getAssetsContents(baseDir, macosAssets, opts.ExpandEnvConfigProfiles)
 			if err != nil {
 				return nil, nil, nil, nil, err
@@ -1202,9 +1193,9 @@ func (c *Client) ApplyGroup(
 
 		// Apply DDM assets before profiles/declarations so a declaration in the
 		// same GitOps run can reference an asset uploaded alongside it. Assets
-		// require premium and turned-on MDM (the batch endpoint rejects the call
-		// otherwise), so skip it when either is missing.
-		if len(tmAssetContents) > 0 && appconfig != nil && appconfig.License.IsPremium() && appconfig.MDM.EnabledAndConfigured {
+		// require turned-on MDM (the batch endpoint rejects the call otherwise),
+		// so skip it when MDM is off.
+		if len(tmAssetContents) > 0 && appconfig != nil && appconfig.MDM.EnabledAndConfigured {
 			for tmName, assets := range tmAssetContents {
 				currentTeamName := getTeamName(tmName)
 				teamID, ok := teamIDsByName[currentTeamName]
@@ -1903,13 +1894,13 @@ func (l *lazyAppConfig) get() (*fleet.EnrichedAppConfig, error) {
 }
 
 // An empty bootstrap package or setup assistant is deleted through its own endpoint, which needs
-// Premium and Apple MDM.
+// Apple MDM.
 func (l *lazyAppConfig) canDeleteSetupItems() (bool, error) {
 	ac, err := l.get()
 	if err != nil {
 		return false, err
 	}
-	return ac != nil && ac.MDM.EnabledAndConfigured && ac.License.IsPremium(), nil
+	return ac != nil && ac.MDM.EnabledAndConfigured, nil
 }
 
 // Before Fleet 5 the profiles, bootstrap package, and setup assistant were part of the config and
@@ -2009,8 +2000,6 @@ func checkMDMRequirements(specs *spec.Group, getAppConfig func() (*fleet.Enriche
 		} {
 			switch {
 			case item.value == "":
-			case !ac.License.IsPremium():
-				return fmt.Errorf("%ssetup_experience.%s: %w", sc.prefix, item.key, ErrMissingLicense)
 			case !ac.MDM.EnabledAndConfigured:
 				return fmt.Errorf("%ssetup_experience.%s: %s", sc.prefix, item.key, fleet.AppleMDMNotConfiguredMessage)
 			}
@@ -2637,23 +2626,21 @@ func (c *Client) DoGitOps(
 	var exceptions fleet.GitOpsExceptions
 	if appConfig != nil {
 		exceptions = appConfig.GitOpsConfig.Exceptions
-		if appConfig.License.IsPremium() {
-			changeManagementURL := strings.TrimRight(appConfig.ServerSettings.ServerURL, "/") + "/settings/integrations/change-management"
-			if exceptions.Labels && incoming.LabelsPresent {
-				return nil, fmt.Errorf(
-					`"labels" is excepted from GitOps management. Remove the "labels:" key from your GitOps file or disable the exception in Fleet settings at %s`, changeManagementURL,
-				)
-			}
-			if exceptions.Secrets && incoming.SecretsPresent {
-				return nil, fmt.Errorf(
-					`"secrets" is excepted from GitOps management. Remove the "secrets:" key from your GitOps file or disable the exception in Fleet settings at %s`, changeManagementURL,
-				)
-			}
-			if exceptions.Software && incoming.SoftwarePresent && incoming.TeamName != nil {
-				return nil, fmt.Errorf(
-					`"software" is excepted from GitOps management. Remove the "software:" key from your GitOps file or disable the exception in Fleet settings at %s`, changeManagementURL,
-				)
-			}
+		changeManagementURL := strings.TrimRight(appConfig.ServerSettings.ServerURL, "/") + "/settings/integrations/change-management"
+		if exceptions.Labels && incoming.LabelsPresent {
+			return nil, fmt.Errorf(
+				`"labels" is excepted from GitOps management. Remove the "labels:" key from your GitOps file or disable the exception in Fleet settings at %s`, changeManagementURL,
+			)
+		}
+		if exceptions.Secrets && incoming.SecretsPresent {
+			return nil, fmt.Errorf(
+				`"secrets" is excepted from GitOps management. Remove the "secrets:" key from your GitOps file or disable the exception in Fleet settings at %s`, changeManagementURL,
+			)
+		}
+		if exceptions.Software && incoming.SoftwarePresent && incoming.TeamName != nil {
+			return nil, fmt.Errorf(
+				`"software" is excepted from GitOps management. Remove the "software:" key from your GitOps file or disable the exception in Fleet settings at %s`, changeManagementURL,
+			)
 		}
 	}
 
@@ -2672,7 +2659,7 @@ func (c *Client) DoGitOps(
 		if !exceptions.Secrets && !incoming.SecretsPresent {
 			incoming.OrgSettings["secrets"] = make([]*fleet.EnrollSecret, 0)
 		}
-		if orgSecrets, ok := incoming.OrgSettings["secrets"]; ok && (!exceptions.Secrets || !appConfig.License.IsPremium()) {
+		if orgSecrets, ok := incoming.OrgSettings["secrets"]; ok && !exceptions.Secrets {
 			group.EnrollSecret = &fleet.EnrollSecretSpec{Secrets: orgSecrets.([]*fleet.EnrollSecret)}
 		}
 		delete(incoming.OrgSettings, "secrets")
@@ -2866,10 +2853,8 @@ func (c *Client) DoGitOps(
 			return nil, errors.New("org_settings.mdm config is not a map")
 		}
 
-		if appConfig.License.IsPremium() {
-			if _, ok := mdmAppConfig["apple_business"]; !ok {
-				mdmAppConfig["apple_business"] = []any{}
-			}
+		if _, ok := mdmAppConfig["apple_business"]; !ok {
+			mdmAppConfig["apple_business"] = []any{}
 		}
 
 		// Put in default value for volume_purchasing_program to clear the configuration if it's not set.
@@ -2988,7 +2973,7 @@ func (c *Client) DoGitOps(
 		group.AppConfig.(map[string]interface{})["scripts"] = scripts
 
 		// we want to apply the EULA only for the global settings
-		if appConfig.License.IsPremium() && appConfig.MDM.EnabledAndConfigured {
+		if appConfig.MDM.EnabledAndConfigured {
 			if eulaPath != "" {
 				eulaPath = resolveApplyRelativePath(baseDir, eulaPath)
 			}
@@ -3032,7 +3017,7 @@ func (c *Client) DoGitOps(
 			}
 			incoming.TeamSettings["secrets"] = make([]*fleet.EnrollSecret, 0)
 		}
-		if teamSecrets, ok := incoming.TeamSettings["secrets"]; ok && (!exceptions.Secrets || !appConfig.License.IsPremium()) {
+		if teamSecrets, ok := incoming.TeamSettings["secrets"]; ok && !exceptions.Secrets {
 			team["secrets"] = teamSecrets
 		}
 
@@ -3278,14 +3263,12 @@ func (c *Client) DoGitOps(
 		} else {
 			mdmAppConfig["windows_updates"] = map[string]interface{}{}
 		}
-		if appConfig.License.IsPremium() {
-			windowsUpdates := mdmAppConfig["windows_updates"].(map[string]interface{})
-			if deadlineDays, ok := windowsUpdates["deadline_days"]; !ok || deadlineDays == nil {
-				windowsUpdates["deadline_days"] = nil
-			}
-			if gracePeriodDays, ok := windowsUpdates["grace_period_days"]; !ok || gracePeriodDays == nil {
-				windowsUpdates["grace_period_days"] = nil
-			}
+		windowsUpdates := mdmAppConfig["windows_updates"].(map[string]interface{})
+		if deadlineDays, ok := windowsUpdates["deadline_days"]; !ok || deadlineDays == nil {
+			windowsUpdates["deadline_days"] = nil
+		}
+		if gracePeriodDays, ok := windowsUpdates["grace_period_days"]; !ok || gracePeriodDays == nil {
+			windowsUpdates["grace_period_days"] = nil
 		}
 
 		macOSSettings := mdmAppConfig["apple_settings"].(fleet.GitOpsMacOSSettings)
@@ -3488,13 +3471,8 @@ func (c *Client) DoGitOps(
 		return nil, err
 	}
 
-	// "Unassigned" policies are Premium, so Fleet Free has none to sync unless the file adds some, which the server
-	// then rejects.
-	freeUnassigned := incoming.IsNoTeam() && (appConfig == nil || appConfig.License == nil || !appConfig.License.IsPremium())
-	if !freeUnassigned || len(incoming.Policies) > 0 {
-		if err := c.doGitOpsPolicies(incoming, teamSoftwareInstallers, teamVPPApps, teamScripts, logFn, dryRun); err != nil {
-			return nil, err
-		}
+	if err := c.doGitOpsPolicies(incoming, teamSoftwareInstallers, teamVPPApps, teamScripts, logFn, dryRun); err != nil {
+		return nil, err
 	}
 
 	// apply icon changes from software installers and VPP apps
@@ -3598,7 +3576,7 @@ func (c *Client) doGitOpsNoTeamSetupAndSoftware(
 	logFn func(format string, args ...interface{}),
 	dryRun bool,
 ) ([]fleet.SoftwarePackageResponse, []fleet.VPPAppResponse, error) {
-	if !config.IsNoTeam() || appconfig == nil || !appconfig.License.IsPremium() {
+	if !config.IsNoTeam() || appconfig == nil {
 		return nil, nil, nil
 	}
 
@@ -3824,8 +3802,7 @@ func (c *Client) doGitOpsNoTeamWebhookSettings(
 	logFn func(format string, args ...interface{}),
 	dryRun bool,
 ) error {
-	// Check if premium license is available for No Team webhook settings
-	if !config.IsNoTeam() || appCfg == nil || appCfg.License == nil || !appCfg.License.IsPremium() {
+	if !config.IsNoTeam() || appCfg == nil {
 		return nil
 	}
 
@@ -3872,7 +3849,7 @@ func (c *Client) doGitOpsPatchDeadlineSettings(
 	logFn func(format string, args ...any),
 	dryRun bool,
 ) error {
-	if incoming.TeamName == nil || appConfig == nil || appConfig.License == nil || !appConfig.License.IsPremium() || softwareExcepted {
+	if incoming.TeamName == nil || appConfig == nil || softwareExcepted {
 		return nil
 	}
 
@@ -4504,17 +4481,6 @@ func (c *Client) doGitOpsAndroidCertificates(config *spec.GitOps, appConfig *fle
 		return nil
 	}
 
-	// Certificate templates require a custom SCEP CA, and CAs are Premium-only. If the YAML
-	// declares any certificates against a Free server, bail with a friendly error before doing
-	// anything destructive on the team. Mirrors the certificate_authorities check at line ~597.
-	// appConfig is passed in from DoGitOps, which has already fetched it once for upstream
-	// Premium checks; reuse rather than refetch.
-	if numCerts > 0 && (appConfig == nil || appConfig.License == nil || !appConfig.License.IsPremium()) {
-		return newGitOpsValidationError(
-			"Android certificate templates require a custom SCEP CA, which is available in Fleet Premium only.",
-		)
-	}
-
 	if dryRun {
 		logFn("[+] would have attempted to apply %s\n", numberWithPluralization(numCerts, "Android certificate", "Android certificates"))
 	} else {
@@ -4777,13 +4743,10 @@ func (c *Client) doGitOpsWindowsEULA(
 	}
 
 	switch {
-	case path != "" && !appConfig.License.IsPremium():
-		logFn("[!] skipping windows_eula: requires Fleet Premium\n")
-		return nil
 	case path != "" && !windowsMDMOnAfter:
 		logFn("[!] skipping windows_eula: requires Windows MDM to be turned on\n")
 		return nil
-	case !appConfig.License.IsPremium() || !windowsMDMOnAfter:
+	case !windowsMDMOnAfter:
 		// Nothing to apply, and nothing reachable to delete.
 		return nil
 	}

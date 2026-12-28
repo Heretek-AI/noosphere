@@ -13,7 +13,6 @@ import (
 	"time"
 
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/contexts/logging"
 	"github.com/Heretek-AI/noosphere/server/contexts/token"
 	"github.com/Heretek-AI/noosphere/server/contexts/viewer"
@@ -199,8 +198,6 @@ func (svc *Service) VerifyMCPAvailable(ctx context.Context) error {
 		err = ctxerr.Wrap(ctx, err, "get app config")
 	case appCfg.ServerSettings.MCPDisabled:
 		err = &fleet.BadRequestError{Message: "Fleet's MCP server is disabled (server_settings.mcp_disabled)"}
-	case !license.IsPremium(ctx):
-		err = fleet.ErrMissingLicense
 	}
 	if err != nil {
 		// skipauth: this runs before authentication.

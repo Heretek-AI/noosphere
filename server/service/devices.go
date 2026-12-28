@@ -311,7 +311,7 @@ func getDeviceHostEndpoint(ctx context.Context, request interface{}, svc fleet.S
 	}
 
 	resp.DEPAssignedToFleet = ptr.Bool(false)
-	if ac.MDM.EnabledAndConfigured && license.IsPremium() {
+	if ac.MDM.EnabledAndConfigured {
 		hdep, err := svc.GetHostDEPAssignment(ctx, host)
 		if err != nil && !fleet.IsNotFound(err) {
 			return getDeviceHostResponse{Err: err}, nil
@@ -736,19 +736,13 @@ func (svc *Service) GetTransparencyURL(ctx context.Context) (string, error) {
 		return "", err
 	}
 
-	license, err := svc.License(ctx)
-	if err != nil {
-		return "", err
-	}
-
 	transparencyURL := fleet.DefaultTransparencyURL
-	// See #27309; overridden if on Fleet Premium and custom transparency URL is set
+	// See #27309; overridden if a custom transparency URL is set
 	if svc.config.Partnerships.EnableSecureframe {
 		transparencyURL = fleet.SecureframeTransparencyURL
 	}
 
-	// Fleet Premium license is required for custom transparency URL
-	if license.IsPremium() && config.FleetDesktop.TransparencyURL != "" {
+	if config.FleetDesktop.TransparencyURL != "" {
 		transparencyURL = config.FleetDesktop.TransparencyURL
 	}
 

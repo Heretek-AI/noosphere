@@ -1762,7 +1762,7 @@ spec:
 			config: appConfig(true, true, false),
 		},
 		{
-			name: "fleet setup assistant needs premium",
+			name: "fleet setup assistant works without premium",
 			yml: `
 apiVersion: v1
 kind: fleet
@@ -1773,8 +1773,7 @@ spec:
       setup_experience:
         apple_setup_assistant: assistant.json
 `,
-			config:  appConfig(false, true, true),
-			wantErr: `fleet "Workstations": setup_experience.apple_setup_assistant`,
+			config: appConfig(false, true, true),
 		},
 		{
 			name: "fleet bootstrap package needs apple mdm",

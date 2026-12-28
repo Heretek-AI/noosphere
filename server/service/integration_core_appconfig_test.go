@@ -4,8 +4,8 @@ package service
 //
 // Belongs here: reading and patching the global config, including default values,
 // deprecated-field handling and historical data; the org logo; external
-// integrations (Jira/Zendesk) and Google Calendar; and premium gating of config
-// fields on an unlicensed deployment.
+// integrations (Jira/Zendesk) and Google Calendar; and config fields that are
+// available on every license tier.
 //
 // Does not belong here: the automation/webhook sections of the config
 // (integration_core_activities_test.go), and broad license-gating sweeps across
@@ -1504,38 +1504,49 @@ func (s *integrationTestSuite) TestGoogleCalendarIntegrations() {
 	)
 }
 
-// Free tier must not expose or accept fleet_desktop.sso_enabled, and must not
-// let a value stored under a premium license (before a downgrade) block
-// unrelated config changes.
+// fleet_desktop.sso_enabled is available on every license tier and still
+// requires an IdP.
 func (s *integrationTestSuite) TestFleetDesktopSSOFreeTier() {
 	t := s.T()
 	ctx := t.Context()
 
-	// PATCH attempting to enable it is rejected with the license error
-	res := s.Do("PATCH", "/api/latest/fleet/config", json.RawMessage(`{"fleet_desktop":{"sso_enabled":true}}`), http.StatusUnprocessableEntity)
-	require.Contains(t, extractServerErrorText(res.Body), "missing or invalid license")
-
-	// seed a value as if it had been set while premium, then downgraded
-	appCfg, err := s.ds.AppConfig(ctx)
+	original, err := s.ds.AppConfig(ctx)
 	require.NoError(t, err)
-	appCfg.FleetDesktop.SSOEnabled = true
-	require.NoError(t, s.ds.SaveAppConfig(ctx, appCfg))
+	t.Cleanup(func() {
+		require.NoError(t, s.ds.SaveAppConfig(context.Background(), original.Copy()))
+	})
 
-	// GET /config rebuilds FleetDesktopSettings field by field and premium-gates
-	// the values, so the stored flag must read back as false here
+	// PATCH enabling it without an IdP is rejected by validation, not by a
+	// license check.
+	res := s.Do("PATCH", "/api/latest/fleet/config", json.RawMessage(`{"fleet_desktop":{"sso_enabled":true}}`), http.StatusUnprocessableEntity)
+	require.Contains(t, extractServerErrorText(res.Body), "no IdP is configured")
+
+	// Configuring an IdP and enabling SSO in the same PATCH succeeds.
+	payload := json.RawMessage(`{
+		"fleet_desktop": {"sso_enabled": true},
+		"mdm": {"end_user_authentication": {
+			"entity_id": "https://idp.example.com/entity",
+			"metadata_url": "https://idp.example.com/metadata",
+			"idp_name": "Test IdP"
+		}}
+	}`)
 	var acResp appConfigResponse
-	s.DoJSON("GET", "/api/latest/fleet/config", nil, http.StatusOK, &acResp)
-	require.False(t, acResp.FleetDesktop.SSOEnabled)
+	s.DoJSON("PATCH", "/api/latest/fleet/config", payload, http.StatusOK, &acResp)
+	require.True(t, acResp.FleetDesktop.SSOEnabled)
 
-	// an unrelated PATCH still succeeds and resets the stored value rather than
-	// failing on a premium-only setting left over from the downgrade
+	// GET /config returns the stored flag.
+	acResp = appConfigResponse{}
+	s.DoJSON("GET", "/api/latest/fleet/config", nil, http.StatusOK, &acResp)
+	require.True(t, acResp.FleetDesktop.SSOEnabled)
+
+	// An unrelated PATCH preserves the stored value.
 	acResp = appConfigResponse{}
 	s.DoJSON("PATCH", "/api/latest/fleet/config", json.RawMessage(`{"host_expiry_settings":{"host_expiry_enabled":false}}`), http.StatusOK, &acResp)
-	require.False(t, acResp.FleetDesktop.SSOEnabled)
+	require.True(t, acResp.FleetDesktop.SSOEnabled)
 
-	appCfg, err = s.ds.AppConfig(ctx)
+	appCfg, err := s.ds.AppConfig(ctx)
 	require.NoError(t, err)
-	require.False(t, appCfg.FleetDesktop.SSOEnabled)
+	require.True(t, appCfg.FleetDesktop.SSOEnabled)
 }
 
 func (s *integrationTestSuite) TestAppConfig() {
@@ -1916,45 +1927,45 @@ func (s *integrationTestSuite) TestAppConfig() {
 	assert.True(t, acResp.MDM.EnabledAndConfigured)
 	assert.True(t, acResp.MDM.AppleBMEnabledAndConfigured)
 
-	// set the macos disk encryption field, fails due to license
-	res := s.Do("PATCH", "/api/latest/fleet/config", json.RawMessage(`{
+	// set the macos disk encryption field
+	acResp = appConfigResponse{}
+	s.DoJSON("PATCH", "/api/latest/fleet/config", json.RawMessage(`{
 		"mdm": { "enable_disk_encryption": true }
-  }`), http.StatusUnprocessableEntity)
-	errMsg := extractServerErrorText(res.Body)
-	assert.Contains(t, errMsg, "missing or invalid license")
+  }`), http.StatusOK, &acResp)
+	assert.True(t, acResp.MDM.MacOSSettings.EnableDiskEncryption.Value)
 
-	// legacy config
-	res = s.Do("PATCH", "/api/latest/fleet/config", json.RawMessage(`{
+	// legacy config is accepted too
+	acResp = appConfigResponse{}
+	s.DoJSON("PATCH", "/api/latest/fleet/config", json.RawMessage(`{
 		"mdm": { "apple_settings": { "enable_disk_encryption": true } }
-  }`), http.StatusUnprocessableEntity)
-	errMsg = extractServerErrorText(res.Body)
-	assert.Contains(t, errMsg, "missing or invalid license")
+  }`), http.StatusOK, &acResp)
 
-	// try to set Okta conditional access settings, which is premium only
-	res = s.Do("PATCH", "/api/latest/fleet/config", json.RawMessage(`{
+	// set Okta conditional access settings
+	acResp = appConfigResponse{}
+	oktaPayload := json.RawMessage(fmt.Sprintf(`{
 		"conditional_access": {
 			"okta_idp_id": "https://www.okta.com/saml2/service-provider/test",
 			"okta_assertion_consumer_service_url": "https://dev-test.okta.com/sso/saml2/test",
 			"okta_audience_uri": "https://www.okta.com/saml2/service-provider/test",
-			"okta_certificate": "-----BEGIN CERTIFICATE-----\ntest\n-----END CERTIFICATE-----"
+			"okta_certificate": %q
 		}
-  }`), http.StatusUnprocessableEntity)
-	errMsg = extractServerErrorText(res.Body)
-	assert.Contains(t, errMsg, "missing or invalid license")
+  }`, testOktaValidCert))
+	s.DoJSON("PATCH", "/api/latest/fleet/config", oktaPayload, http.StatusOK, &acResp)
+	assert.Equal(t, "https://www.okta.com/saml2/service-provider/test", acResp.ConditionalAccess.OktaIDPID.Value)
 
-	// try to set the windows updates, which is premium only
-	res = s.Do("PATCH", "/api/latest/fleet/config", json.RawMessage(`{
+	// set the windows updates
+	acResp = appConfigResponse{}
+	s.DoJSON("PATCH", "/api/latest/fleet/config", json.RawMessage(`{
 		"mdm": { "windows_updates": {"deadline_days": 1, "grace_period_days": 0} }
-  }`), http.StatusUnprocessableEntity)
-	errMsg = extractServerErrorText(res.Body)
-	assert.Contains(t, errMsg, "missing or invalid license")
+  }`), http.StatusOK, &acResp)
+	assert.Equal(t, 1, acResp.MDM.WindowsUpdates.DeadlineDays.Value)
 
 	// try to enable Windows MDM, impossible without the WSTEP certs
 	// (only set in mdm integrations tests)
-	res = s.Do("PATCH", "/api/latest/fleet/config", json.RawMessage(`{
+	res := s.Do("PATCH", "/api/latest/fleet/config", json.RawMessage(`{
 		"mdm": { "windows_mdm_enabled": true }
   }`), http.StatusUnprocessableEntity)
-	errMsg = extractServerErrorText(res.Body)
+	errMsg := extractServerErrorText(res.Body)
 	assert.Contains(t, errMsg, "Please configure Fleet with a certificate and key pair first.")
 
 	// verify that the Apple BM terms expired flag was never modified
@@ -1980,12 +1991,12 @@ func (s *integrationTestSuite) TestAppConfig() {
 	defAppCfg.ServerSettings.ServerURL = acResp.ServerSettings.ServerURL
 	s.DoRaw("PATCH", "/api/latest/fleet/config", jsonMustMarshal(t, defAppCfg), http.StatusOK)
 
-	// turn on GitOps mode, premium only
+	// turn on GitOps mode without a repository URL is rejected by validation
 	res = s.Do("PATCH", "/api/latest/fleet/config", json.RawMessage(`{
 			"gitops": { "gitops_mode_enabled": true, "repository_url": "" }
 	  }`), http.StatusUnprocessableEntity)
 	errMsg = extractServerErrorText(res.Body)
-	assert.Contains(t, errMsg, "missing or invalid license")
+	assert.Contains(t, errMsg, "Repository URL is required when GitOps mode is enabled")
 }
 
 func (s *integrationTestSuite) TestOrgLogoUpload() {

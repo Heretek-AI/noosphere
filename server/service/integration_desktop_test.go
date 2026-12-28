@@ -217,7 +217,8 @@ func (s *integrationTestSuite) TestDeviceAuthenticatedEndpoints() {
 	require.True(t, deviceSoftwareResp.Meta.HasNextResults)
 }
 
-// TestDefaultTransparencyURL tests that Fleet Free licensees are restricted to the default transparency url.
+// TestDefaultTransparencyURL tests that a custom transparency url is available
+// on every license tier.
 func (s *integrationTestSuite) TestDefaultTransparencyURL() {
 	t := s.T()
 
@@ -266,17 +267,18 @@ func (s *integrationTestSuite) TestDefaultTransparencyURL() {
 	require.NoError(t, deviceResp.Err)
 	require.Equal(t, fleet.DefaultTransparencyURL, rawResp.Header.Get("Location"))
 
-	// modify transparency url with custom url fails
+	// modify transparency url with custom url succeeds
 	acResp = appConfigResponse{}
-	s.DoJSON("PATCH", "/api/latest/fleet/config", fleet.AppConfig{FleetDesktop: fleet.FleetDesktopSettings{TransparencyURL: "customURL"}}, http.StatusUnprocessableEntity, &acResp)
+	s.DoJSON("PATCH", "/api/latest/fleet/config", fleet.AppConfig{FleetDesktop: fleet.FleetDesktopSettings{TransparencyURL: "customURL"}}, http.StatusOK, &acResp)
+	require.Equal(t, "customURL", acResp.FleetDesktop.TransparencyURL)
 
-	// device endpoint still returns default url
+	// device endpoint returns custom url
 	deviceResp = &transparencyURLResponse{}
 	rawResp = s.DoRawNoAuth("GET", "/api/latest/fleet/device/"+token+"/transparency", nil, http.StatusTemporaryRedirect)
 	json.NewDecoder(rawResp.Body).Decode(deviceResp) //nolint:errcheck
 	rawResp.Body.Close()                             //nolint:errcheck
 	require.NoError(t, deviceResp.Err)
-	require.Equal(t, fleet.DefaultTransparencyURL, rawResp.Header.Get("Location"))
+	require.Equal(t, "customURL", rawResp.Header.Get("Location"))
 }
 
 func clearRedisKey(t *testing.T, redisPool fleet.RedisPool, key string) {
