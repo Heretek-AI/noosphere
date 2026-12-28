@@ -18,14 +18,10 @@ jest.mock("components/ToastNotification", () => ({
   },
 }));
 
-const createTestMockData = (
-  configOverrides: Partial<IConfig>,
-  isPremiumTier = true
-) => {
+const createTestMockData = (configOverrides: Partial<IConfig>) => {
   return {
     context: {
       app: {
-        isPremiumTier,
         config: createMockConfig({
           ...configOverrides,
         }),
@@ -275,13 +271,21 @@ describe("EndUserMigrationSection", () => {
     expect(screen.getByRole("button", { name: "Connect" })).toBeInTheDocument();
   });
 
-  it("renders the premium feature message when not on premium tier", () => {
-    const render = createCustomRenderer(createTestMockData({}, false));
+  it("renders the migration form without license gating", () => {
+    const render = createCustomRenderer(
+      createTestMockData({
+        mdm: createMockMdmConfig({
+          apple_business_enabled_and_configured: true,
+        }),
+      })
+    );
 
     render(<EndUserMigrationSection router={mockRouter} />);
 
     expect(
-      screen.getByText("This feature is included in Fleet Premium.")
-    ).toBeInTheDocument();
+      screen.queryByText("This feature is included in Fleet Premium.")
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("End user migration workflow")).toBeInTheDocument();
+    expect(screen.getByLabelText("Voluntary")).toBeInTheDocument();
   });
 });

@@ -24,15 +24,11 @@ const mdmWithIdP = (idp?: Partial<IEndUserAuthentication>) =>
 describe("FleetDesktop", () => {
   const mockHandleSubmit = jest.fn();
 
-  const renderCard = ({
-    config,
-    isPremiumTier = true,
-  }: { config?: Partial<IConfig>; isPremiumTier?: boolean } = {}) =>
+  const renderCard = ({ config }: { config?: Partial<IConfig> } = {}) =>
     renderWithSetup(
       <FleetDesktop
         appConfig={createMockConfig(config)}
         handleSubmit={mockHandleSubmit}
-        isPremiumTier={isPremiumTier}
         isUpdatingSettings={false}
         router={createMockRouter()}
       />
@@ -43,13 +39,7 @@ describe("FleetDesktop", () => {
   });
 
   describe("Rendering", () => {
-    it("renders nothing when not premium tier", () => {
-      const { container } = renderCard({ isPremiumTier: false });
-
-      expect(container.firstChild).toBeNull();
-    });
-
-    it("renders the form when premium tier", () => {
+    it("renders the form without license gating", () => {
       renderCard();
 
       expect(screen.getByText("Fleet Desktop")).toBeInTheDocument();

@@ -30,7 +30,7 @@ const AdminWrapper = ({
   location: { pathname },
   router,
 }: ISettingsWrapperProp): JSX.Element => {
-  const { isPremiumTier, isSandboxMode } = useContext(AppContext);
+  const { isSandboxMode } = useContext(AppContext);
 
   const settingsSubNav: ISettingSubNavItem[] = [
     {
@@ -50,7 +50,6 @@ const AdminWrapper = ({
     {
       name: "Fleets",
       pathname: PATHS.ADMIN_FLEETS,
-      exclude: !isPremiumTier,
     },
   ];
 

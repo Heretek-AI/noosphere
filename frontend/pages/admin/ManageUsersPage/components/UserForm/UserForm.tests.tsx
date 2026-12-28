@@ -14,7 +14,6 @@ describe("UserForm - component", () => {
     onCancel: noop,
     onSubmit: noop,
     isModifiedByGlobalAdmin: true,
-    isPremiumTier: true,
     smtpConfigured: true,
     sesConfigured: true,
     canUseSso: false,
@@ -76,23 +75,17 @@ describe("UserForm - component", () => {
     expect(inviteUserRadio).toBeDisabled();
   });
 
-  it("does not render premium sections when isPremiumTier is false", async () => {
-    renderWithSetup(<UserForm {...defaultProps} isPremiumTier={false} />);
+  it("renders permissions and 2FA controls without license gating", async () => {
+    renderWithSetup(<UserForm {...defaultProps} />);
 
-    // Check that premium-specific elements are not present
-    expect(screen.queryByText("Global user")).not.toBeInTheDocument();
-    expect(screen.queryByText("Assign team(s)")).not.toBeInTheDocument();
+    expect(screen.getByText("Global user")).toBeInTheDocument();
+    expect(screen.getByText("Assign to fleet(s)")).toBeInTheDocument();
     expect(
-      screen.queryByText("Enable two-factor authentication")
-    ).not.toBeInTheDocument();
-    expect(screen.queryByText(/team/i)).not.toBeInTheDocument();
-
-    // Verify that non-premium elements are still present
+      screen.getByText("Enable two-factor authentication (email)")
+    ).toBeInTheDocument();
     expect(screen.getByLabelText("Full name")).toBeInTheDocument();
     expect(screen.getByLabelText("Email")).toBeInTheDocument();
-    expect(
-      screen.queryByRole("radio", { name: "Password" })
-    ).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Password" })).toBeInTheDocument();
   });
 
   it("does not render password and 2FA sections when SSO is selected", () => {

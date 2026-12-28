@@ -75,7 +75,8 @@ const SERVICE_ACCOUNT_JSON = `{
   "client_email": "fleet@example.iam.gserviceaccount.com",
   "private_key": "-----BEGIN PRIVATE KEY-----\\nabc\\n-----END PRIVATE KEY-----\\n"
 }`;
-const REGISTRATION_ERROR = "Couldn't register with heretek-ai.github.io/noosphere-site: timeout";
+const REGISTRATION_ERROR =
+  "Couldn't register with heretek-ai.github.io/noosphere-site: timeout";
 const GOOGLE_ERROR_MESSAGES: Record<string, string> = {
   delegation_failed: "Google rejected the service account key.",
   registration_failed: REGISTRATION_ERROR,
@@ -136,9 +137,7 @@ const StatefulHarness = ({ initialConfig }: { initialConfig: IConfig }) => {
   );
   return (
     <QueryClientProvider client={client}>
-      <AppContext.Provider
-        value={{ ...initialState, isPremiumTier: true, config, setConfig }}
-      >
+      <AppContext.Provider value={{ ...initialState, config, setConfig }}>
         <ConditionalAccess />
       </AppContext.Provider>
     </QueryClientProvider>
@@ -192,7 +191,6 @@ describe("Conditional access", () => {
         withBackendMock: true,
         context: {
           app: {
-            isPremiumTier: true,
             config: mockConfig,
           },
         },
@@ -222,7 +220,6 @@ describe("Conditional access", () => {
         withBackendMock: true,
         context: {
           app: {
-            isPremiumTier: true,
             config: mockConfig,
           },
         },
@@ -249,7 +246,6 @@ describe("Conditional access", () => {
         withBackendMock: true,
         context: {
           app: {
-            isPremiumTier: true,
             config: mockConfig,
           },
         },
@@ -283,9 +279,7 @@ describe("Conditional access", () => {
       const render = createCustomRenderer({
         withBackendMock: true,
         context: {
-          app: {
-            isPremiumTier: true,
-          },
+          app: {},
         },
       });
 
@@ -325,7 +319,6 @@ describe("Conditional access", () => {
         withBackendMock: true,
         context: {
           app: {
-            isPremiumTier: true,
             config: mockConfig,
           },
         },
@@ -394,7 +387,7 @@ BAYTAkFVMRMwEQYDVQQIDApTb21lLVN0YXRlMSEwHwYDVQQKDBhJbnRlcm5ldCBX
 
       const render = createCustomRenderer({
         withBackendMock: true,
-        context: { app: { isPremiumTier: true, config: mockConfig } },
+        context: { app: { config: mockConfig } },
       });
 
       const { user } = render(<ConditionalAccess />);
@@ -454,7 +447,6 @@ BAYTAkFVMRMwEQYDVQQIDApTb21lLVN0YXRlMSEwHwYDVQQKDBhJbnRlcm5ldCBX
         withBackendMock: true,
         context: {
           app: {
-            isPremiumTier: true,
             config: mockConfig,
           },
         },
@@ -480,7 +472,6 @@ BAYTAkFVMRMwEQYDVQQIDApTb21lLVN0YXRlMSEwHwYDVQQKDBhJbnRlcm5ldCBX
         withBackendMock: true,
         context: {
           app: {
-            isPremiumTier: true,
             config: createMockConfig({
               conditional_access: {
                 ...EMPTY_CONDITIONAL_ACCESS,
@@ -542,7 +533,6 @@ BAYTAkFVMRMwEQYDVQQIDApTb21lLVN0YXRlMSEwHwYDVQQKDBhJbnRlcm5ldCBX
         withBackendMock: true,
         context: {
           app: {
-            isPremiumTier: true,
             config: mockConfig,
           },
         },
@@ -583,7 +573,6 @@ BAYTAkFVMRMwEQYDVQQIDApTb21lLVN0YXRlMSEwHwYDVQQKDBhJbnRlcm5ldCBX
         withBackendMock: true,
         context: {
           app: {
-            isPremiumTier: true,
             config: mockConfig,
           },
         },
@@ -618,7 +607,7 @@ BAYTAkFVMRMwEQYDVQQIDApTb21lLVN0YXRlMSEwHwYDVQQKDBhJbnRlcm5ldCBX
 
       const render = createCustomRenderer({
         withBackendMock: true,
-        context: { app: { isPremiumTier: true, config: mockConfig } },
+        context: { app: { config: mockConfig } },
       });
 
       const { user } = render(<ConditionalAccess />);
@@ -648,7 +637,7 @@ BAYTAkFVMRMwEQYDVQQIDApTb21lLVN0YXRlMSEwHwYDVQQKDBhJbnRlcm5ldCBX
 
       const render = createCustomRenderer({
         withBackendMock: true,
-        context: { app: { isPremiumTier: true, config: mockConfig } },
+        context: { app: { config: mockConfig } },
       });
 
       const { user } = render(<ConditionalAccess />);
@@ -686,7 +675,6 @@ BAYTAkFVMRMwEQYDVQQIDApTb21lLVN0YXRlMSEwHwYDVQQKDBhJbnRlcm5ldCBX
         withBackendMock: true,
         context: {
           app: {
-            isPremiumTier: true,
             config: mockConfig,
           },
         },
@@ -731,7 +719,6 @@ BAYTAkFVMRMwEQYDVQQIDApTb21lLVN0YXRlMSEwHwYDVQQKDBhJbnRlcm5ldCBX
         withBackendMock: true,
         context: {
           app: {
-            isPremiumTier: true,
             config: mockConfig,
           },
         },
@@ -794,7 +781,6 @@ BAYTAkFVMRMwEQYDVQQIDApTb21lLVN0YXRlMSEwHwYDVQQKDBhJbnRlcm5ldCBX
         withBackendMock: true,
         context: {
           app: {
-            isPremiumTier: true,
             config: mockConfig,
           },
         },
@@ -861,7 +847,7 @@ BAYTAkFVMRMwEQYDVQQIDApTb21lLVN0YXRlMSEwHwYDVQQKDBhJbnRlcm5ldCBX
 
       const user = userEvent.setup();
       const { rerender } = rtlRender(
-        <Harness app={{ isPremiumTier: true, config: gitopsOffConfig }} />
+        <Harness app={{ config: gitopsOffConfig }} />
       );
 
       // Dirty the form: toggle bypassDisabled away from config.bypass_disabled.
@@ -873,9 +859,7 @@ BAYTAkFVMRMwEQYDVQQIDApTb21lLVN0YXRlMSEwHwYDVQQKDBhJbnRlcm5ldCBX
       // Flip GitOps on. bypassDisabled state persists via useState across the rerender,
       // so the unchanged-form guard still evaluates false. Save must disable solely
       // because of the GitOps gate.
-      rerender(
-        <Harness app={{ isPremiumTier: true, config: gitopsOnConfig }} />
-      );
+      rerender(<Harness app={{ config: gitopsOnConfig }} />);
       expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
     });
 
@@ -901,7 +885,6 @@ BAYTAkFVMRMwEQYDVQQIDApTb21lLVN0YXRlMSEwHwYDVQQKDBhJbnRlcm5ldCBX
         withBackendMock: true,
         context: {
           app: {
-            isPremiumTier: true,
             config: mockConfig,
           },
         },
@@ -936,7 +919,6 @@ BAYTAkFVMRMwEQYDVQQIDApTb21lLVN0YXRlMSEwHwYDVQQKDBhJbnRlcm5ldCBX
         withBackendMock: true,
         context: {
           app: {
-            isPremiumTier: true,
             config: mockConfig,
           },
         },
@@ -976,7 +958,6 @@ BAYTAkFVMRMwEQYDVQQIDApTb21lLVN0YXRlMSEwHwYDVQQKDBhJbnRlcm5ldCBX
         withBackendMock: true,
         context: {
           app: {
-            isPremiumTier: true,
             config: mockConfig,
           },
         },
@@ -1040,7 +1021,7 @@ BAYTAkFVMRMwEQYDVQQIDApTb21lLVN0YXRlMSEwHwYDVQQKDBhJbnRlcm5ldCBX
 
       const user = userEvent.setup();
       const { rerender } = rtlRender(
-        <Harness app={{ isPremiumTier: true, config: gitopsOffConfig }} />
+        <Harness app={{ config: gitopsOffConfig }} />
       );
 
       // Open the Okta delete confirmation while GitOps is off.
@@ -1054,9 +1035,7 @@ BAYTAkFVMRMwEQYDVQQIDApTb21lLVN0YXRlMSEwHwYDVQQKDBhJbnRlcm5ldCBX
 
       // Flip GitOps on; both the card trigger and the open confirmation's
       // Delete must disable so the write can't bypass the card-level gate.
-      rerender(
-        <Harness app={{ isPremiumTier: true, config: gitopsOnConfig }} />
-      );
+      rerender(<Harness app={{ config: gitopsOnConfig }} />);
 
       const deleteButtonsAfter = screen.getAllByRole("button", {
         name: "Delete",
@@ -1089,42 +1068,27 @@ BAYTAkFVMRMwEQYDVQQIDApTb21lLVN0YXRlMSEwHwYDVQQKDBhJbnRlcm5ldCBX
     });
   });
 
-  describe("Premium tier", () => {
-    it("Shows premium feature message when not premium tier", () => {
+  describe("License tier independence", () => {
+    it("Renders conditional access settings without a premium paywall", () => {
       const render = createCustomRenderer({
         withBackendMock: true,
         context: {
-          app: {
-            isPremiumTier: false,
-          },
+          app: {},
         },
       });
 
       render(<ConditionalAccess />);
 
       expect(
-        screen.getByText(/This feature is included in Fleet Premium/i)
-      ).toBeInTheDocument();
-    });
-
-    it("Renders the 'Conditional access' section header on Fleet Free", () => {
-      const render = createCustomRenderer({
-        withBackendMock: true,
-        context: {
-          app: {
-            isPremiumTier: false,
-          },
-        },
-      });
-
-      render(<ConditionalAccess />);
-
+        screen.queryByText(/This feature is included in Fleet Premium/i)
+      ).not.toBeInTheDocument();
       expect(
         screen.getByRole("heading", {
           level: 2,
           name: /Conditional access/i,
         })
       ).toBeInTheDocument();
+      expect(screen.getAllByText("Connect").length).toBeGreaterThan(0);
     });
   });
 
@@ -1134,7 +1098,6 @@ BAYTAkFVMRMwEQYDVQQIDApTb21lLVN0YXRlMSEwHwYDVQQKDBhJbnRlcm5ldCBX
         withBackendMock: true,
         context: {
           app: {
-            isPremiumTier: true,
             config: createEmptyConditionalAccessConfig(),
           },
         },
@@ -1217,7 +1180,6 @@ BAYTAkFVMRMwEQYDVQQIDApTb21lLVN0YXRlMSEwHwYDVQQKDBhJbnRlcm5ldCBX
         withBackendMock: true,
         context: {
           app: {
-            isPremiumTier: true,
             config: createEmptyConditionalAccessConfig(),
           },
         },
@@ -1263,7 +1225,6 @@ BAYTAkFVMRMwEQYDVQQIDApTb21lLVN0YXRlMSEwHwYDVQQKDBhJbnRlcm5ldCBX
         withBackendMock: true,
         context: {
           app: {
-            isPremiumTier: true,
             config: createEmptyConditionalAccessConfig(),
           },
         },
@@ -1598,7 +1559,8 @@ BAYTAkFVMRMwEQYDVQQIDApTb21lLVN0YXRlMSEwHwYDVQQKDBhJbnRlcm5ldCBX
     });
 
     it("Shows the failed integration on the card when the server saves the settings but can't register", async () => {
-      const reason = "Couldn't register with heretek-ai.github.io/noosphere-site";
+      const reason =
+        "Couldn't register with heretek-ai.github.io/noosphere-site";
       mockServer.use(
         http.post(baseUrl("/conditional_access/google"), () =>
           HttpResponse.json(

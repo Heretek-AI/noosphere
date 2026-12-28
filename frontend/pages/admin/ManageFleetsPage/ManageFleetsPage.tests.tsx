@@ -72,7 +72,6 @@ const renderPage = () => {
     context: {
       app: {
         isGlobalAdmin: true,
-        isPremiumTier: true,
         currentUser: createMockUser({ global_role: "admin" }),
         config: createMockConfig(),
         setAvailableTeams: jest.fn(),

@@ -19,7 +19,6 @@ interface IStatisticsFormData {
 const Statistics = ({
   appConfig,
   handleSubmit,
-  isPremiumTier,
   isUpdatingSettings,
 }: IAppConfigFormProps): JSX.Element => {
   const [formData, setFormData] = useState<IStatisticsFormData>({
@@ -47,8 +46,7 @@ const Statistics = ({
     handleSubmit(formDataToSubmit);
   };
 
-  const telemetryAlwaysEnabled =
-    isPremiumTier && !appConfig.license.allow_disable_telemetry;
+  const telemetryAlwaysEnabled = !appConfig.license.allow_disable_telemetry;
 
   return (
     <SettingsSection title="Usage statistics">
@@ -61,8 +59,8 @@ const Statistics = ({
             <br />
             This information helps our team better understand feature adoption
             and usage, and allows us to see how Fleet is adding value, so that
-            we can make better product decisions. Fleet Premium customers always
-            submit usage statistics data.{" "}
+            we can make better product decisions. Some licenses require usage
+            statistics data to be submitted.{" "}
             <CustomLink
               url="https://heretek-ai.github.io/noosphere-site/docs/using-fleet/usage-statistics#usage-statistics"
               text="Learn more"
@@ -75,7 +73,7 @@ const Statistics = ({
         <Checkbox
           onChange={onInputChange}
           name="enableUsageStatistics"
-          value={telemetryAlwaysEnabled ? true : enableUsageStatistics} // Set to true for all premium customers
+          value={telemetryAlwaysEnabled ? true : enableUsageStatistics} // Set to true when the license does not allow disabling telemetry
           parseTarget
           disabled={telemetryAlwaysEnabled}
         >

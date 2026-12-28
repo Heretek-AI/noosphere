@@ -41,7 +41,7 @@ describe("ChangeManagement", () => {
   const render = createCustomRenderer({
     withBackendMock: true,
     context: {
-      app: { isPremiumTier: true, setConfig: jest.fn() },
+      app: { setConfig: jest.fn() },
     },
   });
 

@@ -21,7 +21,7 @@ const mockEndpoints = (count: number): IApiEndpointRef[] =>
   }));
 
 const renderPermissionsCell = (row: IUserTableData) => {
-  const column = generateTableHeaders(jest.fn(), true).find(
+  const column = generateTableHeaders(jest.fn()).find(
     (c) => c.id === "permissions"
   );
   const Cell = column?.Cell as (props: {
@@ -104,7 +104,7 @@ describe("UsersTableConfig - API endpoint restrictions", () => {
   });
 
   it("names the role column 'Permissions'", () => {
-    const column = generateTableHeaders(jest.fn(), true).find(
+    const column = generateTableHeaders(jest.fn()).find(
       (c) => c.id === "permissions"
     );
     expect(column?.title).toBe("Permissions");

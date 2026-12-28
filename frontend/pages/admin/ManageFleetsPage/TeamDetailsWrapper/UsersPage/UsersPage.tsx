@@ -41,9 +41,7 @@ const baseClass = "team-users";
 const noUsersClass = "no-team-users";
 
 const UsersPage = ({ location, router }: ITeamSubnavProps): JSX.Element => {
-  const { config, currentUser, isGlobalAdmin, isPremiumTier } = useContext(
-    AppContext
-  );
+  const { config, currentUser, isGlobalAdmin } = useContext(AppContext);
 
   const { isRouteOk, isTeamAdmin, teamIdForApi } = useTeamIdParam({
     location,
@@ -423,7 +421,6 @@ const UsersPage = ({ location, router }: ITeamSubnavProps): JSX.Element => {
           defaultTeamRole={userEditing?.role}
           defaultTeams={userEditing?.fleets}
           availableTeams={teams || []}
-          isPremiumTier={isPremiumTier || false}
           smtpConfigured={smtpConfigured}
           sesConfigured={sesConfigured}
           canUseSso={canUseSso}
@@ -446,7 +443,6 @@ const UsersPage = ({ location, router }: ITeamSubnavProps): JSX.Element => {
             { id: currentTeamDetails.id, name: "", role: "observer" },
           ]}
           availableTeams={teams}
-          isPremiumTier={isPremiumTier || false}
           smtpConfigured={smtpConfigured}
           sesConfigured={sesConfigured}
           canUseSso={canUseSso}

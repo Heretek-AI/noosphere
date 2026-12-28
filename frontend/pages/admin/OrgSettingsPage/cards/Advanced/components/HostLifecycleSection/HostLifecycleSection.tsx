@@ -14,7 +14,6 @@ import type { IAdvancedSectionProps } from "../../Advanced";
 const baseClass = "host-lifecycle-section";
 
 const HostLifecycleSection = ({
-  isPremiumTier = false,
   onInputChange,
   formData,
   formErrors = {},
@@ -79,114 +78,112 @@ const HostLifecycleSection = ({
           )}
         />
       </div>
-      {isPremiumTier && (
-        <>
-          <GitOpsModeTooltipWrapper
-            position="left"
-            renderChildren={(disableChildren) => (
+      <>
+        <GitOpsModeTooltipWrapper
+          position="left"
+          renderChildren={(disableChildren) => (
+            <Checkbox
+              disabled={disableChildren}
+              onChange={onInputChange}
+              name="requireHardwareAttestation"
+              value={requireHardwareAttestation}
+              parseTarget
+              helpText={
+                <span>
+                  Apple hosts that support Managed Device Attestation that
+                  auto-enroll (DEP) will use ACME with Managed Device
+                  Attestation.
+                  <br /> If &quot;Allow only Apple Business enrollments&quot; is
+                  also enabled, some hosts may be unable to enroll.{" "}
+                  <CustomLink
+                    text="Learn more"
+                    newTab
+                    url={`${LEARN_MORE_ABOUT_BASE_LINK}/device-attestation`}
+                  />
+                </span>
+              }
+            >
+              Use hardware attestation
+            </Checkbox>
+          )}
+        />
+        <GitOpsModeTooltipWrapper
+          position="left"
+          renderChildren={(disableChildren) => (
+            <TooltipWrapper
+              tipContent={
+                <span>
+                  Turn on{" "}
+                  <CustomLink
+                    url={PATHS.ADMIN_INTEGRATIONS_MDM_APPLE}
+                    text="Apple MDM"
+                    variant="tooltip-link"
+                  />{" "}
+                  and connect to{" "}
+                  <CustomLink
+                    url={PATHS.ADMIN_INTEGRATIONS_APPLE_BUSINESS_MANAGER}
+                    text="Apple Business"
+                    variant="tooltip-link"
+                  />{" "}
+                  to use this feature.
+                </span>
+              }
+              disableTooltip={disableChildren || isAppleBusinessSetUp}
+              position="left"
+              tipOffset={8}
+              showArrow
+              underline={false}
+              anchorChildSelector="[role='checkbox']"
+            >
               <Checkbox
-                disabled={disableChildren}
+                disabled={disableChildren || !isAppleBusinessSetUp}
                 onChange={onInputChange}
-                name="requireHardwareAttestation"
-                value={requireHardwareAttestation}
+                name="onlyAllowAppleBusinessEnrollment"
+                value={onlyAllowAppleBusinessEnrollment}
                 parseTarget
-                helpText={
-                  <span>
-                    Apple hosts that support Managed Device Attestation that
-                    auto-enroll (DEP) will use ACME with Managed Device
-                    Attestation.
-                    <br /> If &quot;Allow only Apple Business enrollments&quot;
-                    is also enabled, some hosts may be unable to enroll.{" "}
-                    <CustomLink
-                      text="Learn more"
-                      newTab
-                      url={`${LEARN_MORE_ABOUT_BASE_LINK}/device-attestation`}
-                    />
-                  </span>
-                }
+                helpText="Require Apple hosts to enroll via Apple Business. Hosts not assigned in Apple Business lose MDM features when their enrollment certificate expires."
               >
-                Use hardware attestation
+                Allow only Apple Business enrollments
               </Checkbox>
-            )}
-          />
-          <GitOpsModeTooltipWrapper
-            position="left"
-            renderChildren={(disableChildren) => (
-              <TooltipWrapper
-                tipContent={
-                  <span>
-                    Turn on{" "}
-                    <CustomLink
-                      url={PATHS.ADMIN_INTEGRATIONS_MDM_APPLE}
-                      text="Apple MDM"
-                      variant="tooltip-link"
-                    />{" "}
-                    and connect to{" "}
-                    <CustomLink
-                      url={PATHS.ADMIN_INTEGRATIONS_APPLE_BUSINESS_MANAGER}
-                      text="Apple Business"
-                      variant="tooltip-link"
-                    />{" "}
-                    to use this feature.
-                  </span>
-                }
-                disableTooltip={disableChildren || isAppleBusinessSetUp}
-                position="left"
-                tipOffset={8}
-                showArrow
-                underline={false}
-                anchorChildSelector="[role='checkbox']"
+            </TooltipWrapper>
+          )}
+        />
+        <GitOpsModeTooltipWrapper
+          position="left"
+          renderChildren={(disableChildren) => (
+            <TooltipWrapper
+              tipContent={
+                <span>
+                  Turn on{" "}
+                  <CustomLink
+                    url={PATHS.ADMIN_INTEGRATIONS_MDM_ANDROID}
+                    text="Android MDM"
+                    variant="tooltip-link"
+                  />{" "}
+                  to use this feature.
+                </span>
+              }
+              disableTooltip={disableChildren || isAndroidMdmOn}
+              position="left"
+              tipOffset={8}
+              showArrow
+              underline={false}
+              anchorChildSelector="[role='checkbox']"
+            >
+              <Checkbox
+                disabled={disableChildren || !isAndroidMdmOn}
+                onChange={onInputChange}
+                name="onlyAllowAndroidZeroTouchEnrollment"
+                value={onlyAllowAndroidZeroTouchEnrollment}
+                parseTarget
+                helpText="Only allow Android hosts to enroll via Android zero-touch."
               >
-                <Checkbox
-                  disabled={disableChildren || !isAppleBusinessSetUp}
-                  onChange={onInputChange}
-                  name="onlyAllowAppleBusinessEnrollment"
-                  value={onlyAllowAppleBusinessEnrollment}
-                  parseTarget
-                  helpText="Require Apple hosts to enroll via Apple Business. Hosts not assigned in Apple Business lose MDM features when their enrollment certificate expires."
-                >
-                  Allow only Apple Business enrollments
-                </Checkbox>
-              </TooltipWrapper>
-            )}
-          />
-          <GitOpsModeTooltipWrapper
-            position="left"
-            renderChildren={(disableChildren) => (
-              <TooltipWrapper
-                tipContent={
-                  <span>
-                    Turn on{" "}
-                    <CustomLink
-                      url={PATHS.ADMIN_INTEGRATIONS_MDM_ANDROID}
-                      text="Android MDM"
-                      variant="tooltip-link"
-                    />{" "}
-                    to use this feature.
-                  </span>
-                }
-                disableTooltip={disableChildren || isAndroidMdmOn}
-                position="left"
-                tipOffset={8}
-                showArrow
-                underline={false}
-                anchorChildSelector="[role='checkbox']"
-              >
-                <Checkbox
-                  disabled={disableChildren || !isAndroidMdmOn}
-                  onChange={onInputChange}
-                  name="onlyAllowAndroidZeroTouchEnrollment"
-                  value={onlyAllowAndroidZeroTouchEnrollment}
-                  parseTarget
-                  helpText="Only allow Android hosts to enroll via Android zero-touch."
-                >
-                  Allow only Android zero-touch enrollments
-                </Checkbox>
-              </TooltipWrapper>
-            )}
-          />
-        </>
-      )}
+                Allow only Android zero-touch enrollments
+              </Checkbox>
+            </TooltipWrapper>
+          )}
+        />
+      </>
     </SettingsSection>
   );
 };

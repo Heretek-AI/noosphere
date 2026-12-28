@@ -14,7 +14,6 @@ export type ApiUserFormState = {
 };
 
 export interface IApiUserFormValidationContext {
-  isPremiumTier?: boolean;
   apiEndpointCatalog?: IApiEndpointRef[];
 }
 
@@ -37,24 +36,21 @@ export const dropUnlistedEndpoints = (
 
 export const validateApiUserForm = (
   data: ApiUserFormState,
-  { isPremiumTier, apiEndpointCatalog }: IApiUserFormValidationContext
+  { apiEndpointCatalog }: IApiUserFormValidationContext
 ): IFormErrors => {
   const errors: IFormErrors = {};
 
   if (!isPresent(data.name)) {
     errors.name = "Enter a name";
   }
-  // The permissions and API-access selectors only render on premium.
-  if (isPremiumTier) {
-    if (!data.isGlobalUser && data.fleets.length === 0) {
-      errors.fleets = "Select at least one fleet";
-    }
-    if (
-      data.isSpecificEndpoints &&
-      dropUnlistedEndpoints(data.api_endpoints, apiEndpointCatalog).length === 0
-    ) {
-      errors.api_endpoints = "Select at least one API endpoint";
-    }
+  if (!data.isGlobalUser && data.fleets.length === 0) {
+    errors.fleets = "Select at least one fleet";
+  }
+  if (
+    data.isSpecificEndpoints &&
+    dropUnlistedEndpoints(data.api_endpoints, apiEndpointCatalog).length === 0
+  ) {
+    errors.api_endpoints = "Select at least one API endpoint";
   }
 
   return errors;

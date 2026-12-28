@@ -47,7 +47,6 @@ const ORG_SETTINGS_NAV_ITEMS: ISideNavItem<IAppConfigFormProps>[] = [
     title: "Fleet Desktop",
     urlSection: "fleet-desktop",
     path: PATHS.ADMIN_ORGANIZATION_FLEET_DESKTOP,
-    // isPremium: true,
     Card: FleetDesktop,
   },
   {

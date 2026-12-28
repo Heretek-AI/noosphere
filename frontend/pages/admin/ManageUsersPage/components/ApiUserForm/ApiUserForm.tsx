@@ -36,7 +36,6 @@ interface IApiUserFormProps {
   availableTeams: ITeam[];
   defaultData?: IApiUserFormData;
   isSubmitting?: boolean;
-  isPremiumTier?: boolean;
 }
 
 enum UserTeamType {
@@ -45,7 +44,6 @@ enum UserTeamType {
 }
 
 const ApiUserForm = ({
-  isPremiumTier,
   onCancel,
   onSubmit,
   availableTeams,
@@ -57,11 +55,11 @@ const ApiUserForm = ({
   // Only stored grants can be missing from the catalog; anything picked in the
   // selector comes from it.
   const { data: apiEndpointCatalog } = useApiEndpoints({
-    enabled: !!isPremiumTier && !!defaultData?.api_endpoints?.length,
+    enabled: !!defaultData?.api_endpoints?.length,
   });
 
   const validate = (data: ApiUserFormState) =>
-    validateApiUserForm(data, { isPremiumTier, apiEndpointCatalog });
+    validateApiUserForm(data, { apiEndpointCatalog });
 
   const {
     formData,
@@ -76,7 +74,7 @@ const ApiUserForm = ({
       global_role: (defaultData?.global_role ?? "gitops") as UserRole,
       isGlobalUser: !defaultData?.fleets?.length,
       fleets: defaultData?.fleets ?? [],
-      // null (all endpoints) and undefined (field not set / free tier) both mean
+      // null (all endpoints) and undefined (field not set) both mean
       // "all endpoints"
       isSpecificEndpoints: !!defaultData?.api_endpoints?.length,
       api_endpoints: defaultData?.api_endpoints ?? [],
@@ -86,14 +84,10 @@ const ApiUserForm = ({
   });
 
   const onValidSubmit = (data: ApiUserFormState) => {
-    // Omit api_endpoints on free tier to avoid clearing a value set by a premium
-    // instance. When "All" is selected, send null to signal full access.
-    let apiEndpoints: IApiEndpointRef[] | null | undefined;
-    if (isPremiumTier) {
-      apiEndpoints = data.isSpecificEndpoints
-        ? dropUnlistedEndpoints(data.api_endpoints, apiEndpointCatalog)
-        : null;
-    }
+    // When "All" is selected, send null to signal full access.
+    const apiEndpoints: IApiEndpointRef[] | null = data.isSpecificEndpoints
+      ? dropUnlistedEndpoints(data.api_endpoints, apiEndpointCatalog)
+      : null;
 
     return onSubmit({
       name: data.name,
@@ -129,7 +123,7 @@ const ApiUserForm = ({
       name="Role"
       label="Role"
       value={formData.global_role}
-      options={roleOptions({ isPremiumTier, isApiOnly: true })}
+      options={roleOptions({ isApiOnly: true })}
       onChange={onRoleChange}
       isSearchable={false}
       isDisabled={isSubmitting}
@@ -190,19 +184,17 @@ const ApiUserForm = ({
           autofocus
           inputOptions={{ maxLength: MAX_ENTITY_CHAR_LENGTH }}
         />
-        {isPremiumTier ? renderPermissions() : renderGlobalRoleForm()}
-        {isPremiumTier && (
-          <ApiAccessSection
-            isSpecificEndpoints={formData.isSpecificEndpoints}
-            onAccessTypeChange={onAccessTypeChange}
-            selectedEndpoints={formData.api_endpoints}
-            onEndpointSelectionChange={(api_endpoints: IApiEndpointRef[]) =>
-              commitFields({ api_endpoints })
-            }
-            error={getError("api_endpoints")}
-            disabled={isSubmitting}
-          />
-        )}
+        {renderPermissions()}
+        <ApiAccessSection
+          isSpecificEndpoints={formData.isSpecificEndpoints}
+          onAccessTypeChange={onAccessTypeChange}
+          selectedEndpoints={formData.api_endpoints}
+          onEndpointSelectionChange={(api_endpoints: IApiEndpointRef[]) =>
+            commitFields({ api_endpoints })
+          }
+          error={getError("api_endpoints")}
+          disabled={isSubmitting}
+        />
         <div className="user-management-form__footer">
           <Button onClick={onCancel} variant="secondary">
             Cancel

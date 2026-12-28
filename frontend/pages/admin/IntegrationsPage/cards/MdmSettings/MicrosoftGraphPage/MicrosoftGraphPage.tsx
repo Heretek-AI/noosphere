@@ -14,7 +14,6 @@ import Icon from "components/Icon";
 import MainContent from "components/MainContent";
 import PageDescription from "components/PageDescription";
 import PageLoadingSpinner from "components/PageLoadingSpinner";
-import PremiumFeatureMessage from "components/PremiumFeatureMessage";
 import { notify } from "components/ToastNotification";
 import TooltipWrapper from "components/TooltipWrapper";
 import { AppContext } from "context/app";
@@ -88,7 +87,7 @@ const getServerFieldErrors = (err: unknown): IFormErrors => {
 };
 
 const MicrosoftGraphPage = () => {
-  const { config, isPremiumTier, setConfig } = useContext(AppContext);
+  const { config, setConfig } = useContext(AppContext);
 
   const [formData, setFormData] = useState<IFormData>({
     tenantId: "",
@@ -113,7 +112,6 @@ const MicrosoftGraphPage = () => {
     ["microsoft-graph-credentials"],
     () => microsoftGraphCredentialsAPI.getCredentials(),
     {
-      enabled: isPremiumTier,
       // Left on React Query's default so the sync status refreshes when the admin returns from the Entra portal. The
       // sync cron runs every 5 minutes, so a snapshot taken at mount goes wrong quickly on a page left open.
       refetchOnWindowFocus: true,
@@ -411,9 +409,6 @@ const MicrosoftGraphPage = () => {
   );
 
   const renderContent = () => {
-    if (!isPremiumTier) {
-      return <PremiumFeatureMessage />;
-    }
     if (isLoading) {
       return <PageLoadingSpinner />;
     }

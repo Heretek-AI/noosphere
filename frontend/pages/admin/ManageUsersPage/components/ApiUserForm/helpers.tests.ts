@@ -75,7 +75,6 @@ describe("validateApiUserForm", () => {
   it("accepts a selection the catalog lists", () => {
     expect(
       validateApiUserForm(SPECIFIC_ENDPOINTS, {
-        isPremiumTier: true,
         apiEndpointCatalog: CATALOG,
       })
     ).toEqual({});
@@ -84,7 +83,7 @@ describe("validateApiUserForm", () => {
   it("requires an endpoint when only unlisted endpoints are selected", () => {
     const errors = validateApiUserForm(
       { ...SPECIFIC_ENDPOINTS, api_endpoints: [REMOVED_ROUTE] },
-      { isPremiumTier: true, apiEndpointCatalog: CATALOG }
+      { apiEndpointCatalog: CATALOG }
     );
 
     expect(errors.api_endpoints).toBe("Select at least one API endpoint");
@@ -93,18 +92,18 @@ describe("validateApiUserForm", () => {
   it("doesn't flag unlisted endpoints when the catalog hasn't loaded", () => {
     const errors = validateApiUserForm(
       { ...SPECIFIC_ENDPOINTS, api_endpoints: [REMOVED_ROUTE] },
-      { isPremiumTier: true }
+      {}
     );
 
     expect(errors.api_endpoints).toBeUndefined();
   });
 
-  it("skips the endpoint rule on free tier", () => {
+  it("applies the endpoint rule without a license flag", () => {
     const errors = validateApiUserForm(
       { ...SPECIFIC_ENDPOINTS, api_endpoints: [REMOVED_ROUTE] },
-      { isPremiumTier: false, apiEndpointCatalog: CATALOG }
+      { apiEndpointCatalog: CATALOG }
     );
 
-    expect(errors.api_endpoints).toBeUndefined();
+    expect(errors.api_endpoints).toBe("Select at least one API endpoint");
   });
 });

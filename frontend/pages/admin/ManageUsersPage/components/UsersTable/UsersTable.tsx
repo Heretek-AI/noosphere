@@ -57,7 +57,7 @@ interface IUsersTableProps {
   router: InjectedRouter; // v3
 }
 const UsersTable = ({ router }: IUsersTableProps): JSX.Element => {
-  const { currentUser, isPremiumTier } = useContext(AppContext);
+  const { currentUser } = useContext(AppContext);
 
   // STATES
   const [showDeleteUserModal, setShowDeleteUserModal] = useState(false);
@@ -289,10 +289,9 @@ const UsersTable = ({ router }: IUsersTableProps): JSX.Element => {
     );
   };
 
-  const tableHeaders = useMemo(
-    () => generateTableHeaders(onActionSelect, isPremiumTier || false),
-    [onActionSelect, isPremiumTier]
-  );
+  const tableHeaders = useMemo(() => generateTableHeaders(onActionSelect), [
+    onActionSelect,
+  ]);
 
   const loadingTableData = isFetchingUsers || isFetchingInvites;
   const tableDataError = loadingUsersError || loadingInvitesError;

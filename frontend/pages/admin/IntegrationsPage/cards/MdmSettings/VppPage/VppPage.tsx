@@ -10,7 +10,6 @@ import EmptyState from "components/EmptyState";
 import MainContent from "components/MainContent";
 import PageDescription from "components/PageDescription";
 import PageLoadingSpinner from "components/PageLoadingSpinner";
-import PremiumFeatureMessage from "components/PremiumFeatureMessage";
 import { AppContext } from "context/app";
 import { IMdmVppToken } from "interfaces/mdm";
 import PATHS from "router/paths";
@@ -45,7 +44,7 @@ interface IVppPageProps {
 }
 
 const VppPage = ({ router }: IVppPageProps) => {
-  const { config, isPremiumTier } = useContext(AppContext);
+  const { config } = useContext(AppContext);
 
   const [showRenewModal, setShowRenewModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -67,7 +66,6 @@ const VppPage = ({ router }: IVppPageProps) => {
       retry: (tries, error) =>
         error.status !== 404 && error.status !== 400 && tries <= 3,
       select: (data) => data.vpp_tokens,
-      enabled: isPremiumTier,
     }
   );
 
@@ -131,10 +129,6 @@ const VppPage = ({ router }: IVppPageProps) => {
   const showDataError = errorVppTokens && errorVppTokens.status !== 404;
 
   const renderContent = () => {
-    if (!isPremiumTier) {
-      return <PremiumFeatureMessage />;
-    }
-
     if (!config?.mdm.enabled_and_configured) {
       return (
         <EmptyState
@@ -191,8 +185,7 @@ const VppPage = ({ router }: IVppPageProps) => {
         <div className={`${baseClass}__page-content`}>
           <div className={`${baseClass}__page-header-section`}>
             <h1>Volume Purchasing Program (VPP)</h1>
-            {isPremiumTier &&
-              vppTokens?.length !== 0 &&
+            {vppTokens?.length !== 0 &&
               !!config?.mdm.enabled_and_configured && (
                 <Button onClick={onAddVpp}>Add VPP</Button>
               )}

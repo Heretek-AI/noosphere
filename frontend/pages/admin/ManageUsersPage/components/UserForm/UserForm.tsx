@@ -67,7 +67,6 @@ interface IUserFormProps {
   defaultGlobalRole?: UserRole | null;
   defaultTeamRole?: UserRole;
   defaultTeams?: ITeam[];
-  isPremiumTier: boolean;
   smtpConfigured?: boolean;
   sesConfigured?: boolean;
   canUseSso: boolean; // corresponds to whether SSO is enabled for the organization
@@ -92,7 +91,6 @@ const UserForm = ({
   defaultGlobalRole,
   defaultTeamRole,
   defaultTeams,
-  isPremiumTier,
   smtpConfigured,
   sesConfigured,
   canUseSso,
@@ -121,7 +119,6 @@ const UserForm = ({
     isNewUser,
     isInvitePending,
     isSsoEnabled,
-    isPremiumTier,
     isEmailReadOnly,
   };
 
@@ -233,25 +230,23 @@ const UserForm = ({
   const renderGlobalRoleForm = (): JSX.Element => {
     return (
       <>
-        {isPremiumTier && (
-          <InfoBanner className={`${baseClass}__user-permissions-info`}>
-            <p>
-              Global users can manage or observe all users, entities, and
-              settings in Fleet.
-            </p>
-            <CustomLink
-              url="https://heretek-ai.github.io/noosphere-site/docs/using-fleet/permissions#user-permissions"
-              text="Learn more about user permissions"
-              newTab
-              variant="banner-link"
-            />
-          </InfoBanner>
-        )}
+        <InfoBanner className={`${baseClass}__user-permissions-info`}>
+          <p>
+            Global users can manage or observe all users, entities, and settings
+            in Fleet.
+          </p>
+          <CustomLink
+            url="https://heretek-ai.github.io/noosphere-site/docs/using-fleet/permissions#user-permissions"
+            text="Learn more about user permissions"
+            newTab
+            variant="banner-link"
+          />
+        </InfoBanner>
         <DropdownWrapper
           label="Role"
           name="Role"
           className={`${baseClass}__global-role-dropdown`}
-          options={roleOptions({ isPremiumTier, isApiOnly })}
+          options={roleOptions({ isApiOnly })}
           value={formData.global_role || "Observer"}
           onChange={onGlobalUserRoleChange}
           isSearchable={false}
@@ -329,13 +324,6 @@ const UserForm = ({
       </>
     );
   };
-
-  if (!isPremiumTier && !isGlobalUser) {
-    console.log(
-      `Note: Fleet Free UI does not have fleets options.\n
-        User ${formData.name} is already assigned to a fleet and cannot be reassigned without access to Fleet Premium UI.`
-    );
-  }
 
   const renderAccountSection = () => (
     <div className="form-field">
@@ -493,7 +481,6 @@ const UserForm = ({
     </div>
   );
 
-  // 2fa option shows on premium tier or if previously set to true before downgrading to free
   const renderTwoFactorAuthenticationOption = () => (
     <div className="form-field">
       {/* Renders missing password heading when inviting a user */}
@@ -588,7 +575,7 @@ const UserForm = ({
     );
   };
 
-  const renderPremiumRoleOptions = () => (
+  const renderRoleOptions = () => (
     <>
       <div className="form-field team-field">
         <div className="form-field__label">Permissions</div>
@@ -616,10 +603,8 @@ const UserForm = ({
           {renderAuthenticationSection()}
           {isPasswordShown(formData, validationContext) &&
             renderPasswordSection()}
-          {(isPremiumTier || isMfaEnabled) &&
-            !formData.sso_enabled &&
-            renderTwoFactorAuthenticationOption()}
-          {isPremiumTier ? renderPremiumRoleOptions() : renderGlobalRoleForm()}
+          {!formData.sso_enabled && renderTwoFactorAuthenticationOption()}
+          {renderRoleOptions()}
         </form>
       </div>
     );

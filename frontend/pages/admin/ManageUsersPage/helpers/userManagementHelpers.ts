@@ -14,7 +14,6 @@ type ICurrentUserData = Pick<
 >;
 
 export interface IRoleOptionsParams {
-  isPremiumTier?: boolean;
   isApiOnly?: boolean;
 }
 
@@ -54,7 +53,6 @@ const generateUpdateData = (
 };
 
 export const roleOptions = ({
-  isPremiumTier,
   isApiOnly,
 }: IRoleOptionsParams): CustomOptionType[] => {
   const roles: CustomOptionType[] = [
@@ -79,20 +77,18 @@ export const roleOptions = ({
     });
   }
 
-  if (isPremiumTier) {
-    roles.splice(
-      1,
-      0,
-      {
-        label: "Observer+",
-        value: "observer_plus",
-      },
-      {
-        label: "Technician",
-        value: "technician",
-      }
-    );
-  }
+  roles.splice(
+    1,
+    0,
+    {
+      label: "Observer+",
+      value: "observer_plus",
+    },
+    {
+      label: "Technician",
+      value: "technician",
+    }
+  );
 
   return roles;
 };

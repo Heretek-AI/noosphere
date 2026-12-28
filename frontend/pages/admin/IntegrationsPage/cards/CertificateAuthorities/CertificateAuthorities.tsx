@@ -1,4 +1,4 @@
-import React, { useContext, useState } from "react";
+import React, { useState } from "react";
 import { useQuery } from "react-query";
 
 import Button from "components/buttons/Button";
@@ -8,9 +8,7 @@ import EmptyState from "components/EmptyState";
 import GitOpsModeTooltipWrapper from "components/GitOpsModeTooltipWrapper";
 import InfoBanner from "components/InfoBanner";
 import PageDescription from "components/PageDescription";
-import PremiumFeatureMessage from "components/PremiumFeatureMessage";
 import Spinner from "components/Spinner";
-import { AppContext } from "context/app";
 import { ICertificateAuthorityPartial } from "interfaces/certificates";
 import SettingsSection from "pages/admin/components/SettingsSection";
 import certificatesAPI from "services/entities/certificates";
@@ -23,8 +21,6 @@ import EditCertAuthorityModal from "./components/EditCertAuthorityModal";
 import { getConflictingCANames } from "./components/helpers";
 
 const CertificateAuthorities = () => {
-  const { isPremiumTier } = useContext(AppContext);
-
   const [showAddCertAuthorityModal, setShowAddCertAuthorityModal] = useState(
     false
   );
@@ -87,10 +83,6 @@ const CertificateAuthorities = () => {
   };
 
   const renderContent = () => {
-    if (!isPremiumTier) {
-      return <PremiumFeatureMessage />;
-    }
-
     if (isLoading) {
       return <Spinner />;
     }

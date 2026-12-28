@@ -1,4 +1,4 @@
-import React, { useContext, useState } from "react";
+import React, { useState } from "react";
 import { useQuery } from "react-query";
 import { InjectedRouter } from "react-router";
 
@@ -6,7 +6,6 @@ import BackButton from "components/BackButton";
 import MainContent from "components/MainContent";
 import PageDescription from "components/PageDescription";
 import { notify } from "components/ToastNotification";
-import { AppContext } from "context/app";
 import { ITeam } from "interfaces/team";
 import PATHS from "router/paths";
 import teamsAPI, { ILoadTeamsResponse } from "services/entities/teams";
@@ -23,8 +22,6 @@ interface ICreateApiUserPageProps {
 }
 
 const CreateApiUserPage = ({ router }: ICreateApiUserPageProps) => {
-  const { isPremiumTier } = useContext(AppContext);
-
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [apiKey, setApiKey] = useState<string | null>(null);
   const [createdUserName, setCreatedUserName] = useState("");
@@ -33,7 +30,6 @@ const CreateApiUserPage = ({ router }: ICreateApiUserPageProps) => {
     ["teams"],
     () => teamsAPI.loadAll(),
     {
-      enabled: !!isPremiumTier,
       select: (data: ILoadTeamsResponse) => data.fleets,
     }
   );
@@ -91,7 +87,6 @@ const CreateApiUserPage = ({ router }: ICreateApiUserPageProps) => {
             <PageDescription content="This user will have access to the Fleet API, but will not be able to log into the UI." />
           </div>
           <ApiUserForm
-            isPremiumTier={isPremiumTier}
             onCancel={() => router.push(PATHS.ADMIN_USERS)}
             onSubmit={handleSubmit}
             availableTeams={teams || []}

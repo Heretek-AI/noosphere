@@ -80,10 +80,7 @@ const formDataFromConfig = (appConfig: IConfig): IAiAndMcpFormData => {
   };
 };
 
-const AiAndMcp = ({
-  appConfig,
-  isPremiumTier,
-}: IAppConfigFormProps): JSX.Element => {
+const AiAndMcp = ({ appConfig }: IAppConfigFormProps): JSX.Element => {
   const queryClient = useQueryClient();
   const { setConfig } = useContext(AppContext);
 
@@ -272,47 +269,45 @@ const AiAndMcp = ({
       autoComplete="off"
     >
       <SettingsSection title="AI and MCP">
-        {isPremiumTier && (
-          <GitOpsModeTooltipWrapper
-            position="left"
-            renderChildren={(disableChildren) => (
-              <Checkbox
-                disabled={disableChildren || isSubmitting}
-                onChange={() =>
-                  commitFields({ disableMCP: !formData.disableMCP })
-                }
-                name="disableMCP"
-                value={!formData.disableMCP}
-                labelTooltipContent={
-                  !disableChildren && (
-                    <>
-                      When disabled, AI harnesses (e.g. Claude) can&apos;t
-                      connect to Fleet&apos;s MCP server.
-                      <br />
-                      <i>
-                        (Default: <strong>On</strong>)
-                      </i>
-                    </>
-                  )
-                }
-                helpText={
+        <GitOpsModeTooltipWrapper
+          position="left"
+          renderChildren={(disableChildren) => (
+            <Checkbox
+              disabled={disableChildren || isSubmitting}
+              onChange={() =>
+                commitFields({ disableMCP: !formData.disableMCP })
+              }
+              name="disableMCP"
+              value={!formData.disableMCP}
+              labelTooltipContent={
+                !disableChildren && (
                   <>
-                    Connect Fleet&apos;s MCP server to your AI harness (Claude,
-                    Codex, Copilot, etc.) so that you can ask questions about
-                    your fleet.{" "}
-                    <CustomLink
-                      url="https://heretek-ai.github.io/noosphere-site/guides/fleet-mcp"
-                      text="Learn more"
-                      newTab
-                    />
+                    When disabled, AI harnesses (e.g. Claude) can&apos;t connect
+                    to Fleet&apos;s MCP server.
+                    <br />
+                    <i>
+                      (Default: <strong>On</strong>)
+                    </i>
                   </>
-                }
-              >
-                MCP server
-              </Checkbox>
-            )}
-          />
-        )}
+                )
+              }
+              helpText={
+                <>
+                  Connect Fleet&apos;s MCP server to your AI harness (Claude,
+                  Codex, Copilot, etc.) so that you can ask questions about your
+                  fleet.{" "}
+                  <CustomLink
+                    url="https://heretek-ai.github.io/noosphere-site/guides/fleet-mcp"
+                    text="Learn more"
+                    newTab
+                  />
+                </>
+              }
+            >
+              MCP server
+            </Checkbox>
+          )}
+        />
         <GitOpsModeTooltipWrapper
           position="left"
           renderChildren={(disableChildren) => (
