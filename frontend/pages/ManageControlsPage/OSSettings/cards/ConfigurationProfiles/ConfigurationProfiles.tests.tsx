@@ -168,7 +168,6 @@ describe("ConfigurationProfiles add and edit", () => {
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier: true,
           isGlobalAdmin: true,
           config: mdmEnabledConfig,
         },
@@ -221,7 +220,6 @@ describe("ConfigurationProfiles assets", () => {
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier: true,
           isGlobalAdmin: true,
           config: mdmEnabledConfig,
           ...app,
@@ -273,17 +271,17 @@ describe("ConfigurationProfiles assets", () => {
     ).toBeInTheDocument();
   });
 
-  it("hides the Advanced button on Fleet Free", async () => {
-    mockServer.use(emptyProfilesHandler);
+  it("shows the Advanced button without a license tier", async () => {
+    mockServer.use(emptyProfilesHandler, emptyAssetsHandler);
 
-    renderPremium({ isPremiumTier: false });
+    renderPremium();
 
     expect(
       await screen.findByRole("button", { name: /Add profile$/i })
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Advanced" })
-    ).not.toBeInTheDocument();
+      screen.getByRole("button", { name: "Advanced" })
+    ).toBeInTheDocument();
   });
 
   it("hides the Advanced button for technicians", async () => {
@@ -347,7 +345,6 @@ describe("ConfigurationProfiles search and filters", () => {
       withBackendMock: true,
       context: {
         app: {
-          isPremiumTier: true,
           isGlobalAdmin: true,
           config: mdmEnabledConfig,
         },

@@ -3,7 +3,6 @@ import React, { useState } from "react";
 import Button from "components/buttons/Button";
 import InputField from "components/forms/fields/InputField";
 import Modal from "components/Modal";
-import PremiumFeatureMessage from "components/PremiumFeatureMessage";
 import { IHostEndUser } from "interfaces/host";
 
 import { generateUsernameValues } from "../../helpers";
@@ -11,7 +10,6 @@ import { generateUsernameValues } from "../../helpers";
 const baseClass = "update-end-user-modal";
 
 interface IUpdateEndUserModalProps {
-  isPremiumTier: boolean;
   /** There will be at most 1 end user */
   endUsers: IHostEndUser[];
   onUpdate: (username: string) => void;
@@ -20,7 +18,6 @@ interface IUpdateEndUserModalProps {
 }
 
 const UpdateEndUserModal = ({
-  isPremiumTier,
   endUsers,
   onUpdate,
   isUpdating,
@@ -37,33 +34,28 @@ const UpdateEndUserModal = ({
   };
 
   const renderContent = () => {
-    if (!isPremiumTier) {
-      return <PremiumFeatureMessage />;
-    }
     return (
-      <>
-        <form onSubmit={onSave}>
-          <InputField
-            label="Username (IdP)"
-            name="username_idp"
-            value={idpUsername}
-            placeholder="user@example.com"
-            onChange={(val: string) => setIdpUsername(val)}
-            helpText="This is often an email and is used to populate additional user data, e.g. full name and department."
-            autofocus
-          />
+      <form onSubmit={onSave}>
+        <InputField
+          label="Username (IdP)"
+          name="username_idp"
+          value={idpUsername}
+          placeholder="user@example.com"
+          onChange={(val: string) => setIdpUsername(val)}
+          helpText="This is often an email and is used to populate additional user data, e.g. full name and department."
+          autofocus
+        />
 
-          <div className="modal-cta-wrap">
-            <Button
-              isLoading={isUpdating}
-              disabled={isUpdating || (!isEditing && idpUsername === "")}
-              type="submit"
-            >
-              Save
-            </Button>
-          </div>
-        </form>
-      </>
+        <div className="modal-cta-wrap">
+          <Button
+            isLoading={isUpdating}
+            disabled={isUpdating || (!isEditing && idpUsername === "")}
+            type="submit"
+          >
+            Save
+          </Button>
+        </div>
+      </form>
     );
   };
 

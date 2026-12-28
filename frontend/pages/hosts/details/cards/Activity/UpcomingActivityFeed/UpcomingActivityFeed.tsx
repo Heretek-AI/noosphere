@@ -1,12 +1,10 @@
-import React, { useContext } from "react";
+import React from "react";
 
 import { ShowActivityDetailsHandler } from "components/ActivityItem/ActivityItem";
 import DataError from "components/DataError";
 import Pagination from "components/Pagination";
-import { AppContext } from "context/app";
 import { IHostUpcomingActivity } from "interfaces/activity";
 import { IHostUpcomingActivitiesResponse } from "services/entities/activities";
-import { PREMIUM_ONLY_DETAIL_ACTIVITIES } from "utilities/activityHelpers";
 
 import { upcomingActivityComponentMap } from "../ActivityConfig";
 import EmptyFeed from "../EmptyFeed/EmptyFeed";
@@ -32,8 +30,6 @@ const UpcomingActivityFeed = ({
   onNextPage,
   onPreviousPage,
 }: IUpcomingActivityFeedProps) => {
-  const { isPremiumTier } = useContext(AppContext);
-
   if (isError) {
     return <DataError verticalPaddingSize="pad-large" />;
   }
@@ -48,11 +44,7 @@ const UpcomingActivityFeed = ({
     return (
       <EmptyFeed
         title="No pending activity"
-        message={
-          isPremiumTier
-            ? "Pending commands (e.g. lock, wipe) will appear here."
-            : "Pending commands will appear here."
-        }
+        message="Pending commands (e.g. lock, wipe) will appear here."
         className={`${baseClass}__empty-feed`}
       />
     );
@@ -64,8 +56,6 @@ const UpcomingActivityFeed = ({
         {activitiesList.map((activity: IHostUpcomingActivity) => {
           const ActivityItemComponent =
             upcomingActivityComponentMap[activity.type];
-          const hideShowDetails =
-            !isPremiumTier && PREMIUM_ONLY_DETAIL_ACTIVITIES.has(activity.type);
           return (
             <ActivityItemComponent
               key={activity.uuid}
@@ -73,7 +63,6 @@ const UpcomingActivityFeed = ({
               activity={activity}
               onShowDetails={onShowDetails}
               hideCancel={!canCancelActivities}
-              hideShowDetails={hideShowDetails}
               onCancel={() => onCancel(activity)}
             />
           );

@@ -198,7 +198,7 @@ const AppleOSTargetForm = ({
   refetchAppConfig,
   refetchTeamConfig,
 }: IAppleOSTargetFormProps) => {
-  const { config, isPremiumTier } = useContext(AppContext);
+  const { config } = useContext(AppContext);
   const gitOpsModeEnabled = config?.gitops.gitops_mode_enabled;
 
   const [isSaving, setIsSaving] = useState(false);
@@ -392,19 +392,17 @@ const AppleOSTargetForm = ({
           Update new hosts to latest
         </Checkbox>
       )}
-      {isPremiumTier && (
-        <p className={`${baseClass}__profile-builder-note`}>
-          Looking to customize the enforcement time or deployment rings?{" "}
-          {target === "none" ? (
-            <>Use the {profileBuilderLink} instead.</>
-          ) : (
-            <>
-              Select <b>No updates enforced</b>, and instead use the{" "}
-              {profileBuilderLink}.
-            </>
-          )}
-        </p>
-      )}
+      <p className={`${baseClass}__profile-builder-note`}>
+        Looking to customize the enforcement time or deployment rings?{" "}
+        {target === "none" ? (
+          <>Use the {profileBuilderLink} instead.</>
+        ) : (
+          <>
+            Select <b>No updates enforced</b>, and instead use the{" "}
+            {profileBuilderLink}.
+          </>
+        )}
+      </p>
       <div className="button-wrap">
         <GitOpsModeTooltipWrapper
           position="right"

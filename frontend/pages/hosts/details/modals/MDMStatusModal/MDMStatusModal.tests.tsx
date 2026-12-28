@@ -125,7 +125,7 @@ describe("MDMStatusModal - component", () => {
     ).toBeInTheDocument();
   });
 
-  it("does not render profile assignment section on Fleet Free", async () => {
+  it("renders profile assignment section without a license tier", async () => {
     (hostAPI.getDepAssignment as jest.Mock).mockResolvedValue(
       mockDepAssignmentResponse
     );
@@ -135,7 +135,6 @@ describe("MDMStatusModal - component", () => {
         hostId={3}
         enrollmentStatus="On (manual)"
         router={mockRouter}
-        isPremiumTier={false}
         platform={"darwin"}
         user={createMockUser()}
         lastMDMCheckIn=""
@@ -145,11 +144,11 @@ describe("MDMStatusModal - component", () => {
       />
     );
 
-    await waitForDepAssignmentToSettle();
-    expect(screen.queryByText("Profile assignment")).not.toBeInTheDocument();
+    expect(await screen.findByText("Profile assigned")).toBeInTheDocument();
+    expect(screen.getByText("Profile assignment")).toBeInTheDocument();
   });
 
-  it("renders profile assignment section when premium apple device host", async () => {
+  it("renders profile assignment section for an apple device host", async () => {
     (hostAPI.getDepAssignment as jest.Mock).mockResolvedValue(
       mockDepAssignmentResponse
     );
@@ -159,7 +158,6 @@ describe("MDMStatusModal - component", () => {
         hostId={3}
         enrollmentStatus="On (automatic)"
         router={mockRouter}
-        isPremiumTier
         platform={"darwin"}
         user={createMockUser()}
         lastMDMCheckIn=""
@@ -192,7 +190,6 @@ describe("MDMStatusModal - component", () => {
         platform="windows"
         enrollmentStatus="On (manual)"
         router={mockRouter}
-        isPremiumTier
         user={createMockUser()}
         lastMDMCheckIn=""
         onSuccessfulCheckIn={jest.fn()}
@@ -227,7 +224,6 @@ describe("MDMStatusModal - component", () => {
         hostId={3}
         enrollmentStatus="On (automatic)"
         router={mockRouter}
-        isPremiumTier
         platform={"darwin"}
         user={createMockUser()}
         lastMDMCheckIn=""
@@ -262,7 +258,6 @@ describe("MDMStatusModal - component", () => {
         hostId={3}
         enrollmentStatus="On (manual)"
         router={mockRouter}
-        isPremiumTier
         platform={"darwin"}
         user={createMockUser()}
         lastMDMCheckIn=""
@@ -286,7 +281,6 @@ describe("MDMStatusModal - component", () => {
         hostId={3}
         enrollmentStatus="On (manual)"
         router={mockRouter}
-        isPremiumTier
         platform={"darwin"}
         user={createMockUser()}
         lastMDMCheckIn=""
@@ -313,7 +307,6 @@ describe("MDMStatusModal - component", () => {
         hostId={3}
         enrollmentStatus="On (manual)"
         router={mockRouter}
-        isPremiumTier
         platform={"darwin"}
         user={createMockUser()}
         lastMDMCheckIn=""
@@ -342,7 +335,6 @@ describe("MDMStatusModal - component", () => {
         hostId={3}
         enrollmentStatus="On (automatic)"
         router={mockRouter}
-        isPremiumTier
         platform={"darwin"}
         user={createMockUser()}
         lastMDMCheckIn=""
@@ -366,7 +358,6 @@ describe("MDMStatusModal - component", () => {
         hostId={3}
         enrollmentStatus="On (automatic)"
         router={mockRouter}
-        isPremiumTier
         platform={"darwin"}
         user={createMockUser()}
         lastMDMCheckIn=""
@@ -396,7 +387,6 @@ describe("MDMStatusModal - component", () => {
         hostId={3}
         enrollmentStatus="On (automatic)"
         router={mockRouter}
-        isPremiumTier
         platform={"darwin"}
         user={createMockUser()}
         lastMDMCheckIn=""
@@ -425,7 +415,6 @@ describe("MDMStatusModal - component", () => {
         hostId={3}
         enrollmentStatus="On (automatic)"
         router={mockRouter}
-        isPremiumTier
         platform={"darwin"}
         user={createMockUser()}
         lastMDMCheckIn=""
@@ -456,7 +445,6 @@ describe("MDMStatusModal - component", () => {
         hostId={3}
         enrollmentStatus="On (automatic)"
         router={mockRouter}
-        isPremiumTier
         platform={"darwin"}
         depProfileError
         user={createMockUser()}
@@ -494,7 +482,6 @@ describe("MDMStatusModal - component", () => {
         hostId={3}
         enrollmentStatus="On (automatic)"
         router={mockRouter}
-        isPremiumTier
         platform={"darwin"}
         depProfileError
         user={createMockUser()}
@@ -527,7 +514,6 @@ describe("MDMStatusModal - component", () => {
         hostId={3}
         enrollmentStatus="On (automatic)"
         router={router}
-        isPremiumTier
         platform={"darwin"}
         depProfileError
         user={createMockUser()}
@@ -599,7 +585,6 @@ describe("MDMStatusModal - component", () => {
         hostId={3}
         enrollmentStatus="On (automatic)"
         router={mockRouter}
-        isPremiumTier
         platform={"darwin"}
         user={createMockUser()}
         lastMDMCheckIn=""
@@ -627,7 +612,6 @@ describe("MDMStatusModal - component", () => {
         hostId={3}
         enrollmentStatus="On (manual)"
         router={mockRouter}
-        isPremiumTier
         platform={"darwin"}
         user={createMockUser()}
         lastMDMCheckIn=""
@@ -720,7 +704,6 @@ describe("MDMStatusModal - MDM check-in", () => {
         hostId={3}
         enrollmentStatus="On (manual)"
         router={mockRouter}
-        isPremiumTier
         platform={"darwin"}
         user={createMockUser()}
         lastMDMCheckIn={LAST_CHECK_IN}

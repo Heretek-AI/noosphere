@@ -32,7 +32,6 @@ const baseProfile: IMdmProfile = {
 const renderItem = (profile: IMdmProfile) =>
   render(
     <ProfileListItem
-      isPremium={false}
       profile={profile}
       onClickInfo={noop}
       onClickEdit={noop}
@@ -64,7 +63,6 @@ describe("ProfileListItem", () => {
     const onClickInfo = jest.fn();
     const { user } = render(
       <ProfileListItem
-        isPremium={false}
         profile={baseProfile}
         onClickInfo={onClickInfo}
         onClickEdit={noop}
@@ -81,7 +79,6 @@ describe("ProfileListItem", () => {
     const onClickEdit = jest.fn();
     const { user } = render(
       <ProfileListItem
-        isPremium={false}
         profile={baseProfile}
         onClickInfo={onClickInfo}
         onClickEdit={onClickEdit}

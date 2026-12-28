@@ -27,7 +27,6 @@ describe("OSSettings", () => {
     withBackendMock: true,
     context: {
       app: {
-        isPremiumTier: true,
         isGlobalAdmin: true,
         config: { mdm: { enabled_and_configured: true } },
       },

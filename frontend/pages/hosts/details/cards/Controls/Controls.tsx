@@ -38,7 +38,6 @@ interface IControlsProps {
   hostDisplayName: string;
   /** My device: second person, and no Controls page to link to. */
   isDeviceUser?: boolean;
-  isPremiumTier?: boolean;
   /** Fleet setting for macOS: disk encryption enforced without key escrow. */
   isMacOSDiskEncryptionEnforceOnly?: boolean;
   canResendProfiles: boolean;
@@ -92,7 +91,6 @@ const Controls = ({
   canManageSelfServiceProfiles = false,
   installRequest,
   uninstallRequest,
-  isPremiumTier = false,
   router,
   location,
   className,
@@ -263,7 +261,7 @@ const Controls = ({
 
   const tableCustomFilters = (): JSX.Element | null => {
     if (isDeviceUser) {
-      if (!isPremiumTier || !controls.some((control) => control.hidden)) {
+      if (!controls.some((control) => control.hidden)) {
         return null;
       }
 

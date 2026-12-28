@@ -1,9 +1,8 @@
-import React, { useContext, useEffect, useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
 import { InjectedRouter } from "react-router";
 import { Params } from "react-router/lib/Router";
 
 import PageDescription from "components/PageDescription";
-import { AppContext } from "context/app";
 import SideNav from "pages/admin/components/SideNav";
 
 import getVariablesNavItems from "./VariablesNavItems";
@@ -22,8 +21,6 @@ interface IVariablesProps {
 
 const Variables = ({ router, params, location }: IVariablesProps) => {
   const { section } = params;
-
-  const { isPremiumTier } = useContext(AppContext);
 
   const navItems = useMemo(() => getVariablesNavItems(), []);
 
@@ -45,11 +42,7 @@ const Variables = ({ router, params, location }: IVariablesProps) => {
     <div className={baseClass}>
       <PageDescription
         variant="tab-panel"
-        content={
-          isPremiumTier
-            ? "Add global variables and custom host vitals to use in scripts and configuration profiles for all fleets."
-            : "Add global variables and custom host vitals to use in scripts and configuration profiles."
-        }
+        content="Add global variables and custom host vitals to use in scripts and configuration profiles for all fleets."
       />
       <SideNav
         className={`${baseClass}__side-nav`}

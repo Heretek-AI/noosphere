@@ -15,7 +15,6 @@ describe("Host Summary section", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isGlobalAdmin: true,
             currentUser: createMockUser(),
           },
@@ -34,14 +33,13 @@ describe("Host Summary section", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isGlobalAdmin: true,
             currentUser: createMockUser(),
           },
         },
       });
       const summaryData = createMockHostSummary({ fleet_name: "Engineering" });
-      render(<HostSummary summaryData={summaryData} isPremiumTier />);
+      render(<HostSummary summaryData={summaryData} />);
       expect(screen.getByText("Fleet").nextElementSibling).toHaveTextContent(
         "Engineering"
       );
@@ -52,7 +50,7 @@ describe("Host Summary section", () => {
         /* ...context... */
       });
       const summaryData = createMockHostSummary({ fleet_name: "---" });
-      render(<HostSummary summaryData={summaryData} isPremiumTier />);
+      render(<HostSummary summaryData={summaryData} />);
       expect(screen.getByText("Unassigned")).toBeInTheDocument();
     });
   });
@@ -62,7 +60,6 @@ describe("Host Summary section", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isGlobalAdmin: true,
             currentUser: createMockUser(),
           },
@@ -79,7 +76,7 @@ describe("Host Summary section", () => {
 
       const teamName = summaryData.fleet_name as string;
 
-      render(<HostSummary summaryData={summaryData} isPremiumTier />);
+      render(<HostSummary summaryData={summaryData} />);
 
       expect(screen.getByText("Fleet").nextElementSibling).toHaveTextContent(
         teamName
@@ -89,7 +86,6 @@ describe("Host Summary section", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isGlobalAdmin: true,
             currentUser: createMockUser(),
           },
@@ -106,7 +102,7 @@ describe("Host Summary section", () => {
 
       const teamName = summaryData.fleet_name as string;
 
-      render(<HostSummary summaryData={summaryData} isPremiumTier />);
+      render(<HostSummary summaryData={summaryData} />);
 
       expect(screen.getByText("Fleet").nextElementSibling).toHaveTextContent(
         teamName
@@ -119,7 +115,6 @@ describe("Host Summary section", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isGlobalAdmin: true,
             currentUser: createMockUser(),
           },
@@ -134,7 +129,7 @@ describe("Host Summary section", () => {
       });
       const prettyStartTime = /Jun 24 at 8:48 PM/;
 
-      render(<HostSummary summaryData={summaryData} isPremiumTier />);
+      render(<HostSummary summaryData={summaryData} />);
 
       expect(screen.getByText("Scheduled maintenance")).toBeInTheDocument();
       expect(screen.getByText(prettyStartTime)).toBeInTheDocument();
@@ -147,12 +142,11 @@ describe("Host Summary section", () => {
       ["iOS", "ios", "iOS 17.4"],
       ["iPadOS", "ipados", "iPadOS 17.4"],
     ])(
-      "renders the Status row for a Free-tier %s host",
+      "renders the Status row for a %s host",
       (_label, platform, os_version) => {
         const render = createCustomRenderer({
           context: {
             app: {
-              isPremiumTier: false,
               isGlobalAdmin: true,
               currentUser: createMockUser(),
             },
@@ -164,7 +158,7 @@ describe("Host Summary section", () => {
           status: "online",
         });
 
-        render(<HostSummary summaryData={summaryData} isPremiumTier={false} />);
+        render(<HostSummary summaryData={summaryData} />);
 
         expect(screen.getByText("Status")).toBeInTheDocument();
         expect(screen.getByText("Online")).toBeInTheDocument();
@@ -215,7 +209,7 @@ describe("Host Summary section", () => {
   });
 
   describe("Patch deadline", () => {
-    it("renders the deadline in the host's timezone on a macOS Premium host", () => {
+    it("renders the deadline in the host's timezone on a macOS host", () => {
       const summaryData = createMockHostSummary({
         platform: "darwin",
         timezone: "America/Argentina/Buenos_Aires",
@@ -223,11 +217,7 @@ describe("Host Summary section", () => {
       });
 
       renderWithSetup(
-        <HostSummary
-          summaryData={summaryData}
-          isPremiumTier
-          showPatchDeadline
-        />
+        <HostSummary summaryData={summaryData} showPatchDeadline />
       );
 
       expect(screen.getByText("Patch deadline")).toBeInTheDocument();
@@ -248,11 +238,7 @@ describe("Host Summary section", () => {
         });
 
         renderWithSetup(
-          <HostSummary
-            summaryData={summaryData}
-            isPremiumTier
-            showPatchDeadline
-          />
+          <HostSummary summaryData={summaryData} showPatchDeadline />
         );
 
         // 20:00 UTC → 17:00 in Buenos Aires. en-GB → 24-hour time.
@@ -271,11 +257,7 @@ describe("Host Summary section", () => {
       });
 
       renderWithSetup(
-        <HostSummary
-          summaryData={summaryData}
-          isPremiumTier
-          showPatchDeadline
-        />
+        <HostSummary summaryData={summaryData} showPatchDeadline />
       );
 
       const label = screen.getByText("Patch deadline");
@@ -290,29 +272,21 @@ describe("Host Summary section", () => {
       });
 
       renderWithSetup(
-        <HostSummary
-          summaryData={summaryData}
-          isPremiumTier
-          showPatchDeadline
-        />
+        <HostSummary summaryData={summaryData} showPatchDeadline />
       );
 
       const label = screen.getByText("Patch deadline");
       expect(label.nextElementSibling).toHaveTextContent("---");
     });
 
-    it("renders '---' on a macOS Premium host with no scheduled deadline", () => {
+    it("renders '---' on a macOS host with no scheduled deadline", () => {
       const summaryData = createMockHostSummary({
         platform: "darwin",
         patch_deadline_at: null,
       });
 
       renderWithSetup(
-        <HostSummary
-          summaryData={summaryData}
-          isPremiumTier
-          showPatchDeadline
-        />
+        <HostSummary summaryData={summaryData} showPatchDeadline />
       );
 
       const label = screen.getByText("Patch deadline");
@@ -326,31 +300,23 @@ describe("Host Summary section", () => {
       });
 
       renderWithSetup(
-        <HostSummary
-          summaryData={summaryData}
-          isPremiumTier
-          showPatchDeadline
-        />
+        <HostSummary summaryData={summaryData} showPatchDeadline />
       );
 
       expect(screen.queryByText("Patch deadline")).not.toBeInTheDocument();
     });
 
-    it("hides Patch deadline on Fleet Free", () => {
+    it("shows Patch deadline without a license tier", () => {
       const summaryData = createMockHostSummary({
         platform: "darwin",
         patch_deadline_at: "2026-10-13T20:00:00Z",
       });
 
       renderWithSetup(
-        <HostSummary
-          summaryData={summaryData}
-          isPremiumTier={false}
-          showPatchDeadline
-        />
+        <HostSummary summaryData={summaryData} showPatchDeadline />
       );
 
-      expect(screen.queryByText("Patch deadline")).not.toBeInTheDocument();
+      expect(screen.getByText("Patch deadline")).toBeInTheDocument();
     });
 
     it("hides Patch deadline when showPatchDeadline is not set (e.g., My device page)", () => {
@@ -359,7 +325,7 @@ describe("Host Summary section", () => {
         patch_deadline_at: "2026-10-13T20:00:00Z",
       });
 
-      renderWithSetup(<HostSummary summaryData={summaryData} isPremiumTier />);
+      renderWithSetup(<HostSummary summaryData={summaryData} />);
 
       expect(screen.queryByText("Patch deadline")).not.toBeInTheDocument();
     });
@@ -371,7 +337,6 @@ describe("Host Summary section", () => {
       const render = createCustomRenderer({
         context: {
           app: {
-            isPremiumTier: true,
             isGlobalAdmin: true,
             currentUser: createMockUser(),
           },

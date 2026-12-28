@@ -62,7 +62,6 @@ const ConfigurationProfiles = ({
 }: IConfigurationProfilesProps) => {
   const {
     config,
-    isPremiumTier,
     isGlobalAdmin,
     isGlobalTechnician,
     isTeamTechnician,
@@ -76,7 +75,7 @@ const ConfigurationProfiles = ({
 
   const mdmEnabled = isAnyMDMConfigured(config?.mdm);
   // Assets are only referenced by Apple declaration (DDM) profiles.
-  const assetsEnabled = !!isPremiumTier && !!config?.mdm.enabled_and_configured;
+  const assetsEnabled = !!config?.mdm.enabled_and_configured;
 
   const [showDeleteProfileModal, setShowDeleteProfileModal] = useState(false);
   const [
@@ -166,7 +165,7 @@ const ConfigurationProfiles = ({
   };
 
   // Add and edit are full pages; keep the fleet so they come back here.
-  const fleetQuery = { fleet_id: isPremiumTier ? currentTeamId : undefined };
+  const fleetQuery = { fleet_id: currentTeamId };
   const onClickAdd = () => {
     router.push(
       getPathWithQueryParams(PATHS.CONTROLS_CUSTOM_SETTINGS_NEW, fleetQuery)
@@ -367,7 +366,6 @@ const ConfigurationProfiles = ({
               />
             ) : (
               <ProfileListItem
-                isPremium={!!isPremiumTier}
                 profile={listItem.profile}
                 onClickInfo={onClickInfo}
                 onClickEdit={onClickEdit}

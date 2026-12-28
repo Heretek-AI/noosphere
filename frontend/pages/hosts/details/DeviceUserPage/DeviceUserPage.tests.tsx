@@ -274,14 +274,17 @@ describe("Device User Page", () => {
       );
     };
 
-    it("does not check for setup experience software on Fleet Free", async () => {
+    it("checks for setup experience software without a license tier", async () => {
       const host = createMockHost() as IHostDevice;
       host.platform = "linux";
 
       await setupTest({ host, license: createMockLicense({ tier: "free" }) });
 
       await waitFor(() => {
-        expect(screen.getByText(REGULAR_DUP_MATCHER)).toBeInTheDocument();
+        expect(
+          screen.getByText(SETTING_UP_YOUR_DEVICE_MATCHER)
+        ).toBeInTheDocument();
+        expect(screen.getAllByText(/Install/i).length).toBeGreaterThan(0);
       });
     });
 

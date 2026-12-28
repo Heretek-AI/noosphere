@@ -17,7 +17,6 @@ interface IRunScriptBatchPaginatedList {
   onRunScript: (script: IPaginatedListScript) => void;
   isUpdating: boolean;
   teamId: number;
-  isFreeTier?: boolean;
   scriptCount: number;
   setScriptForDetails: (script: IPaginatedListScript) => void;
 }
@@ -27,7 +26,6 @@ export const SCRIPT_BATCH_PAGE_SIZE = 6;
 const RunScriptBatchPaginatedList = ({
   onRunScript: _onRunScript,
   isUpdating,
-  isFreeTier,
   teamId,
   scriptCount,
   setScriptForDetails,
@@ -41,8 +39,7 @@ const RunScriptBatchPaginatedList = ({
       page: pageNumber,
       per_page: SCRIPT_BATCH_PAGE_SIZE,
     },
-    teamId,
-    isFreeTier
+    teamId
   );
 
   const { data, isFetching } = useQuery<

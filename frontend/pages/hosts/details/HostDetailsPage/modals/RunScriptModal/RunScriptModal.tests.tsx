@@ -36,14 +36,13 @@ describe("RunScriptModal", () => {
   });
 
   describe("empty state", () => {
-    it("shows the 'Add a script' link with fleet_id for a premium admin", () => {
+    it("shows the 'Add a script' link with fleet_id for an admin", () => {
       const adminUser = createMockUser({ global_role: "admin" });
       const render = createCustomRenderer({
         withBackendMock: true,
         context: {
           app: {
             config: createMockConfig(),
-            isPremiumTier: true,
             currentUser: adminUser,
           },
         },
@@ -67,7 +66,6 @@ describe("RunScriptModal", () => {
         context: {
           app: {
             config: createMockConfig(),
-            isPremiumTier: true,
             currentUser: adminUser,
           },
         },
@@ -88,14 +86,13 @@ describe("RunScriptModal", () => {
       );
     });
 
-    it("omits fleet_id from the link on free tier", () => {
+    it("includes fleet_id from the link without a license tier", () => {
       const adminUser = createMockUser({ global_role: "admin" });
       const render = createCustomRenderer({
         withBackendMock: true,
         context: {
           app: {
             config: createMockConfig(),
-            isPremiumTier: false,
             currentUser: adminUser,
           },
         },
@@ -105,7 +102,10 @@ describe("RunScriptModal", () => {
 
       const link = screen.getByRole("link", { name: /Add a script/i });
       expect(link).toBeInTheDocument();
-      expect(link.getAttribute("href")).not.toContain("fleet_id");
+      expect(link).toHaveAttribute(
+        "href",
+        expect.stringContaining("fleet_id=7")
+      );
     });
 
     it("hides the link and guidance text for a global technician", () => {
@@ -115,7 +115,6 @@ describe("RunScriptModal", () => {
         context: {
           app: {
             config: createMockConfig(),
-            isPremiumTier: true,
             currentUser: technicianUser,
           },
         },
@@ -142,7 +141,6 @@ describe("RunScriptModal", () => {
         context: {
           app: {
             config: createMockConfig(),
-            isPremiumTier: true,
             currentUser: maintainerUser,
           },
         },
@@ -165,7 +163,6 @@ describe("RunScriptModal", () => {
         context: {
           app: {
             config: createMockConfig(),
-            isPremiumTier: true,
             currentUser: technicianUser,
           },
         },
@@ -190,7 +187,6 @@ describe("RunScriptModal", () => {
         context: {
           app: {
             config: createMockConfig(),
-            isPremiumTier: true,
             currentUser: adminUser,
           },
         },
@@ -220,7 +216,6 @@ describe("RunScriptModal", () => {
         context: {
           app: {
             config: createMockConfig(),
-            isPremiumTier: true,
             currentUser: technicianUser,
           },
         },
@@ -254,7 +249,6 @@ describe("RunScriptModal", () => {
         context: {
           app: {
             config: createMockConfig(),
-            isPremiumTier: true,
             currentUser: adminUser,
           },
         },
@@ -287,7 +281,6 @@ describe("RunScriptModal", () => {
         context: {
           app: {
             config: createMockConfig(),
-            isPremiumTier: true,
             currentUser: adminUser,
           },
         },
@@ -322,7 +315,6 @@ describe("RunScriptModal", () => {
         context: {
           app: {
             config: createMockConfig(),
-            isPremiumTier: true,
             currentUser: adminUser,
           },
         },
@@ -353,7 +345,6 @@ describe("RunScriptModal", () => {
         context: {
           app: {
             config: createMockConfig(),
-            isPremiumTier: true,
             currentUser: technicianUser,
           },
         },
@@ -384,7 +375,6 @@ describe("RunScriptModal", () => {
         context: {
           app: {
             config: createMockConfig(),
-            isPremiumTier: true,
             currentUser: adminUser,
           },
         },

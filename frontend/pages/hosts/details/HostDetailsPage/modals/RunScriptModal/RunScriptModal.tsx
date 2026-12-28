@@ -78,7 +78,7 @@ const RunScriptModal = ({
   isRunningScript,
   isHidden = false,
 }: IRunScriptModalProps) => {
-  const { config, isPremiumTier } = useContext(AppContext);
+  const { config } = useContext(AppContext);
 
   const onSelectAction = useCallback(
     async (action: string, script: IHostScript) => {
@@ -135,12 +135,9 @@ const RunScriptModal = ({
       permissions.isTeamAdmin(currentUser, hostTeamId) ||
       permissions.isTeamMaintainer(currentUser, hostTeamId));
 
-  const addScriptUrl = getPathWithQueryParams(
-    PATHS.CONTROLS_SCRIPTS,
-    isPremiumTier
-      ? { fleet_id: hostTeamId ?? APP_CONTEXT_NO_TEAM_ID }
-      : undefined
-  );
+  const addScriptUrl = getPathWithQueryParams(PATHS.CONTROLS_SCRIPTS, {
+    fleet_id: hostTeamId ?? APP_CONTEXT_NO_TEAM_ID,
+  });
 
   const compatibleScriptTypes = getCompatibleScriptTypes(hostPlatform);
 

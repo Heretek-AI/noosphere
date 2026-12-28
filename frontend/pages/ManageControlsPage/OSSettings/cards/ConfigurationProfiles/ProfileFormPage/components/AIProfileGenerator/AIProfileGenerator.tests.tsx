@@ -111,12 +111,10 @@ const MANUAL_LOCATION = {
 };
 
 const renderGenerator = ({
-  isPremiumTier = true,
   teamId = 2,
   mdm = appleOnly,
   defaultPlatform,
 }: {
-  isPremiumTier?: boolean;
   teamId?: number;
   mdm?: typeof appleOnly;
   defaultPlatform?: string;
@@ -126,7 +124,6 @@ const renderGenerator = ({
     withBackendMock: true,
     context: {
       app: {
-        isPremiumTier,
         isGlobalAdmin: true,
         currentUser: createMockUser(),
         config: createMockConfig({ mdm }),
@@ -138,7 +135,6 @@ const renderGenerator = ({
       router={router}
       teamId={teamId}
       teamName="Workstations"
-      isPremiumTier={isPremiumTier}
       gitOpsModeEnabled={false}
       listPath="/controls/os-settings/configuration-profiles?fleet_id=2"
       manualLocation={MANUAL_LOCATION}
@@ -293,11 +289,8 @@ describe("AIProfileGenerator", () => {
     expect(screen.getByTestId("editor-placeholder")).toBeInTheDocument();
   });
 
-  it.each([
-    ["Unassigned", { teamId: 0 }],
-    ["Free", { isPremiumTier: false }],
-  ])("leaves the fleet out on %s", (_, options) => {
-    renderGenerator(options);
+  it("leaves the fleet out for Unassigned", () => {
+    renderGenerator({ teamId: 0 });
     typeInstructions("Turn off AirDrop");
     clickGenerate();
     expect(
@@ -541,7 +534,10 @@ describe("AIProfileGenerator", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: /Learn more about OS settings/ })
-    ).toHaveAttribute("href", "https://heretek-ai.github.io/noosphere-site/os-settings");
+    ).toHaveAttribute(
+      "href",
+      "https://heretek-ai.github.io/noosphere-site/os-settings"
+    );
     expect(screen.getByRole("textbox", { name: "Instructions" })).toHaveValue(
       "Turn off AirDrop"
     );
@@ -620,7 +616,7 @@ describe("AIProfileGenerator", () => {
   });
 
   it("shows the limit banner with the days until it resets and disables Generate", async () => {
-    const { user } = renderGenerator({ isPremiumTier: false });
+    const { user } = renderGenerator();
     typeInstructions("Turn off AirDrop");
     clickGenerate();
     await act(async () => content.reject(limitError("2505600")));
@@ -671,7 +667,7 @@ describe("AIProfileGenerator", () => {
   });
 
   it("rounds less than a day up to 1 day", async () => {
-    renderGenerator({ isPremiumTier: false });
+    renderGenerator();
     typeInstructions("Turn off AirDrop");
     clickGenerate();
     await act(async () => content.reject(limitError("60")));
@@ -679,7 +675,7 @@ describe("AIProfileGenerator", () => {
   });
 
   it("shows one limit banner when both requests reach it, and clears the name", async () => {
-    renderGenerator({ isPremiumTier: false });
+    renderGenerator();
     typeInstructions("Turn off AirDrop");
     clickGenerate();
     await act(async () => {
@@ -691,12 +687,12 @@ describe("AIProfileGenerator", () => {
   });
 
   it("enables Generate again after leaving and returning to the page", async () => {
-    const { unmount } = renderGenerator({ isPremiumTier: false });
+    const { unmount } = renderGenerator();
     typeInstructions("Turn off AirDrop");
     clickGenerate();
     await act(async () => content.reject(limitError("86400")));
     unmount();
-    renderGenerator({ isPremiumTier: false });
+    renderGenerator();
     typeInstructions("Turn off AirDrop");
     expect(
       screen.getByRole("button", { name: "Generate profile" })
@@ -843,14 +839,14 @@ describe("AIProfileGenerator", () => {
     ).toBe("Applies to hosts in custom targets for Workstations.");
   });
 
-  it("leaves Edit targets out while generating on Fleet Free", () => {
-    renderGenerator({ isPremiumTier: false, teamId: 0 });
+  it("shows Edit targets while generating without a license tier", () => {
+    renderGenerator({ teamId: 0 });
     typeInstructions("Turn off AirDrop");
     clickGenerate();
     expect(screen.getByRole("button", { name: "Add profile" })).toBeDisabled();
     expect(
-      screen.queryByRole("button", { name: "Edit targets" })
-    ).not.toBeInTheDocument();
+      screen.getByRole("button", { name: "Edit targets" })
+    ).toBeInTheDocument();
   });
 
   it("reruns both requests on Retry with the edited instructions", async () => {

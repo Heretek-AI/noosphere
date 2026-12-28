@@ -34,7 +34,6 @@ interface IBootstrapPackageData {
 interface IHostSummaryProps {
   summaryData: any; // TODO: create interfaces for this and use consistently across host pages and related helpers
   bootstrapPackageData?: IBootstrapPackageData;
-  isPremiumTier?: boolean;
   /** Admin-only (not My device). Patch deadline flows through to both
    * endpoints, so the admin pages must opt in explicitly. */
   showPatchDeadline?: boolean;
@@ -46,7 +45,6 @@ interface IHostSummaryProps {
 const HostSummary = ({
   summaryData,
   bootstrapPackageData,
-  isPremiumTier,
   showPatchDeadline,
   toggleBootstrapPackageModal,
   toggleOnlineHistoryModal,
@@ -177,17 +175,14 @@ const HostSummary = ({
   };
 
   // Status renders for all platforms now that mobile hosts return real online/offline.
-  const showTeam = !!isPremiumTier;
   const showIssues =
     summaryData.issues?.total_issues_count > 0 &&
     !isMdmOnlyAppleHost &&
     !isAndroidHost;
   const showBootstrapPackage =
     !!bootstrapPackageData?.status && !isMdmOnlyAppleHost && !isAndroidHost;
-  const showPatchDeadlineTile =
-    !!showPatchDeadline && !!isPremiumTier && isMacHost;
+  const showPatchDeadlineTile = !!showPatchDeadline && isMacHost;
   const showMaintenanceWindow =
-    !!isPremiumTier &&
     // TODO - refactor normalizeEmptyValues pattern
     !!summaryData.maintenance_window &&
     summaryData.maintenance_window !== DEFAULT_EMPTY_CELL_VALUE;
@@ -195,7 +190,7 @@ const HostSummary = ({
   return (
     <Card paddingSize="xlarge" className={classNames}>
       {renderStatus()}
-      {showTeam && renderHostTeam()}
+      {renderHostTeam()}
       {showIssues && renderIssues()}
       {showPatchDeadlineTile && renderPatchDeadline()}
       {showBootstrapPackage && bootstrapPackageData?.status && (

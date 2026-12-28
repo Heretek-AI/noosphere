@@ -7,7 +7,6 @@ import EmptyState from "components/EmptyState";
 import InputField from "components/forms/fields/InputField";
 import GitOpsModeTooltipWrapper from "components/GitOpsModeTooltipWrapper";
 import PageDescription from "components/PageDescription";
-import PremiumFeatureMessage from "components/PremiumFeatureMessage";
 import SectionHeader from "components/SectionHeader";
 import Spinner from "components/Spinner";
 import { notify } from "components/ToastNotification";
@@ -34,7 +33,7 @@ const HostNameTemplate = ({
   router,
   onMutation,
 }: IOSSettingsCommonProps) => {
-  const { isPremiumTier, config, setConfig } = useContext(AppContext);
+  const { config, setConfig } = useContext(AppContext);
 
   const mdmEnabled = config?.mdm.enabled_and_configured;
 
@@ -54,7 +53,7 @@ const HostNameTemplate = ({
     () => teamsAPI.load(currentTeamId),
     {
       ...DEFAULT_USE_QUERY_OPTIONS,
-      enabled: isPremiumTier && !!mdmEnabled && !isNoTeam,
+      enabled: !!mdmEnabled && !isNoTeam,
       onError: (err) => {
         notify.error("Couldn't load fleet settings. Please try again.", {
           response: err,
@@ -129,9 +128,6 @@ const HostNameTemplate = ({
   const isPristine = nameTemplate === savedNameTemplate;
 
   const renderCardBody = () => {
-    if (!isPremiumTier) {
-      return <PremiumFeatureMessage />;
-    }
     // Waiting on app config to know whether MDM is configured.
     if (mdmEnabled === undefined) {
       return <Spinner />;

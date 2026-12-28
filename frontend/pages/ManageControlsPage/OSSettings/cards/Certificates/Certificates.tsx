@@ -11,7 +11,6 @@ import GitOpsModeTooltipWrapper from "components/GitOpsModeTooltipWrapper";
 import ListItem from "components/ListItem";
 import PageDescription from "components/PageDescription";
 import Pagination from "components/Pagination";
-import PremiumFeatureMessage from "components/PremiumFeatureMessage";
 import SectionHeader from "components/SectionHeader";
 import Spinner from "components/Spinner";
 import TooltipTruncatedText from "components/TooltipTruncatedText";
@@ -55,7 +54,7 @@ const Certificates = ({
   const [showAddCertModal, setShowAddCertModal] = useState(false);
   const [certToView, setCertToView] = useState<null | ICertificate>(null);
   const [certToDelete, setCertToDelete] = useState<null | ICertificate>(null);
-  const { config, isPremiumTier } = useContext(AppContext);
+  const { config } = useContext(AppContext);
   const { gitOpsModeEnabled, repoURL } = useGitOpsMode();
 
   const androidMdmEnabled = !!config?.mdm.android_enabled_and_configured;
@@ -82,7 +81,7 @@ const Certificates = ({
     ({ queryKey }) => certAPI.getCerts(queryKey[0]),
     {
       ...DEFAULT_USE_QUERY_OPTIONS,
-      enabled: isPremiumTier && androidMdmEnabled,
+      enabled: androidMdmEnabled,
     }
   );
 
@@ -95,7 +94,7 @@ const Certificates = ({
     () => certAPI.getCertificateAuthoritiesList(),
     {
       ...DEFAULT_USE_QUERY_OPTIONS,
-      enabled: isPremiumTier && androidMdmEnabled,
+      enabled: androidMdmEnabled,
       select: (data) => data.certificate_authorities,
     }
   );
@@ -115,7 +114,7 @@ const Certificates = ({
 
   // pagination controls
   const path = PATHS.CONTROLS_CERTIFICATES;
-  const queryString = isPremiumTier ? `?fleet_id=${currentTeamId}&` : "?";
+  const queryString = `?fleet_id=${currentTeamId}&`;
 
   const onPrevPage = useCallback(() => {
     router.push(path.concat(`${queryString}page=${currentPage - 1}`));
@@ -139,9 +138,6 @@ const Certificates = ({
   };
 
   const renderContent = () => {
-    if (!isPremiumTier) {
-      return <PremiumFeatureMessage />;
-    }
     if (!androidMdmEnabled) {
       return (
         <EmptyState
@@ -240,8 +236,7 @@ const Certificates = ({
     );
   };
 
-  const showAddCertButton =
-    isPremiumTier && androidMdmEnabled && hasCustomScepCA;
+  const showAddCertButton = androidMdmEnabled && hasCustomScepCA;
 
   return (
     <div className={`${baseClass}`}>

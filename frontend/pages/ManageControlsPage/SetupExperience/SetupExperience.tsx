@@ -1,9 +1,7 @@
-import React, { useContext } from "react";
+import React from "react";
 import { InjectedRouter, Params } from "react-router/lib/Router";
 
 import PageDescription from "components/PageDescription";
-import PremiumFeatureMessage from "components/PremiumFeatureMessage";
-import { AppContext } from "context/app";
 import SideNav from "pages/admin/components/SideNav";
 
 import SETUP_EXPERIENCE_NAV_ITEMS from "./SetupExperienceNavItems";
@@ -24,17 +22,6 @@ const SetupExperience = ({
   teamIdForApi,
 }: ISetupExperienceProps) => {
   const { section, platform: urlPlatformParam } = params;
-  const { isPremiumTier } = useContext(AppContext);
-
-  // Not premium shows premium message
-  if (!isPremiumTier) {
-    return (
-      <PremiumFeatureMessage
-        className={`${baseClass}__premium-feature-message`}
-      />
-    );
-  }
-
   const DEFAULT_SETTINGS_SECTION = SETUP_EXPERIENCE_NAV_ITEMS[0];
 
   const currentFormSection =

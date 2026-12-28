@@ -18,13 +18,6 @@ interface DeleteProfileModalProps {
 
 const baseClass = "delete-profile-modal";
 
-const generateMessageSuffix = (isPremiumTier?: boolean, teamId?: number) => {
-  if (!isPremiumTier) {
-    return "";
-  }
-  return teamId ? "assigned to this fleet" : "that are unassigned";
-};
-
 const DeleteProfileModal = ({
   profileName,
   profileId,
@@ -33,9 +26,11 @@ const DeleteProfileModal = ({
   onDelete,
   isDeleting,
 }: DeleteProfileModalProps) => {
-  const { isPremiumTier, currentTeam } = useContext(AppContext);
+  const { currentTeam } = useContext(AppContext);
 
-  const messageSuffix = generateMessageSuffix(isPremiumTier, currentTeam?.id);
+  const messageSuffix = currentTeam?.id
+    ? "assigned to this fleet"
+    : "that are unassigned";
   const isWindows = platform === "windows";
 
   return (
