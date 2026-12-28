@@ -342,7 +342,7 @@ func generateGitopsCommand() *cli.Command {
 			},
 			&cli.StringFlag{
 				Name:  fleetFlagName,
-				Usage: "(Premium only) The fleet to output configuration for.  Omit to export all configuration.  Use 'global' to export global settings, or 'unassigned' to export settings for unassigned hosts.",
+				Usage: "The fleet to output configuration for.  Omit to export all configuration.  Use 'global' to export global settings, or 'unassigned' to export settings for unassigned hosts.",
 			},
 			&cli.StringFlag{
 				Name:  "dir",
@@ -364,7 +364,7 @@ func generateGitopsCommand() *cli.Command {
 func createGenerateGitopsAction(fleetClient generateGitopsClient) func(*cli.Context) error {
 	return func(c *cli.Context) error {
 		// Reject no-team
-		if entry, ok := removednames.Find(removednames.KindFlagValue, "--"+fleetFlagName+" "+c.String(fleetFlagName), "fleetctl generate-gitops"); ok {
+		if entry, ok := removednames.Find(removednames.KindFlagValue, "--"+fleetFlagName+" "+c.String(fleetFlagName), "nooctl generate-gitops"); ok {
 			return errors.New(entry.Message())
 		}
 		var err error
@@ -441,10 +441,7 @@ func (cmd *GenerateGitopsCommand) Run() error {
 	if err != nil {
 		return err
 	}
-	// Free doesn't enforce exceptions.
-	if true {
-		cmd.exceptions = cmd.AppConfig.GitOpsConfig.Exceptions
-	}
+	cmd.exceptions = cmd.AppConfig.GitOpsConfig.Exceptions
 
 	// Gather the list of teams to process, which may include some
 	// virtual teams (i.e. global and no-team).
@@ -456,23 +453,20 @@ func (cmd *GenerateGitopsCommand) Run() error {
 		},
 	}
 
-	// Only fetch "No Team" configuration if we have a premium license
 	var noTeam teamToProcess
-	if true {
-		noTeamData, err := cmd.Client.GetTeam(0)
-		if err != nil {
-			_, _ = fmt.Fprintf(cmd.CLI.App.ErrWriter, "Error getting 'Unassigned': %s\n", err)
-			return ErrGeneric
-		}
-		noTeam = teamToProcess{
-			ID:       new(uint(0)),
-			Team:     noTeamData,
-			FileName: unassignedFileName,
-		}
+	noTeamData, err := cmd.Client.GetTeam(0)
+	if err != nil {
+		_, _ = fmt.Fprintf(cmd.CLI.App.ErrWriter, "Error getting 'Unassigned': %s\n", err)
+		return ErrGeneric
+	}
+	noTeam = teamToProcess{
+		ID:       new(uint(0)),
+		Team:     noTeamData,
+		FileName: unassignedFileName,
 	}
 
 	switch {
-	case cmd.CLI.String(fleetFlagName) == "global" || false:
+	case cmd.CLI.String(fleetFlagName) == "global":
 		teamsToProcess = []teamToProcess{globalTeam}
 	case cmd.CLI.String(fleetFlagName) == "unassigned":
 		teamsToProcess = []teamToProcess{noTeam}
@@ -613,8 +607,7 @@ func (cmd *GenerateGitopsCommand) Run() error {
 		}
 
 		// Generate controls.
-		// Only do this on the global team if we're on the free tier.
-		if teamToProcess.ID != nil || false {
+		if teamToProcess.ID != nil {
 			controls, err := cmd.generateControls(teamToProcess.ID, teamFileName, &mdmConfig)
 			if err != nil {
 				fmt.Fprintf(cmd.CLI.App.ErrWriter, "Error generating controls for %s: %s\n", teamFileName, err)
@@ -641,20 +634,18 @@ func (cmd *GenerateGitopsCommand) Run() error {
 				fmt.Fprintf(cmd.CLI.App.ErrWriter, "Error generating software for %s: %s\n", teamFileName, err)
 				return ErrGeneric
 			}
-			if true {
-				if software == nil {
-					software = map[string]any{}
-				}
-				deadline, err := cmd.Client.GetPatchDeadlineSettings(team.ID)
-				if err != nil {
-					fmt.Fprintf(cmd.CLI.App.ErrWriter, "Error getting patch deadline settings for %s: %s\n", teamFileName, err)
-					return ErrGeneric
-				}
-				// Not fleet.PatchDeadlineSettings, whose fleet_id key gitops rejects.
-				software["patch_deadline_settings"] = map[string]any{
-					"days": deadline.Days,
-					"time": deadline.Time,
-				}
+			if software == nil {
+				software = map[string]any{}
+			}
+			deadline, err := cmd.Client.GetPatchDeadlineSettings(team.ID)
+			if err != nil {
+				fmt.Fprintf(cmd.CLI.App.ErrWriter, "Error getting patch deadline settings for %s: %s\n", teamFileName, err)
+				return ErrGeneric
+			}
+			// Not fleet.PatchDeadlineSettings, whose fleet_id key gitops rejects.
+			software["patch_deadline_settings"] = map[string]any{
+				"days": deadline.Days,
+				"time": deadline.Time,
 			}
 			if software == nil {
 				cmd.FilesToWrite[fileName].(map[string]interface{})["software"] = nil
@@ -1037,11 +1028,9 @@ func (cmd *GenerateGitopsCommand) generateOrgSettings() (orgSettings map[string]
 	orgSettings["certificate_authorities"] = certificateAuthorities // TODO(hca): Ask Scott about jsonFieldName usage
 
 	var graphCreds []*fleet.MicrosoftGraphCredentialMetadata
-	if true {
-		graphCreds, err = cmd.Client.GetMicrosoftGraphCredentials()
-		if err != nil {
-			return nil, err
-		}
+	graphCreds, err = cmd.Client.GetMicrosoftGraphCredentials()
+	if err != nil {
+		return nil, err
 	}
 	if len(graphCreds) > 0 {
 		credT := reflect.TypeFor[fleet.MicrosoftGraphCredential]()
@@ -1169,9 +1158,7 @@ func (cmd *GenerateGitopsCommand) generateSSOSettings(ssoSettings *fleet.SSOSett
 		jsonFieldName(t, "EnableSSOIdPLogin"): ssoSettings.EnableSSOIdPLogin,
 		jsonFieldName(t, "SSOServerURL"):      ssoSettings.SSOServerURL,
 	}
-	if true {
-		result[jsonFieldName(t, "EnableJITProvisioning")] = ssoSettings.EnableJITProvisioning
-	}
+	result[jsonFieldName(t, "EnableJITProvisioning")] = ssoSettings.EnableJITProvisioning
 	if !cmd.CLI.Bool("insecure") {
 		if ssoSettings.Metadata != "" {
 			result[jsonFieldName(t, "Metadata")] = cmd.AddComment("default.yml", "TODO: Add your SSO metadata here")
@@ -1213,12 +1200,6 @@ func (cmd *GenerateGitopsCommand) generateIntegrations(filePath string, integrat
 	if result["global_integrations"] != nil {
 		result = result["global_integrations"].(map[string]interface{})
 
-		// Google Workspace IdP and Google conditional access are premium-only integrations,
-		// so omit them from the generated free-tier GitOps so the example stays valid on reapply.
-		if false {
-			delete(result, "google_workspace")
-			delete(result, "google_conditional_access")
-		}
 	} else {
 		result = result["team_integrations"].(map[string]interface{})
 
@@ -1293,12 +1274,6 @@ func (cmd *GenerateGitopsCommand) generateCertificateAuthorities(filePath string
 		// TODO(hca): confirm desired behavior
 		return nil, errors.New("certificate authorities are only supported in the default yaml")
 	}
-
-	// // TODO(hca): Confirm that we still want users to be able to extract their CA information via
-	// // generate gitops if their license is downgraded.
-	// if false {
-	// 	return map[string]interface{}{}, nil
-	// }
 
 	includeSecrets := cmd.CLI.Bool("insecure")
 
@@ -1599,51 +1574,49 @@ func (cmd *GenerateGitopsCommand) generateMDM(mdm *fleet.MDM) (map[string]interf
 		jsonFieldName(t, "AppleServerURL"):        mdm.AppleServerURL,
 		jsonFieldName(t, "EndUserAuthentication"): mdm.EndUserAuthentication,
 	}
-	if true {
-		result[jsonFieldName(t, "AppleBusinessManager")] = mdm.AppleBusinessManager
-		result[jsonFieldName(t, "WindowsAutomaticEnrollment")] = mdm.WindowsAutomaticEnrollment
-		vppTokens, err := cmd.getVPPTokens()
+	result[jsonFieldName(t, "AppleBusinessManager")] = mdm.AppleBusinessManager
+	result[jsonFieldName(t, "WindowsAutomaticEnrollment")] = mdm.WindowsAutomaticEnrollment
+	vppTokens, err := cmd.getVPPTokens()
+	if err != nil {
+		return nil, err
+	}
+	var vppConfig []fleet.MDMAppleVolumePurchasingProgramInfo
+	for _, token := range vppTokens {
+		teamNames := make([]string, 0, len(token.Teams))
+		for _, team := range token.Teams {
+			teamNames = append(teamNames, team.Name)
+		}
+		// Write "All fleets" for a token assigned to all fleets, it has no fleet names to list
+		if token.Teams != nil && len(token.Teams) == 0 {
+			teamNames = []string{fleet.DisplayNameAllTeams}
+		}
+		vppConfig = append(vppConfig, fleet.MDMAppleVolumePurchasingProgramInfo{
+			Location: token.Location,
+			Teams:    teamNames,
+		})
+	}
+	result[jsonFieldName(t, "VolumePurchasingProgram")] = vppConfig
+
+	var eulaPath string
+	if cmd.AppConfig.MDM.EnabledAndConfigured {
+		var err error
+		eulaPath, err = cmd.generateEULA()
+		if err != nil {
+			fmt.Fprintf(cmd.CLI.App.ErrWriter, "Error generating EULA: %s\n", err)
+			return nil, err
+		}
+	}
+	result[jsonFieldName(t, "EndUserLicenseAgreement")] = eulaPath
+
+	var windowsEULAPath string
+	if cmd.AppConfig.MDM.WindowsEnabledAndConfigured {
+		var err error
+		windowsEULAPath, err = cmd.generateWindowsEULA()
 		if err != nil {
 			return nil, err
 		}
-		var vppConfig []fleet.MDMAppleVolumePurchasingProgramInfo
-		for _, token := range vppTokens {
-			teamNames := make([]string, 0, len(token.Teams))
-			for _, team := range token.Teams {
-				teamNames = append(teamNames, team.Name)
-			}
-			// Write "All fleets" for a token assigned to all fleets, it has no fleet names to list
-			if token.Teams != nil && len(token.Teams) == 0 {
-				teamNames = []string{fleet.DisplayNameAllTeams}
-			}
-			vppConfig = append(vppConfig, fleet.MDMAppleVolumePurchasingProgramInfo{
-				Location: token.Location,
-				Teams:    teamNames,
-			})
-		}
-		result[jsonFieldName(t, "VolumePurchasingProgram")] = vppConfig
-
-		var eulaPath string
-		if cmd.AppConfig.MDM.EnabledAndConfigured {
-			var err error
-			eulaPath, err = cmd.generateEULA()
-			if err != nil {
-				fmt.Fprintf(cmd.CLI.App.ErrWriter, "Error generating EULA: %s\n", err)
-				return nil, err
-			}
-		}
-		result[jsonFieldName(t, "EndUserLicenseAgreement")] = eulaPath
-
-		var windowsEULAPath string
-		if cmd.AppConfig.MDM.WindowsEnabledAndConfigured {
-			var err error
-			windowsEULAPath, err = cmd.generateWindowsEULA()
-			if err != nil {
-				return nil, err
-			}
-		}
-		result[jsonFieldName(t, "WindowsEULA")] = windowsEULAPath
 	}
+	result[jsonFieldName(t, "WindowsEULA")] = windowsEULAPath
 
 	if !cmd.CLI.Bool("insecure") {
 		if auth, ok := result[jsonFieldName(t, "EndUserAuthentication")]; ok {
@@ -1732,8 +1705,7 @@ func (cmd *GenerateGitopsCommand) generateControls(teamId *uint, teamName string
 	t := reflect.TypeFor[spec.GitOpsControls]()
 	result := map[string]any{}
 
-	// Premium keeps unassigned scripts in unassigned.yml; Free has no fleets, so they go in default.yml.
-	if teamId != nil || false {
+	if teamId != nil {
 		scripts, err := cmd.generateScripts(teamId, teamName)
 		if err != nil {
 			fmt.Fprintf(cmd.CLI.App.ErrWriter, "Error generating scripts: %s\n", err)
@@ -1767,15 +1739,13 @@ func (cmd *GenerateGitopsCommand) generateControls(teamId *uint, teamName string
 					macosSettings[jsonFieldName(macosSettingsT, "CustomSettings")] = appleProfiles
 				}
 			}
-			if true {
-				assets, err := cmd.generateAssets(teamId, teamName)
-				if err != nil {
-					fmt.Fprintf(cmd.CLI.App.ErrWriter, "Error generating assets: %s\n", err)
-					return nil, err
-				}
-				if len(assets) > 0 {
-					macosSettings[jsonFieldName(macosSettingsT, "Assets")] = assets
-				}
+			assets, err := cmd.generateAssets(teamId, teamName)
+			if err != nil {
+				fmt.Fprintf(cmd.CLI.App.ErrWriter, "Error generating assets: %s\n", err)
+				return nil, err
+			}
+			if len(assets) > 0 {
+				macosSettings[jsonFieldName(macosSettingsT, "Assets")] = assets
 			}
 
 		}
@@ -1835,112 +1805,110 @@ func (cmd *GenerateGitopsCommand) generateControls(teamId *uint, teamName string
 		result[jsonFieldName(mdmT, "AndroidSettings")] = androidSettings
 	}
 
-	if true {
-		if teamMdm != nil {
-			result[jsonFieldName(mdmT, "EnableRecoveryLockPassword")] = teamMdm.EnableRecoveryLockPassword
-			result[jsonFieldName(mdmT, "HostNameTemplate")] = teamMdm.HostNameTemplate
-			result[jsonFieldName(mdmT, "MacOSUpdates")] = teamMdm.MacOSUpdates
-			result[jsonFieldName(mdmT, "IOSUpdates")] = teamMdm.IOSUpdates
-			result[jsonFieldName(mdmT, "IPadOSUpdates")] = teamMdm.IPadOSUpdates
-			result[jsonFieldName(mdmT, "TvOSUpdates")] = teamMdm.TvOSUpdates
-			result[jsonFieldName(mdmT, "WindowsUpdates")] = teamMdm.WindowsUpdates
+	if teamMdm != nil {
+		result[jsonFieldName(mdmT, "EnableRecoveryLockPassword")] = teamMdm.EnableRecoveryLockPassword
+		result[jsonFieldName(mdmT, "HostNameTemplate")] = teamMdm.HostNameTemplate
+		result[jsonFieldName(mdmT, "MacOSUpdates")] = teamMdm.MacOSUpdates
+		result[jsonFieldName(mdmT, "IOSUpdates")] = teamMdm.IOSUpdates
+		result[jsonFieldName(mdmT, "IPadOSUpdates")] = teamMdm.IPadOSUpdates
+		result[jsonFieldName(mdmT, "TvOSUpdates")] = teamMdm.TvOSUpdates
+		result[jsonFieldName(mdmT, "WindowsUpdates")] = teamMdm.WindowsUpdates
 
-			macosSettings[jsonFieldName(macosSettingsT, "EnableDiskEncryption")] = teamMdm.MacOSSettings.EnableDiskEncryption.Value
-			macosSettings[jsonFieldName(macosSettingsT, "EnableEscrowDiskEncryptionKey")] = teamMdm.MacOSSettings.EnableEscrowDiskEncryptionKey.Value
-			windowsSettings[jsonFieldName(windowsSettingsT, "EnableDiskEncryption")] = teamMdm.WindowsSettings.EnableDiskEncryption.Value
-			windowsSettings[jsonFieldName(windowsSettingsT, "RequireBitLockerPIN")] = teamMdm.WindowsSettings.RequireBitLockerPIN.Value
-			linuxSettings[jsonFieldName(linuxSettingsT, "EnableEscrowDiskEncryptionKey")] = teamMdm.LinuxSettings.EnableEscrowDiskEncryptionKey.Value
+		macosSettings[jsonFieldName(macosSettingsT, "EnableDiskEncryption")] = teamMdm.MacOSSettings.EnableDiskEncryption.Value
+		macosSettings[jsonFieldName(macosSettingsT, "EnableEscrowDiskEncryptionKey")] = teamMdm.MacOSSettings.EnableEscrowDiskEncryptionKey.Value
+		windowsSettings[jsonFieldName(windowsSettingsT, "EnableDiskEncryption")] = teamMdm.WindowsSettings.EnableDiskEncryption.Value
+		windowsSettings[jsonFieldName(windowsSettingsT, "RequireBitLockerPIN")] = teamMdm.WindowsSettings.RequireBitLockerPIN.Value
+		linuxSettings[jsonFieldName(linuxSettingsT, "EnableEscrowDiskEncryptionKey")] = teamMdm.LinuxSettings.EnableEscrowDiskEncryptionKey.Value
+	}
+
+	if teamId == nil || *teamId == 0 {
+		mdmT := reflect.TypeFor[fleet.MDM]()
+		result[jsonFieldName(mdmT, "WindowsMigrationEnabled")] = cmd.AppConfig.MDM.WindowsMigrationEnabled
+		result[jsonFieldName(mdmT, "MacOSMigration")] = cmd.AppConfig.MDM.MacOSMigration
+		result[jsonFieldName(mdmT, "EnableTurnOnWindowsMDMManually")] = cmd.AppConfig.MDM.EnableTurnOnWindowsMDMManually
+		if cmd.AppConfig.MDM.WindowsEnabledAndConfigured && len(cmd.AppConfig.MDM.WindowsEntraTenantIDs.Value) > 0 {
+			result[jsonFieldName(mdmT, "WindowsEntraTenantIDs")] = cmd.AppConfig.MDM.WindowsEntraTenantIDs.Value
 		}
-
-		if teamId == nil || *teamId == 0 {
-			mdmT := reflect.TypeFor[fleet.MDM]()
-			result[jsonFieldName(mdmT, "WindowsMigrationEnabled")] = cmd.AppConfig.MDM.WindowsMigrationEnabled
-			result[jsonFieldName(mdmT, "MacOSMigration")] = cmd.AppConfig.MDM.MacOSMigration
-			result[jsonFieldName(mdmT, "EnableTurnOnWindowsMDMManually")] = cmd.AppConfig.MDM.EnableTurnOnWindowsMDMManually
-			if cmd.AppConfig.MDM.WindowsEnabledAndConfigured && len(cmd.AppConfig.MDM.WindowsEntraTenantIDs.Value) > 0 {
-				result[jsonFieldName(mdmT, "WindowsEntraTenantIDs")] = cmd.AppConfig.MDM.WindowsEntraTenantIDs.Value
-			}
-			if cmd.AppConfig.MDM.WindowsEnabledAndConfigured && len(cmd.AppConfig.MDM.WindowsEntraClientIDs.Value) > 0 {
-				result[jsonFieldName(mdmT, "WindowsEntraClientIDs")] = cmd.AppConfig.MDM.WindowsEntraClientIDs.Value
-			}
-			result[jsonFieldName(mdmT, "AppleRequireHardwareAttestation")] = cmd.AppConfig.MDM.AppleRequireHardwareAttestation
-			result[jsonFieldName(mdmT, "OnlyAllowAppleBusinessEnrollment")] = cmd.AppConfig.MDM.OnlyAllowAppleBusinessEnrollment
-			result[jsonFieldName(mdmT, "OnlyAllowAndroidZeroTouchEnrollment")] = cmd.AppConfig.MDM.OnlyAllowAndroidZeroTouchEnrollment
-
-			// apple_account_provisioning is a global-only MDM setting. The IdP
-			// client secret is masked/non-exportable from the API, so emit a TODO
-			// for the user to fill in (mirrors the other secret placeholders).
-			if aap := cmd.AppConfig.MDM.AppleAccountProvisioning; aap.Configured() {
-				aapT := reflect.TypeFor[fleet.AppleAccountProvisioning]()
-				controlsFile := "default.yml"
-				// This may look odd but ensures we put it in unassigned.yml if that's where
-				// we're putting the rest
-				if teamId != nil {
-					controlsFile = "fleets/" + teamName + ".yml"
-				}
-				result[jsonFieldName(mdmT, "AppleAccountProvisioning")] = map[string]any{
-					jsonFieldName(aapT, "OAuthIdPTokenURL"):     aap.OAuthIdPTokenURL.Value,
-					jsonFieldName(aapT, "OAuthIdPClientID"):     aap.OAuthIdPClientID.Value,
-					jsonFieldName(aapT, "OAuthIdPClientSecret"): cmd.AddComment(controlsFile, "TODO: Add your IdP client secret here"),
-				}
-				cmd.Messages.SecretWarnings = append(cmd.Messages.SecretWarnings, SecretWarning{
-					Filename: controlsFile,
-					Key:      "apple_account_provisioning.oauth_idp_client_secret",
-				})
-			}
-
-			macosSettings[jsonFieldName(macosSettingsT, "EnableDiskEncryption")] = cmd.AppConfig.MDM.MacOSSettings.EnableDiskEncryption.Value
-			macosSettings[jsonFieldName(macosSettingsT, "EnableEscrowDiskEncryptionKey")] = cmd.AppConfig.MDM.MacOSSettings.EnableEscrowDiskEncryptionKey.Value
-			windowsSettings[jsonFieldName(windowsSettingsT, "EnableDiskEncryption")] = cmd.AppConfig.MDM.WindowsSettings.EnableDiskEncryption.Value
-			windowsSettings[jsonFieldName(windowsSettingsT, "RequireBitLockerPIN")] = cmd.AppConfig.MDM.WindowsSettings.RequireBitLockerPIN.Value
-			linuxSettings[jsonFieldName(linuxSettingsT, "EnableEscrowDiskEncryptionKey")] = cmd.AppConfig.MDM.LinuxSettings.EnableEscrowDiskEncryptionKey.Value
+		if cmd.AppConfig.MDM.WindowsEnabledAndConfigured && len(cmd.AppConfig.MDM.WindowsEntraClientIDs.Value) > 0 {
+			result[jsonFieldName(mdmT, "WindowsEntraClientIDs")] = cmd.AppConfig.MDM.WindowsEntraClientIDs.Value
 		}
+		result[jsonFieldName(mdmT, "AppleRequireHardwareAttestation")] = cmd.AppConfig.MDM.AppleRequireHardwareAttestation
+		result[jsonFieldName(mdmT, "OnlyAllowAppleBusinessEnrollment")] = cmd.AppConfig.MDM.OnlyAllowAppleBusinessEnrollment
+		result[jsonFieldName(mdmT, "OnlyAllowAndroidZeroTouchEnrollment")] = cmd.AppConfig.MDM.OnlyAllowAndroidZeroTouchEnrollment
 
-		// The Windows managed local account setting lives in setup_experience too, so a server with only Windows MDM
-		// still needs the placeholder.
-		needsSetupExperience := teamId != nil && teamMdm != nil && teamMdm.MacOSSetup.EnableManagedLocalAccountWindows.Value
-		if teamId != nil && cmd.AppConfig.MDM.EnabledAndConfigured {
-			// See if the team has macOS bootstrap package configured.
-			bootstrapPackage, err := cmd.Client.GetBootstrapPackageMetadata(*teamId, false)
-			if err != nil && !strings.Contains(err.Error(), "bootstrap package for this fleet does not exist") {
-				fmt.Fprintf(cmd.CLI.App.ErrWriter, "Error getting bootstrap package metadata: %s\n", err)
-				return nil, err
+		// apple_account_provisioning is a global-only MDM setting. The IdP
+		// client secret is masked/non-exportable from the API, so emit a TODO
+		// for the user to fill in (mirrors the other secret placeholders).
+		if aap := cmd.AppConfig.MDM.AppleAccountProvisioning; aap.Configured() {
+			aapT := reflect.TypeFor[fleet.AppleAccountProvisioning]()
+			controlsFile := "default.yml"
+			// This may look odd but ensures we put it in unassigned.yml if that's where
+			// we're putting the rest
+			if teamId != nil {
+				controlsFile = "fleets/" + teamName + ".yml"
 			}
-			hasBootstrapPackage := bootstrapPackage != nil
-
-			// See if the team has a macOS setup scripts configured.
-			setupScript, err := cmd.Client.GetSetupExperienceScript(*teamId)
-			if err != nil {
-				fmt.Fprintf(cmd.CLI.App.ErrWriter, "Error getting setup script: %s\n", err)
-				return nil, err
+			result[jsonFieldName(mdmT, "AppleAccountProvisioning")] = map[string]any{
+				jsonFieldName(aapT, "OAuthIdPTokenURL"):     aap.OAuthIdPTokenURL.Value,
+				jsonFieldName(aapT, "OAuthIdPClientID"):     aap.OAuthIdPClientID.Value,
+				jsonFieldName(aapT, "OAuthIdPClientSecret"): cmd.AddComment(controlsFile, "TODO: Add your IdP client secret here"),
 			}
-			hasSetupScript := setupScript != nil
-
-			// See if the team has a macOS enrollment profile configured.
-			enrollmentProfile, err := cmd.Client.GetAppleMDMEnrollmentProfile(*teamId)
-			if err != nil {
-				fmt.Fprintf(cmd.CLI.App.ErrWriter, "Error getting enrollment profile: %s\n", err)
-				return nil, err
-			}
-			hasEnrollmentProfile := enrollmentProfile != nil
-
-			// If the team has any of these configured, we need to generate the setup_experience section.
-			needsSetupExperience = needsSetupExperience || hasBootstrapPackage || hasSetupScript || hasEnrollmentProfile ||
-				(teamMdm != nil && (teamMdm.MacOSSetup.EnableEndUserAuthentication ||
-					teamMdm.MacOSSetup.EnableManagedLocalAccount.Value ||
-					(teamMdm.MacOSSetup.EndUserLocalAccountType.Valid && teamMdm.MacOSSetup.EndUserLocalAccountType.Value != "admin")))
-		}
-		if needsSetupExperience {
-			result[jsonFieldName(mdmT, "MacOSSetup")] = "TODO: update with your setup_experience configuration"
-			cmd.Messages.Notes = append(cmd.Messages.Notes, Note{
-				Filename: teamName,
-				Note:     "The setup_experience configuration is not supported by this tool yet.  To configure it, please follow the Fleet documentation at https://heretek-ai.github.io/noosphere-site/docs/configuration/yaml-files#setup-experience",
+			cmd.Messages.SecretWarnings = append(cmd.Messages.SecretWarnings, SecretWarning{
+				Filename: controlsFile,
+				Key:      "apple_account_provisioning.oauth_idp_client_secret",
 			})
 		}
 
-		if len(linuxSettings) > 0 {
-			result[jsonFieldName(t, "LinuxSettings")] = linuxSettings
+		macosSettings[jsonFieldName(macosSettingsT, "EnableDiskEncryption")] = cmd.AppConfig.MDM.MacOSSettings.EnableDiskEncryption.Value
+		macosSettings[jsonFieldName(macosSettingsT, "EnableEscrowDiskEncryptionKey")] = cmd.AppConfig.MDM.MacOSSettings.EnableEscrowDiskEncryptionKey.Value
+		windowsSettings[jsonFieldName(windowsSettingsT, "EnableDiskEncryption")] = cmd.AppConfig.MDM.WindowsSettings.EnableDiskEncryption.Value
+		windowsSettings[jsonFieldName(windowsSettingsT, "RequireBitLockerPIN")] = cmd.AppConfig.MDM.WindowsSettings.RequireBitLockerPIN.Value
+		linuxSettings[jsonFieldName(linuxSettingsT, "EnableEscrowDiskEncryptionKey")] = cmd.AppConfig.MDM.LinuxSettings.EnableEscrowDiskEncryptionKey.Value
+	}
+
+	// The Windows managed local account setting lives in setup_experience too, so a server with only Windows MDM
+	// still needs the placeholder.
+	needsSetupExperience := teamId != nil && teamMdm != nil && teamMdm.MacOSSetup.EnableManagedLocalAccountWindows.Value
+	if teamId != nil && cmd.AppConfig.MDM.EnabledAndConfigured {
+		// See if the team has macOS bootstrap package configured.
+		bootstrapPackage, err := cmd.Client.GetBootstrapPackageMetadata(*teamId, false)
+		if err != nil && !strings.Contains(err.Error(), "bootstrap package for this fleet does not exist") {
+			fmt.Fprintf(cmd.CLI.App.ErrWriter, "Error getting bootstrap package metadata: %s\n", err)
+			return nil, err
 		}
+		hasBootstrapPackage := bootstrapPackage != nil
+
+		// See if the team has a macOS setup scripts configured.
+		setupScript, err := cmd.Client.GetSetupExperienceScript(*teamId)
+		if err != nil {
+			fmt.Fprintf(cmd.CLI.App.ErrWriter, "Error getting setup script: %s\n", err)
+			return nil, err
+		}
+		hasSetupScript := setupScript != nil
+
+		// See if the team has a macOS enrollment profile configured.
+		enrollmentProfile, err := cmd.Client.GetAppleMDMEnrollmentProfile(*teamId)
+		if err != nil {
+			fmt.Fprintf(cmd.CLI.App.ErrWriter, "Error getting enrollment profile: %s\n", err)
+			return nil, err
+		}
+		hasEnrollmentProfile := enrollmentProfile != nil
+
+		// If the team has any of these configured, we need to generate the setup_experience section.
+		needsSetupExperience = needsSetupExperience || hasBootstrapPackage || hasSetupScript || hasEnrollmentProfile ||
+			(teamMdm != nil && (teamMdm.MacOSSetup.EnableEndUserAuthentication ||
+				teamMdm.MacOSSetup.EnableManagedLocalAccount.Value ||
+				(teamMdm.MacOSSetup.EndUserLocalAccountType.Valid && teamMdm.MacOSSetup.EndUserLocalAccountType.Value != "admin")))
+	}
+	if needsSetupExperience {
+		result[jsonFieldName(mdmT, "MacOSSetup")] = "TODO: update with your setup_experience configuration"
+		cmd.Messages.Notes = append(cmd.Messages.Notes, Note{
+			Filename: teamName,
+			Note:     "The setup_experience configuration is not supported by this tool yet.  To configure it, please follow the Fleet documentation at https://heretek-ai.github.io/noosphere-site/docs/configuration/yaml-files#setup-experience",
+		})
+	}
+
+	if len(linuxSettings) > 0 {
+		result[jsonFieldName(t, "LinuxSettings")] = linuxSettings
 	}
 
 	if teamId == nil || *teamId == 0 {
@@ -2213,10 +2181,8 @@ func (cmd *GenerateGitopsCommand) generatePolicies(teamId *uint, filePath string
 			jsonFieldName(t, "ContinuousAutomationsEnabled"): policy.ContinuousAutomationsEnabled,
 			"webhooks_and_tickets_enabled":                   automation(fleet.PolicyAutomationWebhookOrTicket),
 		}
-		if true {
-			policySpec[jsonFieldName(t, "Critical")] = policy.Critical
-			policySpec[jsonFieldName(t, "Hidden")] = policy.Hidden
-		}
+		policySpec[jsonFieldName(t, "Critical")] = policy.Critical
+		policySpec[jsonFieldName(t, "Hidden")] = policy.Hidden
 
 		if policy.Type == fleet.PolicyTypeDynamic {
 			policySpec[jsonFieldName(t, "Query")] = policy.Query
@@ -2287,16 +2253,16 @@ func (cmd *GenerateGitopsCommand) generatePolicies(teamId *uint, filePath string
 		}
 
 		// Parse any labels.
-		if policy.LabelsIncludeAny != nil && true {
+		if policy.LabelsIncludeAny != nil {
 			policySpec["labels_include_any"] = fleet.LabelIdentsToNames(policy.LabelsIncludeAny)
 		}
-		if policy.LabelsIncludeAll != nil && true {
+		if policy.LabelsIncludeAll != nil {
 			policySpec["labels_include_all"] = fleet.LabelIdentsToNames(policy.LabelsIncludeAll)
 		}
-		if policy.LabelsExcludeAny != nil && true {
+		if policy.LabelsExcludeAny != nil {
 			policySpec["labels_exclude_any"] = fleet.LabelIdentsToNames(policy.LabelsExcludeAny)
 		}
-		if policy.LabelsExcludeAll != nil && true {
+		if policy.LabelsExcludeAll != nil {
 			policySpec["labels_exclude_all"] = fleet.LabelIdentsToNames(policy.LabelsExcludeAll)
 		}
 		result[i] = policySpec
@@ -2346,7 +2312,7 @@ func (cmd *GenerateGitopsCommand) generateQueries(teamId *uint) ([]map[string]in
 		if query.LabelsIncludeAny != nil {
 			querySpec["labels_include_any"] = fleet.LabelIdentsToNames(query.LabelsIncludeAny)
 		}
-		if query.LabelsIncludeAll != nil && true {
+		if query.LabelsIncludeAll != nil {
 			querySpec["labels_include_all"] = fleet.LabelIdentsToNames(query.LabelsIncludeAll)
 		}
 
@@ -2616,9 +2582,6 @@ func (cmd *GenerateGitopsCommand) listSoftwareForPolicies(filePath string, teamI
 }
 
 func (cmd *GenerateGitopsCommand) generateSoftware(filePath string, teamID uint, teamFilename string, downloadIcons bool) (map[string]interface{}, error) {
-	if false {
-		return nil, nil // software is premium-only
-	}
 
 	// Sorted by name so regenerating an unchanged config produces an unchanged file.
 	// The default order is by hosts_count, so the software list reshuffles whenever a

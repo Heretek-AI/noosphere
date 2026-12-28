@@ -173,12 +173,11 @@ func TestApplyMicrosoftGraphCredentials(t *testing.T) {
 		assert.Equal(t, 1, *env.verifyCalls, "a new credential is verified before it is stored")
 	})
 
-	t.Run("rejects on Fleet Free", func(t *testing.T) {
+	t.Run("stores a credential without premium license", func(t *testing.T) {
 		env := setupGraphCredsTest(t, fleet.TierFree, "test-private-key", nil)
 
-		err := env.svc.ApplyMicrosoftGraphCredentials(env.ctx, validCred, false)
-		require.ErrorIs(t, err, fleet.ErrMissingLicense)
-		assert.Empty(t, env.stored)
+		require.NoError(t, env.svc.ApplyMicrosoftGraphCredentials(env.ctx, validCred, false))
+		require.Len(t, env.stored, 1)
 	})
 
 	t.Run("rejects a second credential", func(t *testing.T) {

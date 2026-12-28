@@ -621,53 +621,51 @@ func runServeCmd(cmd *cobra.Command, configManager configpkg.Manager, debug, dev
 	var softwareTitleIconStore fleet.SoftwareTitleIconStore
 	var stagedUploadStore fleet.StagedUploadStore
 	var distributedLock fleet.Lock
-	{
-		hydrantService := est.NewService(est.WithLogger(logger))
-		googleCASService := googlecas.NewService(googlecas.WithLogger(logger))
-		var stores softwareInstallerStores
-		switch softwareInstallersBackend {
-		case configpkg.StorageBackendAzure:
-			stores = newAzureSoftwareInstallerStores(ctx, config.CloudStorage.Azure, logger)
-		case configpkg.StorageBackendS3:
-			stores = newS3SoftwareInstallerStores(ctx, &config, logger)
-		default:
-			stores = newFilesystemSoftwareInstallerStores(ctx, logger)
-		}
-		softwareInstallStore = stores.installer
-		bootstrapPackageStore = stores.bootstrap
-		softwareTitleIconStore = stores.icon
-		stagedUploadStore = stores.stagedUpload
+	hydrantService := est.NewService(est.WithLogger(logger))
+	googleCASService := googlecas.NewService(googlecas.WithLogger(logger))
+	var stores softwareInstallerStores
+	switch softwareInstallersBackend {
+	case configpkg.StorageBackendAzure:
+		stores = newAzureSoftwareInstallerStores(ctx, config.CloudStorage.Azure, logger)
+	case configpkg.StorageBackendS3:
+		stores = newS3SoftwareInstallerStores(ctx, &config, logger)
+	default:
+		stores = newFilesystemSoftwareInstallerStores(ctx, logger)
+	}
+	softwareInstallStore = stores.installer
+	bootstrapPackageStore = stores.bootstrap
+	softwareTitleIconStore = stores.icon
+	stagedUploadStore = stores.stagedUpload
 
-		distributedLock = redis_lock.NewLock(redisPool)
-		svc, err = eeservice.NewService(
-			svc,
-			ds,
-			logger,
-			config,
-			mailService,
-			clock.C,
-			depStorage,
-			apple_mdm.NewMDMAppleCommander(mdmStorage, mdmPushService),
-			ssoSessionStore,
-			softwareInstallStore,
-			bootstrapPackageStore,
-			softwareTitleIconStore,
-			stagedUploadStore,
-			distributedLock,
-			redis_key_value.New(redisPool),
-			redis_install_attempts.New(redisPool, redis_install_attempts.SoftwareInstallerPrefix),
-			scepConfigMgr,
-			digiCertService,
-			ejbcaService,
-			androidSvc,
-			hydrantService,
-			googleCASService,
-			psso.NewRedisNonceStore(redisPool),
-			msgraph.NewClient,
-		)
-		if err != nil {
-			initFatal(err, "initial Fleet Premium service")
-		}
+	distributedLock = redis_lock.NewLock(redisPool)
+	svc, err = eeservice.NewService(
+		svc,
+		ds,
+		logger,
+		config,
+		mailService,
+		clock.C,
+		depStorage,
+		apple_mdm.NewMDMAppleCommander(mdmStorage, mdmPushService),
+		ssoSessionStore,
+		softwareInstallStore,
+		bootstrapPackageStore,
+		softwareTitleIconStore,
+		stagedUploadStore,
+		distributedLock,
+		redis_key_value.New(redisPool),
+		redis_install_attempts.New(redisPool, redis_install_attempts.SoftwareInstallerPrefix),
+		scepConfigMgr,
+		digiCertService,
+		ejbcaService,
+		androidSvc,
+		hydrantService,
+		googleCASService,
+		psso.NewRedisNonceStore(redisPool),
+		msgraph.NewClient,
+	)
+	if err != nil {
+		initFatal(err, "initial Fleet Premium service")
 	}
 
 	instanceID, err := server.GenerateRandomText(64)
@@ -848,11 +846,9 @@ func runServeCmd(cmd *cobra.Command, configManager configpkg.Manager, debug, dev
 	}
 
 	var httpSigVerifier func(http.Handler) http.Handler
-	{
-		httpSigVerifier, err = httpsig.Middleware(ds, config.Auth.RequireHTTPMessageSignature, logger.With("component", "http-sig-verifier"))
-		if err != nil {
-			initFatal(err, "initializing HTTP signature verifier")
-		}
+	httpSigVerifier, err = httpsig.Middleware(ds, config.Auth.RequireHTTPMessageSignature, logger.With("component", "http-sig-verifier"))
+	if err != nil {
+		initFatal(err, "initializing HTTP signature verifier")
 	}
 
 	// This is off by default for testing and development uses only.
@@ -861,110 +857,105 @@ func runServeCmd(cmd *cobra.Command, configManager configpkg.Manager, debug, dev
 
 	mcpConn := service.NewMCPConn()
 	var apiHandler, frontendHandler, endUserEnrollOTAHandler, endUserEnrollNextStepsHandler http.Handler
-	{
-		frontendHandler = service.PrometheusMetricsHandler(
-			"get_frontend",
-			service.ServeFrontend(config.Server.URLPrefix, config.Server.SandboxEnabled, httpLogger, serveCSP),
-		)
+	frontendHandler = service.PrometheusMetricsHandler(
+		"get_frontend",
+		service.ServeFrontend(config.Server.URLPrefix, config.Server.SandboxEnabled, httpLogger, serveCSP),
+	)
 
-		frontendHandler = service.WithMDMEnrollmentMiddleware(svc, httpLogger, frontendHandler)
+	frontendHandler = service.WithMDMEnrollmentMiddleware(svc, httpLogger, frontendHandler)
 
-		var extra []service.ExtraHandlerOption
-		if config.MDM.SSORateLimitPerMinute > 0 {
-			extra = append(extra, service.WithMdmSsoRateLimit(throttled.PerMin(config.MDM.SSORateLimitPerMinute)))
-		}
-		if config.Auth.SSORateLimitPerMinute > 0 {
-			extra = append(extra, service.WithSsoRateLimit(throttled.PerMin(config.Auth.SSORateLimitPerMinute)))
-		}
-		extra = append(extra, service.WithHTTPSigVerifier(httpSigVerifier))
-		if agentWSHub != nil {
-			extra = append(extra, service.WithAgentWSHub(agentWSHub))
-		}
-		extra = append(extra, service.WithMCPConn(mcpConn))
+	var extra []service.ExtraHandlerOption
+	if config.MDM.SSORateLimitPerMinute > 0 {
+		extra = append(extra, service.WithMdmSsoRateLimit(throttled.PerMin(config.MDM.SSORateLimitPerMinute)))
+	}
+	if config.Auth.SSORateLimitPerMinute > 0 {
+		extra = append(extra, service.WithSsoRateLimit(throttled.PerMin(config.Auth.SSORateLimitPerMinute)))
+	}
+	extra = append(extra, service.WithHTTPSigVerifier(httpSigVerifier))
+	if agentWSHub != nil {
+		extra = append(extra, service.WithAgentWSHub(agentWSHub))
+	}
+	extra = append(extra, service.WithMCPConn(mcpConn))
 
-		apiHandler, err = service.MakeHandler(svc, config, httpLogger, limiterStore, redisPool, carveStore,
-			service.FeatureRoutes(android_service.GetRoutes(svc, eeAndroidSvc), activityRoutes, notificationsRoutes, acmeRoutes, chartRoutes), extra...)
-		if err != nil {
-			initFatal(err, "initializing the API handler")
-		}
-
-		// SCIM endpoints are served by a prefix-mounted handler (see scim.RegisterSCIM) that the API router's route
-		// table doesn't list, so surface their routes to the validator explicitly.
-		if err := apiendpoints.Validate(apiHandler, scim.RegisterValidationRoutes); err != nil {
-			panic(fmt.Sprintf("error initializing API endpoints: %v", err))
-		}
-		apiHandler = service.WithMDMSSOCallbackRedirect(svc, logger, apiHandler)
-
-		if serveCSP {
-			// Only injecting this if CSP is turned on since the default security headers add some overhead to each request
-			apiHandler = endpointer.BrowserSecurityHeadersHandler(serveCSP, apiHandler)
-		}
-
-		setupRequired, err := svc.SetupRequired(baseCtx)
-		if err != nil {
-			initFatal(err, "fetching setup requirement")
-		}
-		// WithSetup will check if first time setup is required
-		// By performing the same check inside main, we can make server startups
-		// more efficient after the first startup.
-		if setupRequired {
-			// Pass in a closure to run the fleetctl command, so that the service layer
-			// doesn't need to import the CLI package.
-			// When Primo mode is enabled, skip the starter library.
-			var applyStarterLibrary func(ctx context.Context, serverURL, token string) error
-			if config.Partnerships.EnablePrimo {
-				applyStarterLibrary = func(ctx context.Context, _, _ string) error {
-					logger.DebugContext(ctx, "Skipping starter library application in Primo mode")
-					return nil
-				}
-			} else {
-				applyStarterLibrary = func(ctx context.Context, serverURL, token string) error {
-					return service.ApplyStarterLibrary(ctx, serverURL, token, logger, func(args []string) error {
-						_, err := fleetctl.RunApp(args)
-						return err
-					})
-				}
-			}
-			apiHandler = service.WithSetup(svc, logger, applyStarterLibrary, apiHandler)
-			frontendHandler = service.RedirectLoginToSetup(svc, logger, frontendHandler, config.Server.URLPrefix)
-		} else {
-			frontendHandler = service.RedirectSetupToLogin(svc, logger, frontendHandler, config.Server.URLPrefix)
-		}
-
-		endUserEnrollOTAHandler = service.ServeEndUserEnrollOTA(
-			svc,
-			config.Server.URLPrefix,
-			ds,
-			redis_key_value.New(redisPool),
-			clock.C,
-			logger,
-			serveCSP,
-		)
-
-		endUserEnrollNextStepsHandler = service.ServeEndUserEnrollNextSteps(
-			config.Server.URLPrefix,
-			logger,
-			serveCSP,
-		)
+	apiHandler, err = service.MakeHandler(svc, config, httpLogger, limiterStore, redisPool, carveStore,
+		service.FeatureRoutes(android_service.GetRoutes(svc, eeAndroidSvc), activityRoutes, notificationsRoutes, acmeRoutes, chartRoutes), extra...)
+	if err != nil {
+		initFatal(err, "initializing the API handler")
 	}
 
-	healthCheckers := make(map[string]health.Checker)
-	{
-		// a list of dependencies which could affect the status of the app if unavailable.
-		deps := map[string]any{
-			"mysql": ds,
-			"redis": resultStore,
-		}
+	// SCIM endpoints are served by a prefix-mounted handler (see scim.RegisterSCIM) that the API router's route
+	// table doesn't list, so surface their routes to the validator explicitly.
+	if err := apiendpoints.Validate(apiHandler, scim.RegisterValidationRoutes); err != nil {
+		panic(fmt.Sprintf("error initializing API endpoints: %v", err))
+	}
+	apiHandler = service.WithMDMSSOCallbackRedirect(svc, logger, apiHandler)
 
-		// convert all dependencies to health.Checker if they implement the healthz methods.
-		for name, dep := range deps {
-			if hc, ok := dep.(health.Checker); ok {
-				healthCheckers[name] = hc
-			} else {
-				initFatal(errors.New(name+" should be a health.Checker"), "initializing health checks")
+	if serveCSP {
+		// Only injecting this if CSP is turned on since the default security headers add some overhead to each request
+		apiHandler = endpointer.BrowserSecurityHeadersHandler(serveCSP, apiHandler)
+	}
+
+	setupRequired, err := svc.SetupRequired(baseCtx)
+	if err != nil {
+		initFatal(err, "fetching setup requirement")
+	}
+	// WithSetup will check if first time setup is required
+	// By performing the same check inside main, we can make server startups
+	// more efficient after the first startup.
+	if setupRequired {
+		// Pass in a closure to run the fleetctl command, so that the service layer
+		// doesn't need to import the CLI package.
+		// When Primo mode is enabled, skip the starter library.
+		var applyStarterLibrary func(ctx context.Context, serverURL, token string) error
+		if config.Partnerships.EnablePrimo {
+			applyStarterLibrary = func(ctx context.Context, _, _ string) error {
+				logger.DebugContext(ctx, "Skipping starter library application in Primo mode")
+				return nil
+			}
+		} else {
+			applyStarterLibrary = func(ctx context.Context, serverURL, token string) error {
+				return service.ApplyStarterLibrary(ctx, serverURL, token, logger, func(args []string) error {
+					_, err := fleetctl.RunApp(args)
+					return err
+				})
 			}
 		}
+		apiHandler = service.WithSetup(svc, logger, applyStarterLibrary, apiHandler)
+		frontendHandler = service.RedirectLoginToSetup(svc, logger, frontendHandler, config.Server.URLPrefix)
+	} else {
+		frontendHandler = service.RedirectSetupToLogin(svc, logger, frontendHandler, config.Server.URLPrefix)
+	}
 
+	endUserEnrollOTAHandler = service.ServeEndUserEnrollOTA(
+		svc,
+		config.Server.URLPrefix,
+		ds,
+		redis_key_value.New(redisPool),
+		clock.C,
+		logger,
+		serveCSP,
+	)
+
+	endUserEnrollNextStepsHandler = service.ServeEndUserEnrollNextSteps(
+		config.Server.URLPrefix,
+		logger,
+		serveCSP,
+	)
+
+	healthCheckers := make(map[string]health.Checker)
+	// a list of dependencies which could affect the status of the app if unavailable.
+	deps := map[string]any{
+		"mysql": ds,
+		"redis": resultStore,
+	}
+
+	// convert all dependencies to health.Checker if they implement the healthz methods.
+	for name, dep := range deps {
+		if hc, ok := dep.(health.Checker); ok {
+			healthCheckers[name] = hc
+		} else {
+			initFatal(errors.New(name+" should be a health.Checker"), "initializing health checks")
+		}
 	}
 
 	// Set below, before the server starts serving.
@@ -992,7 +983,6 @@ func runServeCmd(cmd *cobra.Command, configManager configpkg.Manager, debug, dev
 		ds,
 		commander,
 		vppInstaller,
-		true,
 		logger,
 		redis_key_value.New(redisPool),
 		svc.NewActivity,
@@ -1054,35 +1044,33 @@ func runServeCmd(cmd *cobra.Command, configManager configpkg.Manager, debug, dev
 		initFatal(err, "setup mdm apple services")
 	}
 
-	{
-		// SCEP proxy (for NDES, etc.)
-		if err = service.RegisterSCEPProxy(rootMux, ds, logger, nil, &config); err != nil {
-			initFatal(err, "setup SCEP proxy")
-		}
-		if err = scim.RegisterSCIM(rootMux, ds, svc, logger, &config); err != nil {
-			initFatal(err, "setup SCIM")
-		}
-		hostIdentitySCEPDepot, err := mds.NewHostIdentitySCEPDepot(logger.With("component", "host-id-scep-depot"), &config)
-		if err != nil {
-			initFatal(err, "setup host identity SCEP depot")
-		}
-		if err = hostidentity.RegisterSCEP(rootMux, hostIdentitySCEPDepot, ds, logger, &config); err != nil {
-			initFatal(err, "setup host identity SCEP")
-		}
+	// SCEP proxy (for NDES, etc.)
+	if err = service.RegisterSCEPProxy(rootMux, ds, logger, nil, &config); err != nil {
+		initFatal(err, "setup SCEP proxy")
+	}
+	if err = scim.RegisterSCIM(rootMux, ds, svc, logger, &config); err != nil {
+		initFatal(err, "setup SCIM")
+	}
+	hostIdentitySCEPDepot, err := mds.NewHostIdentitySCEPDepot(logger.With("component", "host-id-scep-depot"), &config)
+	if err != nil {
+		initFatal(err, "setup host identity SCEP depot")
+	}
+	if err = hostidentity.RegisterSCEP(rootMux, hostIdentitySCEPDepot, ds, logger, &config); err != nil {
+		initFatal(err, "setup host identity SCEP")
+	}
 
-		// Conditional Access SCEP
-		condAccessSCEPDepot, err := mds.NewConditionalAccessSCEPDepot(logger.With("component", "conditional-access-scep-depot"), &config)
-		if err != nil {
-			initFatal(err, "setup conditional access SCEP depot")
-		}
-		if err = condaccess.RegisterSCEP(ctx, rootMux, condAccessSCEPDepot, ds, logger, &config); err != nil {
-			initFatal(err, "setup conditional access SCEP")
-		}
+	// Conditional Access SCEP
+	condAccessSCEPDepot, err := mds.NewConditionalAccessSCEPDepot(logger.With("component", "conditional-access-scep-depot"), &config)
+	if err != nil {
+		initFatal(err, "setup conditional access SCEP depot")
+	}
+	if err = condaccess.RegisterSCEP(ctx, rootMux, condAccessSCEPDepot, ds, logger, &config); err != nil {
+		initFatal(err, "setup conditional access SCEP")
+	}
 
-		// Conditional Access IdP (Okta)
-		if err = condaccess.RegisterIdP(rootMux, ds, logger, &config, limiterStore); err != nil {
-			initFatal(err, "setup conditional access IdP")
-		}
+	// Conditional Access IdP (Okta)
+	if err = condaccess.RegisterIdP(rootMux, ds, logger, &config, limiterStore); err != nil {
+		initFatal(err, "setup conditional access IdP")
 	}
 
 	if config.Prometheus.BasicAuth.Username != "" && config.Prometheus.BasicAuth.Password != "" {

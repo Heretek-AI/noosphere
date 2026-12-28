@@ -25,42 +25,32 @@ func TestValidateUserRoles(t *testing.T) {
 		name     string
 		create   bool
 		payload  UserPayload
-		license  LicenseInfo
 		checkErr func(err error) bool
 	}{
 		{
-			name:   "global-gitops-create-not-premium",
+			name:   "global-gitops-create",
 			create: true,
 			payload: UserPayload{
 				GlobalRole: ptr.String(RoleGitOps),
 				APIOnly:    ptr.Bool(true),
 			},
-			license: LicenseInfo{
-				Tier: TierFree,
-			},
 			checkErr: nil,
 		},
 		{
-			name:   "global-gitops-create-not-premium-not-api-only",
+			name:   "global-gitops-create-not-api-only",
 			create: true,
 			payload: UserPayload{
 				GlobalRole: new(RoleGitOps),
 				APIOnly:    new(false),
 			},
-			license: LicenseInfo{
-				Tier: TierFree,
-			},
 			checkErr: checkErrCode(ErrAPIOnlyRole),
 		},
 		{
-			name:   "team-gitops-create-free-tier",
+			name:   "team-gitops-create-api-only",
 			create: true,
 			payload: UserPayload{
 				Teams:   &[]UserTeam{{Role: RoleGitOps}},
 				APIOnly: new(true),
-			},
-			license: LicenseInfo{
-				Tier: TierFree,
 			},
 			checkErr: nil,
 		},
@@ -71,9 +61,6 @@ func TestValidateUserRoles(t *testing.T) {
 				GlobalRole: ptr.String(RoleGitOps),
 				APIOnly:    ptr.Bool(true),
 			},
-			license: LicenseInfo{
-				Tier: TierPremium,
-			},
 			checkErr: nil,
 		},
 		{
@@ -83,9 +70,6 @@ func TestValidateUserRoles(t *testing.T) {
 				GlobalRole: ptr.String(RoleGitOps),
 				APIOnly:    ptr.Bool(false),
 			},
-			license: LicenseInfo{
-				Tier: TierPremium,
-			},
 			checkErr: checkErrCode(ErrAPIOnlyRole),
 		},
 		{
@@ -95,9 +79,6 @@ func TestValidateUserRoles(t *testing.T) {
 				GlobalRole: ptr.String(RoleGitOps),
 				APIOnly:    nil,
 			},
-			license: LicenseInfo{
-				Tier: TierPremium,
-			},
 			checkErr: checkErrCode(ErrAPIOnlyRole),
 		},
 		{
@@ -106,9 +87,6 @@ func TestValidateUserRoles(t *testing.T) {
 			payload: UserPayload{
 				GlobalRole: ptr.String(RoleGitOps),
 				APIOnly:    nil,
-			},
-			license: LicenseInfo{
-				Tier: TierPremium,
 			},
 			checkErr: checkErrCode(ErrAPIOnlyRole),
 		},
@@ -119,9 +97,6 @@ func TestValidateUserRoles(t *testing.T) {
 				GlobalRole: ptr.String(RoleGitOps),
 				APIOnly:    ptr.Bool(false),
 			},
-			license: LicenseInfo{
-				Tier: TierPremium,
-			},
 			checkErr: checkErrCode(ErrAPIOnlyRole),
 		},
 		{
@@ -130,9 +105,6 @@ func TestValidateUserRoles(t *testing.T) {
 			payload: UserPayload{
 				GlobalRole: ptr.String(RoleGitOps),
 				APIOnly:    nil,
-			},
-			license: LicenseInfo{
-				Tier: TierPremium,
 			},
 			checkErr: nil,
 		},
@@ -143,9 +115,6 @@ func TestValidateUserRoles(t *testing.T) {
 				Teams:   &[]UserTeam{{Role: RoleGitOps}, {Role: RoleMaintainer}},
 				APIOnly: ptr.Bool(true),
 			},
-			license: LicenseInfo{
-				Tier: TierPremium,
-			},
 			checkErr: nil,
 		},
 		{
@@ -154,9 +123,6 @@ func TestValidateUserRoles(t *testing.T) {
 			payload: UserPayload{
 				Teams:   &[]UserTeam{{Role: RoleGitOps}, {Role: RoleMaintainer}},
 				APIOnly: ptr.Bool(true),
-			},
-			license: LicenseInfo{
-				Tier: TierPremium,
 			},
 			checkErr: nil,
 		},
@@ -167,9 +133,6 @@ func TestValidateUserRoles(t *testing.T) {
 				Teams:   &[]UserTeam{{Role: RoleGitOps}},
 				APIOnly: ptr.Bool(false),
 			},
-			license: LicenseInfo{
-				Tier: TierPremium,
-			},
 			checkErr: checkErrCode(ErrAPIOnlyRole),
 		},
 		{
@@ -178,9 +141,6 @@ func TestValidateUserRoles(t *testing.T) {
 			payload: UserPayload{
 				Teams:   &[]UserTeam{{Role: RoleGitOps}},
 				APIOnly: nil,
-			},
-			license: LicenseInfo{
-				Tier: TierPremium,
 			},
 			checkErr: checkErrCode(ErrAPIOnlyRole),
 		},
@@ -191,9 +151,6 @@ func TestValidateUserRoles(t *testing.T) {
 				Teams:   &[]UserTeam{{Role: RoleGitOps}},
 				APIOnly: ptr.Bool(false),
 			},
-			license: LicenseInfo{
-				Tier: TierPremium,
-			},
 			checkErr: checkErrCode(ErrAPIOnlyRole),
 		},
 		{
@@ -202,9 +159,6 @@ func TestValidateUserRoles(t *testing.T) {
 			payload: UserPayload{
 				Teams:   &[]UserTeam{{Role: RoleGitOps}},
 				APIOnly: nil, // not updating the APIOnly status.
-			},
-			license: LicenseInfo{
-				Tier: TierPremium,
 			},
 			checkErr: nil,
 		},
@@ -215,9 +169,6 @@ func TestValidateUserRoles(t *testing.T) {
 				GlobalRole: ptr.String(RoleObserver),
 				APIOnly:    ptr.Bool(false),
 			},
-			license: LicenseInfo{
-				Tier: TierFree,
-			},
 			checkErr: nil,
 		},
 		{
@@ -226,9 +177,6 @@ func TestValidateUserRoles(t *testing.T) {
 			payload: UserPayload{
 				GlobalRole: ptr.String("foobar"),
 			},
-			license: LicenseInfo{
-				Tier: TierFree,
-			},
 			checkErr: checkErrCode(ErrNoRoleNeeded),
 		},
 		{
@@ -236,9 +184,6 @@ func TestValidateUserRoles(t *testing.T) {
 			create: true,
 			payload: UserPayload{
 				Teams: &[]UserTeam{{Role: "foobar"}},
-			},
-			license: LicenseInfo{
-				Tier: TierFree,
 			},
 			checkErr: checkErrCode(ErrNoRoleNeeded),
 		},
@@ -249,9 +194,6 @@ func TestValidateUserRoles(t *testing.T) {
 				GlobalRole: ptr.String(RoleObserver),
 				Teams:      &[]UserTeam{{Role: RoleObserver}},
 			},
-			license: LicenseInfo{
-				Tier: TierFree,
-			},
 			checkErr: checkErrCode(ErrNoRoleNeeded),
 		},
 		{
@@ -260,9 +202,6 @@ func TestValidateUserRoles(t *testing.T) {
 			payload: UserPayload{
 				GlobalRole: new(""),
 				Teams:      &[]UserTeam{{Role: RoleAdmin}},
-			},
-			license: LicenseInfo{
-				Tier: TierPremium,
 			},
 			checkErr: checkErrCode(ErrNoRoleNeeded),
 		},
@@ -273,14 +212,11 @@ func TestValidateUserRoles(t *testing.T) {
 				GlobalRole: nil,
 				Teams:      &[]UserTeam{},
 			},
-			license: LicenseInfo{
-				Tier: TierFree,
-			},
 			checkErr: checkErrCode(ErrNoRoleNeeded),
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			err := ValidateUserRoles(tc.create, tc.payload, tc.license)
+			err := ValidateUserRoles(tc.create, tc.payload)
 			if err == nil {
 				if tc.checkErr != nil {
 					t.Errorf("expected an error: %+v", tc)

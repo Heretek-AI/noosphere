@@ -136,7 +136,7 @@ func TestConditionalAccessGetIdPWindowsProfiles(t *testing.T) {
 
 		// Both the SCEP URL and the challenge are left to delivery, so the profile uploads as copied.
 		scepProfile := &fleet.MDMWindowsConfigProfile{Name: "Okta SCEP", SyncML: []byte(profiles.SCEPProfile)}
-		require.NoError(t, scepProfile.ValidateUserProvided(false))
+		require.NoError(t, scepProfile.ValidateUserProvided())
 		foundVars, err := validateWindowsProfileFleetVariables(profiles.SCEPProfile, &fleet.LicenseInfo{Tier: fleet.TierPremium}, nil)
 		require.NoError(t, err)
 		slices.Sort(foundVars)
@@ -153,7 +153,7 @@ func TestConditionalAccessGetIdPWindowsProfiles(t *testing.T) {
 
 		// The browser profile uploads with no Fleet variables and sets the same Chromium rule the Apple profile writes.
 		browserProfile := &fleet.MDMWindowsConfigProfile{Name: "Okta browsers", SyncML: []byte(profiles.BrowserProfile)}
-		require.NoError(t, browserProfile.ValidateUserProvided(false))
+		require.NoError(t, browserProfile.ValidateUserProvided())
 		foundVars, err = validateWindowsProfileFleetVariables(profiles.BrowserProfile, nil, nil)
 		require.NoError(t, err)
 		require.Empty(t, foundVars)
@@ -217,5 +217,5 @@ func TestConditionalAccessGetIdPWindowsProfilesEscaping(t *testing.T) {
 		browserData["./Device/Vendor/MSFT/Policy/Config/FleetConditionalAccess~Policy~fleetca/ChromeAutoSelectCertificate"],
 		"ChromeAutoSelectCertificate_Value")
 	require.Equal(t, mtlsURL, rule["pattern"])
-	require.NoError(t, (&fleet.MDMWindowsConfigProfile{Name: "Okta browsers", SyncML: []byte(profiles.BrowserProfile)}).ValidateUserProvided(false))
+	require.NoError(t, (&fleet.MDMWindowsConfigProfile{Name: "Okta browsers", SyncML: []byte(profiles.BrowserProfile)}).ValidateUserProvided())
 }

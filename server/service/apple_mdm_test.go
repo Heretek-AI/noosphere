@@ -5768,19 +5768,19 @@ func TestUpdateMDMAppleSetup(t *testing.T) {
 				"global admin",
 				&fleet.User{GlobalRole: ptr.String(fleet.RoleAdmin)},
 				nil,
-				"Requires Fleet Premium license",
+				"",
 			},
 			{
 				"global maintainer",
 				&fleet.User{GlobalRole: ptr.String(fleet.RoleMaintainer)},
 				nil,
-				"Requires Fleet Premium license",
+				"",
 			},
 			{
 				"team id with free license",
 				&fleet.User{GlobalRole: ptr.String(fleet.RoleAdmin)},
 				ptr.Uint(1),
-				"Requires Fleet Premium license",
+				"",
 			},
 		}
 		svc, ctx, _ := setupTest(fleet.TierFree)
@@ -10068,35 +10068,32 @@ func TestApplePayloadValidatorsAreOptional(t *testing.T) {
 func TestValidateDeclarationFleetVariables(t *testing.T) {
 	t.Parallel()
 
-	premiumLic := &fleet.LicenseInfo{Tier: fleet.TierPremium}
-	freeLic := &fleet.LicenseInfo{Tier: fleet.TierFree}
-
 	// helper to create a simple DDM declaration JSON with a value field
 	makeDecl := func(value string) string {
 		return fmt.Sprintf(`{"Type": "com.apple.configuration.management.test", "Identifier": "com.example.test", "Payload": {"Value": %q}}`, value)
 	}
 
 	t.Run("no variables, free license", func(t *testing.T) {
-		vars, err := validateDeclarationFleetVariables(makeDecl("static-value"), freeLic)
+		vars, err := validateDeclarationFleetVariables(makeDecl("static-value"))
 		require.NoError(t, err)
 		require.Nil(t, vars)
 	})
 
 	t.Run("supported variable with premium license", func(t *testing.T) {
-		vars, err := validateDeclarationFleetVariables(makeDecl("$FLEET_VAR_HOST_HARDWARE_SERIAL"), premiumLic)
+		vars, err := validateDeclarationFleetVariables(makeDecl("$FLEET_VAR_HOST_HARDWARE_SERIAL"))
 		require.NoError(t, err)
 		require.Equal(t, []string{"HOST_HARDWARE_SERIAL"}, vars)
 	})
 
 	t.Run("supported variable with braces", func(t *testing.T) {
-		vars, err := validateDeclarationFleetVariables(makeDecl("${FLEET_VAR_HOST_UUID}"), premiumLic)
+		vars, err := validateDeclarationFleetVariables(makeDecl("${FLEET_VAR_HOST_UUID}"))
 		require.NoError(t, err)
 		require.Equal(t, []string{"HOST_UUID"}, vars)
 	})
 
 	t.Run("multiple supported variables", func(t *testing.T) {
 		vars, err := validateDeclarationFleetVariables(
-			makeDecl(`["$FLEET_VAR_HOST_HARDWARE_SERIAL", "$FLEET_VAR_HOST_END_USER_IDP_USERNAME"]`), premiumLic,
+			makeDecl(`["$FLEET_VAR_HOST_HARDWARE_SERIAL", "$FLEET_VAR_HOST_END_USER_IDP_USERNAME"]`),
 		)
 		require.NoError(t, err)
 		require.ElementsMatch(t, []string{"HOST_HARDWARE_SERIAL", "HOST_END_USER_IDP_USERNAME"}, vars)
@@ -10110,33 +10107,33 @@ func TestValidateDeclarationFleetVariables(t *testing.T) {
 			expectedVars = append(expectedVars, string(v))
 		}
 		vars, err := validateDeclarationFleetVariables(
-			makeDecl("["+strings.Join(jsonVars, ", ")+"]"), premiumLic,
+			makeDecl("[" + strings.Join(jsonVars, ", ") + "]"),
 		)
 		require.NoError(t, err)
 		require.ElementsMatch(t, expectedVars, vars)
 	})
 
 	t.Run("supported variable without premium license", func(t *testing.T) {
-		vars, err := validateDeclarationFleetVariables(makeDecl("$FLEET_VAR_HOST_HARDWARE_SERIAL"), freeLic)
+		vars, err := validateDeclarationFleetVariables(makeDecl("$FLEET_VAR_HOST_HARDWARE_SERIAL"))
 		require.NoError(t, err)
 		require.Equal(t, []string{"HOST_HARDWARE_SERIAL"}, vars)
 	})
 
 	t.Run("supported variable with nil license", func(t *testing.T) {
-		vars, err := validateDeclarationFleetVariables(makeDecl("$FLEET_VAR_HOST_UUID"), nil)
+		vars, err := validateDeclarationFleetVariables(makeDecl("$FLEET_VAR_HOST_UUID"))
 		require.NoError(t, err)
 		require.Equal(t, []string{"HOST_UUID"}, vars)
 	})
 
 	t.Run("unsupported variable", func(t *testing.T) {
-		_, err := validateDeclarationFleetVariables(makeDecl("$FLEET_VAR_NDES_SCEP_CHALLENGE"), premiumLic)
+		_, err := validateDeclarationFleetVariables(makeDecl("$FLEET_VAR_NDES_SCEP_CHALLENGE"))
 		require.Error(t, err)
 		require.ErrorContains(t, err, "Fleet variable $FLEET_VAR_NDES_SCEP_CHALLENGE is not supported in DDM profiles")
 	})
 
 	t.Run("supported and unsupported variables", func(t *testing.T) {
 		_, err := validateDeclarationFleetVariables(
-			makeDecl(`["$FLEET_VAR_HOST_UUID", "$FLEET_VAR_DIGICERT_DATA_myCA"]`), premiumLic,
+			makeDecl(`["$FLEET_VAR_HOST_UUID", "$FLEET_VAR_DIGICERT_DATA_myCA"]`),
 		)
 		require.Error(t, err)
 		require.ErrorContains(t, err, "Fleet variable $FLEET_VAR_DIGICERT_DATA_myCA is not supported in DDM profiles")
@@ -10158,7 +10155,7 @@ func TestValidateDeclarationFleetVariables(t *testing.T) {
 				"braces": fmt.Sprintf("${FLEET_VAR_%s}", v),
 			} {
 				t.Run(string(v)+"/"+form, func(t *testing.T) {
-					_, err := validateDeclarationFleetVariables(makeDecl(value), premiumLic)
+					_, err := validateDeclarationFleetVariables(makeDecl(value))
 					require.Error(t, err)
 					require.ErrorContains(t, err,
 						fmt.Sprintf("Fleet variable $FLEET_VAR_%s is not supported in DDM profiles", v))
@@ -11106,11 +11103,18 @@ func TestRotateMDMAppleAutomaticEnrollmentToken(t *testing.T) {
 		return viewer.NewContext(ctx, viewer.Viewer{User: &fleet.User{ID: 1, GlobalRole: new(fleet.RoleAdmin)}})
 	}
 
-	t.Run("free license", func(t *testing.T) {
+	t.Run("works without premium license", func(t *testing.T) {
 		svc, ctx, ds, _ := setupAppleMDMService(t, &fleet.LicenseInfo{Tier: fleet.TierFree})
-		_, err := svc.RotateMDMAppleAutomaticEnrollmentToken(adminCtx(ctx), nil)
-		require.ErrorIs(t, err, fleet.ErrMissingLicense)
-		require.False(t, ds.RotateMDMAppleAutomaticEnrollmentTokenFuncInvoked)
+		wantExpiresAt := time.Now().Add(time.Hour)
+		ds.RotateMDMAppleAutomaticEnrollmentTokenFunc = func(ctx context.Context, newToken string, gracePeriod time.Duration, job *fleet.Job) (*time.Time, error) {
+			require.NotEmpty(t, newToken)
+			require.Equal(t, 24*time.Hour, gracePeriod)
+			return &wantExpiresAt, nil
+		}
+		got, err := svc.RotateMDMAppleAutomaticEnrollmentToken(adminCtx(ctx), nil)
+		require.NoError(t, err)
+		require.Equal(t, &wantExpiresAt, got)
+		require.True(t, ds.RotateMDMAppleAutomaticEnrollmentTokenFuncInvoked)
 	})
 
 	svc, ctx, ds, _ := setupAppleMDMService(t, &fleet.LicenseInfo{Tier: fleet.TierPremium})

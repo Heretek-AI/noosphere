@@ -971,7 +971,7 @@ func PremiumRolesPresent(globalRole *string, teamRoles []UserTeam) bool {
 // ValidateUserRoles verifies the roles to be applied to a new or existing user.
 //
 // Argument createNew sets whether the user is being created (true) or is being modified (false).
-func ValidateUserRoles(createNew bool, payload UserPayload, license LicenseInfo) error {
+func ValidateUserRoles(createNew bool, payload UserPayload) error {
 	var teamUsers_ []UserTeam
 	if payload.Teams != nil {
 		teamUsers_ = *payload.Teams

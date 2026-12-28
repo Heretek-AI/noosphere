@@ -20,12 +20,24 @@ import (
 )
 
 func TestGetFleetDesktopSummary(t *testing.T) {
-	t.Run("free implementation", func(t *testing.T) {
+	t.Run("works without premium license", func(t *testing.T) {
 		ds := new(mock.Store)
 		svc, ctx := newTestService(t, ds, nil, nil)
+		ds.AppConfigFunc = func(ctx context.Context) (*fleet.AppConfig, error) {
+			return &fleet.AppConfig{
+				FleetDesktop: fleet.FleetDesktopSettings{AlternativeBrowserHost: "https://example.com"},
+			}, nil
+		}
+		ds.FailingPoliciesCountFunc = func(ctx context.Context, host *fleet.Host) (uint, uint, error) {
+			return 0, 0, nil
+		}
+		ds.HasSelfServiceSoftwareInstallersFunc = func(ctx context.Context, platform string, teamID *uint) (bool, error) {
+			return false, nil
+		}
+		ctx = test.HostContext(ctx, &fleet.Host{OsqueryHostID: ptr.String("test")})
 		sum, err := svc.GetFleetDesktopSummary(ctx)
-		require.ErrorIs(t, err, fleet.ErrMissingLicense)
-		require.Empty(t, sum)
+		require.NoError(t, err)
+		require.Equal(t, "https://example.com", sum.AlternativeBrowserHost)
 	})
 
 	t.Run("alternative browser host URL gets mapped from app config", func(t *testing.T) {
@@ -591,11 +603,26 @@ func TestGetFleetDesktopSummary(t *testing.T) {
 }
 
 func TestTriggerLinuxDiskEncryptionEscrow(t *testing.T) {
-	t.Run("unavailable in Fleet Free", func(t *testing.T) {
+	t.Run("works without premium license", func(t *testing.T) {
 		ds := new(mock.Store)
 		svc, ctx := newTestService(t, ds, nil, nil, &TestServerOpts{SkipCreateTestUsers: true})
-		err := svc.TriggerLinuxDiskEncryptionEscrow(ctx, &fleet.Host{ID: 1})
-		require.ErrorIs(t, err, fleet.ErrMissingLicense)
+		ds.GetHostEscrowStateFunc = func(ctx context.Context, hostID uint) (*fleet.HostEscrowState, error) {
+			return &fleet.HostEscrowState{}, nil
+		}
+		ds.AppConfigFunc = func(ctx context.Context) (*fleet.AppConfig, error) {
+			return &fleet.AppConfig{MDM: fleet.MDM{
+				EnableDiskEncryption: optjson.SetBool(true),
+				LinuxSettings:        fleet.LinuxSettings{EnableEscrowDiskEncryptionKey: optjson.SetBool(true)},
+			}}, nil
+		}
+		ds.GetHostOrbitInfoFunc = func(ctx context.Context, id uint) (*fleet.HostOrbitInfo, error) {
+			return &fleet.HostOrbitInfo{Version: fleet.MinOrbitLUKSVersion}, nil
+		}
+		ds.AssertHasNoEncryptionKeyStoredFunc = func(ctx context.Context, hostID uint) error { return nil }
+		ds.QueueEscrowFunc = func(ctx context.Context, hostID uint) error { return nil }
+		host := &fleet.Host{ID: 1, Platform: "ubuntu", DiskEncryptionEnabled: ptr.Bool(true)}
+		require.NoError(t, svc.TriggerLinuxDiskEncryptionEscrow(ctx, host))
+		require.True(t, ds.QueueEscrowFuncInvoked)
 	})
 
 	t.Run("no-op on already pending", func(t *testing.T) {

@@ -132,7 +132,7 @@ func createUserCommand() *cli.Command {
 				}
 
 				fmt.Fprintln(c.App.Writer, "Successfully created new user!")
-				appCfg, cfgErr := client.GetAppConfig()
+				_, cfgErr := client.GetAppConfig()
 				if cfgErr != nil {
 					fmt.Fprintln(c.App.Writer, "Could not fetch app configuration")
 				}

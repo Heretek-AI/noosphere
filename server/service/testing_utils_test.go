@@ -106,6 +106,21 @@ func newTestServiceWithConfig(t *testing.T, ds fleet.Datastore, fleetConfig conf
 	// $FLEET_HOST_VITAL_<id> don't need to stub it (the real datastore no-ops
 	// when the document has no such tokens). Tests that assert on it can override.
 	if mockDS, ok := ds.(*fleet_mock.Store); ok {
+		if mockDS.TeamLiteFunc == nil {
+			mockDS.TeamLiteFunc = func(ctx context.Context, tid uint) (*fleet.TeamLite, error) {
+				return &fleet.TeamLite{ID: tid, Name: fmt.Sprintf("team-%d", tid)}, nil
+			}
+		}
+		if mockDS.TeamWithExtrasFunc == nil {
+			mockDS.TeamWithExtrasFunc = func(ctx context.Context, id uint) (*fleet.Team, error) {
+				return &fleet.Team{ID: id, Name: fmt.Sprintf("team-%d", id)}, nil
+			}
+		}
+		if mockDS.GetPoliciesWithAssociatedVPPFunc == nil {
+			mockDS.GetPoliciesWithAssociatedVPPFunc = func(ctx context.Context, teamID uint, policyIDs []uint) ([]fleet.PolicyVPPData, error) {
+				return nil, nil
+			}
+		}
 		if mockDS.ValidateReferencedCustomHostVitalsFunc == nil {
 			mockDS.ValidateReferencedCustomHostVitalsFunc = func(ctx context.Context, documents []string) error { return nil }
 		}
@@ -367,52 +382,49 @@ func newTestServiceWithConfig(t *testing.T, ds fleet.Datastore, fleetConfig conf
 	if len(opts) > 0 && opts[0].AIProfileGenerator != nil {
 		svc.SetAIProfileGenerator(opts[0].AIProfileGenerator)
 	}
-	{
-		if softwareInstallStore == nil {
-			// default to file-based
-			dir := t.TempDir()
-			store, err := filesystem.NewSoftwareInstallerStore(dir)
-			if err != nil {
-				panic(err)
-			}
-			softwareInstallStore = store
-		}
-
-		var androidModule android.Service
-		if len(opts) > 0 {
-			androidModule = opts[0].AndroidModule
-		}
-
-		svc, err = eeservice.NewService(
-			svc,
-			ds,
-			logger,
-			fleetConfig,
-			mailer,
-			c,
-			depStorage,
-			apple_mdm.NewMDMAppleCommander(mdmStorage, mdmPusher),
-			ssoStore,
-			softwareInstallStore,
-			bootstrapPackageStore,
-			softwareTitleIconStore,
-			stagedUploadStore,
-			distributedLock,
-			keyValueStore,
-			installAttemptCounter,
-			scepConfigService,
-			digiCertService,
-			ejbcaService,
-			androidModule,
-			estCAService,
-			googleCASService,
-			pssoNonceStore,
-			msGraphClientFactory,
-		)
+	if softwareInstallStore == nil {
+		// default to file-based
+		dir := t.TempDir()
+		store, err := filesystem.NewSoftwareInstallerStore(dir)
 		if err != nil {
 			panic(err)
 		}
+		softwareInstallStore = store
+	}
 
+	var androidModule android.Service
+	if len(opts) > 0 {
+		androidModule = opts[0].AndroidModule
+	}
+
+	svc, err = eeservice.NewService(
+		svc,
+		ds,
+		logger,
+		fleetConfig,
+		mailer,
+		c,
+		depStorage,
+		apple_mdm.NewMDMAppleCommander(mdmStorage, mdmPusher),
+		ssoStore,
+		softwareInstallStore,
+		bootstrapPackageStore,
+		softwareTitleIconStore,
+		stagedUploadStore,
+		distributedLock,
+		keyValueStore,
+		installAttemptCounter,
+		scepConfigService,
+		digiCertService,
+		ejbcaService,
+		androidModule,
+		estCAService,
+		googleCASService,
+		pssoNonceStore,
+		msGraphClientFactory,
+	)
+	if err != nil {
+		panic(err)
 	}
 
 	// Set up mock activity service for unit tests. When DBConns is provided,
@@ -697,7 +709,7 @@ func RunServerForTestsWithServiceWithDS(t *testing.T, ctx context.Context, ds fl
 			if opts[0].NotificationsSvc != nil {
 				notificationsSvc = opts[0].NotificationsSvc
 			}
-			checkInAndCommand := NewMDMAppleCheckinAndCommandService(ds, commander, vppInstaller, true, logger, redis_key_value.New(redisPool), svc.NewActivity,
+			checkInAndCommand := NewMDMAppleCheckinAndCommandService(ds, commander, vppInstaller, logger, redis_key_value.New(redisPool), svc.NewActivity,
 				cfg.Activity.FleetInitiatedReleasePerMinute > 0, notificationsSvc, cfg.MDM.AppleCommandCleanupShortRetention)
 			checkInAndCommand.RegisterResultsHandler("InstalledApplicationList", NewInstalledApplicationListResultsHandler(ds, commander, logger, cfg.Server.VPPVerifyTimeout, cfg.Server.VPPVerifyRequestDelay, svc.NewActivity))
 			checkInAndCommand.RegisterResultsHandler(fleet.DeviceLocationCmdName, NewDeviceLocationResultsHandler(ds, commander, logger))

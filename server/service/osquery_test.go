@@ -2410,7 +2410,7 @@ func TestQueriesAndHostFeatures(t *testing.T) {
 		host.TeamID = &team1.ID
 		queries, _, _, err = svc.GetDistributedQueries(ctx)
 		require.NoError(t, err)
-		require.NotContains(t, queries, "fleet_detail_query_users")
+		require.Contains(t, queries, "fleet_detail_query_users")
 		require.NotContains(t, queries, "fleet_detail_query_software_macos")
 		require.NotContains(t, queries, "fleet_detail_query_software_linux")
 		require.NotContains(t, queries, "fleet_detail_query_software_windows")
@@ -2420,9 +2420,7 @@ func TestQueriesAndHostFeatures(t *testing.T) {
 		queries, _, _, err = svc.GetDistributedQueries(ctx)
 		require.NoError(t, err)
 		require.NotContains(t, queries, "fleet_detail_query_users")
-		require.NotContains(t, queries, "fleet_detail_query_software_macos")
-		require.NotContains(t, queries, "fleet_detail_query_software_linux")
-		require.NotContains(t, queries, "fleet_detail_query_software_windows")
+		require.Contains(t, queries, "fleet_detail_query_software_macos")
 	})
 
 	t.Run("premium license", func(t *testing.T) {
@@ -2871,6 +2869,9 @@ func TestDistributedReadDoesNotHoldBackNewHosts(t *testing.T) {
 	}
 	ds.TeamMDMConfigFunc = func(ctx context.Context, teamID uint) (*fleet.TeamMDM, error) {
 		return &fleet.TeamMDM{}, nil
+	}
+	ds.TeamFeaturesFunc = func(ctx context.Context, teamID uint) (*fleet.Features, error) {
+		return &fleet.Features{}, nil
 	}
 	ds.LabelQueriesForHostFunc = func(context.Context, *fleet.Host) (map[string]string, error) {
 		return map[string]string{}, nil

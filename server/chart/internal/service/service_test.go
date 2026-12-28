@@ -66,7 +66,6 @@ func globalViewer() *mockViewerProvider { return &mockViewerProvider{isGlobal: t
 // real fleet.LicenseInfo and stub the interface instead.
 type stubLicense struct{ premium bool }
 
-func (s stubLicense) IsPremium() bool               { return s.premium }
 func (s stubLicense) IsAllowDisableTelemetry() bool { return false }
 func (s stubLicense) GetTier() string {
 	if s.premium {

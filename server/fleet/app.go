@@ -2290,7 +2290,7 @@ type LicenseInfo struct {
 }
 
 func (l *LicenseInfo) IsExpired() bool {
-	return l.Expiration.Before(time.Now())
+	return !l.Expiration.IsZero() && l.Expiration.Before(time.Now())
 }
 
 func (l *LicenseInfo) ForceUpgrade() {

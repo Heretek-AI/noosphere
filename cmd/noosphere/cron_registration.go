@@ -95,7 +95,7 @@ func registerCleanupAndMaintenanceCrons(ctx context.Context, deps cronSchedulesD
 	if envcompat.Getenv("SKIP_CHART_DATA_COLLECTION") == "" {
 		deps.register("failed to register chart_data_collection schedule", func() (fleet.CronSchedule, error) {
 			return newChartDataCollectionSchedule(ctx, deps.instanceID, deps.ds, deps.chartSvc,
-				true, deps.logger)
+				deps.logger)
 		})
 	} else {
 		deps.logger.InfoContext(ctx, "skipping chart data collection cron (FLEET_SKIP_CHART_DATA_COLLECTION is set)")

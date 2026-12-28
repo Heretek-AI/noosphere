@@ -2975,6 +2975,9 @@ func TestMDMBatchSetProfilesDiskEncryptionFree(t *testing.T) {
 	ds.VerifyAppleConfigProfileScopesDoNotConflictFunc = func(ctx context.Context, cps []*fleet.MDMAppleConfigProfile) error {
 		return nil
 	}
+	ds.GetMDMProfileChecksumsFunc = func(ctx context.Context, teamID uint) (*fleet.MDMProfileChecksums, error) {
+		return &fleet.MDMProfileChecksums{}, nil
+	}
 
 	for _, c := range []struct {
 		name    string
@@ -4658,9 +4661,6 @@ func TestUploadMDMAppleAPNSCertTopicCheck(t *testing.T) {
 }
 
 func TestNewMDMProfilePremiumOnlyAndroid(t *testing.T) {
-	require.Len(t, fleet.AndroidPremiumOnlyJSONKeys, 1, "update this test with any new premium-only key for android profiles")
-	require.Contains(t, fleet.AndroidPremiumOnlyJSONKeys, "systemUpdate", "update this test with any new premium-only key for android profiles")
-
 	ds := new(mock.Store)
 	svc, ctx := newTestService(t, ds, nil, nil, &TestServerOpts{License: &fleet.LicenseInfo{Tier: fleet.TierPremium}, SkipCreateTestUsers: true})
 	svc.SetEnterpriseOverrides(fleet.EnterpriseOverrides{

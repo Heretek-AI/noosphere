@@ -2905,8 +2905,8 @@ func TestModifyAppConfigSMTPSSOAgentOptions(t *testing.T) {
 	require.JSONEq(t, string(newAgentOptions), string(*dsAppConfig.AgentOptions))
 }
 
-// TestModifyEnableAnalytics tests that a premium customer cannot set ServerSettings.EnableAnalytics to be false.
-// Free customers should be able to set the value to false, however.
+// TestModifyEnableAnalytics tests that every Noosphere installation (any legacy
+// license tier) can disable ServerSettings.EnableAnalytics.
 func TestModifyEnableAnalytics(t *testing.T) {
 	ds := new(mock.Store)
 
@@ -2932,8 +2932,8 @@ func TestModifyEnableAnalytics(t *testing.T) {
 			licenseTier:     fleet.TierFree,
 		},
 		{
-			name:            "fleet premium",
-			expectedEnabled: true,
+			name:            "fleet premium can disable telemetry in FOSS",
+			expectedEnabled: false,
 			initialEnabled:  true,
 			newEnabled:      false,
 			licenseTier:     fleet.TierPremium,

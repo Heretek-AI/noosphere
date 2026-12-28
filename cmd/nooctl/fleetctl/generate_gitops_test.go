@@ -244,9 +244,6 @@ func (c MockClient) ListConfigurationProfiles(teamID *uint) ([]*fleet.MDMConfigP
 }
 
 func (c MockClient) ListDDMAssets(teamID *uint) ([]*fleet.DDMAsset, error) {
-	if c.IsFree {
-		return nil, fleet.ErrMissingLicense
-	}
 	if !c.WithAssets {
 		return nil, nil
 	}
@@ -1765,7 +1762,8 @@ func TestValidateOutputPaths(t *testing.T) {
 	}
 }
 
-func TestGenerateGitopsFree(t *testing.T) {
+func TestGenerateGitopsFreeTierMatchesPremium(t *testing.T) {
+	configureFMAManifestServer(t)
 	fleetClient := &MockClient{}
 	fleetClient.IsFree = true
 	action := createGenerateGitopsAction(fleetClient)
@@ -1783,7 +1781,7 @@ func TestGenerateGitopsFree(t *testing.T) {
 	err := action(cliContext)
 	require.NoError(t, err, buf.String())
 
-	compareDirs(t, "./testdata/generateGitops/test_dir_free", tempDir)
+	compareDirs(t, "./testdata/generateGitops/test_dir_premium", tempDir)
 
 	t.Cleanup(func() {
 		if err := os.RemoveAll(tempDir); err != nil {
@@ -1845,10 +1843,10 @@ func TestGenerateGitopsPatchDeadlineSettings(t *testing.T) {
 		client := &MockClient{IsFree: true}
 		dir, _ := generateGitopsInto(t, client)
 
-		require.Zero(t, client.PatchDeadlineCalls)
-		b, err := os.ReadFile(filepath.Join(dir, "default.yml"))
+		require.Greater(t, client.PatchDeadlineCalls, 0)
+		b, err := os.ReadFile(filepath.Join(dir, "fleets/team-a-👍.yml"))
 		require.NoError(t, err)
-		require.NotContains(t, string(b), "patch_deadline_settings")
+		require.Contains(t, string(b), "patch_deadline_settings")
 	})
 }
 
@@ -1956,9 +1954,11 @@ func TestGenerateGitopsExceptions(t *testing.T) {
 		doc := readYAML(t, dir, "default.yml")
 		for _, key := range []string{"labels", "org_settings.secrets"} {
 			_, ok := getValueAtKey(doc, key)
-			require.True(t, ok, key)
+			require.False(t, ok, key)
 		}
-		require.NotContains(t, out, "is excepted from GitOps management")
+		for _, typ := range []string{"labels", "secrets", "software"} {
+			require.Contains(t, out, leftOutNote(typ), out)
+		}
 	})
 }
 
@@ -4028,23 +4028,10 @@ func TestGenerateControlsDiskEncryption(t *testing.T) {
 		assertDiskEncryption(t, controls, globalWant)
 	})
 
-	// Disk encryption is a Premium feature: emitting the keys on Free would
-	// generate a file the server rejects.
-	t.Run("free tier omits every key", func(t *testing.T) {
+	t.Run("free tier uses fleet settings", func(t *testing.T) {
 		controls, err := newCmd(t, &MockClient{IsFree: true}).generateControls(new(uint(1)), "some_team", fleetMDM())
 		require.NoError(t, err)
-
-		if apple, ok := controls["apple_settings"].(map[string]any); ok {
-			require.NotContains(t, apple, "enable_disk_encryption")
-			require.NotContains(t, apple, "enable_escrow_disk_encryption_key")
-		}
-		if windows, ok := controls["windows_settings"].(map[string]any); ok {
-			require.NotContains(t, windows, "enable_disk_encryption")
-			require.NotContains(t, windows, "require_bitlocker_pin")
-		}
-		require.NotContains(t, controls, "linux_settings")
-		require.NotContains(t, controls, "enable_disk_encryption")
-		require.NotContains(t, controls, "windows_require_bitlocker_pin")
+		assertDiskEncryption(t, controls, diskEncryption{macOS: true})
 	})
 }
 
@@ -5014,7 +5001,7 @@ func TestGenerateGitopsOnlyAllowAndroidZeroTouchEnrollment(t *testing.T) {
 	t.Run("free", func(t *testing.T) {
 		controls, err := newCmd(t, true).generateControls(nil, "", &fleet.TeamMDM{})
 		require.NoError(t, err)
-		require.NotContains(t, controls, "only_allow_android_zero_touch_enrollment")
+		require.Equal(t, true, controls["only_allow_android_zero_touch_enrollment"])
 	})
 }
 

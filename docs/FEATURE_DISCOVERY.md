@@ -539,3 +539,12 @@ Columns: total gate hits, per-token counts, mapped feature(s), and every line nu
 - Every `ee/` import site (113 imports across 62 files + 6 license notices + 1 `ee/[LICENSE]` ref) is listed in `docs/GROUND_TRUTH.md` section 2 and `docs/spikes/ee-taint.txt`.
 - Every premium-gate site (2,329 hits across 420 files) is listed in section 3 above and `docs/spikes/premium-gates.txt`.
 - `docs/spikes/fleetdm-com.txt` and `docs/spikes/fleetdm-com-classified.tsv` contain the exhaustive 6,460-line `fleetdm.com` inventory and category assignment.
+
+## 5. M5 Wave A Status (2026-12-28)
+
+- Wave A license-gate removal is complete on branch `m5/wave-a`.
+- Entitlement: `server/licensing.LoadLicense` returns a non-expiring `TierPremium` entitlement (`Organization: "Noosphere"`, `AllowDisableTelemetry: true`). `LicenseInfo.IsExpired()` treats a zero expiration as non-expiring and `IsAllowDisableTelemetry()` always returns true.
+- Acceptance grep over the whole tree (`LicenseRequiredError|isPremiumTier|IsPremium\(` in `server/`, `cmd/`, `pkg/`, `frontend/`) returns 0 hits; `frontend/src/` does not exist in this repository, so `frontend/` is the verified UI tree.
+- All MIT-tree tier checks in F01-F32 are removed, including the boolean `isPremium` plumbing in `server/fleet` profile/agent/script/role validation, service Apple MDM scheduled-update and declaration paths, chart collection cron, and `nooctl` GitOps generation/apply.
+- Remaining `ErrMissingLicense` returns are clean-room stubs for features whose upstream implementation lived outside the MIT tree (VPP batch association, SCIM, certificate authorities, calendar, Android zero-touch, AI Profile Builder, and similar), tracked for M6-M8 in section 2. They are not license-tier gates.
+- Verification: `go test ./server/service/...` exit 0; `go test ./server/fleet/... ./server/mdm/apple/mobileconfig/... ./cmd/noosphere` exit 0; `go test ./cmd/nooctl/fleetctl` exit 0; frontend `yarn test --ci` 594/594 suites passed (6813 passed, 2 todo); `go build ./...` exit 0; M4 license-taint gate and its regression test exit 0.

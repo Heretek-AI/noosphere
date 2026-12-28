@@ -12,6 +12,8 @@ import (
 	"net/http"
 	"strconv"
 
+	"github.com/Heretek-AI/noosphere/server/authz"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	platform_http "github.com/Heretek-AI/noosphere/server/platform/http"
 )
@@ -305,9 +307,82 @@ func deleteSoftwareTitleIconEndpoint(ctx context.Context, request interface{}, s
 }
 
 func (svc *Service) DeleteSoftwareTitleIcon(ctx context.Context, teamID uint, titleID uint) error {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
+	if err := svc.authz.Authorize(ctx, &fleet.SoftwareTitleIcon{
+		TeamID:          teamID,
+		SoftwareTitleID: titleID,
+	}, fleet.ActionWrite); err != nil {
+		return err
+	}
 
-	return fleet.ErrMissingLicense
+	details, err := svc.ds.ActivityDetailsForSoftwareTitleIcon(ctx, teamID, titleID)
+	if err != nil {
+		return ctxerr.Wrap(ctx, err, "get software title icon activity details")
+	}
+	if err := svc.ds.DeleteSoftwareTitleIcon(ctx, teamID, titleID); err != nil {
+		if fleet.IsNotFound(err) {
+			return nil
+		}
+		return ctxerr.Wrap(ctx, err, "delete software title icon")
+	}
+
+	activityTeamID := details.TeamID
+	var activity fleet.ActivityDetails
+	if details.AdamID != nil {
+		var vppToken *fleet.ActivityVPPToken
+		if details.VPPTokenID != nil {
+			tok, err := svc.ds.GetVPPToken(ctx, *details.VPPTokenID)
+			if err != nil {
+				return ctxerr.Wrap(ctx, err, "get VPP token for software title icon activity")
+			}
+			vppToken = &fleet.ActivityVPPToken{
+				ID:          tok.ID,
+				Location:    tok.Location,
+				CountryCode: tok.CountryCode,
+			}
+		}
+		versionName := details.VersionName
+		if versionName == "" {
+			versionName = fleet.DefaultAppStoreAppVersionName
+		}
+		var platform fleet.InstallableDevicePlatform
+		if details.Platform != nil {
+			platform = *details.Platform
+		}
+		activity = fleet.ActivityEditedAppStoreApp{
+			VPPToken:            vppToken,
+			SoftwareTitle:       details.SoftwareTitle,
+			SoftwareTitleID:     details.SoftwareTitleID,
+			AppStoreID:          *details.AdamID,
+			TeamName:            details.TeamName,
+			TeamID:              &activityTeamID,
+			Platform:            platform,
+			SelfService:         details.SelfService,
+			SoftwareIconURL:     details.VPPIconUrl,
+			LabelsIncludeAny:    details.LabelsIncludeAny,
+			LabelsExcludeAny:    details.LabelsExcludeAny,
+			LabelsIncludeAll:    details.LabelsIncludeAll,
+			SoftwareDisplayName: details.SoftwareDisplayName,
+			VersionName:         versionName,
+		}
+	} else {
+		emptyIconURL := ""
+		activity = fleet.ActivityTypeEditedSoftware{
+			SoftwareTitle:       details.SoftwareTitle,
+			SoftwarePackage:     details.Filename,
+			TeamName:            details.TeamName,
+			TeamID:              &activityTeamID,
+			SelfService:         details.SelfService,
+			SoftwareIconURL:     &emptyIconURL,
+			LabelsIncludeAny:    details.LabelsIncludeAny,
+			LabelsExcludeAny:    details.LabelsExcludeAny,
+			LabelsIncludeAll:    details.LabelsIncludeAll,
+			SoftwareTitleID:     details.SoftwareTitleID,
+			SoftwareDisplayName: details.SoftwareDisplayName,
+		}
+	}
+
+	if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), activity); err != nil {
+		return ctxerr.Wrap(ctx, err, "create activity for software title icon deletion")
+	}
+	return nil
 }

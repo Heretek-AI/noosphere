@@ -18,23 +18,23 @@ func TestValidateFleetVariablesInScript(t *testing.T) {
 			"echo $FLEET_HOST_VITAL_computer_name",
 			"echo $SOME_OTHER_VAR and ${ANOTHER}",
 		} {
-			require.NoError(t, ValidateFleetVariablesInScript(contents, false), contents)
-			require.NoError(t, ValidateFleetVariablesInScript(contents, true), contents)
+			require.NoError(t, ValidateFleetVariablesInScript(contents), contents)
+			require.NoError(t, ValidateFleetVariablesInScript(contents), contents)
 		}
 	})
 
-	t.Run("supported variables on premium", func(t *testing.T) {
+	t.Run("supported variables", func(t *testing.T) {
 		for _, v := range FleetVarsSupportedInScripts {
-			require.NoError(t, ValidateFleetVariablesInScript("echo "+v.WithPrefix(), true), v)
-			require.NoError(t, ValidateFleetVariablesInScript("echo "+v.WithBraces(), true), v)
+			require.NoError(t, ValidateFleetVariablesInScript("echo "+v.WithPrefix()), v)
+			require.NoError(t, ValidateFleetVariablesInScript("echo "+v.WithBraces()), v)
 			require.NoError(t, ValidateFleetVariablesInScript(
-				fmt.Sprintf("echo user_%s@example.com", v.WithBraces()), true), v)
+				fmt.Sprintf("echo user_%s@example.com", v.WithBraces())), v)
 		}
 		require.NoError(t, ValidateFleetVariablesInScript(
-			"#!/bin/sh\necho $FLEET_VAR_HOST_UUID on ${FLEET_VAR_HOST_PLATFORM}\n", true))
+			"#!/bin/sh\necho $FLEET_VAR_HOST_UUID on ${FLEET_VAR_HOST_PLATFORM}\n"))
 	})
 
-	t.Run("unsupported variables on premium", func(t *testing.T) {
+	t.Run("unsupported variables", func(t *testing.T) {
 		unsupported := []FleetVarName{
 			"NONEXISTENT",
 			"HOST_END_USER_EMAIL_IDP",
@@ -46,7 +46,7 @@ func TestValidateFleetVariablesInScript(t *testing.T) {
 		}
 		for _, v := range unsupported {
 			for _, contents := range []string{"echo " + v.WithPrefix(), "echo " + v.WithBraces()} {
-				err := ValidateFleetVariablesInScript(contents, true)
+				err := ValidateFleetVariablesInScript(contents)
 				require.Error(t, err, contents)
 				var iae *InvalidArgumentError
 				require.ErrorAs(t, err, &iae, contents)
@@ -58,18 +58,17 @@ func TestValidateFleetVariablesInScript(t *testing.T) {
 
 	t.Run("mixed supported and unsupported", func(t *testing.T) {
 		err := ValidateFleetVariablesInScript(
-			"echo $FLEET_VAR_HOST_UUID\necho $FLEET_VAR_NONEXISTENT", true)
+			"echo $FLEET_VAR_HOST_UUID\necho $FLEET_VAR_NONEXISTENT")
 		require.ErrorContains(t, err, "$FLEET_VAR_NONEXISTENT is not supported in scripts")
 	})
 
-	t.Run("any variable on free returns license error", func(t *testing.T) {
-		for _, contents := range []string{
-			"echo $FLEET_VAR_HOST_UUID",
-			"echo ${FLEET_VAR_HOST_END_USER_IDP_USERNAME}",
-			"echo $FLEET_VAR_NONEXISTENT",
-		} {
-			err := ValidateFleetVariablesInScript(contents, false)
-			require.ErrorIs(t, err, ErrMissingLicense, contents)
-		}
+	t.Run("variables are validated without a license", func(t *testing.T) {
+		require.NoError(t, ValidateFleetVariablesInScript("echo $FLEET_VAR_HOST_UUID"))
+		err := ValidateFleetVariablesInScript("echo ${FLEET_VAR_HOST_END_USER_EMAIL_IDP}")
+		require.ErrorContains(t, err, "$FLEET_VAR_HOST_END_USER_EMAIL_IDP is not supported in scripts")
+		require.NotErrorIs(t, err, ErrMissingLicense)
+		err = ValidateFleetVariablesInScript("echo $FLEET_VAR_NONEXISTENT")
+		require.ErrorContains(t, err, "$FLEET_VAR_NONEXISTENT is not supported in scripts")
+		require.NotErrorIs(t, err, ErrMissingLicense)
 	})
 }

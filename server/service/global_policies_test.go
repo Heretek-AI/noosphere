@@ -648,6 +648,12 @@ func TestResetPolicyAuth(t *testing.T) {
 				return &fleet.Policy{PolicyData: fleet.PolicyData{ID: id, TeamID: tt.policyTeamID}}, nil
 			}
 			ds.ResetPolicyFunc = func(_ context.Context, _ uint) error { return nil }
+			ds.TeamWithExtrasFunc = func(_ context.Context, id uint) (*fleet.Team, error) {
+				return &fleet.Team{ID: id, Name: "team"}, nil
+			}
+			ds.TeamLiteFunc = func(_ context.Context, id uint) (*fleet.TeamLite, error) {
+				return &fleet.TeamLite{ID: id, Name: "team"}, nil
+			}
 
 			opts := &TestServerOpts{}
 			svc, baseCtx := newTestService(t, ds, nil, nil, opts)

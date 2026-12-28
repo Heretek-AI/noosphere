@@ -4,29 +4,22 @@ import (
 	"testing"
 
 	"github.com/Heretek-AI/noosphere/server/config"
-	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/stretchr/testify/assert"
 )
 
 func TestShouldEnableAuditLog(t *testing.T) {
-	premium := &fleet.LicenseInfo{Tier: fleet.TierPremium}
-	free := &fleet.LicenseInfo{Tier: fleet.TierFree}
-
 	for _, tc := range []struct {
 		name      string
-		license   *fleet.LicenseInfo
 		enabled   bool
 		wantAudit bool
 	}{
-		{name: "premium and enabled", license: premium, enabled: true, wantAudit: true},
-		{name: "premium but disabled", license: premium, enabled: false, wantAudit: false},
-		{name: "free but enabled is not allowed", license: free, enabled: true, wantAudit: false},
-		{name: "free and disabled", license: free, enabled: false, wantAudit: false},
+		{name: "enabled", enabled: true, wantAudit: true},
+		{name: "disabled", enabled: false, wantAudit: false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			cfg := config.FleetConfig{}
 			cfg.Activity.EnableAuditLog = tc.enabled
-			assert.Equal(t, tc.wantAudit, shouldEnableAuditLog(tc.license, cfg))
+			assert.Equal(t, tc.wantAudit, shouldEnableAuditLog(cfg))
 		})
 	}
 }

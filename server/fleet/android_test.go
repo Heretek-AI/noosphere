@@ -719,7 +719,7 @@ func TestValidateUserProvided_FleetVariables(t *testing.T) {
 				Name:    "test-profile",
 				RawJSON: []byte(tt.rawJSON),
 			}
-			err := prof.ValidateUserProvided(true)
+			err := prof.ValidateUserProvided()
 			if tt.wantErr {
 				require.Error(t, err)
 				require.Contains(t, err.Error(), tt.errSubstr)
@@ -780,7 +780,7 @@ func TestValidateUserProvided_PasscodeProfileVariables(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			prof := &MDMAndroidConfigProfile{Name: "test-profile", RawJSON: []byte(tt.rawJSON)}
-			err := prof.ValidateUserProvided(true)
+			err := prof.ValidateUserProvided()
 			if tt.errSubstr == "" {
 				require.NoError(t, err)
 				return
@@ -872,19 +872,28 @@ func TestIsAndroidPasscodeProfile(t *testing.T) {
 }
 
 func TestValidateUserProvided_SoftwareKeys(t *testing.T) {
-	for key := range AndroidSoftwareJSONKeysFree {
+	for _, key := range []string{
+		"applications",
+		"appFunctions",
+		"playStoreMode",
+		"installAppsDisabled",
+		"uninstallAppsDisabled",
+		"blockApplicationsEnabled",
+		"appAutoUpdatePolicy",
+	} {
 		require.Contains(t, AndroidForbiddenJSONKeys, key)
 
 		prof := MDMAndroidConfigProfile{Name: "test", RawJSON: []byte(`{"` + key + `": true}`)}
 
-		err := prof.ValidateUserProvided(true)
+		err := prof.ValidateUserProvided()
 		require.EqualError(t, err, AndroidForbiddenJSONKeys[key])
 		require.Contains(t, err.Error(), "https://fleetdm.com/learn-more-about/android-software")
-
-		err = prof.ValidateUserProvided(false)
-		require.EqualError(t, err, AndroidSoftwareJSONKeysFree[key])
-		require.Contains(t, err.Error(), "Fleet Premium only")
 	}
+}
+
+func TestValidateUserProvided_SystemUpdateUnlocked(t *testing.T) {
+	prof := MDMAndroidConfigProfile{Name: "test", RawJSON: []byte(`{"systemUpdate": {"type": "AUTOMATIC"}}`)}
+	require.NoError(t, prof.ValidateUserProvided())
 }
 
 // TestAndroidAppPolicyEnumsMatchDiscoveryDoc fails when a google.golang.org/api bump changes the

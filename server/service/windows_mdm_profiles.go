@@ -106,10 +106,7 @@ func (svc *Service) parseAndValidateWindowsConfigProfile(ctx context.Context, te
 		Name:   profileName,
 		SyncML: data,
 	}
-	if err := cp.ValidateUserProvided(true); err != nil {
-		if errors.Is(err, fleet.ErrMissingLicense) {
-			return nil, nil, "", ctxerr.Wrap(ctx, err)
-		}
+	if err := cp.ValidateUserProvided(); err != nil {
 		msg := err.Error()
 
 		// this is not great, but since the validations are shared between the CLI

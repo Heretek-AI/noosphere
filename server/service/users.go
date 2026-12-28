@@ -16,7 +16,6 @@ import (
 	authz_ctx "github.com/Heretek-AI/noosphere/server/contexts/authz"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxdb"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
-	"github.com/Heretek-AI/noosphere/server/contexts/license"
 	"github.com/Heretek-AI/noosphere/server/contexts/viewer"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/Heretek-AI/noosphere/server/mail"
@@ -765,16 +764,11 @@ func (svc *Service) ModifyUser(ctx context.Context, userID uint, p fleet.UserPay
 		if err := svc.authz.Authorize(ctx, user, fleet.ActionWriteRole); err != nil {
 			return nil, err
 		}
-		licChecker, _ := license.FromContext(ctx)
-		lic, _ := licChecker.(*fleet.LicenseInfo)
-		if lic == nil {
-			return nil, ctxerr.New(ctx, "license not found")
-		}
 		// The endpoint rejects api_only, so validate against the stored value to
 		// enforce API-only roles (GitOps).
 		rolesPayload := p
 		rolesPayload.APIOnly = new(user.APIOnly)
-		if err := fleet.ValidateUserRoles(false, rolesPayload, *lic); err != nil {
+		if err := fleet.ValidateUserRoles(false, rolesPayload); err != nil {
 			return nil, ctxerr.Wrap(ctx, err, "validate role")
 		}
 	}

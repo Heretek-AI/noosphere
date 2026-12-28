@@ -1,20 +1,267 @@
 // Package extensions holds the MIT-clean replacements for the deleted
 // proprietary service extensions. Feature behavior is rebuilt in the
 // corresponding clean-room milestones; the wrappers here keep the server
-// wiring compiling and return the base service unchanged.
+// wiring compiling and provide FOSS defaults for the enterprise override
+// hooks so unlocked paths behave sensibly without a license.
 package extensions
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 
+	"github.com/Heretek-AI/noosphere/pkg/file"
+	"github.com/Heretek-AI/noosphere/pkg/optjson"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/contexts/viewer"
 	"github.com/Heretek-AI/noosphere/server/fleet"
+	fleetmdm "github.com/Heretek-AI/noosphere/server/mdm"
+	"github.com/Heretek-AI/noosphere/server/mdm/apple/mobileconfig"
+	"github.com/Heretek-AI/noosphere/server/microsoft/msgraph"
+	"github.com/google/uuid"
 )
 
 // NewService wraps svc with the extended service implementation. Until the
-// clean-room feature packages land, it returns svc unchanged.
-func NewService(svc fleet.Service, _ ...any) (fleet.Service, error) {
+// clean-room feature packages land, it installs MIT-clean default enterprise
+// overrides (team lookups, team MDM disk encryption/host name templates, and
+// no-op defaults for unimplemented hooks) and returns svc unchanged.
+func NewService(svc fleet.Service, args ...any) (fleet.Service, error) {
+	if svc == nil {
+		return nil, nil
+	}
+	var ds fleet.Datastore
+	for _, arg := range args {
+		if d, ok := arg.(fleet.Datastore); ok && d != nil {
+			ds = d
+			break
+		}
+	}
+	if ds == nil {
+		return svc, nil
+	}
+	for _, arg := range args {
+		if store, ok := arg.(fleet.SoftwareInstallerStore); ok && store != nil {
+			if setter, ok := svc.(interface {
+				SetSoftwareInstallerStore(fleet.SoftwareInstallerStore)
+			}); ok {
+				setter.SetSoftwareInstallerStore(store)
+			}
+		}
+		if factory, ok := arg.(msgraph.ClientFactory); ok && factory != nil {
+			if setter, ok := svc.(interface {
+				SetMicrosoftGraphClientFactory(msgraph.ClientFactory)
+			}); ok {
+				setter.SetMicrosoftGraphClientFactory(factory)
+			}
+		}
+	}
+
+	applyHostNameTemplateChange := func(ctx context.Context, teamID *uint, teamName *string, nameTemplate string) error {
+		if nameTemplate == "" {
+			if err := ds.DeleteHostDeviceNameEnforcementForTeam(ctx, teamID); err != nil {
+				return err
+			}
+		} else {
+			if err := ds.BulkUpsertHostDeviceNameEnforcement(ctx, teamID); err != nil {
+				return err
+			}
+		}
+		var tmpl *string
+		if nameTemplate != "" {
+			tmpl = &nameTemplate
+		}
+		var user *fleet.User
+		if v, ok := viewer.FromContext(ctx); ok {
+			user = v.User
+		}
+		return svc.NewActivity(ctx, user, fleet.ActivityTypeEditedHostNameTemplate{
+			FleetID:          teamID,
+			FleetName:        teamName,
+			HostNameTemplate: tmpl,
+		})
+	}
+
+	svc.SetEnterpriseOverrides(fleet.EnterpriseOverrides{
+		HostFeatures: func(ctx context.Context, host *fleet.Host) (*fleet.Features, error) {
+			if host != nil && host.TeamID != nil {
+				return ds.TeamFeatures(ctx, *host.TeamID)
+			}
+			appConfig, err := ds.AppConfig(ctx)
+			if err != nil {
+				return nil, err
+			}
+			return &appConfig.Features, nil
+		},
+		TeamByIDOrName: func(ctx context.Context, id *uint, name *string) (*fleet.Team, error) {
+			if id != nil && *id > 0 {
+				return ds.TeamWithExtras(ctx, *id)
+			}
+			if name != nil && *name != "" {
+				return ds.TeamByName(ctx, *name)
+			}
+			return nil, ctxerr.New(ctx, "team id or name is required")
+		},
+		UpdateTeamMDMDiskEncryption: func(ctx context.Context, tm *fleet.Team, changes fleet.DiskEncryptionSettingsChanges, requireBitLockerPIN *bool) error {
+			if tm == nil {
+				return ctxerr.New(ctx, "nil team")
+			}
+			changed := false
+			apply := func(dst *optjson.Bool, v *bool) {
+				if v == nil || dst.Value == *v {
+					return
+				}
+				*dst = optjson.SetBool(*v)
+				changed = true
+			}
+			apply(&tm.Config.MDM.MacOSSettings.EnableDiskEncryption, changes.MacOSEnable)
+			apply(&tm.Config.MDM.MacOSSettings.EnableEscrowDiskEncryptionKey, changes.MacOSEscrow)
+			apply(&tm.Config.MDM.WindowsSettings.EnableDiskEncryption, changes.WindowsEnable)
+			apply(&tm.Config.MDM.LinuxSettings.EnableEscrowDiskEncryptionKey, changes.LinuxEscrow)
+			if requireBitLockerPIN != nil {
+				if tm.Config.MDM.WindowsSettings.RequireBitLockerPIN.Value != *requireBitLockerPIN {
+					changed = true
+				}
+				tm.Config.MDM.WindowsSettings.RequireBitLockerPIN = optjson.SetBool(*requireBitLockerPIN)
+				tm.Config.MDM.RequireBitLockerPIN = *requireBitLockerPIN
+			}
+			if !changed {
+				return nil
+			}
+			_, err := ds.SaveTeam(ctx, tm)
+			return err
+		},
+		UpdateTeamMDMHostNameTemplate: func(ctx context.Context, tm *fleet.Team, nameTemplate string) error {
+			if tm == nil {
+				return ctxerr.New(ctx, "nil team")
+			}
+			if tm.Config.MDM.HostNameTemplate == nameTemplate {
+				return nil
+			}
+			tm.Config.MDM.HostNameTemplate = nameTemplate
+			if _, err := ds.SaveTeam(ctx, tm); err != nil {
+				return err
+			}
+			teamID := tm.ID
+			teamName := tm.Name
+			return applyHostNameTemplateChange(ctx, &teamID, &teamName, nameTemplate)
+		},
+		ApplyHostNameTemplateChange: func(ctx context.Context, team *fleet.Team, nameTemplate string) error {
+			if team == nil {
+				return applyHostNameTemplateChange(ctx, nil, nil, nameTemplate)
+			}
+			teamID := team.ID
+			teamName := team.Name
+			return applyHostNameTemplateChange(ctx, &teamID, &teamName, nameTemplate)
+		},
+		MDMAppleReconcileFileVaultProfile: func(ctx context.Context, teamID *uint) error {
+			var cfg fleet.DiskEncryptionConfig
+			if teamID == nil {
+				appConfig, err := ds.AppConfig(ctx)
+				if err != nil {
+					return err
+				}
+				cfg = appConfig.MDM.DiskEncryptionConfig()
+			} else {
+				teamMDM, err := ds.TeamMDMConfig(ctx, *teamID)
+				if err != nil {
+					return err
+				}
+				cfg = teamMDM.DiskEncryptionConfig()
+			}
+
+			if !cfg.MacOSEnabled && !cfg.MacOSEscrowEnabled {
+				return ds.DeleteMDMAppleConfigProfileByTeamAndIdentifier(ctx, teamID, mobileconfig.FleetFileVaultPayloadIdentifier)
+			}
+
+			profile := fleet.MDMAppleConfigProfile{
+				TeamID:                         teamID,
+				Identifier:                     mobileconfig.FleetFileVaultPayloadIdentifier,
+				Name:                           fleetmdm.FleetFileVaultProfileName,
+				Scope:                          fleet.PayloadScopeSystem,
+				Mobileconfig:                   buildFleetFileVaultMobileconfig(cfg),
+				HasFileVaultPayload:            cfg.MacOSEnabled,
+				HasFDERecoveryKeyEscrowPayload: cfg.MacOSEscrowEnabled,
+			}
+			return ds.UpsertMDMAppleFleetConfigProfile(ctx, profile)
+		},
+		DeleteMDMAppleSetupAssistant:   func(_ context.Context, _ *uint) error { return nil },
+		MDMAppleSyncDEPProfiles:        func(_ context.Context) error { return nil },
+		DeleteMDMAppleBootstrapPackage: func(_ context.Context, _ *uint, _ bool) error { return nil },
+		MDMWindowsEnableOSUpdates:      func(_ context.Context, _ *uint, _ fleet.WindowsUpdates) error { return nil },
+		MDMWindowsDisableOSUpdates:     func(_ context.Context, _ *uint) error { return nil },
+		MDMAppleEditedAppleOSUpdates:   func(_ context.Context, _ *uint, _ fleet.AppleDevice, _ fleet.AppleOSUpdateSettings) error { return nil },
+		SetupExperienceNextStep:        func(_ context.Context, _ *fleet.Host) (bool, error) { return false, nil },
+		CheckCanInstallVPPApps:         func(_ context.Context, _ bool, _ *fleet.Host) error { return nil },
+		InstallVPPAppPostValidation: func(_ context.Context, _ *fleet.Host, _ *fleet.VPPApp, _ fleet.HostSoftwareInstallOptions) (string, error) {
+			return "", nil
+		},
+		VerifyAppleAccountProvisioning: func(_ context.Context, _ fleet.AppleAccountProvisioning, _ string) error { return nil },
+	})
 	return svc, nil
+}
+
+func buildFleetFileVaultMobileconfig(cfg fleet.DiskEncryptionConfig) mobileconfig.Mobileconfig {
+	var payloads string
+	if cfg.MacOSEnabled {
+		payloads += fmt.Sprintf(`<dict>
+		<key>PayloadType</key>
+		<string>%s</string>
+		<key>PayloadIdentifier</key>
+		<string>%s.fv</string>
+		<key>PayloadUUID</key>
+		<string>%s</string>
+		<key>PayloadDisplayName</key>
+		<string>FileVault</string>
+		<key>PayloadVersion</key>
+		<integer>1</integer>
+		<key>Enable</key>
+		<string>On</string>
+		<key>Defer</key>
+		<false/>
+		<key>UserEntersMissingInfo</key>
+		<false/>
+		<key>UseRecoveryKey</key>
+		<true/>
+		<key>ShowRecoveryKey</key>
+		<false/>
+		<key>UseKeychain</key>
+		<true/>
+	</dict>`, mobileconfig.FleetFileVaultPayloadType, mobileconfig.FleetFileVaultPayloadIdentifier, uuid.NewString())
+	}
+	if cfg.MacOSEscrowEnabled {
+		payloads += fmt.Sprintf(`<dict>
+		<key>PayloadType</key>
+		<string>%s</string>
+		<key>PayloadIdentifier</key>
+		<string>%s.escrow</string>
+		<key>PayloadUUID</key>
+		<string>%s</string>
+		<key>PayloadDisplayName</key>
+		<string>FileVault Recovery Key Escrow</string>
+		<key>PayloadVersion</key>
+		<integer>1</integer>
+	</dict>`, mobileconfig.FleetRecoveryKeyEscrowPayloadType, mobileconfig.FleetFileVaultPayloadIdentifier, uuid.NewString())
+	}
+	return mobileconfig.Mobileconfig(fmt.Sprintf(`<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadContent</key>
+	<array>%s</array>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadIdentifier</key>
+	<string>%s</string>
+	<key>PayloadUUID</key>
+	<string>%s</string>
+	<key>PayloadDisplayName</key>
+	<string>%s</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadScope</key>
+	<string>System</string>
+</dict>
+</plist>`, payloads, mobileconfig.FleetFileVaultPayloadIdentifier, uuid.NewString(), fleetmdm.FleetFileVaultProfileName))
 }
 
 // UninstallSoftwareMigration removes legacy software installations.
@@ -23,7 +270,55 @@ func UninstallSoftwareMigration(_ context.Context, _ fleet.Datastore, _ any, _ *
 }
 
 // UpgradeCodeMigration updates upgrade codes for MSI packages.
-func UpgradeCodeMigration(_ context.Context, _ fleet.Datastore, _ any, _ *slog.Logger) error {
+func UpgradeCodeMigration(ctx context.Context, ds fleet.Datastore, storeArg any, logger *slog.Logger) error {
+	store, ok := storeArg.(fleet.SoftwareInstallerStore)
+	if !ok || store == nil {
+		return fmt.Errorf("software installer store is required")
+	}
+	installers, err := ds.GetMSIInstallersWithoutUpgradeCode(ctx)
+	if err != nil {
+		return err
+	}
+	upgradeCodes := make(map[string]string)
+	for installerID, storageID := range installers {
+		code, seen := upgradeCodes[storageID]
+		if !seen {
+			rc, _, err := store.Get(ctx, storageID)
+			if err != nil {
+				if logger != nil {
+					logger.WarnContext(ctx, "skipping unreadable installer", "installer_id", installerID, "storage_id", storageID, "err", err)
+				}
+				upgradeCodes[storageID] = ""
+				continue
+			}
+			tfr, err := fleet.NewTempFileReader(rc, nil)
+			_ = rc.Close()
+			if err != nil {
+				if logger != nil {
+					logger.WarnContext(ctx, "reading installer for upgrade code", "installer_id", installerID, "err", err)
+				}
+				upgradeCodes[storageID] = ""
+				continue
+			}
+			meta, err := file.ExtractMSIMetadata(tfr)
+			_ = tfr.Close()
+			if err != nil {
+				if logger != nil {
+					logger.WarnContext(ctx, "extracting MSI metadata", "installer_id", installerID, "err", err)
+				}
+				upgradeCodes[storageID] = ""
+				continue
+			}
+			code = meta.UpgradeCode
+			upgradeCodes[storageID] = code
+		}
+		if code == "" {
+			continue
+		}
+		if err := ds.UpdateInstallerUpgradeCode(ctx, installerID, code); err != nil {
+			return err
+		}
+	}
 	return nil
 }
 
@@ -37,13 +332,26 @@ func ReconcileAppStoreAppConfigurations(_ context.Context, _ fleet.Datastore, _ 
 	return nil
 }
 
+type softwareLabelValidator interface {
+	ValidateSoftwareLabels(ctx context.Context, existing any, includeAny, excludeAny, includeAll []string) (*fleet.LabelIdentsWithScope, error)
+	ValidateSoftwareLabelsForUpdate(ctx context.Context, existing any, includeAny, excludeAny, includeAll []string) (bool, *fleet.LabelIdentsWithScope, error)
+}
+
 // ValidateSoftwareLabels validates label scoping for a new software installer.
-func ValidateSoftwareLabels(_ context.Context, _ fleet.Service, _ any, _, _, _ []string) (*fleet.LabelIdentsWithScope, error) {
-	return &fleet.LabelIdentsWithScope{}, nil
+func ValidateSoftwareLabels(ctx context.Context, svc fleet.Service, existing any, includeAny, excludeAny, includeAll []string) (*fleet.LabelIdentsWithScope, error) {
+	v, ok := svc.(softwareLabelValidator)
+	if !ok {
+		return nil, fmt.Errorf("software label validation unavailable")
+	}
+	return v.ValidateSoftwareLabels(ctx, existing, includeAny, excludeAny, includeAll)
 }
 
 // ValidateSoftwareLabelsForUpdate validates label scoping for an updated
 // software installer and reports whether the labels changed.
-func ValidateSoftwareLabelsForUpdate(_ context.Context, _ fleet.Service, _ any, _, _, _ []string) (bool, *fleet.LabelIdentsWithScope, error) {
-	return false, &fleet.LabelIdentsWithScope{}, nil
+func ValidateSoftwareLabelsForUpdate(ctx context.Context, svc fleet.Service, existing any, includeAny, excludeAny, includeAll []string) (bool, *fleet.LabelIdentsWithScope, error) {
+	v, ok := svc.(softwareLabelValidator)
+	if !ok {
+		return false, nil, fmt.Errorf("software label validation unavailable")
+	}
+	return v.ValidateSoftwareLabelsForUpdate(ctx, existing, includeAny, excludeAny, includeAll)
 }

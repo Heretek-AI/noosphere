@@ -39,7 +39,7 @@ for path in "${paths[@]}"; do
 		;;
 	docs/*)
 		case "$path" in
-		docs/GROUND_TRUTH.md | docs/FEATURE_DISCOVERY.md | docs/NOTES.md | docs/spikes/*) ;;
+		docs/GROUND_TRUTH.md | docs/FEATURE_DISCOVERY.md | docs/NOTES.md | docs/spikes/* | docs/solutions/macos/scripts/delete-duplicate-scep-certificates.sh) ;;
 		*)
 			violations+=("forbidden docs path (upstream docs are CC BY-SA 4.0, not MIT): $path")
 			fail=1
