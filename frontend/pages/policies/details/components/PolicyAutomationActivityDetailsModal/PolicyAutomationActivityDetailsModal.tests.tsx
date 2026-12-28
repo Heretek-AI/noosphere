@@ -272,7 +272,7 @@ describe("PolicyAutomationActivityDetailsModal", () => {
         name: /End user experience/i,
       })) as HTMLAnchorElement;
       expect(link.href).toBe(
-        "https://fleetdm.com/learn-more-about/patching-end-user-experience"
+        "https://heretek-ai.github.io/noosphere-site/learn-more-about/patching-end-user-experience"
       );
       expect(link.target).toBe("_blank");
       unmount();

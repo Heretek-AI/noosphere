@@ -4,7 +4,7 @@ import (
 	"math/rand/v2"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/desktopstate"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/desktopstate"
 )
 
 const (

@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	oval_input "github.com/fleetdm/fleet/v4/server/vulnerabilities/oval/input"
-	oval_parsed "github.com/fleetdm/fleet/v4/server/vulnerabilities/oval/parsed"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	oval_input "github.com/Heretek-AI/noosphere/server/vulnerabilities/oval/input"
+	oval_parsed "github.com/Heretek-AI/noosphere/server/vulnerabilities/oval/parsed"
 	"github.com/stretchr/testify/require"
 )
 

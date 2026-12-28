@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/execuser"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/user"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/execuser"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/user"
 )
 
 // childTimeout bounds the entra-device-token command: execuser takes no context.

@@ -43,13 +43,13 @@ import (
 	"time"
 
 	"github.com/WatchBeam/clock"
-	"github.com/fleetdm/fleet/v4/pkg/fleethttp"
-	"github.com/fleetdm/fleet/v4/server/config"
-	"github.com/fleetdm/fleet/v4/server/datastore/mysql"
-	"github.com/fleetdm/fleet/v4/server/mdm/nanomdm/mdm"
-	"github.com/fleetdm/fleet/v4/server/mdm/nanomdm/push/nanopush"
-	nanomdm_pushsvc "github.com/fleetdm/fleet/v4/server/mdm/nanomdm/push/service"
-	"github.com/fleetdm/fleet/v4/server/service"
+	"github.com/Heretek-AI/noosphere/pkg/fleethttp"
+	"github.com/Heretek-AI/noosphere/server/config"
+	"github.com/Heretek-AI/noosphere/server/datastore/mysql"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanomdm/mdm"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanomdm/push/nanopush"
+	nanomdm_pushsvc "github.com/Heretek-AI/noosphere/server/mdm/nanomdm/push/service"
+	"github.com/Heretek-AI/noosphere/server/service"
 )
 
 func main() {
@@ -78,7 +78,7 @@ func main() {
 		serverPrivateKey = &truncatedServerPrivateKey
 	}
 
-	// this matches the development config in /cmd/fleet/main.go
+	// this matches the development config in /cmd/noosphere/main.go
 	cfg := config.MysqlConfig{
 		Protocol:        "tcp",
 		Address:         *mysqlAddr,

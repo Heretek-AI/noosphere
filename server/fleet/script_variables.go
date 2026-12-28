@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/fleetdm/fleet/v4/server/variables"
+	"github.com/Heretek-AI/noosphere/server/variables"
 )
 
 // FleetVarsSupportedInScripts is the allow-list of built-in variables that can

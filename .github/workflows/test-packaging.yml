@@ -17,7 +17,7 @@ on:
       - patch-*
       - prepare-*
     paths:
-      - "cmd/fleetctl/**.go"
+      - "cmd/nooctl/**.go"
       - "pkg/**.go"
       - "server/context/**.go"
       - "orbit/**.go"
@@ -27,7 +27,7 @@ on:
       - ".github/workflows/test-packaging.yml"
   pull_request:
     paths:
-      - "cmd/fleetctl/**.go"
+      - "cmd/nooctl/**.go"
       - "pkg/**.go"
       - "server/context/**.go"
       - "orbit/**.go"

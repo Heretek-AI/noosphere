@@ -11,11 +11,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/datastore/mysql/mysqltest"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/oval"
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/utils"
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/vulntest"
+	"github.com/Heretek-AI/noosphere/server/datastore/mysql/mysqltest"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/oval"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/utils"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/vulntest"
 	"github.com/stretchr/testify/require"
 )
 

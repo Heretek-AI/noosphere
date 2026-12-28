@@ -5,14 +5,14 @@ import (
 	"log/slog"
 	"net/http"
 
-	activity_api "github.com/fleetdm/fleet/v4/server/activity/api"
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/contexts/license"
-	"github.com/fleetdm/fleet/v4/server/contexts/viewer"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/mdm/apple/vpp"
-	"github.com/fleetdm/fleet/v4/server/mdm/nanomdm/mdm"
-	notifications_api "github.com/fleetdm/fleet/v4/server/notifications/api"
+	activity_api "github.com/Heretek-AI/noosphere/server/activity/api"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/contexts/license"
+	"github.com/Heretek-AI/noosphere/server/contexts/viewer"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/mdm/apple/vpp"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanomdm/mdm"
+	notifications_api "github.com/Heretek-AI/noosphere/server/notifications/api"
 )
 
 func (svc *Service) GetActivitiesWebhookSettings(ctx context.Context) (fleet.ActivitiesWebhookSettings, error) {

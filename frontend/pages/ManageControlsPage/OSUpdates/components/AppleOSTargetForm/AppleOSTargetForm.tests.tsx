@@ -286,7 +286,7 @@ describe("AppleOSTargetForm", () => {
     expect(screen.getByText(/Based on host hardware\./i)).toBeVisible();
     expect(screen.getByRole("link", { name: /Learn more/i })).toHaveAttribute(
       "href",
-      "https://fleetdm.com/learn-more-about/apple-available-os-updates"
+      "https://heretek-ai.github.io/noosphere-site/learn-more-about/apple-available-os-updates"
     );
   });
 

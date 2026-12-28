@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 const pollWaitTime = 5 * time.Second

@@ -6,12 +6,12 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/server/activity"
-	activity_api "github.com/fleetdm/fleet/v4/server/activity/api"
-	chartapi "github.com/fleetdm/fleet/v4/server/chart/api"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	platform_authz "github.com/fleetdm/fleet/v4/server/platform/authz"
-	"github.com/fleetdm/fleet/v4/server/test"
+	"github.com/Heretek-AI/noosphere/server/activity"
+	activity_api "github.com/Heretek-AI/noosphere/server/activity/api"
+	chartapi "github.com/Heretek-AI/noosphere/server/chart/api"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	platform_authz "github.com/Heretek-AI/noosphere/server/platform/authz"
+	"github.com/Heretek-AI/noosphere/server/test"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

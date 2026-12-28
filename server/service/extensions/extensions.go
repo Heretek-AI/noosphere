@@ -8,7 +8,7 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 // NewService wraps svc with the extended service implementation. Until the

@@ -12,7 +12,7 @@ import (
 	"strings"
 	"unsafe"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/windows/windowsmdm"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/windows/windowsmdm"
 	"github.com/rs/zerolog/log"
 	"golang.org/x/sys/windows"
 )

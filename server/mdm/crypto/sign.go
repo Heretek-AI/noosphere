@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/mdm/assets"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/mdm/assets"
 	"github.com/micromdm/micromdm/pkg/crypto/profileutil"
 )
 

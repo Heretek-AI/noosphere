@@ -159,7 +159,7 @@ const WindowsMdmPage = ({ router }: IWindowsMdmPageProps) => {
           assigned to this fleet.{" "}
           <CustomLink
             text="Learn more"
-            url="https://fleetdm.com/learn-more-about/windows-default-fleet"
+            url="https://heretek-ai.github.io/noosphere-site/learn-more-about/windows-default-fleet"
             newTab
           />
         </>
@@ -175,7 +175,7 @@ const WindowsMdmPage = ({ router }: IWindowsMdmPageProps) => {
       Only applies to manual enrollment.{" "}
       <CustomLink
         text="Learn more"
-        url="https://fleetdm.com/learn-more-about/mdm-enrollment"
+        url="https://heretek-ai.github.io/noosphere-site/learn-more-about/mdm-enrollment"
         newTab
         variant="tooltip-link"
       />

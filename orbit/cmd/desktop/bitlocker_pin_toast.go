@@ -8,7 +8,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/toast"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/toast"
 	"github.com/rs/zerolog/log"
 )
 

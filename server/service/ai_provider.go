@@ -6,9 +6,9 @@ import (
 	"errors"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/profilegenerator/llm"
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/pkg/profilegenerator/llm"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 // aiProviderCheckTimeout bounds the settings check, so a provider that never answers can't hold up PATCH /config and

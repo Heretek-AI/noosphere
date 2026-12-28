@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxdb"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	common_mysql "github.com/fleetdm/fleet/v4/server/platform/mysql"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxdb"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	common_mysql "github.com/Heretek-AI/noosphere/server/platform/mysql"
 	"github.com/jmoiron/sqlx"
 	"github.com/patrickmn/go-cache"
 )

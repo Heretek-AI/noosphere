@@ -6,7 +6,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/server/dev_mode"
+	"github.com/Heretek-AI/noosphere/server/dev_mode"
 	"github.com/stretchr/testify/require"
 )
 

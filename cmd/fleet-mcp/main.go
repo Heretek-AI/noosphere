@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"flag"
+	"github.com/Heretek-AI/noosphere/pkg/envcompat"
 	"log/slog"
 	"net/http"
 	"os"
@@ -12,7 +13,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/fleetmcp"
+	"github.com/Heretek-AI/noosphere/server/fleetmcp"
 	"github.com/mark3labs/mcp-go/server"
 )
 
@@ -90,7 +91,7 @@ func main() {
 
 	logger.InfoContext(ctx, "starting Fleet MCP server")
 
-	campaignWait, singleHostBlock := liveQueryWaits(ctx, logger, os.Getenv("FLEET_LIVE_QUERY_REST_PERIOD"))
+	campaignWait, singleHostBlock := liveQueryWaits(ctx, logger, envcompat.Getenv("LIVE_QUERY_REST_PERIOD"))
 	fleetClient, err := fleetmcp.NewFleetClient(ctx, config.FleetBaseURL, config.FleetAPIKey, config.TLSSkipVerify, config.TLSCAFile, logger,
 		fleetmcp.WithLiveQueryWaits(campaignWait, singleHostBlock))
 	if err != nil {

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	oval_parsed "github.com/fleetdm/fleet/v4/server/vulnerabilities/oval/parsed"
+	oval_parsed "github.com/Heretek-AI/noosphere/server/vulnerabilities/oval/parsed"
 )
 
 type Platform string

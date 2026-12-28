@@ -10,8 +10,8 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/go-sql-driver/mysql"
 	"github.com/jmoiron/sqlx"
 )

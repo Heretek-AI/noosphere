@@ -16,25 +16,29 @@ import (
 	"regexp"
 	"runtime"
 	"strings"
+	"sync"
 	"time"
 
 	"golang.org/x/net/http2"
 	"golang.org/x/net/http2/h2c"
 
+	"github.com/Heretek-AI/noosphere/pkg/removednames"
+	"github.com/Heretek-AI/noosphere/server/contexts/installersize"
+	nanodep_client "github.com/Heretek-AI/noosphere/server/mdm/nanodep/client"
+	platform_http "github.com/Heretek-AI/noosphere/server/platform/http"
 	"github.com/docker/go-units"
-	"github.com/fleetdm/fleet/v4/pkg/removednames"
-	"github.com/fleetdm/fleet/v4/server/contexts/installersize"
-	nanodep_client "github.com/fleetdm/fleet/v4/server/mdm/nanodep/client"
-	platform_http "github.com/fleetdm/fleet/v4/server/platform/http"
 
-	"github.com/fleetdm/fleet/v4/server/mdm/nanodep/tokenpki"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanodep/tokenpki"
 	"github.com/spf13/cast"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 )
 
 const (
-	envPrefix = "FLEET"
+	envPrefix = "NOOSPHERE"
+	// legacyEnvPrefix is the Fleet-era prefix kept as a read-only fallback
+	// with a deprecation warning so existing self-hosted deployments can migrate.
+	legacyEnvPrefix = "FLEET"
 )
 
 // MysqlConfig defines configs related to MySQL
@@ -2897,6 +2901,28 @@ func envNameFromConfigKey(key string) string {
 	return envPrefix + "_" + strings.ToUpper(strings.ReplaceAll(key, ".", "_"))
 }
 
+// legacyEnvNameFromConfigKey returns the Fleet-era environment variable name.
+func legacyEnvNameFromConfigKey(key string) string {
+	return legacyEnvPrefix + "_" + strings.ToUpper(strings.ReplaceAll(key, ".", "_"))
+}
+
+var warnedLegacyEnv sync.Map
+
+// bindEnv binds the canonical NOOSPHERE_* variable first and the deprecated
+// Fleet-era FLEET_* variable as a fallback, warning once per legacy name.
+func (man Manager) bindEnv(key string) {
+	current := envNameFromConfigKey(key)
+	legacy := legacyEnvNameFromConfigKey(key)
+	if _, ok := os.LookupEnv(current); !ok {
+		if _, ok := os.LookupEnv(legacy); ok {
+			if _, seen := warnedLegacyEnv.LoadOrStore(legacy, struct{}{}); !seen {
+				fmt.Fprintf(os.Stderr, "WARNING: environment variable %s is deprecated; use %s instead\n", legacy, current)
+			}
+		}
+	}
+	_ = man.viper.BindEnv(key, current, legacy)
+}
+
 // flagNameFromConfigKey converts a config key into the corresponding flag name
 func flagNameFromConfigKey(key string) string {
 	return strings.ReplaceAll(key, ".", "_")
@@ -2958,7 +2984,7 @@ func (man Manager) getInterfaceVal(key string) interface{} {
 func (man Manager) addConfigString(key, defVal, usage string) {
 	man.command.PersistentFlags().String(flagNameFromConfigKey(key), defVal, getFlagUsage(key, usage))
 	man.viper.BindPFlag(key, man.command.PersistentFlags().Lookup(flagNameFromConfigKey(key))) //nolint:errcheck
-	man.viper.BindEnv(key, envNameFromConfigKey(key))                                          //nolint:errcheck
+	man.bindEnv(key)
 
 	// Add default
 	man.addDefault(key, defVal)
@@ -3007,7 +3033,7 @@ func (man Manager) getConfigTLSProfile() string {
 func (man Manager) addConfigInt(key string, defVal int, usage string) {
 	man.command.PersistentFlags().Int(flagNameFromConfigKey(key), defVal, getFlagUsage(key, usage))
 	man.viper.BindPFlag(key, man.command.PersistentFlags().Lookup(flagNameFromConfigKey(key))) //nolint:errcheck
-	man.viper.BindEnv(key, envNameFromConfigKey(key))                                          //nolint:errcheck
+	man.bindEnv(key)
 
 	// Add default
 	man.addDefault(key, defVal)
@@ -3028,7 +3054,7 @@ func (man Manager) getConfigInt(key string) int {
 func (man Manager) addConfigBool(key string, defVal bool, usage string) {
 	man.command.PersistentFlags().Bool(flagNameFromConfigKey(key), defVal, getFlagUsage(key, usage))
 	man.viper.BindPFlag(key, man.command.PersistentFlags().Lookup(flagNameFromConfigKey(key))) //nolint:errcheck
-	man.viper.BindEnv(key, envNameFromConfigKey(key))                                          //nolint:errcheck
+	man.bindEnv(key)
 
 	// Add default
 	man.addDefault(key, defVal)
@@ -3049,7 +3075,7 @@ func (man Manager) getConfigBool(key string) bool {
 func (man Manager) addConfigDuration(key string, defVal time.Duration, usage string) {
 	man.command.PersistentFlags().Duration(flagNameFromConfigKey(key), defVal, getFlagUsage(key, usage))
 	man.viper.BindPFlag(key, man.command.PersistentFlags().Lookup(flagNameFromConfigKey(key))) //nolint:errcheck
-	man.viper.BindEnv(key, envNameFromConfigKey(key))                                          //nolint:errcheck
+	man.bindEnv(key)
 
 	// Add default
 	man.addDefault(key, defVal)
@@ -3070,7 +3096,7 @@ func (man Manager) getConfigDuration(key string) time.Duration {
 func (man Manager) addConfigByteSize(key string, defVal string, usage string) {
 	man.command.PersistentFlags().String(flagNameFromConfigKey(key), defVal, getFlagUsage(key, usage))
 	man.viper.BindPFlag(key, man.command.PersistentFlags().Lookup(flagNameFromConfigKey(key))) //nolint:errcheck
-	man.viper.BindEnv(key, envNameFromConfigKey(key))                                          //nolint:errcheck
+	man.bindEnv(key)
 
 	// Add default
 	man.addDefault(key, defVal)

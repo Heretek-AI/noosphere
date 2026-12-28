@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	chartapi "github.com/fleetdm/fleet/v4/server/chart/api"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	chartapi "github.com/Heretek-AI/noosphere/server/chart/api"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/stretchr/testify/require"
 )
 

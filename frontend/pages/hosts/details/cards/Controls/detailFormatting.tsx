@@ -107,7 +107,7 @@ const formatAndroidProfileNotAppliedError = (
         {detail}{" "}
         <CustomLink
           text="Learn more"
-          url="https://fleetdm.com/learn-more-about/android-profile-errors"
+          url="https://heretek-ai.github.io/noosphere-site/learn-more-about/android-profile-errors"
           newTab
         />
       </>

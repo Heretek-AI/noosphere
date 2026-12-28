@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/mdm/nanomdm/mdm"
-	"github.com/fleetdm/fleet/v4/server/mdm/nanomdm/storage"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanomdm/mdm"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanomdm/storage"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )

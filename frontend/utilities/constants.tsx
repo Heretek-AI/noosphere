@@ -19,10 +19,10 @@ export enum PolicyResponse {
 }
 
 export const DEFAULT_GRAVATAR_LINK =
-  "https://fleetdm.com/images/permanent/icon-avatar-default-gray-transparent-64x64@2x.png";
+  "https://heretek-ai.github.io/noosphere-site/images/permanent/icon-avatar-default-gray-transparent-64x64@2x.png";
 
 export const DEFAULT_GRAVATAR_LINK_DARK =
-  "https://fleetdm.com/images/permanent/icon-avatar-default-dark-24x24%402x.png";
+  "https://heretek-ai.github.io/noosphere-site/images/permanent/icon-avatar-default-dark-24x24%402x.png";
 
 export const DEFAULT_GRAVATAR_LINK_FALLBACK =
   "/assets/images/icon-avatar-default-gray-transparent-64x64@2x.png";
@@ -63,10 +63,10 @@ export const HOST_STATUS_WEBHOOK_WINDOW_DROPDOWN_OPTIONS: IDropdownOption[] = [
 ];
 
 export const GITHUB_NEW_ISSUE_LINK =
-  "https://github.com/fleetdm/fleet/issues/new?assignees=&labels=bug%2C%3Areproduce&template=bug-report.md";
+  "https://github.com/Heretek-AI/noosphere/issues/new?assignees=&labels=bug%2C%3Areproduce&template=bug-report.md";
 
 /** website links */
-export const FLEET_WEBSITE_URL = "https://fleetdm.com";
+export const FLEET_WEBSITE_URL = "https://heretek-ai.github.io/noosphere-site";
 export const TRANSPARENCY_LINK = `${FLEET_WEBSITE_URL}/better`;
 export const SUPPORT_LINK = `${FLEET_WEBSITE_URL}/support`;
 export const CONTACT_FLEET_LINK = `${FLEET_WEBSITE_URL}/contact`;

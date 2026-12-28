@@ -19,7 +19,7 @@ const PremiumFeatureMessage = ({ className }: IPremiumFeatureMessage) => {
         <Icon name="premium-feature" />
         <p>This feature is included in Fleet Premium.</p>
         <CustomLink
-          url="https://fleetdm.com/upgrade"
+          url="https://heretek-ai.github.io/noosphere-site/upgrade"
           text="Learn more"
           newTab
         />

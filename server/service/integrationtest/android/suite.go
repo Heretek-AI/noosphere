@@ -1,20 +1,20 @@
 package android
 
 import (
-	"github.com/fleetdm/fleet/v4/server/service/redis_key_value"
+	"github.com/Heretek-AI/noosphere/server/service/redis_key_value"
 	"log/slog"
 	"os"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/server/config"
-	"github.com/fleetdm/fleet/v4/server/datastore/mysql/mysqltest"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	ee_android "github.com/fleetdm/fleet/v4/server/mdm/android/enterprise"
-	android_mock "github.com/fleetdm/fleet/v4/server/mdm/android/mock"
-	android_service "github.com/fleetdm/fleet/v4/server/mdm/android/service"
-	"github.com/fleetdm/fleet/v4/server/service"
-	"github.com/fleetdm/fleet/v4/server/service/integrationtest"
-	"github.com/fleetdm/fleet/v4/server/service/svctest"
+	"github.com/Heretek-AI/noosphere/server/config"
+	"github.com/Heretek-AI/noosphere/server/datastore/mysql/mysqltest"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	ee_android "github.com/Heretek-AI/noosphere/server/mdm/android/enterprise"
+	android_mock "github.com/Heretek-AI/noosphere/server/mdm/android/mock"
+	android_service "github.com/Heretek-AI/noosphere/server/mdm/android/service"
+	"github.com/Heretek-AI/noosphere/server/service"
+	"github.com/Heretek-AI/noosphere/server/service/integrationtest"
+	"github.com/Heretek-AI/noosphere/server/service/svctest"
 	"github.com/stretchr/testify/require"
 )
 
@@ -32,7 +32,7 @@ type suiteOptions struct {
 type SuiteOption func(*suiteOptions)
 
 // WithEEAndroidService wraps the core Android service with the premium one, as
-// cmd/fleet/serve.go does, and serves requests with the given license tier.
+// cmd/noosphere/serve.go does, and serves requests with the given license tier.
 func WithEEAndroidService(licenseTier string) SuiteOption {
 	return func(o *suiteOptions) {
 		o.licenseTier = licenseTier

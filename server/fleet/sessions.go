@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/removednames"
-	"github.com/fleetdm/fleet/v4/server/ptr"
+	"github.com/Heretek-AI/noosphere/pkg/removednames"
+	"github.com/Heretek-AI/noosphere/server/ptr"
 )
 
 // Auth contains methods to fetch information from a valid SSO SAMLResponse

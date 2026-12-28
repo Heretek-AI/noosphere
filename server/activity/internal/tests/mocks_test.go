@@ -5,10 +5,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/server/activity"
-	authz_ctx "github.com/fleetdm/fleet/v4/server/contexts/authz"
-	platform_authz "github.com/fleetdm/fleet/v4/server/platform/authz"
-	platform_mysql "github.com/fleetdm/fleet/v4/server/platform/mysql"
+	"github.com/Heretek-AI/noosphere/server/activity"
+	authz_ctx "github.com/Heretek-AI/noosphere/server/contexts/authz"
+	platform_authz "github.com/Heretek-AI/noosphere/server/platform/authz"
+	platform_mysql "github.com/Heretek-AI/noosphere/server/platform/mysql"
 )
 
 // Mock implementations for dependencies outside the bounded context

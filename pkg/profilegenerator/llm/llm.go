@@ -20,7 +20,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/fleetdm/fleet/v4/pkg/fleethttp"
+	"github.com/Heretek-AI/noosphere/pkg/fleethttp"
 )
 
 // Provider is an AI provider Fleet can send prompts to.

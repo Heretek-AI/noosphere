@@ -13,11 +13,11 @@ var abmEntries = []Entry{
 	{Kind: KindPath, Scope: ScopeRequest, Old: pathPrefix + "/abm"},
 	{Kind: KindPath, Scope: ScopeRequest, Old: pathPrefix + "/mdm/apple_bm"},
 
-	// fleetctl
-	{Kind: KindCommand, Scope: ScopeRequest, Old: "fleetctl get mdm-apple-bm"},
-	{Kind: KindCommand, Scope: ScopeRequest, Old: "fleetctl get mdm_apple_bm"},
-	{Kind: KindCommand, Scope: ScopeRequest, Old: "fleetctl generate mdm-apple-bm"},
-	{Kind: KindCommand, Scope: ScopeRequest, Old: "fleetctl generate mdm_apple_bm"},
+	// nooctl
+	{Kind: KindCommand, Scope: ScopeRequest, Old: "nooctl get mdm-apple-bm"},
+	{Kind: KindCommand, Scope: ScopeRequest, Old: "nooctl get mdm_apple_bm"},
+	{Kind: KindCommand, Scope: ScopeRequest, Old: "nooctl generate mdm-apple-bm"},
+	{Kind: KindCommand, Scope: ScopeRequest, Old: "nooctl generate mdm_apple_bm"},
 
 	// request/response keys
 	{Kind: KindJSONKey, Scope: ScopeRequest | ScopeResponse, Old: "apple_business_manager", New: "apple_business"},

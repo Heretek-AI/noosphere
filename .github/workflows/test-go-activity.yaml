@@ -56,7 +56,7 @@ jobs:
     with:
       suite: activity
       mysql: ${{ matrix.mysql }}
-      cover_pkg: 'github.com/fleetdm/fleet/v4/server/activity/...'
+      cover_pkg: 'github.com/Heretek-AI/noosphere/server/activity/...'
       generate_go: false
       is_cron: ${{ github.event_name == 'schedule' }}
     secrets:
@@ -78,7 +78,7 @@ jobs:
     with:
       suite: activity
       mysql: ${{ matrix.mysql }}
-      cover_pkg: 'github.com/fleetdm/fleet/v4/server/activity/...'
+      cover_pkg: 'github.com/Heretek-AI/noosphere/server/activity/...'
       generate_go: false
       is_cron: true
     secrets:

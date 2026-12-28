@@ -12,7 +12,7 @@ import (
 	"time"
 
 	"github.com/crewjam/saml"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

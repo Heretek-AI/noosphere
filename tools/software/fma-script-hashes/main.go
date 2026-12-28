@@ -25,8 +25,8 @@ import (
 	"strings"
 	"time"
 
-	maintained_apps "github.com/fleetdm/fleet/v4/pkg/appcatalog"
-	"github.com/fleetdm/fleet/v4/pkg/file"
+	maintained_apps "github.com/Heretek-AI/noosphere/pkg/appcatalog"
+	"github.com/Heretek-AI/noosphere/pkg/file"
 )
 
 // written relative to the repository root, so the tool runs from anywhere

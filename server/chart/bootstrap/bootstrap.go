@@ -6,12 +6,12 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/fleetdm/fleet/v4/server/chart/api"
-	"github.com/fleetdm/fleet/v4/server/chart/internal/mysql"
-	"github.com/fleetdm/fleet/v4/server/chart/internal/service"
-	platform_authz "github.com/fleetdm/fleet/v4/server/platform/authz"
-	eu "github.com/fleetdm/fleet/v4/server/platform/endpointer"
-	platform_mysql "github.com/fleetdm/fleet/v4/server/platform/mysql"
+	"github.com/Heretek-AI/noosphere/server/chart/api"
+	"github.com/Heretek-AI/noosphere/server/chart/internal/mysql"
+	"github.com/Heretek-AI/noosphere/server/chart/internal/service"
+	platform_authz "github.com/Heretek-AI/noosphere/server/platform/authz"
+	eu "github.com/Heretek-AI/noosphere/server/platform/endpointer"
+	platform_mysql "github.com/Heretek-AI/noosphere/server/platform/mysql"
 	"github.com/go-kit/kit/endpoint"
 	"github.com/jmoiron/sqlx"
 )

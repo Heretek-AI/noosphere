@@ -3,7 +3,7 @@ package removednames
 func init() { register(teamEntries...) }
 
 // teamEntries are the names removed by renaming teams to fleets. They mirror what the code accepted as deprecated aliases before Fleet 5
-// (the renameto struct tags, the deprecated URL path aliases, the fleetctl flag aliases, and pkg/spec GitOps key mappings);
+// (the renameto struct tags, the deprecated URL path aliases, the nooctl flag aliases, and pkg/spec GitOps key mappings);
 // TestEntriesCoverDeprecatedSources fails if any of those sources has a team-related name that is missing here.
 var teamEntries = []Entry{
 	// JSON keys in request and response bodies.
@@ -80,25 +80,25 @@ var teamEntries = []Entry{
 	// Target type.
 	{Kind: KindTargetType, Scope: ScopeRequest, Old: "team", New: "fleet"},
 
-	// fleetctl commands, flags, and environment variables.
-	{Kind: KindCommand, Scope: ScopeRequest, Old: "fleetctl get teams", New: "fleetctl get fleets"},
-	{Kind: KindCommand, Scope: ScopeRequest, Old: "fleetctl get team", New: "fleetctl get fleets"},
-	{Kind: KindCommand, Scope: ScopeRequest, Old: "fleetctl get t", New: "fleetctl get fleets"},
-	{Kind: KindFlag, Scope: ScopeRequest, Old: "team", New: "fleet", Context: "fleetctl report"},
-	{Kind: KindFlag, Scope: ScopeRequest, Old: "team", New: "fleet", Context: "fleetctl user create"},
-	{Kind: KindFlag, Scope: ScopeRequest, Old: "t", New: "fleet", Context: "fleetctl user create"},
-	{Kind: KindFlag, Scope: ScopeRequest, Old: "team", New: "fleet", Context: "fleetctl generate-gitops"},
-	{Kind: KindFlag, Scope: ScopeRequest, Old: "team", New: "fleet", Context: "fleetctl hosts transfer"},
-	{Kind: KindFlag, Scope: ScopeRequest, Old: "team", New: "fleet", Context: "fleetctl run-script"},
-	{Kind: KindFlag, Scope: ScopeRequest, Old: "team", New: "fleet", Context: "fleetctl get reports"},
-	{Kind: KindFlag, Scope: ScopeRequest, Old: "team", New: "fleet", Context: "fleetctl get labels"},
-	{Kind: KindFlag, Scope: ScopeRequest, Old: "team", New: "fleet", Context: "fleetctl get hosts"},
-	{Kind: KindFlag, Scope: ScopeRequest, Old: "team", New: "fleet", Context: "fleetctl get software"},
-	{Kind: KindFlagValue, Scope: ScopeRequest, Old: "--team no-team", New: "--fleet unassigned", Context: "fleetctl generate-gitops"},
-	{Kind: KindFlagValue, Scope: ScopeRequest, Old: "--fleet no-team", New: "--fleet unassigned", Context: "fleetctl generate-gitops"},
-	{Kind: KindFlag, Scope: ScopeRequest, Old: "policies-team", New: "policies-fleet", Context: "fleetctl apply"},
-	{Kind: KindFlag, Scope: ScopeRequest, Old: "delete-other-teams", New: "delete-other-fleets", Context: "fleetctl gitops"},
-	{Kind: KindEnvVar, Scope: ScopeRequest, Old: "DELETE_OTHER_TEAMS", New: "DELETE_OTHER_FLEETS", Context: "fleetctl gitops"},
+	// nooctl commands, flags, and environment variables.
+	{Kind: KindCommand, Scope: ScopeRequest, Old: "nooctl get teams", New: "nooctl get fleets"},
+	{Kind: KindCommand, Scope: ScopeRequest, Old: "nooctl get team", New: "nooctl get fleets"},
+	{Kind: KindCommand, Scope: ScopeRequest, Old: "nooctl get t", New: "nooctl get fleets"},
+	{Kind: KindFlag, Scope: ScopeRequest, Old: "team", New: "fleet", Context: "nooctl report"},
+	{Kind: KindFlag, Scope: ScopeRequest, Old: "team", New: "fleet", Context: "nooctl user create"},
+	{Kind: KindFlag, Scope: ScopeRequest, Old: "t", New: "fleet", Context: "nooctl user create"},
+	{Kind: KindFlag, Scope: ScopeRequest, Old: "team", New: "fleet", Context: "nooctl generate-gitops"},
+	{Kind: KindFlag, Scope: ScopeRequest, Old: "team", New: "fleet", Context: "nooctl hosts transfer"},
+	{Kind: KindFlag, Scope: ScopeRequest, Old: "team", New: "fleet", Context: "nooctl run-script"},
+	{Kind: KindFlag, Scope: ScopeRequest, Old: "team", New: "fleet", Context: "nooctl get reports"},
+	{Kind: KindFlag, Scope: ScopeRequest, Old: "team", New: "fleet", Context: "nooctl get labels"},
+	{Kind: KindFlag, Scope: ScopeRequest, Old: "team", New: "fleet", Context: "nooctl get hosts"},
+	{Kind: KindFlag, Scope: ScopeRequest, Old: "team", New: "fleet", Context: "nooctl get software"},
+	{Kind: KindFlagValue, Scope: ScopeRequest, Old: "--team no-team", New: "--fleet unassigned", Context: "nooctl generate-gitops"},
+	{Kind: KindFlagValue, Scope: ScopeRequest, Old: "--fleet no-team", New: "--fleet unassigned", Context: "nooctl generate-gitops"},
+	{Kind: KindFlag, Scope: ScopeRequest, Old: "policies-team", New: "policies-fleet", Context: "nooctl apply"},
+	{Kind: KindFlag, Scope: ScopeRequest, Old: "delete-other-teams", New: "delete-other-fleets", Context: "nooctl gitops"},
+	{Kind: KindEnvVar, Scope: ScopeRequest, Old: "DELETE_OTHER_TEAMS", New: "DELETE_OTHER_FLEETS", Context: "nooctl gitops"},
 
 	// GitOps and apply YAML keys, team-related only.
 	{Kind: KindYAMLKey, Scope: ScopeRequest, Old: "team_settings", New: "settings"},
@@ -110,7 +110,7 @@ var teamEntries = []Entry{
 	yamlEntry("org_settings.mdm.volume_purchasing_program[].teams",
 		"org_settings.mdm.volume_purchasing_program[].fleets"),
 
-	// The key that holds a fleet in a fleetctl apply spec of kind fleet.
+	// The key that holds a fleet in a nooctl apply spec of kind fleet.
 	yamlEntry("spec.team", "spec.fleet"),
 
 	// The GitOps file for hosts that belong to no fleet, and the fleet name in it. The name is compared without regard to case.
@@ -120,7 +120,7 @@ var teamEntries = []Entry{
 	// SAML attributes.
 	{Kind: KindSAMLAttribute, Scope: ScopeRequest, Old: "FLEET_JIT_USER_ROLE_TEAM_<ID>", New: "FLEET_JIT_USER_ROLE_FLEET_<ID>"},
 
-	// Spec kinds accepted by fleetctl apply.
+	// Spec kinds accepted by nooctl apply.
 	{Kind: KindSpecKind, Scope: ScopeRequest, Old: "team", New: "fleet"},
 }
 

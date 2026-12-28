@@ -1,7 +1,7 @@
 # Osquery Server Performance Tester
 
 This is a tool to generate realistic traffic to an osquery
-management server (primarily, [Fleet](https://github.com/fleetdm/fleet)). With
+management server (primarily, [Fleet](https://github.com/Heretek-AI/noosphere)). With
 this tool, many thousands of hosts can be simulated from a single host.
 
 ## Requirements
@@ -122,7 +122,7 @@ ulimit -n 64000
 
 ## Running with MDM
 
-Set up MDM on your server. To extract the SCEP challenge, you can use the [MDM asset extractor](https://github.com/fleetdm/fleet/tree/main/tools/mdm/assets).
+Set up MDM on your server. To extract the SCEP challenge, you can use the [MDM asset extractor](https://github.com/Heretek-AI/noosphere/tree/main/tools/mdm/assets).
 
 For your server, configure a custom Apple push notifications URL since we will be using devices with fake UUIDs:
 

@@ -2,7 +2,7 @@ import { Ace } from "ace-builds";
 
 /**
  * Works around an Ace editor bug where scrolling after a stationary single
- * click selects text instead of scrolling (fleetdm/fleet#48490).
+ * click selects text instead of scrolling (Heretek-AI/noosphere#48490).
  *
  * Ace's mouse handler keeps an internal "select" capture alive after a
  * mousedown and only tears it down on the next mousemove/mouseup. On a click

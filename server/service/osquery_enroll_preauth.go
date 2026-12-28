@@ -10,10 +10,10 @@ import (
 	"net/http"
 	"unicode/utf8"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/logging"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	platform_http "github.com/fleetdm/fleet/v4/server/platform/http"
-	"github.com/fleetdm/fleet/v4/server/platform/jsondecode"
+	"github.com/Heretek-AI/noosphere/server/contexts/logging"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	platform_http "github.com/Heretek-AI/noosphere/server/platform/http"
+	"github.com/Heretek-AI/noosphere/server/platform/jsondecode"
 )
 
 // maxEnrollSecretLength matches the VARCHAR(255) secret columns of

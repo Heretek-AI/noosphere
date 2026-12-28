@@ -13,7 +13,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/server/mdm/scep/kitlogadapter"
+	"github.com/Heretek-AI/noosphere/server/mdm/scep/kitlogadapter"
 	"github.com/go-kit/kit/transport"
 	kithttp "github.com/go-kit/kit/transport/http"
 	"github.com/groob/finalizer/logutil"

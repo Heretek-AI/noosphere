@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/notifications/api"
-	platform_errors "github.com/fleetdm/fleet/v4/server/platform/errors"
+	"github.com/Heretek-AI/noosphere/server/notifications/api"
+	platform_errors "github.com/Heretek-AI/noosphere/server/platform/errors"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

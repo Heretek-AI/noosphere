@@ -14,10 +14,10 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/fleethttpsig"
-	scepclient "github.com/fleetdm/fleet/v4/server/mdm/scep/client"
-	"github.com/fleetdm/fleet/v4/server/mdm/scep/enrollment"
-	"github.com/fleetdm/fleet/v4/server/mdm/scep/x509util"
+	"github.com/Heretek-AI/noosphere/pkg/fleethttpsig"
+	scepclient "github.com/Heretek-AI/noosphere/server/mdm/scep/client"
+	"github.com/Heretek-AI/noosphere/server/mdm/scep/enrollment"
+	"github.com/Heretek-AI/noosphere/server/mdm/scep/x509util"
 	"github.com/remitly-oss/httpsig-go"
 )
 

@@ -713,7 +713,7 @@ const PolicyAutomationsFields = forwardRef<
               helpText={
                 <>
                   <CustomLink
-                    url="https://fleetdm.com/learn-more-about/policy-automations"
+                    url="https://heretek-ai.github.io/noosphere-site/learn-more-about/policy-automations"
                     text="Learn more"
                     newTab
                   />{" "}

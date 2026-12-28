@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/optjson"
+	"github.com/Heretek-AI/noosphere/pkg/optjson"
 )
 
 // PSSODevice marks a Mac host as Apple Platform SSO-registered. It carries no

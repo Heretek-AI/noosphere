@@ -7,9 +7,9 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/pkg/fleethttp"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/test/httptest"
+	"github.com/Heretek-AI/noosphere/pkg/fleethttp"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/test/httptest"
 	"github.com/stretchr/testify/require"
 )
 

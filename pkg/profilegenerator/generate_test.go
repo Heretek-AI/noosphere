@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/profilegenerator/llm"
+	"github.com/Heretek-AI/noosphere/pkg/profilegenerator/llm"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -83,7 +83,7 @@ func generateWindows(t *testing.T, client *fakeClient, instructions string) *Res
 	if client.lookupAreas == nil {
 		client.lookupAreas = []string{"Storage"}
 	}
-	result, err := New(client, FleetdmComModels, slog.New(slog.NewTextHandler(io.Discard, nil))).Generate(t.Context(), PlatformWindows, instructions)
+	result, err := New(client, NoosphereModels, slog.New(slog.NewTextHandler(io.Discard, nil))).Generate(t.Context(), PlatformWindows, instructions)
 	require.NoError(t, err)
 	return result
 }
@@ -472,18 +472,18 @@ func TestGenerateWindowsFailures(t *testing.T) {
 	// A lookup that fails because the request is over doesn't go on to generate.
 	ctx, cancel := context.WithCancel(t.Context())
 	client = &fakeClient{lookupErr: &llm.Error{Category: llm.CategoryUnreachable}, endRequest: cancel}
-	_, err := New(client, FleetdmComModels, slog.New(slog.NewTextHandler(io.Discard, nil))).Generate(ctx, PlatformWindows, "Turn off the camera")
+	_, err := New(client, NoosphereModels, slog.New(slog.NewTextHandler(io.Discard, nil))).Generate(ctx, PlatformWindows, "Turn off the camera")
 	require.Error(t, err)
 	assert.Empty(t, client.generateReqs)
 
 	// A failed generation is an error that says whether the model answered.
 	client = &fakeClient{lookupAreas: []string{"Camera"}, generations: []any{&llm.Error{Category: llm.CategoryNoCredits, StatusCode: 400}}}
-	_, err = New(client, FleetdmComModels, slog.New(slog.NewTextHandler(io.Discard, nil))).Generate(t.Context(), PlatformWindows, "Turn off the camera")
+	_, err = New(client, NoosphereModels, slog.New(slog.NewTextHandler(io.Discard, nil))).Generate(t.Context(), PlatformWindows, "Turn off the camera")
 	llmErr, ok := errors.AsType[*llm.Error](err)
 	require.True(t, ok, err)
 	assert.Equal(t, llm.CategoryNoCredits, llmErr.Category)
 
-	generator := New(&fakeClient{}, FleetdmComModels, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	generator := New(&fakeClient{}, NoosphereModels, slog.New(slog.NewTextHandler(io.Discard, nil)))
 	_, err = generator.Generate(t.Context(), PlatformWindows, "")
 	require.Error(t, err)
 	_, err = generator.Generate(t.Context(), "linux", "Turn off the camera")
@@ -519,7 +519,7 @@ func TestWindowsCachedPromptPrefixes(t *testing.T) {
 
 // A Fleet server shares one generator between requests, and the first ones load the reference together.
 func TestGenerateWindowsConcurrently(t *testing.T) {
-	generator := New(concurrentClient{}, FleetdmComModels, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	generator := New(concurrentClient{}, NoosphereModels, slog.New(slog.NewTextHandler(io.Discard, nil)))
 	results := make([]*Result, 8)
 	errs := make([]error, 8)
 	var wg sync.WaitGroup

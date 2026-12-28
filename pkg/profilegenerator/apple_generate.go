@@ -5,9 +5,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/profilegenerator/internal/jsjson"
-	"github.com/fleetdm/fleet/v4/pkg/profilegenerator/llm"
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/pkg/profilegenerator/internal/jsjson"
+	"github.com/Heretek-AI/noosphere/pkg/profilegenerator/llm"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
 )
 
 // payloadUUIDsSupplied is how many UUIDs a .mobileconfig's model is given for payloads that reference each other.  Every

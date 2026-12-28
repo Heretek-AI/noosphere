@@ -10,7 +10,7 @@ import (
 	"unicode/utf16"
 	"unsafe"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/constant"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/constant"
 	"github.com/rs/zerolog/log"
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"

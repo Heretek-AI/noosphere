@@ -1,5 +1,5 @@
 // Package removednames is the single source of truth for the names that Fleet 5 removed (paths, parameters, JSON keys, flags, YAML keys,
-// and so on, whether renamed or removed outright), and for the error message that tells users what to do instead. The server, fleetctl,
+// and so on, whether renamed or removed outright), and for the error message that tells users what to do instead. The server, nooctl,
 // and GitOps reject removed names with that message once they use this package.
 //
 // Every message ends with a link to the Fleet 5 migration guide (GuideURL), so a user who hits a removed name lands on the page that
@@ -35,7 +35,7 @@
 //     parameters as {name}, except a path outside the Fleet API, which keeps its own full path. A KindYAMLKey entry is a
 //     dotted path where [] marks an array element.
 //   - New is the replacement. Leave it empty when there is none.
-//   - Context narrows the entry. For a flag, env var, or command it is the fleetctl command (for example "fleetctl get hosts"), so the
+//   - Context narrows the entry. For a flag, env var, or command it is the nooctl command (for example "nooctl get hosts"), so the
 //     same flag name can be removed from one command and stay on another. For a path it is an HTTP method, so GET can be removed while
 //     POST stays. Empty means it applies everywhere.
 //   - Format picks the message. Nil means the default for the kind, which follows the Fleet 5 error spec: [EndpointFormat] for a path
@@ -59,7 +59,7 @@
 //	}
 //
 // Find returns the first entry of the kind whose Old equals the name and whose Context is empty or equals the context passed in. Pass
-// the fleetctl command for flags, env vars, and commands, the HTTP method for paths, and "" otherwise.
+// the nooctl command for flags, env vars, and commands, the HTTP method for paths, and "" otherwise.
 //
 // Filter returns every entry of a kind that applies in a scope, for a consumer that builds its own lookup once (a router that registers
 // a handler for each removed path, or a struct validator that walks request bodies). A zero scope matches every scope. All returns a

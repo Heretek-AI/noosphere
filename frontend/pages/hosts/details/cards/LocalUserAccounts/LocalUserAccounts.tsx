@@ -50,7 +50,7 @@ const LocalUserAccounts = ({
             <>
               Check out the Fleet documentation for{" "}
               <CustomLink
-                url="https://fleetdm.com/learn-more-about/enable-user-collection"
+                url="https://heretek-ai.github.io/noosphere-site/learn-more-about/enable-user-collection"
                 text="steps to enable this feature"
                 newTab
               />

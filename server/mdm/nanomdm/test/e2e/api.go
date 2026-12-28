@@ -6,9 +6,9 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/server/mdm/nanomdm/mdm"
-	"github.com/fleetdm/fleet/v4/server/mdm/nanomdm/test"
-	"github.com/fleetdm/fleet/v4/server/mdm/nanomdm/test/enrollment"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanomdm/mdm"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanomdm/test"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanomdm/test/enrollment"
 )
 
 // Doer executes an HTTP request.

@@ -10,8 +10,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/pkg/optjson"
-	"github.com/fleetdm/fleet/v4/server/service/externalsvc"
+	"github.com/Heretek-AI/noosphere/pkg/optjson"
+	"github.com/Heretek-AI/noosphere/server/service/externalsvc"
 )
 
 // TeamIntegrations contains the configuration for external services'

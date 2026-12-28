@@ -163,7 +163,7 @@ const AgentOptionsPage = ({
             to Fleet.
             <br />
             <CustomLink
-              url="https://fleetdm.com/learn-more-about/agent-options"
+              url="https://heretek-ai.github.io/noosphere-site/learn-more-about/agent-options"
               text="Learn more about agent options"
               newTab
               multiline

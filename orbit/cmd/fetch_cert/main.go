@@ -13,12 +13,12 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/constant"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/scep"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/securehw"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/update"
-	"github.com/fleetdm/fleet/v4/pkg/fleethttpsig"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/constant"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/scep"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/securehw"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/update"
+	"github.com/Heretek-AI/noosphere/pkg/fleethttpsig"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 	httpsig "github.com/remitly-oss/httpsig-go"
 	"github.com/rs/zerolog"
 )

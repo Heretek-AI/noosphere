@@ -30,11 +30,11 @@ func (KeyFormat) Message(e Entry) string {
 	return fmt.Sprintf(`The "%s" key is not available anymore. What to use instead: %s`, e.Old, GuideURL)
 }
 
-// NounFormat is for a removed fleetctl flag, command, environment variable, or flag value, a SAML attribute, or a Fleet variable. Noun
+// NounFormat is for a removed nooctl flag, command, environment variable, or flag value, a SAML attribute, or a Fleet variable. Noun
 // says which one it is. A flag is shown with its leading dashes. The replacement is left to the guide.
 //
 //	The "--team" flag is not available anymore. What to use instead: <guide>
-//	The "fleetctl get teams" command is not available anymore. What to use instead: <guide>
+//	The "nooctl get teams" command is not available anymore. What to use instead: <guide>
 //	The "FLEET_JIT_USER_ROLE_TEAM_<ID>" SAML attribute is not available anymore. What to use instead: <guide>
 //	The "$FLEET_VAR_HOST_END_USER_EMAIL_IDP" variable is not available anymore. What to use instead: <guide>
 type NounFormat struct {
@@ -81,7 +81,7 @@ func (f EndpointFormat) Message(e Entry) string {
 }
 
 // defaultFormat is the format of an entry that does not set one, which follows the Fleet 5 error spec: one wording for endpoints,
-// parameters, YAML keys, and fleetctl flags, commands, environment variables, and values.
+// parameters, YAML keys, and nooctl flags, commands, environment variables, and values.
 func defaultFormat(kind Kind) Format {
 	switch kind {
 	case KindPath:

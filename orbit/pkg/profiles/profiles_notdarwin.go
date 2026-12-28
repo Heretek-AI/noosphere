@@ -2,7 +2,7 @@
 
 package profiles
 
-import "github.com/fleetdm/fleet/v4/server/fleet"
+import "github.com/Heretek-AI/noosphere/server/fleet"
 
 func GetFleetdConfig() (*fleet.MDMAppleFleetdConfig, error) {
 	return nil, ErrNotImplemented

@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/constant"
-	"github.com/fleetdm/fleet/v4/pkg/secure"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/constant"
+	"github.com/Heretek-AI/noosphere/pkg/secure"
 	"github.com/theupdateframework/go-tuf/client"
 )
 

@@ -33,20 +33,20 @@ import (
 	"text/template"
 	"time"
 
-	fleetclient "github.com/fleetdm/fleet/v4/client"
-	"github.com/fleetdm/fleet/v4/cmd/osquery-perf/hostidentity"
-	"github.com/fleetdm/fleet/v4/cmd/osquery-perf/installer_cache"
-	"github.com/fleetdm/fleet/v4/cmd/osquery-perf/osquery_perf"
-	"github.com/fleetdm/fleet/v4/cmd/osquery-perf/softwaredb"
-	"github.com/fleetdm/fleet/v4/pkg/file"
-	"github.com/fleetdm/fleet/v4/pkg/mdm/apnsmock"
-	"github.com/fleetdm/fleet/v4/pkg/mdm/mdmtest"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	apple_mdm "github.com/fleetdm/fleet/v4/server/mdm/apple"
-	"github.com/fleetdm/fleet/v4/server/mdm/microsoft/syncml"
-	"github.com/fleetdm/fleet/v4/server/mdm/nanomdm/mdm"
-	"github.com/fleetdm/fleet/v4/server/ptr"
-	"github.com/fleetdm/fleet/v4/server/service"
+	fleetclient "github.com/Heretek-AI/noosphere/client"
+	"github.com/Heretek-AI/noosphere/cmd/osquery-perf/hostidentity"
+	"github.com/Heretek-AI/noosphere/cmd/osquery-perf/installer_cache"
+	"github.com/Heretek-AI/noosphere/cmd/osquery-perf/osquery_perf"
+	"github.com/Heretek-AI/noosphere/cmd/osquery-perf/softwaredb"
+	"github.com/Heretek-AI/noosphere/pkg/file"
+	"github.com/Heretek-AI/noosphere/pkg/mdm/apnsmock"
+	"github.com/Heretek-AI/noosphere/pkg/mdm/mdmtest"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	apple_mdm "github.com/Heretek-AI/noosphere/server/mdm/apple"
+	"github.com/Heretek-AI/noosphere/server/mdm/microsoft/syncml"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanomdm/mdm"
+	"github.com/Heretek-AI/noosphere/server/ptr"
+	"github.com/Heretek-AI/noosphere/server/service"
 	"github.com/google/uuid"
 	micromdm "github.com/micromdm/micromdm/mdm/mdm"
 	"github.com/micromdm/plist"
@@ -3036,7 +3036,7 @@ func (a *agent) softwareMacOS() []map[string]string {
 			commonSoftware = append(commonSoftware, map[string]string{
 				"name":              name,
 				"version":           a.selectSoftwareVersion(name, "0.0.1", "0.0.2"),
-				"bundle_identifier": fmt.Sprintf("com.fleetdm.osquery-perf.common_%d", i),
+				"bundle_identifier": fmt.Sprintf("com.noosphere.osquery-perf.common_%d", i),
 				"source":            "apps",
 				"last_opened_at":    lastOpenedAt,
 				"installed_path":    fmt.Sprintf("/some/path/Common_%d.app", i),
@@ -3045,7 +3045,7 @@ func (a *agent) softwareMacOS() []map[string]string {
 			duplicateIdx := i - totalCommon
 			bundleIDIndex := duplicateIdx / groupSize
 			parentIdx := bundleIDIndex % totalCommon
-			bundleID := fmt.Sprintf("com.fleetdm.osquery-perf.common_%d", parentIdx)
+			bundleID := fmt.Sprintf("com.noosphere.osquery-perf.common_%d", parentIdx)
 
 			var name string
 			if a.softwareCount.softwareRenaming {
@@ -3082,7 +3082,7 @@ func (a *agent) softwareMacOS() []map[string]string {
 		uniqueSoftware[i] = map[string]string{
 			"name":              name,
 			"version":           a.selectSoftwareVersion(name, "1.1.1", "1.1.2"),
-			"bundle_identifier": fmt.Sprintf("com.fleetdm.osquery-perf.unique_%s_%d", a.CachedString("hostname"), i),
+			"bundle_identifier": fmt.Sprintf("com.noosphere.osquery-perf.unique_%s_%d", a.CachedString("hostname"), i),
 			"source":            "apps",
 			"last_opened_at":    lastOpenedAt,
 			"installed_path":    fmt.Sprintf("/some/path/Unique_%s_%d.app", a.CachedString("hostname"), i),
@@ -3182,7 +3182,7 @@ func (a *mdmAgent) softwareIOSandIPadOS(source string) []fleet.Software {
 		commonSoftware[i] = map[string]string{
 			"name":              name,
 			"version":           a.selectSoftwareVersion(name, "0.0.1", "0.0.2"),
-			"bundle_identifier": fmt.Sprintf("com.fleetdm.osquery-perf.common_%d", i),
+			"bundle_identifier": fmt.Sprintf("com.noosphere.osquery-perf.common_%d", i),
 			"source":            source,
 		}
 	}
@@ -3198,7 +3198,7 @@ func (a *mdmAgent) softwareIOSandIPadOS(source string) []fleet.Software {
 		uniqueSoftware[i] = map[string]string{
 			"name":              name,
 			"version":           a.selectSoftwareVersion(name, "1.1.1", "1.1.2"),
-			"bundle_identifier": fmt.Sprintf("com.fleetdm.osquery-perf.unique_%s_%d", a.CachedString("hostname"), i),
+			"bundle_identifier": fmt.Sprintf("com.noosphere.osquery-perf.unique_%s_%d", a.CachedString("hostname"), i),
 			"source":            source,
 		}
 	}
@@ -3360,7 +3360,7 @@ func (a *agent) adobePlugin(name, dirName, baseVersion, alternateVersion string)
 func (a *agent) softwareAdobePlugins() []map[string]string {
 	commonPlugins := make([]map[string]string, a.softwareAdobePluginsCount.common)
 	for i := range commonPlugins {
-		dirName := fmt.Sprintf("com.fleetdm.osquery-perf.adobe_plugin_%d", i)
+		dirName := fmt.Sprintf("com.noosphere.osquery-perf.adobe_plugin_%d", i)
 		commonPlugins[i] = a.adobePlugin(fmt.Sprintf("Common Adobe Plugin %d", i), dirName, "0.0.1", "0.0.2")
 
 		// Hosts also report plugins whose manifest is missing or unparseable: fleetd falls
@@ -3382,7 +3382,7 @@ func (a *agent) softwareAdobePlugins() []map[string]string {
 
 	uniquePlugins := make([]map[string]string, a.softwareAdobePluginsCount.unique)
 	for i := range uniquePlugins {
-		dirName := fmt.Sprintf("com.fleetdm.osquery-perf.adobe_plugin_%s_%d", a.CachedString("hostname"), i)
+		dirName := fmt.Sprintf("com.noosphere.osquery-perf.adobe_plugin_%s_%d", a.CachedString("hostname"), i)
 		uniquePlugins[i] = a.adobePlugin(fmt.Sprintf("Unique Adobe Plugin %s %d", a.CachedString("hostname"), i), dirName, "1.1.1", "1.1.2")
 	}
 	if a.softwareAdobePluginsCount.uniqueSoftwareUninstallProb > 0.0 && rand.Float64() <= a.softwareAdobePluginsCount.uniqueSoftwareUninstallProb {
@@ -3436,7 +3436,7 @@ func (a *agent) softwareGoBinaries() []map[string]string {
 		return nil
 	}
 
-	modulePath := func(name string) string { return "github.com/fleetdm/osquery-perf/" + name }
+	modulePath := func(name string) string { return "github.com/noosphere/osquery-perf/" + name }
 
 	var binaries []map[string]string
 	for i := range a.softwareGoBinariesCount.common {

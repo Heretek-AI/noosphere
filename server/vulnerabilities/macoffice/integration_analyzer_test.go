@@ -5,10 +5,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/datastore/mysql/mysqltest"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/test"
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/macoffice"
+	"github.com/Heretek-AI/noosphere/server/datastore/mysql/mysqltest"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/test"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/macoffice"
 	"github.com/stretchr/testify/require"
 )
 

@@ -12,7 +12,7 @@ const LicenseExpirationBanner = (): JSX.Element => {
       color="yellow"
       cta={
         <CustomLink
-          url="https://fleetdm.com/learn-more-about/downgrading"
+          url="https://heretek-ai.github.io/noosphere-site/learn-more-about/downgrading"
           text="Downgrade or renew"
           newTab
           variant="banner-link"

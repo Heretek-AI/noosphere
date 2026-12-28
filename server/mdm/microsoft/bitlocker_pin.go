@@ -1,6 +1,6 @@
 package microsoft_mdm
 
-import "github.com/fleetdm/fleet/v4/server/fleet"
+import "github.com/Heretek-AI/noosphere/server/fleet"
 
 // BitLockerPINMinLength and BitLockerPINMaxLength bound a startup PIN. They match what Fleet's PIN policies set on the
 // host (see SystemDriveRequiresStartupAuthSpec.ConfigurePINPolicies), so this validation and Windows' own check agree.

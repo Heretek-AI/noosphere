@@ -209,7 +209,7 @@ const AccountSidePanel = ({
       >{`Fleet ${versionData?.version} • Go ${versionData?.go_version}`}</span>
       <span className={`${baseClass}__privacy-policy`}>
         <CustomLink
-          url="https://fleetdm.com/legal/privacy"
+          url="https://heretek-ai.github.io/noosphere-site/legal/privacy"
           text="Privacy policy"
           newTab
         />

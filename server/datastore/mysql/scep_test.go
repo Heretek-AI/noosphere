@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	scep_depot "github.com/fleetdm/fleet/v4/server/mdm/scep/depot"
+	scep_depot "github.com/Heretek-AI/noosphere/server/mdm/scep/depot"
 	"github.com/stretchr/testify/require"
 )
 

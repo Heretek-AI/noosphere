@@ -15,14 +15,14 @@ import (
 	"text/template"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/constant"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/migration"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/swiftdialog"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/constant"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/migration"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/swiftdialog"
 
-	fleetclient "github.com/fleetdm/fleet/v4/client"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/profiles"
-	"github.com/fleetdm/fleet/v4/pkg/file"
-	"github.com/fleetdm/fleet/v4/pkg/retry"
+	fleetclient "github.com/Heretek-AI/noosphere/client"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/profiles"
+	"github.com/Heretek-AI/noosphere/pkg/file"
+	"github.com/Heretek-AI/noosphere/pkg/retry"
 	"github.com/rs/zerolog/log"
 )
 

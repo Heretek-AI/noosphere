@@ -111,8 +111,8 @@ macoffice_rel_notes/
 # residual files when running the build-windows tool
 orbit/cmd/desktop/manifest.xml
 orbit/cmd/desktop/resource_windows.syso
-orbit/cmd/orbit/manifest.xml
-orbit/cmd/orbit/resource_windows.syso
+cmd/noosphered/manifest.xml
+cmd/noosphered/resource_windows.syso
 
 # Residual files from osqueryd loadtests.
 osquery_worker_*.jpg

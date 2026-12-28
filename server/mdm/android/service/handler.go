@@ -2,9 +2,9 @@ package service
 
 import (
 	"github.com/docker/go-units"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/mdm/android"
-	eu "github.com/fleetdm/fleet/v4/server/platform/endpointer"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/mdm/android"
+	eu "github.com/Heretek-AI/noosphere/server/platform/endpointer"
 	kithttp "github.com/go-kit/kit/transport/http"
 )
 

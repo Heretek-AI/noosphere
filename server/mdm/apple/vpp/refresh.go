@@ -6,9 +6,9 @@ import (
 	"errors"
 	"slices"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/mdm/apple/apple_apps"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/mdm/apple/apple_apps"
 )
 
 // RefreshVersions updates the LatestVersion fields for the VPP apps stored in

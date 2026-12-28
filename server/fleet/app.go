@@ -16,10 +16,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/optjson"
-	"github.com/fleetdm/fleet/v4/pkg/rawjson"
-	"github.com/fleetdm/fleet/v4/server/config"
-	"github.com/fleetdm/fleet/v4/server/dev_mode"
+	"github.com/Heretek-AI/noosphere/pkg/optjson"
+	"github.com/Heretek-AI/noosphere/pkg/rawjson"
+	"github.com/Heretek-AI/noosphere/server/config"
+	"github.com/Heretek-AI/noosphere/server/dev_mode"
 )
 
 // SMTP settings names returned from API, these map to SMTPAuthType and

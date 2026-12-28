@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	fleetclient "github.com/fleetdm/fleet/v4/client"
-	"github.com/fleetdm/fleet/v4/cmd/osquery-perf/osquery_perf"
+	fleetclient "github.com/Heretek-AI/noosphere/client"
+	"github.com/Heretek-AI/noosphere/cmd/osquery-perf/osquery_perf"
 	"github.com/stretchr/testify/require"
 )
 

@@ -1,6 +1,6 @@
 package service
 
-import "github.com/fleetdm/fleet/v4/server/fleet"
+import "github.com/Heretek-AI/noosphere/server/fleet"
 
 // GetCertificateAuthoritiesSpec fetches the certificate authorities stored on the server
 func (c *Client) GetCertificateAuthoritiesSpec(includeSecrets bool) (*fleet.GroupedCertificateAuthorities, error) {

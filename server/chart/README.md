@@ -44,7 +44,7 @@ host-set against the mask, and returns the population count per bucket. Everythi
 math on bitmaps; a "value" on the chart is always a distinct-host count.
 
 ```
-collection cron (cmd/fleet/cron.go)
+collection cron (cmd/noosphere/cron.go)
   └─ Service.CollectDatasets(scope)
        └─ Dataset.Collect()  ──reads hosts──▶ DatasetStore (FindOnlineHostIDs, AffectedHostIDsByCVE, …)
             └─ store.RecordBucketData(strategy, map[entity]*bitmap)  ──writes──▶ host_scd_data, or host_scd_sets + host_scd_refs
@@ -246,7 +246,7 @@ The read-side aggregation for both strategies lives in `GetSCDData`
 
 ## The write path (collection)
 
-1. A cron (`newChartDataCollectionSchedule` in `cmd/fleet/cron.go`, default 1h)
+1. A cron (`newChartDataCollectionSchedule` in `cmd/noosphere/cron.go`, default 1h)
    calls `Service.CollectDatasets(ctx, now, scope)`.
 2. `scope` is a `CollectScopeFn` built fresh each tick from AppConfig + team
    configs (`buildChartScopeResolver`). For each dataset it returns `(skip,
@@ -463,7 +463,7 @@ battery.
    `internal/mysql/charts.go`. Keep these read-only and bounded; stream large joins
    (see `streamCVEHostPairs`).
 
-3. **Register the dataset** in `cmd/fleet/serve.go::createChartBoundedContext`:
+3. **Register the dataset** in `cmd/noosphere/serve.go::createChartBoundedContext`:
 
    ```go
    chartSvc.RegisterDataset(&chart.BatteryDataset{})
@@ -536,8 +536,8 @@ mocks elsewhere can crash if an interface method is missing.
 Related code outside this tree:
 
 - `server/acl/chartacl/` — anti-corruption layer (viewer and platform expander adapters).
-- `cmd/fleet/serve.go` — `createChartBoundedContext`, dataset registration.
-- `cmd/fleet/cron.go` — collection schedule, scope resolver, cleanup.
+- `cmd/noosphere/serve.go` — `createChartBoundedContext`, dataset registration.
+- `cmd/noosphere/cron.go` — collection schedule, scope resolver, cleanup.
 - `server/worker/chart_scrub.go` — scrub worker jobs.
 - `server/fleet/historical_data.go` — config-flip → scrub/activity orchestration.
 - `server/datastore/mysql/migrations/tables/20260423161823_AddHostSCDData.go` — the `host_scd_data` migration.

@@ -3,8 +3,8 @@ package wstransport
 import (
 	"context"
 
-	"github.com/fleetdm/fleet/v4/client"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/client"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/osquery/osquery-go/plugin/distributed"
 )
 

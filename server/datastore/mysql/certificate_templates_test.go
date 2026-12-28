@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	fleetcrypto "github.com/fleetdm/fleet/v4/server/platform/crypto"
-	"github.com/fleetdm/fleet/v4/server/ptr"
-	"github.com/fleetdm/fleet/v4/server/test"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	fleetcrypto "github.com/Heretek-AI/noosphere/server/platform/crypto"
+	"github.com/Heretek-AI/noosphere/server/ptr"
+	"github.com/Heretek-AI/noosphere/server/test"
 	"github.com/jmoiron/sqlx"
 	"github.com/stretchr/testify/require"
 )

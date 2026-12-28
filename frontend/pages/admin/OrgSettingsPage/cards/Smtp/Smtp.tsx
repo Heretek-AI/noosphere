@@ -180,7 +180,7 @@ const Smtp = ({
             To configure SMTP,{" "}
             <CustomLink
               url={
-                isPremiumTier ? CONTACT_FLEET_LINK : "https://fleetdm.com/slack"
+                isPremiumTier ? CONTACT_FLEET_LINK : "https://heretek-ai.github.io/noosphere-site/slack"
               }
               text="get help"
               newTab

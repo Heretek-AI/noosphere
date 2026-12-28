@@ -14,7 +14,7 @@ describe("EndUserOSRequirementPreview", () => {
       ).toBeVisible();
       expect(screen.getByRole("link", { name: /Learn more/ })).toHaveAttribute(
         "href",
-        "https://fleetdm.com/learn-more-about/os-updates-apple"
+        "https://heretek-ai.github.io/noosphere-site/learn-more-about/os-updates-apple"
       );
     }
   );

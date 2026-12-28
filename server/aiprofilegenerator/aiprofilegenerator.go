@@ -7,9 +7,9 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/fleetdm/fleet/v4/pkg/profilegenerator"
-	"github.com/fleetdm/fleet/v4/pkg/profilegenerator/llm"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/pkg/profilegenerator"
+	"github.com/Heretek-AI/noosphere/pkg/profilegenerator/llm"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 // New returns a fleet.NewAIProfileGeneratorFunc that makes its provider clients with newClient, which is llm.New

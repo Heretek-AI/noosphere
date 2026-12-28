@@ -16,9 +16,9 @@ import (
 	"testing"
 	"time"
 
-	scepdepot "github.com/fleetdm/fleet/v4/server/mdm/scep/depot"
-	filedepot "github.com/fleetdm/fleet/v4/server/mdm/scep/depot/file"
-	scepserver "github.com/fleetdm/fleet/v4/server/mdm/scep/server"
+	scepdepot "github.com/Heretek-AI/noosphere/server/mdm/scep/depot"
+	filedepot "github.com/Heretek-AI/noosphere/server/mdm/scep/depot/file"
+	scepserver "github.com/Heretek-AI/noosphere/server/mdm/scep/server"
 	"github.com/smallstep/scep"
 )
 

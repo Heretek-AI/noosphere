@@ -11,7 +11,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/fleetdm/fleet/v4/pkg/profilegenerator/llm"
+	"github.com/Heretek-AI/noosphere/pkg/profilegenerator/llm"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -224,11 +224,11 @@ func TestBYOModels(t *testing.T) {
 		assert.Equal(t, "high-model", settings.Model)
 		assert.Equal(t, llm.EffortLow, settings.Effort)
 	}
-	// Thinking is on or off as in FleetdmComModels: on only for declarations and policy autofill, which don't turn it off.
+	// Thinking is on or off as in NoosphereModels: on only for declarations and policy autofill, which don't turn it off.
 	for _, settings := range slices.Concat(low, high) {
 		assert.Equal(t, settings != models.DDM && settings != models.PolicyAutofill, settings.DisableThinking, settings)
 	}
-	assert.Equal(t, "claude-sonnet-5-5", FleetdmComModels.Windows.Model, "the tuned models are left alone")
+	assert.Equal(t, "claude-sonnet-5-5", NoosphereModels.Windows.Model, "the tuned models are left alone")
 }
 
 // Every kind of call belongs to exactly one of a customer's two models.

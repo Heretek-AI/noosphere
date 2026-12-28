@@ -9,11 +9,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/activity"
-	"github.com/fleetdm/fleet/v4/server/activity/api"
-	"github.com/fleetdm/fleet/v4/server/activity/internal/types"
-	platform_authz "github.com/fleetdm/fleet/v4/server/platform/authz"
-	platform_errors "github.com/fleetdm/fleet/v4/server/platform/errors"
+	"github.com/Heretek-AI/noosphere/server/activity"
+	"github.com/Heretek-AI/noosphere/server/activity/api"
+	"github.com/Heretek-AI/noosphere/server/activity/internal/types"
+	platform_authz "github.com/Heretek-AI/noosphere/server/platform/authz"
+	platform_errors "github.com/Heretek-AI/noosphere/server/platform/errors"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

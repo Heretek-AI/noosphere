@@ -5,8 +5,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	platform_errors "github.com/fleetdm/fleet/v4/server/platform/errors"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	platform_errors "github.com/Heretek-AI/noosphere/server/platform/errors"
 	"github.com/go-sql-driver/mysql"
 )
 

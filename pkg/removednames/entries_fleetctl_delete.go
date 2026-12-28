@@ -1,8 +1,8 @@
 package removednames
 
-func init() { register(fleetctlDeleteEntries...) }
+func init() { register(nooctlDeleteEntries...) }
 
-// fleetctlDeleteEntries are the fleetctl commands removed with fleetctl delete.
-var fleetctlDeleteEntries = []Entry{
-	{Kind: KindCommand, Scope: ScopeRequest, Old: "fleetctl delete"},
+// nooctlDeleteEntries are the nooctl commands removed with nooctl delete.
+var nooctlDeleteEntries = []Entry{
+	{Kind: KindCommand, Scope: ScopeRequest, Old: "nooctl delete"},
 }

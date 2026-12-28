@@ -3,7 +3,7 @@ package wstransport
 import (
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/client"
+	"github.com/Heretek-AI/noosphere/client"
 	"github.com/stretchr/testify/assert"
 )
 

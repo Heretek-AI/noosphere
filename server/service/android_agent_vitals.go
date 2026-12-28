@@ -4,10 +4,10 @@ import (
 	"context"
 	"net"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	hostctx "github.com/fleetdm/fleet/v4/server/contexts/host"
-	"github.com/fleetdm/fleet/v4/server/contexts/publicip"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	hostctx "github.com/Heretek-AI/noosphere/server/contexts/host"
+	"github.com/Heretek-AI/noosphere/server/contexts/publicip"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 type setAndroidAgentVitalsRequest struct {

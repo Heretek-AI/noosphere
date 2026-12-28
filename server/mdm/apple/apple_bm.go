@@ -6,12 +6,12 @@ import (
 	"log/slog"
 	"net/http"
 
-	abmctx "github.com/fleetdm/fleet/v4/server/contexts/apple_bm"
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/mdm/assets"
-	depclient "github.com/fleetdm/fleet/v4/server/mdm/nanodep/client"
-	"github.com/fleetdm/fleet/v4/server/mdm/nanodep/storage"
+	abmctx "github.com/Heretek-AI/noosphere/server/contexts/apple_bm"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/mdm/assets"
+	depclient "github.com/Heretek-AI/noosphere/server/mdm/nanodep/client"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanodep/storage"
 )
 
 // SetABMTokenMetadata uses the provided ABM token to fetch the associated

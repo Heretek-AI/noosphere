@@ -260,7 +260,7 @@ const ApiEndpointSelectorTable = ({
         <CustomLinkSizeContext.Provider value="small">
           You can find this information in the{" "}
           <CustomLink
-            url="https://fleetdm.com/docs/rest-api/rest-api"
+            url="https://heretek-ai.github.io/noosphere-site/docs/rest-api/rest-api"
             text="REST API docs"
             newTab
           />

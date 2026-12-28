@@ -7,9 +7,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/server/ptr"
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/msrc/parsed"
-	msrcxml "github.com/fleetdm/fleet/v4/server/vulnerabilities/msrc/xml"
+	"github.com/Heretek-AI/noosphere/server/ptr"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/msrc/parsed"
+	msrcxml "github.com/Heretek-AI/noosphere/server/vulnerabilities/msrc/xml"
 	"github.com/stretchr/testify/require"
 )
 

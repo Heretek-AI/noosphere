@@ -541,7 +541,7 @@ describe("AIProfileGenerator", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: /Learn more about OS settings/ })
-    ).toHaveAttribute("href", "https://fleetdm.com/os-settings");
+    ).toHaveAttribute("href", "https://heretek-ai.github.io/noosphere-site/os-settings");
     expect(screen.getByRole("textbox", { name: "Instructions" })).toHaveValue(
       "Turn off AirDrop"
     );
@@ -630,7 +630,7 @@ describe("AIProfileGenerator", () => {
     const learnHow = screen.getByRole("link", { name: /Learn how/ });
     expect(learnHow).toHaveAttribute(
       "href",
-      "https://fleetdm.com/learn-more-about/build-configuration-profiles-with-ai"
+      "https://heretek-ai.github.io/noosphere-site/learn-more-about/build-configuration-profiles-with-ai"
     );
     expect(learnHow).toHaveAttribute("target", "_blank");
     expect(
@@ -649,7 +649,7 @@ describe("AIProfileGenerator", () => {
     ).toBeEnabled();
   });
 
-  it("shows the limit fleetdm.com reported, such as Fleet Premium's", async () => {
+  it("shows the limit heretek-ai.github.io/noosphere-site reported, such as Fleet Premium's", async () => {
     renderGenerator();
     typeInstructions("Turn off AirDrop");
     clickGenerate();

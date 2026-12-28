@@ -17,9 +17,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/fleethttp"
-	"github.com/fleetdm/fleet/v4/server/mdm/apple/psso/pssocrypto"
-	"github.com/fleetdm/fleet/v4/server/mdm/nanomdm/mdm"
+	"github.com/Heretek-AI/noosphere/pkg/fleethttp"
+	"github.com/Heretek-AI/noosphere/server/mdm/apple/psso/pssocrypto"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanomdm/mdm"
 	jose "github.com/go-jose/go-jose/v4"
 	jwt "github.com/golang-jwt/jwt/v4"
 	"github.com/google/uuid"

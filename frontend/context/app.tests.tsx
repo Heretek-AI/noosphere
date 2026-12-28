@@ -69,7 +69,7 @@ const AbmExpiryConsumer = () => {
             hasInvalidABMToken: true,
             invalidAbmTokenOrgNames: [
               "Acme Inc.",
-              "Fleet Device Management Inc.",
+              "Noosphere Inc.",
             ],
           })
         }
@@ -107,7 +107,7 @@ describe("AppProvider - setABMExpiry", () => {
 
     expect(screen.getByTestId("has-invalid")).toHaveTextContent("true");
     expect(screen.getByTestId("org-names")).toHaveTextContent(
-      "Acme Inc., Fleet Device Management Inc."
+      "Acme Inc., Noosphere Inc."
     );
   });
 });

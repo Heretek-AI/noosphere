@@ -57,3 +57,36 @@ Running log of discoveries, command evidence, and discrepancies. Append-only per
   - `go test ./server/fleet/...` exit 0 (`ok github.com/fleetdm/fleet/v4/server/fleet`, `2801 passed in 2 packages`).
   - `rg -n 'fleetdm/fleet/v4/ee|Fleet EE License|ee/LICENSE' .` exit 1 (zero matches).
 - Known follow-ups (future milestones): stubs for SCEP/digicert/ejbca/SCIM/calendar/Android/agent secure hardware/ingesters return not-implemented or placeholder values; server/service integration tests that assert those behaviors are not expected to pass until M6–M8. Test-helper packages were verified only for import-level compile; full `go test ./...` pending clean-room implementations.
+
+## M3 — Trademark rebrand (`Noosphere`, `nooctl`, `noosphered`)
+
+- Branch: `m3/rebrand`.
+- Go module renamed from `github.com/fleetdm/fleet/v4` to `github.com/Heretek-AI/noosphere` across 2,085 tracked files (Go imports, `go.mod`, tool modules, Makefile/ldflags, scripts, workflows); content directories (`docs/`, `articles/`, `handbook/`, `website/`, `CHANGELOG.md`, `proposals/`, `changes/`, `openspec/`) intentionally keep historical upstream text except the M1/M2 spike evidence.
+- Binaries moved:
+  - `cmd/fleet` -> `cmd/noosphere`
+  - `cmd/fleetctl` -> `cmd/nooctl`
+  - `orbit/cmd/orbit` -> `cmd/noosphered`
+  - All import/text references in the module updated (`github.com/Heretek-AI/noosphere/cmd/nooctl/...`, `./cmd/noosphere`, `./cmd/nooctl`, `cmd/noosphered`).
+- Version commands:
+  - `server/version.appName` defaults to `noosphere`.
+  - `cmd/noosphere` root command is `noosphere` and sets `rootCmd.Version` with template `{{.Name}} version {{.Version}}`.
+  - `cmd/nooctl` app name is `nooctl`; `--version` prints the shared noosphere version metadata through `version.PrintFull()`.
+  - `cmd/noosphered` app name is `noosphered`; `orbit/pkg/build` defaults to `dev`/`unknown` when no ldflags are set; `--version` prints `noosphere version <ver>`.
+  - Verified (built with plain `go build`):
+    - `noosphere --version` -> `noosphere version unknown` (exit 0)
+    - `nooctl --version` -> `noosphere - version unknown` + branch/revision/build/go metadata (exit 0)
+    - `noosphered --version` -> `noosphere version dev` (exit 0)
+  - Fixed `pkg/removednames` command names/contexts from `fleetctl ...` to `nooctl ...` (the removed-command table validates its entries against `app.Name`, which panicked before this rename).
+- Environment variables:
+  - `server/config` now uses `NOOSPHERE_` as the canonical prefix, binds `NOOSPHERE_<KEY>` before legacy `FLEET_<KEY>`, and prints a one-time warning when a legacy variable is used (`WARNING: environment variable FLEET_X is deprecated; use NOOSPHERE_X instead`). Added `server/config/env_compat_test.go` (4 assertions pass).
+  - Added `pkg/envcompat` (`Getenv`/`LookupEnv` with NOOSPHERE_->FLEET_ fallback + warning) and switched direct `FLEET_*` lookups in server/CLI/tooling to it; `cmd/nooctl/fleetctl` flag env vars prefer `NOOSPHERE_*` with `FLEET_*` legacy fallback; preview sets `NOOSPHERE_SERVER_PRIVATE_KEY`, `NOOSPHERE_MDM_WINDOWS_WSTEP_IDENTITY_{CERT,KEY}`.
+  - `FLEET_MYSQL_IMAGE` etc. in `docker-compose.yml` are dev/test interpolation variables (not server config env) and remain for now; server config envs all resolve NOOSPHERE_* first.
+- Branding:
+  - Replaced all case-insensitive `FleetDM`, `Fleet Device Management`, `fleetdm.com`, `fleetdm/fleet` hits across `frontend/` and `cmd/` (245 tracked files): docs/site links now point at `heretek-ai.github.io/noosphere-site`, GitHub links at `Heretek-AI/noosphere`, org references at Noosphere.
+  - Renamed `profilegenerator.FleetdmComModels` -> `profilegenerator.NoosphereModels`.
+  - Updated `frontend/templates/react.ejs` / `react.tmpl` title to `Noosphere`, OTA enrollment + Windows TOS templates copy to Noosphere/Heretek-AI.
+  - Acceptance grep note: the plan says `frontend/src/`, but this codebase has no `frontend/src/` directory (UI is under `frontend/`). Verified `rg -i 'FleetDM|Fleet Device Management|Upgrade to Fleet Premium' frontend cmd` -> exit 1 (zero matches).
+- Packaging/Makefile: `DOCKER_IMAGE_NAME = ghcr.io/heretek-ai/noosphere`; Makefile targets renamed to `noosphere` / `nooctl` (`noosphere-static`, `noosphere-dev`, `nooctl-dev`). `make noosphere` requires generated bindata (`make generate-go`) as in upstream; direct `go build ./cmd/noosphere ./cmd/nooctl ./cmd/noosphered` succeeds.
+- Verification:
+  - `go build ./...` exit 0.
+  - `go test ./server/fleet/...` exit 0; `go test ./server/config` exit 0.

@@ -11,7 +11,7 @@ import (
 
 	"github.com/VividCortex/mysqlerr"
 	"github.com/cenkalti/backoff/v4"
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
 	"github.com/go-sql-driver/mysql"
 	"github.com/jmoiron/sqlx"
 )

@@ -21,8 +21,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/atomicfile"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/constant"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/atomicfile"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/constant"
 	"github.com/rs/zerolog/log"
 )
 

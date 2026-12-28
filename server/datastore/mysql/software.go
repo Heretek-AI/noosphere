@@ -18,10 +18,10 @@ import (
 
 	"github.com/doug-martin/goqu/v9"
 	_ "github.com/doug-martin/goqu/v9/dialect/mysql"
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	common_mysql "github.com/fleetdm/fleet/v4/server/platform/mysql"
-	"github.com/fleetdm/fleet/v4/server/ptr"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	common_mysql "github.com/Heretek-AI/noosphere/server/platform/mysql"
+	"github.com/Heretek-AI/noosphere/server/ptr"
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 	"go.opentelemetry.io/otel"
@@ -46,7 +46,7 @@ type oldAndNewUpgradeCodePtrs struct {
 
 // tracer is an OTEL tracer. It has no-op behavior when OTEL is not enabled.
 // If provider is set later (with otel.SetTracerProvider), the tracer will start using the new provider.
-var tracer = otel.Tracer("github.com/fleetdm/fleet/v4/server/datastore/mysql")
+var tracer = otel.Tracer("github.com/Heretek-AI/noosphere/server/datastore/mysql")
 
 // Since DB may have millions of software items, we need to batch the aggregation counts to avoid long SQL query times.
 // This is a variable so it can be adjusted during unit testing.

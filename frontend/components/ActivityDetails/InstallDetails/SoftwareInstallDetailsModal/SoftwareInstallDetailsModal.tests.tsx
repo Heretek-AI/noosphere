@@ -258,7 +258,7 @@ describe("SoftwareInstallDetailsModal", () => {
       const link = screen.getByRole("link", { name: /policy runs again/ });
       expect(link).toHaveAttribute(
         "href",
-        "https://fleetdm.com/learn-more-about/policy-automations"
+        "https://heretek-ai.github.io/noosphere-site/learn-more-about/policy-automations"
       );
       expect(link).toHaveAttribute("target", "_blank");
       // Self-service tail should be gone.
@@ -825,7 +825,7 @@ describe("SoftwareInstallDetailsModal", () => {
       ).toBeInTheDocument();
       expect(screen.getByRole("link", { name: /Learn more/i })).toHaveAttribute(
         "href",
-        "https://fleetdm.com/upgrade"
+        "https://heretek-ai.github.io/noosphere-site/upgrade"
       );
     });
   });

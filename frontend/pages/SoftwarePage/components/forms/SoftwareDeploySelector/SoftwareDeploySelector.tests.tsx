@@ -217,7 +217,7 @@ describe("SoftwareDeploySelector", () => {
       screen.getByRole("link", { name: /End user experience/i })
     ).toHaveAttribute(
       "href",
-      "https://fleetdm.com/learn-more-about/patching-end-user-experience"
+      "https://heretek-ai.github.io/noosphere-site/learn-more-about/patching-end-user-experience"
     );
   });
 

@@ -7,7 +7,7 @@ import (
 	"time"
 	_ "time/tzdata" // embed timezone information in the program
 
-	"github.com/fleetdm/fleet/v4/server"
+	"github.com/Heretek-AI/noosphere/server"
 )
 
 const (

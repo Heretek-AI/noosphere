@@ -7,10 +7,10 @@ import (
 	"log/slog"
 	"net/http"
 
-	apiendpoints "github.com/fleetdm/fleet/v4/server/api_endpoints"
-	"github.com/fleetdm/fleet/v4/server/config"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/platform/endpointer"
+	apiendpoints "github.com/Heretek-AI/noosphere/server/api_endpoints"
+	"github.com/Heretek-AI/noosphere/server/config"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/platform/endpointer"
 	kithttp "github.com/go-kit/kit/transport/http"
 )
 

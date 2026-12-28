@@ -20,7 +20,7 @@ func TestProbe(t *testing.T) {
 	base := t.TempDir()
 
 	good := filepath.Join(base, "fleet")
-	makeRepo(t, good, "github.com/fleetdm/fleet/v4")
+	makeRepo(t, good, "github.com/Heretek-AI/noosphere")
 	if pr := probe(good); !pr.Valid {
 		t.Errorf("valid clone reported invalid: %+v", pr)
 	}
@@ -52,15 +52,15 @@ func TestDiscoverFleetRepos(t *testing.T) {
 
 	// Depth-1 clone under a dev root.
 	root := filepath.Join(home, "repositories")
-	makeRepo(t, filepath.Join(root, "fleet"), "github.com/fleetdm/fleet/v4")
+	makeRepo(t, filepath.Join(root, "fleet"), "github.com/Heretek-AI/noosphere")
 	// A non-repo sibling that IS an org folder containing a clone (depth 2).
-	makeRepo(t, filepath.Join(root, "github-org", "fleet"), "github.com/fleetdm/fleet/v4")
+	makeRepo(t, filepath.Join(root, "github-org", "fleet"), "github.com/Heretek-AI/noosphere")
 	// A noise dir that should be ignored.
 	if err := os.MkdirAll(filepath.Join(root, "unrelated"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	// ~/fleet one-off.
-	makeRepo(t, filepath.Join(home, "fleet"), "github.com/fleetdm/fleet/v4")
+	makeRepo(t, filepath.Join(home, "fleet"), "github.com/Heretek-AI/noosphere")
 
 	got := discoverFleetRepos(home, []string{root})
 
@@ -85,7 +85,7 @@ func TestDiscoverFleetRepos(t *testing.T) {
 func TestDiscoverFleetReposTwoSpellingsOfOneFolder(t *testing.T) {
 	home := t.TempDir()
 	clone := filepath.Join(home, "Code", "fleet")
-	makeRepo(t, clone, "github.com/fleetdm/fleet/v4")
+	makeRepo(t, clone, "github.com/Heretek-AI/noosphere")
 
 	// The real devRoots list both; on a case-insensitive volume they're the
 	// same folder and must not list the clone twice.

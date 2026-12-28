@@ -7,9 +7,9 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/fleetdm/fleet/v4/pkg/profilegenerator/internal/jsjson"
-	"github.com/fleetdm/fleet/v4/pkg/profilegenerator/internal/jstext"
-	"github.com/fleetdm/fleet/v4/pkg/profilegenerator/schema"
+	"github.com/Heretek-AI/noosphere/pkg/profilegenerator/internal/jsjson"
+	"github.com/Heretek-AI/noosphere/pkg/profilegenerator/internal/jstext"
+	"github.com/Heretek-AI/noosphere/pkg/profilegenerator/schema"
 )
 
 // appleEntry is a .mobileconfig payload type or a declaration type from Apple's schemas.

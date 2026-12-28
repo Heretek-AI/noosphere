@@ -80,7 +80,7 @@ describe("PlatformTabs", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Learn how/i })).toHaveAttribute(
       "href",
-      "https://fleetdm.com/learn-more-about/android-os-updates"
+      "https://heretek-ai.github.io/noosphere-site/learn-more-about/android-os-updates"
     );
   });
 
@@ -94,7 +94,7 @@ describe("PlatformTabs", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Learn how/i })).toHaveAttribute(
       "href",
-      "https://fleetdm.com/learn-more-about/linux-os-updates"
+      "https://heretek-ai.github.io/noosphere-site/learn-more-about/linux-os-updates"
     );
   });
 

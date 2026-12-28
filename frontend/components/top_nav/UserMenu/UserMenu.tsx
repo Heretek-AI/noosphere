@@ -218,7 +218,7 @@ const UserMenu = ({
     ),
     value: "documentation",
     onClick: () => {
-      window.open("https://fleetdm.com/docs", "_blank");
+      window.open("https://heretek-ai.github.io/noosphere-site/docs", "_blank");
     },
   });
   dropdownItems.push({

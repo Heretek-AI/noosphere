@@ -7,8 +7,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/server/activity/api"
-	platform_endpointer "github.com/fleetdm/fleet/v4/server/platform/endpointer"
+	"github.com/Heretek-AI/noosphere/server/activity/api"
+	platform_endpointer "github.com/Heretek-AI/noosphere/server/platform/endpointer"
 	"github.com/go-kit/kit/endpoint"
 	kithttp "github.com/go-kit/kit/transport/http"
 	"github.com/stretchr/testify/assert"

@@ -5,7 +5,7 @@ import (
 	"text/template"
 	"text/template/parse"
 
-	"github.com/fleetdm/fleet/v4/server/mdm/apple/mobileconfig"
+	"github.com/Heretek-AI/noosphere/server/mdm/apple/mobileconfig"
 	"github.com/stretchr/testify/assert"
 )
 

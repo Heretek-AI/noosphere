@@ -8,7 +8,7 @@ import (
 	"os"
 	"time"
 
-	calendartest "github.com/fleetdm/fleet/v4/server/calendar/loadtest"
+	calendartest "github.com/Heretek-AI/noosphere/server/calendar/loadtest"
 	_ "github.com/mattn/go-sqlite3"
 )
 

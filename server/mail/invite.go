@@ -5,8 +5,8 @@ import (
 	"html/template"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 // InviteMailer is used to build an email template for the invite email.

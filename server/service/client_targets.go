@@ -1,7 +1,7 @@
 package service
 
 import (
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 // SearchTargets searches for the supplied targets in the Fleet instance.

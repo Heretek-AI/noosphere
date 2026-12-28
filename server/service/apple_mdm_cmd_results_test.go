@@ -7,12 +7,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	apple_mdm "github.com/fleetdm/fleet/v4/server/mdm/apple"
-	"github.com/fleetdm/fleet/v4/server/mdm/nanomdm/mdm"
-	nanomdm_pushsvc "github.com/fleetdm/fleet/v4/server/mdm/nanomdm/push/service"
-	"github.com/fleetdm/fleet/v4/server/mock"
-	mdmmock "github.com/fleetdm/fleet/v4/server/mock/mdm"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	apple_mdm "github.com/Heretek-AI/noosphere/server/mdm/apple"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanomdm/mdm"
+	nanomdm_pushsvc "github.com/Heretek-AI/noosphere/server/mdm/nanomdm/push/service"
+	"github.com/Heretek-AI/noosphere/server/mock"
+	mdmmock "github.com/Heretek-AI/noosphere/server/mock/mdm"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

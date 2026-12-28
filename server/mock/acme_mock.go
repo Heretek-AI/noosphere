@@ -3,7 +3,7 @@ package mock
 import (
 	"context"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 // MockACMEService is a mock implementation of fleet.ACMEWriteService

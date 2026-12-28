@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/constant"
-	"github.com/fleetdm/fleet/v4/pkg/fleethttp"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/constant"
+	"github.com/Heretek-AI/noosphere/pkg/fleethttp"
 	"github.com/google/go-github/v93/github"
 	"github.com/urfave/cli/v2"
 )

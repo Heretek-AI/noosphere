@@ -46,10 +46,10 @@ import (
 	"time"
 	"unicode/utf16"
 
-	"github.com/fleetdm/fleet/v4/server/mdm/scep/challenge"
-	scepdepot "github.com/fleetdm/fleet/v4/server/mdm/scep/depot"
-	filedepot "github.com/fleetdm/fleet/v4/server/mdm/scep/depot/file"
-	scepserver "github.com/fleetdm/fleet/v4/server/mdm/scep/server"
+	"github.com/Heretek-AI/noosphere/server/mdm/scep/challenge"
+	scepdepot "github.com/Heretek-AI/noosphere/server/mdm/scep/depot"
+	filedepot "github.com/Heretek-AI/noosphere/server/mdm/scep/depot/file"
+	scepserver "github.com/Heretek-AI/noosphere/server/mdm/scep/server"
 )
 
 const (

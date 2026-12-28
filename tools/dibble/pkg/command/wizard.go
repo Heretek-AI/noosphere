@@ -13,7 +13,7 @@ import (
 	"github.com/spf13/viper"
 	"gopkg.in/yaml.v3"
 
-	"github.com/fleetdm/fleet/v4/tools/dibble/pkg/themes"
+	"github.com/Heretek-AI/noosphere/tools/dibble/pkg/themes"
 )
 
 // runWizard drives the interactive no-arg flow. The cobra root command is

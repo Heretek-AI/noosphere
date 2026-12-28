@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/download"
+	"github.com/Heretek-AI/noosphere/pkg/download"
 	"github.com/google/go-github/v93/github"
 )
 

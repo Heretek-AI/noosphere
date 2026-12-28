@@ -12,7 +12,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/fleetdm/fleet/v4/server/mdm/nanomdm/cryptoutil"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanomdm/cryptoutil"
 	"github.com/smallstep/pkcs7"
 	"github.com/smallstep/scep"
 )

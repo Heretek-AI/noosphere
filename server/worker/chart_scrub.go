@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"log/slog"
 
-	chart_api "github.com/fleetdm/fleet/v4/server/chart/api"
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
+	chart_api "github.com/Heretek-AI/noosphere/server/chart/api"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
 )
 
 // Job names for chart scrub workers. Persisted in the jobs table as the

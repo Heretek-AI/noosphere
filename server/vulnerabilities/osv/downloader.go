@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/vulnrepo"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/vulnrepo"
 )
 
 // isOSVReleaseAsset reports whether a release asset name is a non-delta OSV artifact Fleet

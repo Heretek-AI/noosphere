@@ -20,7 +20,7 @@ import (
 	"strings"
 	"time"
 
-	platform_errors "github.com/fleetdm/fleet/v4/server/platform/errors"
+	platform_errors "github.com/Heretek-AI/noosphere/server/platform/errors"
 	"github.com/getsentry/sentry-go"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/codes"

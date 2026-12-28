@@ -10,7 +10,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/ptr"
+	"github.com/Heretek-AI/noosphere/server/ptr"
 )
 
 // TODO HCA these types can/should be removed once appconfig CA support is removed

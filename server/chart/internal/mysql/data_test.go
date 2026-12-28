@@ -8,10 +8,10 @@ import (
 	"time"
 
 	"github.com/RoaringBitmap/roaring"
-	"github.com/fleetdm/fleet/v4/server/chart"
-	"github.com/fleetdm/fleet/v4/server/chart/api"
-	"github.com/fleetdm/fleet/v4/server/chart/internal/testutils"
-	"github.com/fleetdm/fleet/v4/server/chart/internal/types"
+	"github.com/Heretek-AI/noosphere/server/chart"
+	"github.com/Heretek-AI/noosphere/server/chart/api"
+	"github.com/Heretek-AI/noosphere/server/chart/internal/testutils"
+	"github.com/Heretek-AI/noosphere/server/chart/internal/types"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

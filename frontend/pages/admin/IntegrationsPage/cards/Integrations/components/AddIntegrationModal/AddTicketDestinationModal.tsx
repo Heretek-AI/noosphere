@@ -69,7 +69,7 @@ const AddTicketDestinationModal = ({
               variant="modal"
               content={
                 <CustomLink
-                  url="https://github.com/fleetdm/fleet/issues/new?assignees=&labels=idea&template=feature-request.md&title="
+                  url="https://github.com/Heretek-AI/noosphere/issues/new?assignees=&labels=idea&template=feature-request.md&title="
                   text="Suggest a new destination"
                   newTab
                 />

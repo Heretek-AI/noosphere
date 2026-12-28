@@ -9,12 +9,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	apple_mdm "github.com/fleetdm/fleet/v4/server/mdm/apple"
-	"github.com/fleetdm/fleet/v4/server/mdm/nanomdm/mdm"
-	common_mysql "github.com/fleetdm/fleet/v4/server/platform/mysql"
-	"github.com/fleetdm/fleet/v4/server/ptr"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	apple_mdm "github.com/Heretek-AI/noosphere/server/mdm/apple"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanomdm/mdm"
+	common_mysql "github.com/Heretek-AI/noosphere/server/platform/mysql"
+	"github.com/Heretek-AI/noosphere/server/ptr"
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 )

@@ -10,8 +10,8 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/constant"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/constant"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 // maxUsernameLength is Windows' limit for a local account name (the SAM account name).

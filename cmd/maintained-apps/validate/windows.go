@@ -14,9 +14,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/constant"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	queries "github.com/fleetdm/fleet/v4/server/service/osquery_utils"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/constant"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	queries "github.com/Heretek-AI/noosphere/server/service/osquery_utils"
 	"golang.org/x/sys/windows/registry"
 )
 

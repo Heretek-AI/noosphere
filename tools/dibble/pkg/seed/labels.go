@@ -1,7 +1,7 @@
 package seed
 
 import (
-	"github.com/fleetdm/fleet/v4/tools/dibble/pkg/themes"
+	"github.com/Heretek-AI/noosphere/tools/dibble/pkg/themes"
 )
 
 // Labels seeds dynamic (query-based) labels. Manual labels require live host

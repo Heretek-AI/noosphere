@@ -4,7 +4,7 @@ package service
 import (
 	"context"
 
-	"github.com/fleetdm/fleet/v4/server/mdm/nanomdm/mdm"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanomdm/mdm"
 )
 
 // DeclarativeManagement is the interface for handling the Apple

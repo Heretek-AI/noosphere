@@ -16,16 +16,16 @@ import (
 	"strconv"
 	"time"
 
-	authzctx "github.com/fleetdm/fleet/v4/server/contexts/authz"
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	hostctx "github.com/fleetdm/fleet/v4/server/contexts/host"
-	"github.com/fleetdm/fleet/v4/server/contexts/installersize"
-	"github.com/fleetdm/fleet/v4/server/contexts/logging"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/platform/endpointer"
-	platform_logging "github.com/fleetdm/fleet/v4/server/platform/logging"
+	authzctx "github.com/Heretek-AI/noosphere/server/contexts/authz"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	hostctx "github.com/Heretek-AI/noosphere/server/contexts/host"
+	"github.com/Heretek-AI/noosphere/server/contexts/installersize"
+	"github.com/Heretek-AI/noosphere/server/contexts/logging"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/platform/endpointer"
+	platform_logging "github.com/Heretek-AI/noosphere/server/platform/logging"
 
-	"github.com/fleetdm/fleet/v4/server/ptr"
+	"github.com/Heretek-AI/noosphere/server/ptr"
 )
 
 type uploadSoftwareInstallerRequest struct {

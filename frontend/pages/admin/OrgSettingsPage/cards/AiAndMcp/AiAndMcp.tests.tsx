@@ -135,7 +135,7 @@ describe("AI and MCP settings — MCP server", () => {
       .getAllByRole("link", { name: /learn more/i })
       .filter(
         (link) =>
-          link.getAttribute("href") === "https://fleetdm.com/guides/fleet-mcp"
+          link.getAttribute("href") === "https://heretek-ai.github.io/noosphere-site/guides/fleet-mcp"
       );
     expect(guideLinks).toHaveLength(1);
   });
@@ -181,7 +181,7 @@ describe("AI and MCP settings — AI models", () => {
         .getAllByRole("link", { name: /learn more/i })
         .map((link) => link.getAttribute("href"))
     ).toContain(
-      "https://fleetdm.com/learn-more-about/build-configuration-profiles-with-ai"
+      "https://heretek-ai.github.io/noosphere-site/learn-more-about/build-configuration-profiles-with-ai"
     );
   });
 
@@ -204,13 +204,13 @@ describe("AI and MCP settings — AI models", () => {
     );
     expect(screen.getByRole("link", { name: /learn how/i })).toHaveAttribute(
       "href",
-      "https://fleetdm.com/learn-more-about/ai-provider-api-key"
+      "https://heretek-ai.github.io/noosphere-site/learn-more-about/ai-provider-api-key"
     );
     expect(
       screen
         .getAllByRole("link", { name: /learn more/i })
         .map((link) => link.getAttribute("href"))
-    ).toContain("https://fleetdm.com/learn-more-about/ai-provider-models");
+    ).toContain("https://heretek-ai.github.io/noosphere-site/learn-more-about/ai-provider-models");
   });
 
   it("sends the whole custom provider on save, and shows the key masked after", async () => {

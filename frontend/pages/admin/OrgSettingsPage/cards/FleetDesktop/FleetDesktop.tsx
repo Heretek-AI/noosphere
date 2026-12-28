@@ -98,7 +98,7 @@ const FleetDesktop = ({
       If you are using mTLS for your agent-server communication, specify an
       alternative host to direct Fleet Desktop through.{" "}
       <CustomLink
-        url="https://fleetdm.com/learn-more-about/alternative-browser-host"
+        url="https://heretek-ai.github.io/noosphere-site/learn-more-about/alternative-browser-host"
         text="Learn more "
         variant="tooltip-link"
         newTab
@@ -141,7 +141,7 @@ const FleetDesktop = ({
           parseTarget
           onBlur={validateForm}
           error={formErrors.transparencyURL}
-          placeholder="https://fleetdm.com/transparency"
+          placeholder="https://heretek-ai.github.io/noosphere-site/transparency"
           disabled={gitOpsModeEnabled}
           helpText={
             <>
@@ -149,8 +149,8 @@ const FleetDesktop = ({
               By default, end users who click &quot;About Fleet&quot; in the
               Fleet Desktop menu are taken to{" "}
               <CustomLink
-                url="https://fleetdm.com/transparency"
-                text="https://fleetdm.com/transparency"
+                url="https://heretek-ai.github.io/noosphere-site/transparency"
+                text="https://heretek-ai.github.io/noosphere-site/transparency"
                 newTab
                 multiline
               />{" "}

@@ -10,7 +10,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/firehose"
 	"github.com/aws/aws-sdk-go-v2/service/firehose/types"
-	"github.com/fleetdm/fleet/v4/server/logging/mock"
+	"github.com/Heretek-AI/noosphere/server/logging/mock"
 	"github.com/stretchr/testify/assert"
 )
 

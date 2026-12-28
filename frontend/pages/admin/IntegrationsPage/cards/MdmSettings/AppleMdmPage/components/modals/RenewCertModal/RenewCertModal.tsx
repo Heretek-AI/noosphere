@@ -71,7 +71,7 @@ const RenewCertModal = ({
         <p>
           Follow the step-by-step guide to renew.{" "}
           <CustomLink
-            url="https://fleetdm.com/learn-more-about/renew-apns"
+            url="https://heretek-ai.github.io/noosphere-site/learn-more-about/renew-apns"
             text="Learn how"
             newTab
           />

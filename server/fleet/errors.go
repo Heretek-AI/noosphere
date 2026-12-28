@@ -6,9 +6,9 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/removednames"
-	platform_errors "github.com/fleetdm/fleet/v4/server/platform/errors"
-	platform_http "github.com/fleetdm/fleet/v4/server/platform/http"
+	"github.com/Heretek-AI/noosphere/pkg/removednames"
+	platform_errors "github.com/Heretek-AI/noosphere/server/platform/errors"
+	platform_http "github.com/Heretek-AI/noosphere/server/platform/http"
 	"github.com/rs/zerolog"
 )
 

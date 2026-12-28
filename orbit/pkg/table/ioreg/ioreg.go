@@ -6,7 +6,7 @@
 //
 // As the returned data is a complex nested plist, this uses the
 // dataflatten tooling. (See
-// https://github.com/fleetdm/fleet/v4/orbit/pkg/dataflatten)
+// https://github.com/Heretek-AI/noosphere/orbit/pkg/dataflatten)
 // based on github.com/kolide/launcher/pkg/osquery/tables
 package ioreg
 
@@ -15,9 +15,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/dataflatten"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/dataflattentable"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/tablehelpers"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/dataflatten"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/dataflattentable"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/tablehelpers"
 	"github.com/micromdm/plist"
 	"github.com/osquery/osquery-go/plugin/table"
 	"github.com/rs/zerolog"

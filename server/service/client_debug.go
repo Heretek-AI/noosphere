@@ -5,7 +5,7 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 func (c *Client) getRawBody(endpoint string) ([]byte, error) {

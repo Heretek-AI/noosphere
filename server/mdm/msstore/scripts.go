@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"regexp"
 
-	"github.com/fleetdm/fleet/v4/pkg/file"
+	"github.com/Heretek-AI/noosphere/pkg/file"
 )
 
 // DefaultInstallScript installs a Microsoft Store app for all users. Run it through SubstituteStoreVariables first.

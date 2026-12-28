@@ -9,7 +9,7 @@ package reconcile
 import (
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 // EntityAppliesToHost is the shared top-level dispatcher for MDM label-gated entities (profiles and declarations). It applies the

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/pkg/spec"
+	"github.com/Heretek-AI/noosphere/pkg/spec"
 	ghodss "github.com/ghodss/yaml"
 	"github.com/santhosh-tekuri/jsonschema/v6"
 )

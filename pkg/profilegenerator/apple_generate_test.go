@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/profilegenerator/internal/jsjson"
-	"github.com/fleetdm/fleet/v4/pkg/profilegenerator/llm"
+	"github.com/Heretek-AI/noosphere/pkg/profilegenerator/internal/jsjson"
+	"github.com/Heretek-AI/noosphere/pkg/profilegenerator/llm"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -42,7 +42,7 @@ func routerMapping(settings ...map[string]any) string {
 }
 
 func testGenerator(client llm.Client) *Generator {
-	return New(client, FleetdmComModels, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	return New(client, NoosphereModels, slog.New(slog.NewTextHandler(io.Discard, nil)))
 }
 
 func routeWith(t *testing.T, instructions string, reply any) *AppleRoute {

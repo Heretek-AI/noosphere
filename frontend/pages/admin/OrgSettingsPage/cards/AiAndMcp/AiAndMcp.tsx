@@ -166,7 +166,7 @@ const AiAndMcp = ({
             <>
               By default, Fleet uses Anthropic&apos;s models.{" "}
               <CustomLink
-                url="https://fleetdm.com/learn-more-about/build-configuration-profiles-with-ai"
+                url="https://heretek-ai.github.io/noosphere-site/learn-more-about/build-configuration-profiles-with-ai"
                 text="Learn more"
                 newTab
               />
@@ -225,7 +225,7 @@ const AiAndMcp = ({
             <>
               Enter an API key from your provider.{" "}
               <CustomLink
-                url="https://fleetdm.com/learn-more-about/ai-provider-api-key"
+                url="https://heretek-ai.github.io/noosphere-site/learn-more-about/ai-provider-api-key"
                 text="Learn how"
                 newTab
               />
@@ -238,7 +238,7 @@ const AiAndMcp = ({
         <p className={`${baseClass}__models-description`}>
           Specify a model for each task level.{" "}
           <CustomLink
-            url="https://fleetdm.com/learn-more-about/ai-provider-models"
+            url="https://heretek-ai.github.io/noosphere-site/learn-more-about/ai-provider-models"
             text="Learn more"
             newTab
           />
@@ -301,7 +301,7 @@ const AiAndMcp = ({
                     Codex, Copilot, etc.) so that you can ask questions about
                     your fleet.{" "}
                     <CustomLink
-                      url="https://fleetdm.com/guides/fleet-mcp"
+                      url="https://heretek-ai.github.io/noosphere-site/guides/fleet-mcp"
                       text="Learn more"
                       newTab
                     />

@@ -11,9 +11,9 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/fleethttp"
-	"github.com/fleetdm/fleet/v4/pkg/str"
-	platformhttp "github.com/fleetdm/fleet/v4/server/platform/http"
+	"github.com/Heretek-AI/noosphere/pkg/fleethttp"
+	"github.com/Heretek-AI/noosphere/pkg/str"
+	platformhttp "github.com/Heretek-AI/noosphere/server/platform/http"
 )
 
 // Proxy holds functionality to send requests to Entra via Fleet's MS proxy.

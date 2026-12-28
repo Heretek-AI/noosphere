@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	platform_errors "github.com/fleetdm/fleet/v4/server/platform/errors"
-	platform_http "github.com/fleetdm/fleet/v4/server/platform/http"
+	platform_errors "github.com/Heretek-AI/noosphere/server/platform/errors"
+	platform_http "github.com/Heretek-AI/noosphere/server/platform/http"
 	kithttp "github.com/go-kit/kit/transport/http"
 	"github.com/google/uuid"
 )

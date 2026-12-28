@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/user"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/user"
 	"github.com/micromdm/plist"
 	"github.com/rs/zerolog/log"
 	"golang.org/x/sys/unix"

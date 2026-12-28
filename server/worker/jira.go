@@ -13,11 +13,11 @@ import (
 	"time"
 
 	jira "github.com/andygrunwald/go-jira"
-	activity_api "github.com/fleetdm/fleet/v4/server/activity/api"
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/contexts/license"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/service/externalsvc"
+	activity_api "github.com/Heretek-AI/noosphere/server/activity/api"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/contexts/license"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/service/externalsvc"
 )
 
 // jiraName is the name of the job as registered in the worker.

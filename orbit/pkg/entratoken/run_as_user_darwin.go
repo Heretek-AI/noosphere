@@ -10,7 +10,7 @@ import (
 	"os/exec"
 	osuser "os/user"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/user"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/user"
 )
 
 // GetIDTokenAsLoggedInUser runs this executable's entra-device-token command as the logged-in

@@ -4,8 +4,8 @@ import (
 	"reflect"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/pkg/spec"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/pkg/spec"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/invopop/jsonschema"
 )
 

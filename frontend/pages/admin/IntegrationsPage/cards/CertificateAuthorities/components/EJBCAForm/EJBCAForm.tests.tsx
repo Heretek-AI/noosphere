@@ -118,7 +118,7 @@ describe("EJBCAForm", () => {
   });
 
   it("links the guide in a Fleet 5 removed variable error, next to the field and in the toast", async () => {
-    const guideURL = "https://fleetdm.com/learn-more-about/fleet-5-upgrade";
+    const guideURL = "https://heretek-ai.github.io/noosphere-site/learn-more-about/fleet-5-upgrade";
     renderWithSetup(
       <>
         <ToastNotification />

@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	mdmmock "github.com/fleetdm/fleet/v4/server/mock/mdm"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	mdmmock "github.com/Heretek-AI/noosphere/server/mock/mdm"
 	"github.com/jmoiron/sqlx"
 	"github.com/stretchr/testify/require"
 )

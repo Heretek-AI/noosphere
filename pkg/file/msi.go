@@ -9,7 +9,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/sassoftware/relic/v8/lib/comdoc"
 	"golang.org/x/text/encoding/charmap"
 )

@@ -5,7 +5,7 @@ import (
 	"log/slog"
 	"sync"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 // BackfillLegacyCountries is a one-shot helper that fills `country_code` for
@@ -25,7 +25,7 @@ import (
 // helper, the function becomes a permanent no-op (steps 1 and 3 both touch
 // zero rows) and is safe to remove. See FIXME below.
 //
-// FIXME(43846): remove this helper and its caller in cmd/fleet/serve.go once
+// FIXME(43846): remove this helper and its caller in cmd/noosphere/serve.go once
 // Fleet versions <= the release that introduced country_code are no longer
 // supported. The lazy fallback in ee/server/service/vpp.go ensureVPPTokenCountry
 // can be deleted at the same time.

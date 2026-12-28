@@ -9,17 +9,17 @@ import (
 	"encoding/xml"
 	"errors"
 	"fmt"
+	"github.com/Heretek-AI/noosphere/pkg/envcompat"
 	"io"
 	"net/http"
-	"os"
 	"regexp"
 	"strconv"
 	"strings"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/optjson"
-	"github.com/fleetdm/fleet/v4/server/mdm"
-	"github.com/fleetdm/fleet/v4/server/mdm/apple/mobileconfig"
+	"github.com/Heretek-AI/noosphere/pkg/optjson"
+	"github.com/Heretek-AI/noosphere/server/mdm"
+	"github.com/Heretek-AI/noosphere/server/mdm/apple/mobileconfig"
 )
 
 const ADUEEnrollmentChallengeExpiration = 1 * time.Hour
@@ -2281,6 +2281,6 @@ type AppleSCEPChallengeInfo struct {
 // forces the bootstrap package to be installed during MDM migrations, regardless of the
 // macos_enable_bootstrap_package_during_migration setting.
 func BootstrapPackageDuringMigrationEnvEnabled() bool {
-	v := os.Getenv("FLEET_ALLOW_BOOTSTRAP_PACKAGE_DURING_MIGRATION")
+	v := envcompat.Getenv("ALLOW_BOOTSTRAP_PACKAGE_DURING_MIGRATION")
 	return v == "1" || strings.EqualFold(v, "true")
 }

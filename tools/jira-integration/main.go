@@ -15,11 +15,11 @@ import (
 	"log/slog"
 	"os"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/license"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/mock"
-	"github.com/fleetdm/fleet/v4/server/service/externalsvc"
-	"github.com/fleetdm/fleet/v4/server/worker"
+	"github.com/Heretek-AI/noosphere/server/contexts/license"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/mock"
+	"github.com/Heretek-AI/noosphere/server/service/externalsvc"
+	"github.com/Heretek-AI/noosphere/server/worker"
 )
 
 func main() {

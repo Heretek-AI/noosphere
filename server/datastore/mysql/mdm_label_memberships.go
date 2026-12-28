@@ -3,8 +3,8 @@ package mysql
 import (
 	"context"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	common_mysql "github.com/fleetdm/fleet/v4/server/platform/mysql"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	common_mysql "github.com/Heretek-AI/noosphere/server/platform/mysql"
 	"github.com/jmoiron/sqlx"
 )
 

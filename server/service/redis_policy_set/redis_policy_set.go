@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/server/datastore/redis"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/datastore/redis"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 	redigo "github.com/gomodule/redigo/redis"
 )
 

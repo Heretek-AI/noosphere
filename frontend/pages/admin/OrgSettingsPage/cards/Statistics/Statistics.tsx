@@ -64,7 +64,7 @@ const Statistics = ({
             we can make better product decisions. Fleet Premium customers always
             submit usage statistics data.{" "}
             <CustomLink
-              url="https://fleetdm.com/docs/using-fleet/usage-statistics#usage-statistics"
+              url="https://heretek-ai.github.io/noosphere-site/docs/using-fleet/usage-statistics#usage-statistics"
               text="Learn more"
               newTab
             />

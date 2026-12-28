@@ -9,8 +9,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/retry"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/pkg/retry"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/rs/zerolog/log"
 )
 

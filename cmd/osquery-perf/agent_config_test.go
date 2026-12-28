@@ -10,9 +10,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/cmd/osquery-perf/hostidentity"
-	"github.com/fleetdm/fleet/v4/cmd/osquery-perf/osquery_perf"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/cmd/osquery-perf/hostidentity"
+	"github.com/Heretek-AI/noosphere/cmd/osquery-perf/osquery_perf"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/stretchr/testify/require"
 )
 

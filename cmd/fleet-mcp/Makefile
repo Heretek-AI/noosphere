@@ -1,4 +1,4 @@
-# Fleet MCP — dev/test helpers. Run from cmd/fleet-mcp/.
+# Fleet MCP — dev/test helpers. Run from cmd/noosphere-mcp/.
 #
 # The MCP reads these from the environment (the targets below load a .env in this dir):
 #   FLEET_BASE_URL, FLEET_API_KEY, MCP_AUTH_TOKEN (>=32 chars)

@@ -13,7 +13,7 @@ const LearnFleet = (): JSX.Element => {
       </p>
       <CustomLink
         className={`${baseClass}__action-button`}
-        url="https://fleetdm.com/docs/using-fleet/learn-how-to-use-fleet"
+        url="https://heretek-ai.github.io/noosphere-site/docs/using-fleet/learn-how-to-use-fleet"
         text="Learn how to use Fleet"
         newTab
       />

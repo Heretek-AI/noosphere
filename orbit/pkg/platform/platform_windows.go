@@ -17,7 +17,7 @@ import (
 	"unsafe"
 
 	"github.com/digitalocean/go-smbios/smbios"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/constant"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/constant"
 	"github.com/go-ole/go-ole"
 	"github.com/go-ole/go-ole/oleutil"
 	"github.com/google/uuid"

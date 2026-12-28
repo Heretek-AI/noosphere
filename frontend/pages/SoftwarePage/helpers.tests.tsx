@@ -370,7 +370,7 @@ describe("rewriteVariableErrorReason", () => {
     render(
       <div>
         {rewriteVariableErrorReason(
-          'The "$FLEET_VAR_HOST_END_USER_EMAIL_IDP" variable is not available anymore. What to use instead: https://fleetdm.com/learn-more-about/fleet-5-upgrade',
+          'The "$FLEET_VAR_HOST_END_USER_EMAIL_IDP" variable is not available anymore. What to use instead: https://heretek-ai.github.io/noosphere-site/learn-more-about/fleet-5-upgrade',
           "Couldn't update configuration."
         )}
       </div>

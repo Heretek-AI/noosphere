@@ -7,10 +7,10 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/fleetdm/fleet/v4/server/activity/api"
-	"github.com/fleetdm/fleet/v4/server/activity/internal/types"
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	platform_mysql "github.com/fleetdm/fleet/v4/server/platform/mysql"
+	"github.com/Heretek-AI/noosphere/server/activity/api"
+	"github.com/Heretek-AI/noosphere/server/activity/internal/types"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	platform_mysql "github.com/Heretek-AI/noosphere/server/platform/mysql"
 	"github.com/jmoiron/sqlx"
 )
 

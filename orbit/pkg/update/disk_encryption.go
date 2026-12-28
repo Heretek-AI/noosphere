@@ -4,8 +4,8 @@ import (
 	"errors"
 	"sync/atomic"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/useraction"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/useraction"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/rs/zerolog/log"
 )
 

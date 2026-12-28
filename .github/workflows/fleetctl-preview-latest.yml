@@ -11,7 +11,7 @@ on:
       - patch-*
       - prepare-*
     paths:
-      - 'cmd/fleetctl/**.go'
+      - 'cmd/nooctl/**.go'
       - 'pkg/**.go'
       - 'server/service/**.go'
       - 'server/context/**.go'
@@ -21,7 +21,7 @@ on:
       - 'tools/osquery/in-a-box'
   pull_request:
     paths:
-      - 'cmd/fleetctl/**.go'
+      - 'cmd/nooctl/**.go'
       - 'pkg/**.go'
       - 'server/service/**.go'
       - 'server/context/**.go'

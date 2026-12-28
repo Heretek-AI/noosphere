@@ -19,7 +19,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/fleethttp"
+	"github.com/Heretek-AI/noosphere/pkg/fleethttp"
 )
 
 // Config configures a Server.

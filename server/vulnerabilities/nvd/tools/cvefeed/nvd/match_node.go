@@ -19,8 +19,8 @@ import (
 	"strings"
 
 	"github.com/facebookincubator/flog"
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/nvd/tools/cvefeed/nvd/schema"
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/nvd/tools/wfn"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/nvd/tools/cvefeed/nvd/schema"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/nvd/tools/wfn"
 )
 
 // Matcher returns an object which knows how to match attributes

@@ -16,9 +16,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/platform/endpointer"
-	"github.com/fleetdm/fleet/v4/server/version"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/platform/endpointer"
+	"github.com/Heretek-AI/noosphere/server/version"
 )
 
 // ApplyAppConfig sends the application config to be applied to the Fleet instance.

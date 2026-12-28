@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/server/goose"
+	"github.com/Heretek-AI/noosphere/server/goose"
 	"github.com/stretchr/testify/require"
 )
 

@@ -155,7 +155,7 @@ describe("QuerySidePanel - component", () => {
     expect(icon).toBeNull();
     expect(text.closest("a")).toHaveAttribute(
       "href",
-      "https://www.fleetdm.com/tables/users"
+      "https://heretek-ai.github.io/noosphere-site/tables/users"
     );
     expect(text.closest("a")).toHaveAttribute("target", "_blank");
   });

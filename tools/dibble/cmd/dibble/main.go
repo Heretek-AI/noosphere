@@ -11,7 +11,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/fleetdm/fleet/v4/tools/dibble/pkg/command"
+	"github.com/Heretek-AI/noosphere/tools/dibble/pkg/command"
 )
 
 func main() {

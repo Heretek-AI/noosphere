@@ -37,10 +37,10 @@ GOOS=windows \
 GOARCH=amd64 \
 go build \
 -trimpath \
--ldflags="-s -w -X github.com/fleetdm/fleet/v4/orbit/pkg/build.Version=$VERSION \
--X github.com/fleetdm/fleet/v4/orbit/pkg/build.Commit=$COMMIT \
--X github.com/fleetdm/fleet/v4/orbit/pkg/build.Date=$DATE" \
--o ./orbit.exe ./orbit/cmd/orbit
+-ldflags="-s -w -X github.com/Heretek-AI/noosphere/orbit/pkg/build.Version=$VERSION \
+-X github.com/Heretek-AI/noosphere/orbit/pkg/build.Commit=$COMMIT \
+-X github.com/Heretek-AI/noosphere/orbit/pkg/build.Date=$DATE" \
+-o ./orbit.exe ./cmd/noosphered
 ```
 
 ### Linux
@@ -50,10 +50,10 @@ GOOS=linux \
 GOARCH=amd64 \
 go build \
 -trimpath \
--ldflags="-s -w -X github.com/fleetdm/fleet/v4/orbit/pkg/build.Version=$VERSION \
--X github.com/fleetdm/fleet/v4/orbit/pkg/build.Commit=$COMMIT \
--X github.com/fleetdm/fleet/v4/orbit/pkg/build.Date=$DATE" \
--o ./orbit-linux ./orbit/cmd/orbit
+-ldflags="-s -w -X github.com/Heretek-AI/noosphere/orbit/pkg/build.Version=$VERSION \
+-X github.com/Heretek-AI/noosphere/orbit/pkg/build.Commit=$COMMIT \
+-X github.com/Heretek-AI/noosphere/orbit/pkg/build.Date=$DATE" \
+-o ./orbit-linux ./cmd/noosphered
 ```
 
 ## Bugs
@@ -71,7 +71,7 @@ To execute orbit from source, use the following commands:
 Modify the `fleet-url` and `enroll-secret` as appropriate:
 
 ```sh
-go run github.com/fleetdm/fleet/v4/orbit/cmd/orbit \
+go run github.com/Heretek-AI/noosphere/cmd/noosphered \
     --dev-mode \
     --disable-updates \
     --root-dir /tmp/orbit \
@@ -86,7 +86,7 @@ go run github.com/fleetdm/fleet/v4/orbit/cmd/orbit \
 With a `flagfile.txt` for osqueryd:
 
 ```sh 
-go run github.com/fleetdm/fleet/v4/orbit/cmd/orbit \
+go run github.com/Heretek-AI/noosphere/cmd/noosphered \
     --dev-mode \
     --disable-updates \
     --root-dir /tmp/orbit \
@@ -98,7 +98,7 @@ go run github.com/fleetdm/fleet/v4/orbit/cmd/orbit \
 This can be useful for building/testing extension tables:
 
 ```sh
-go run github.com/fleetdm/fleet/v4/orbit/cmd/orbit \
+go run github.com/Heretek-AI/noosphere/cmd/noosphered \
     --dev-mode \
     --disable-updates \
     --root-dir /tmp/orbit \

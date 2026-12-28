@@ -1,7 +1,7 @@
 package oval_parsed
 
 import (
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 // <rpmverifyfile_test> can target any file installed via RPM - but in the case of OVAL

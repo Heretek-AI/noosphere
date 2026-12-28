@@ -1,6 +1,6 @@
 # Parity with `fleetctl generate-gitops`
 
-What `fleetctl generate-gitops` exports (cmd/fleetctl/fleetctl/generate_gitops.go) compared with this skill, so it's clear when `generate-gitops` can be retired. Both read the same endpoints; this skill reads them through `fleetctl api`.
+What `fleetctl generate-gitops` exports (cmd/nooctl/fleetctl/generate_gitops.go) compared with this skill, so it's clear when `generate-gitops` can be retired. Both read the same endpoints; this skill reads them through `fleetctl api`.
 
 **Status:** ✅ same result · ⬆️ this skill does more or does it more safely · ↔️ intentionally different · ⚠️ open gap · ❌ not in this skill
 

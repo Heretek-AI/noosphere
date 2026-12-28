@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 // fleetd's limits on ai_agent_session_messages, which decide how many refreshes a session's tool calls take.
@@ -197,9 +197,9 @@ func (s *aiSession) toolCall(i int) aiToolCall {
 	case 16, 17:
 		return aiToolCall{"Grep", "search", "func handle", `{"pattern":"func handle","path":"."}`}
 	case 18:
-		return aiToolCall{"WebFetch", "network", "https://fleetdm.com/docs", `{"url":"https://fleetdm.com/docs","prompt":"Summarize"}`}
+		return aiToolCall{"WebFetch", "network", "https://heretek-ai.github.io/noosphere-site/docs", `{"url":"https://heretek-ai.github.io/noosphere-site/docs","prompt":"Summarize"}`}
 	default:
-		return aiToolCall{"mcp__github__create_issue", "mcp", "github: create_issue", `{"owner":"fleetdm","repo":"fleet","title":"Load test"}`}
+		return aiToolCall{"mcp__github__create_issue", "mcp", "github: create_issue", `{"owner":"noosphere","repo":"fleet","title":"Load test"}`}
 	}
 }
 

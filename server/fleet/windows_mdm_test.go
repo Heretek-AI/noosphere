@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/server/mdm"
+	"github.com/Heretek-AI/noosphere/server/mdm"
 	"github.com/stretchr/testify/require"
 )
 

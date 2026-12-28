@@ -8,9 +8,9 @@ import (
 	"os"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	oval_parsed "github.com/fleetdm/fleet/v4/server/vulnerabilities/oval/parsed"
-	utils "github.com/fleetdm/fleet/v4/server/vulnerabilities/utils"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	oval_parsed "github.com/Heretek-AI/noosphere/server/vulnerabilities/oval/parsed"
+	utils "github.com/Heretek-AI/noosphere/server/vulnerabilities/utils"
 )
 
 const (

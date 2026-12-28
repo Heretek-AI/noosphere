@@ -3,7 +3,7 @@ package service
 import (
 	"io"
 
-	"github.com/fleetdm/fleet/v4/client"
+	"github.com/Heretek-AI/noosphere/client"
 )
 
 // Type aliases for base client types (backward compat)

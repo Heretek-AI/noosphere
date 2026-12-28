@@ -3,10 +3,10 @@ package test
 import (
 	"context"
 
-	authz_ctx "github.com/fleetdm/fleet/v4/server/contexts/authz"
-	hostctx "github.com/fleetdm/fleet/v4/server/contexts/host"
-	"github.com/fleetdm/fleet/v4/server/contexts/viewer"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	authz_ctx "github.com/Heretek-AI/noosphere/server/contexts/authz"
+	hostctx "github.com/Heretek-AI/noosphere/server/contexts/host"
+	"github.com/Heretek-AI/noosphere/server/contexts/viewer"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 // UserContext returns a new context with the provided user as the viewer.

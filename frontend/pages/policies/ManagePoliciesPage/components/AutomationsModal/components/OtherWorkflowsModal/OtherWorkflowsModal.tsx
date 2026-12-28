@@ -322,7 +322,7 @@ const OtherWorkflowsModal = forwardRef<
         <p className={`${baseClass}__description`}>
           Create tickets or fire webhooks when hosts fail policies.{" "}
           <CustomLink
-            url="https://www.fleetdm.com/learn-more-about/policy-automations"
+            url="https://heretek-ai.github.io/noosphere-site/learn-more-about/policy-automations"
             text="Learn more"
             newTab
           />

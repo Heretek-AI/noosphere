@@ -11,14 +11,14 @@ import (
 	"sync"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/config"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/hostidentity/types"
-	"github.com/fleetdm/fleet/v4/server/mdm/android"
-	"github.com/fleetdm/fleet/v4/server/mdm/apple/mobileconfig"
-	"github.com/fleetdm/fleet/v4/server/mdm/nanodep/godep"
-	"github.com/fleetdm/fleet/v4/server/mdm/nanomdm/mdm"
-	"github.com/fleetdm/fleet/v4/server/platform/tracing"
+	"github.com/Heretek-AI/noosphere/server/config"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/hostidentity/types"
+	"github.com/Heretek-AI/noosphere/server/mdm/android"
+	"github.com/Heretek-AI/noosphere/server/mdm/apple/mobileconfig"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanodep/godep"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanomdm/mdm"
+	"github.com/Heretek-AI/noosphere/server/platform/tracing"
 	"github.com/jmoiron/sqlx"
 )
 

@@ -5,8 +5,8 @@
 package psso
 
 import (
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/mdm/psso/internal/redis_nonces_store"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/mdm/psso/internal/redis_nonces_store"
 	redigo "github.com/gomodule/redigo/redis"
 )
 
@@ -19,7 +19,7 @@ type RedisPool interface {
 
 // NewRedisNonceStore returns a fleet.PSSONonceStore backed by Redis. This is
 // the public constructor that callers outside the PSSO bounded context (e.g.
-// cmd/fleet) use to wire up nonce storage without depending on the internal
+// cmd/noosphere) use to wire up nonce storage without depending on the internal
 // implementation package directly.
 func NewRedisNonceStore(pool RedisPool) fleet.PSSONonceStore {
 	return redis_nonces_store.New(pool)

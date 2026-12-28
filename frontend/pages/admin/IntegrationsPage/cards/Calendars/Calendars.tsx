@@ -20,13 +20,13 @@ import { getPathWithQueryParams } from "utilities/url";
 import { IAppConfigFormProps } from "../../../OrgSettingsPage/cards/constants";
 
 const CREATING_SERVICE_ACCOUNT =
-  "https://www.fleetdm.com/learn-more-about/creating-service-accounts";
+  "https://heretek-ai.github.io/noosphere-site/learn-more-about/creating-service-accounts";
 const GOOGLE_WORKSPACE_DOMAINS =
-  "https://www.fleetdm.com/learn-more-about/google-workspace-domains";
+  "https://heretek-ai.github.io/noosphere-site/learn-more-about/google-workspace-domains";
 const DOMAIN_WIDE_DELEGATION =
-  "https://www.fleetdm.com/learn-more-about/domain-wide-delegation";
+  "https://heretek-ai.github.io/noosphere-site/learn-more-about/domain-wide-delegation";
 const ENABLING_CALENDAR_API =
-  "https://www.fleetdm.com/learn-more-about/enabling-calendar-api";
+  "https://heretek-ai.github.io/noosphere-site/learn-more-about/enabling-calendar-api";
 const OAUTH_SCOPES =
   "https://www.googleapis.com/auth/calendar.events,https://www.googleapis.com/auth/calendar.settings.readonly";
 

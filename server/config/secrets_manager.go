@@ -10,7 +10,7 @@ import (
 	aws_config "github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/secretsmanager"
 	"github.com/aws/aws-sdk-go-v2/service/secretsmanager/types"
-	"github.com/fleetdm/fleet/v4/server/aws_common"
+	"github.com/Heretek-AI/noosphere/server/aws_common"
 )
 
 // SecretsManagerClient interface for dependency injection and testing

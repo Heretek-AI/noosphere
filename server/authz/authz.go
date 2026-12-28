@@ -14,11 +14,11 @@ import (
 	"encoding/json"
 	"fmt"
 
-	authz_ctx "github.com/fleetdm/fleet/v4/server/contexts/authz"
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/contexts/viewer"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	platform_authz "github.com/fleetdm/fleet/v4/server/platform/authz"
+	authz_ctx "github.com/Heretek-AI/noosphere/server/contexts/authz"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/contexts/viewer"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	platform_authz "github.com/Heretek-AI/noosphere/server/platform/authz"
 	"github.com/open-policy-agent/opa/rego"
 )
 

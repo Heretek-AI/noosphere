@@ -43,7 +43,7 @@ const failedEnrollmentProfileContentBody = (
         assistance, reach out to{" "}
         <CustomLink
           text="Fleet support"
-          url="https://fleetdm.com/support"
+          url="https://heretek-ai.github.io/noosphere-site/support"
           newTab
         />
         .

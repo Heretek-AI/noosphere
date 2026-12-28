@@ -23,11 +23,11 @@ import (
 	"time"
 
 	"github.com/docker/go-units"
-	"github.com/fleetdm/fleet/v4/pkg/optjson"
-	"github.com/fleetdm/fleet/v4/server/datastore/mysql/mysqltest"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	mdmtest "github.com/fleetdm/fleet/v4/server/mdm/testing_utils"
-	"github.com/fleetdm/fleet/v4/server/test"
+	"github.com/Heretek-AI/noosphere/pkg/optjson"
+	"github.com/Heretek-AI/noosphere/server/datastore/mysql/mysqltest"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	mdmtest "github.com/Heretek-AI/noosphere/server/mdm/testing_utils"
+	"github.com/Heretek-AI/noosphere/server/test"
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 	"github.com/stretchr/testify/assert"
@@ -3068,7 +3068,7 @@ func (s *integrationEnterpriseTestSuite) TestTeamConfigHistoricalDataGitOps() {
 
 	// applyTeamSpec uses the spec/teams endpoint, not gitops, so the
 	// client-side default-injection only happens via fleetctl's gitops
-	// pathway (exercised in cmd/fleetctl/fleetctl/gitops_test.go's
+	// pathway (exercised in cmd/nooctl/fleetctl/gitops_test.go's
 	// TestGitOpsBasicTeam-style flows). Here we just confirm explicit
 	// values round-trip via the spec/teams path; the gitops-specific
 	// default-injection contract is tested in fleetctl's test suite.

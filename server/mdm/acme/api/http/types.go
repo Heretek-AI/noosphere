@@ -15,9 +15,9 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/mdm/acme/internal/redis_nonces_store"
-	"github.com/fleetdm/fleet/v4/server/mdm/acme/internal/types"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/mdm/acme/internal/redis_nonces_store"
+	"github.com/Heretek-AI/noosphere/server/mdm/acme/internal/types"
 	"go.step.sm/crypto/jose"
 )
 

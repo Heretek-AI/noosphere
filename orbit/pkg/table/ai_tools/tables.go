@@ -38,17 +38,17 @@ import (
 
 	"github.com/osquery/osquery-go/plugin/table"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/ai_tools/internal/agents"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/ai_tools/internal/apps"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/ai_tools/internal/browserext"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/ai_tools/internal/evidence"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/ai_tools/internal/ide"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/ai_tools/internal/instructions"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/ai_tools/internal/mcp"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/ai_tools/internal/netsock"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/ai_tools/internal/proc"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/internal/fsutil"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/internal/homes"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/ai_tools/internal/agents"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/ai_tools/internal/apps"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/ai_tools/internal/browserext"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/ai_tools/internal/evidence"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/ai_tools/internal/ide"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/ai_tools/internal/instructions"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/ai_tools/internal/mcp"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/ai_tools/internal/netsock"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/ai_tools/internal/proc"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/internal/fsutil"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/internal/homes"
 )
 
 // allTypes is the set of values the `type` column can take.

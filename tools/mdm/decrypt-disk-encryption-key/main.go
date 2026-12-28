@@ -18,8 +18,8 @@ import (
 	"log/slog"
 	"os"
 
-	"github.com/fleetdm/fleet/v4/server/config"
-	"github.com/fleetdm/fleet/v4/server/mdm"
+	"github.com/Heretek-AI/noosphere/server/config"
+	"github.com/Heretek-AI/noosphere/server/mdm"
 )
 
 func main() {

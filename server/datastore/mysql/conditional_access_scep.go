@@ -8,9 +8,9 @@ import (
 	"errors"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	fleetcrypto "github.com/fleetdm/fleet/v4/server/platform/crypto"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	fleetcrypto "github.com/Heretek-AI/noosphere/server/platform/crypto"
 	"github.com/jmoiron/sqlx"
 )
 

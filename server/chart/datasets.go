@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/RoaringBitmap/roaring"
-	"github.com/fleetdm/fleet/v4/server/chart/api"
+	"github.com/Heretek-AI/noosphere/server/chart/api"
 )
 
 // UptimeDataset implements api.Dataset for host uptime tracking.

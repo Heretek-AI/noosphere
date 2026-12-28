@@ -26,8 +26,8 @@ import (
 	"strings"
 
 	"github.com/crewjam/saml"
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 // SAMLProviderFromConfiguredMetadata creates a SAML provider that can validate SAML responses

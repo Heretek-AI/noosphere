@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/profilegenerator"
-	"github.com/fleetdm/fleet/v4/pkg/profilegenerator/llm"
+	"github.com/Heretek-AI/noosphere/pkg/profilegenerator"
+	"github.com/Heretek-AI/noosphere/pkg/profilegenerator/llm"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -63,7 +63,7 @@ func runCases(t *testing.T, client llm.Client, cases []Case, opts Options) (Summ
 	if opts.Repeats == 0 {
 		opts.Repeats = 1
 	}
-	generator := profilegenerator.New(client, profilegenerator.FleetdmComModels, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	generator := profilegenerator.New(client, profilegenerator.NoosphereModels, slog.New(slog.NewTextHandler(io.Discard, nil)))
 	return Run(t.Context(), generator, cases, opts), output.String()
 }
 

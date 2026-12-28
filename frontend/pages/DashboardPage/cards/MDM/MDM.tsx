@@ -53,7 +53,7 @@ const EmptyMdmStatus = (): JSX.Element => (
       <>
         To see MDM versions, deploy&nbsp;
         <CustomLink
-          url="https://fleetdm.com/learn-more-about/fleetd"
+          url="https://heretek-ai.github.io/noosphere-site/learn-more-about/fleetd"
           newTab
           text="Fleet's agent (fleetd)"
         />

@@ -9,9 +9,9 @@ import (
 	"net/url"
 
 	"github.com/crewjam/saml"
-	"github.com/fleetdm/fleet/v4/server"
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 const cacheLifetimeSeconds = uint(300) // in seconds (5 minutes)

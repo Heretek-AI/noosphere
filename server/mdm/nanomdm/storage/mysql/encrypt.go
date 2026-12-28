@@ -1,6 +1,6 @@
 package mysql
 
-import "github.com/fleetdm/fleet/v4/server/platform/crypto"
+import "github.com/Heretek-AI/noosphere/server/platform/crypto"
 
 func encrypt(plainText []byte, key string) ([]byte, error) {
 	return crypto.Encrypt(plainText, key)

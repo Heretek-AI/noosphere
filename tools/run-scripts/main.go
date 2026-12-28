@@ -22,8 +22,8 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/scripts"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/scripts"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/google/uuid"
 )
 

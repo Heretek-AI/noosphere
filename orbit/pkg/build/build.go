@@ -5,9 +5,9 @@ package build
 var (
 	// Version is the commit tag version number for release builds, or a
 	// generated version for untagged builds.
-	Version string
+	Version = "dev"
 	// Commit is the commit SHA.
-	Commit string
+	Commit = "unknown"
 	// Date is the date of the build.
-	Date string
+	Date = "unknown"
 )

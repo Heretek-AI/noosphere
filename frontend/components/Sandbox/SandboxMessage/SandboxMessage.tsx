@@ -24,14 +24,14 @@ const SandboxMessage = ({
   const variants = {
     demo: (
       <CustomLink
-        url={`https://calendly.com/fleetdm/demo?utm_source=${utmSource}`}
+        url={`https://calendly.com/noosphere/demo?utm_source=${utmSource}`}
         text="Schedule a demo"
         newTab
       />
     ),
     sales: (
       <CustomLink
-        url={`https://fleetdm.com/upgrade`}
+        url={`https://heretek-ai.github.io/noosphere-site/upgrade`}
         text="Contact sales"
         newTab
       />

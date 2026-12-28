@@ -11,11 +11,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/mock"
-	"github.com/fleetdm/fleet/v4/server/service"
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/govulndb"
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/nvd"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/mock"
+	"github.com/Heretek-AI/noosphere/server/service"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/govulndb"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/nvd"
 	"github.com/google/go-cmp/cmp"
 	"github.com/shirou/gopsutil/v4/process"
 )

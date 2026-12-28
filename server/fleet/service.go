@@ -11,10 +11,10 @@ import (
 	"slices"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/optjson"
-	"github.com/fleetdm/fleet/v4/server/mdm/nanodep/godep"
-	"github.com/fleetdm/fleet/v4/server/version"
-	"github.com/fleetdm/fleet/v4/server/websocket"
+	"github.com/Heretek-AI/noosphere/pkg/optjson"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanodep/godep"
+	"github.com/Heretek-AI/noosphere/server/version"
+	"github.com/Heretek-AI/noosphere/server/websocket"
 )
 
 // EnterpriseOverrides contains the methods that can be overriden by the

@@ -3,7 +3,7 @@ package service
 import (
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/server/mdm/android"
+	"github.com/Heretek-AI/noosphere/server/mdm/android"
 	"github.com/stretchr/testify/assert"
 	"google.golang.org/api/androidmanagement/v1"
 )

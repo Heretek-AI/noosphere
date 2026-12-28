@@ -4,9 +4,9 @@ import (
 	"context"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/notifications/api"
-	platform_errors "github.com/fleetdm/fleet/v4/server/platform/errors"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/notifications/api"
+	platform_errors "github.com/Heretek-AI/noosphere/server/platform/errors"
 )
 
 // notificationOutcomeForExitCode maps a notify exit code to a reason and a retry

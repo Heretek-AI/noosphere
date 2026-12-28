@@ -1,9 +1,9 @@
-github.com/fleetdm/fleet/v4/server/fleet/MDMEULAMetadataLookup	EULA	*fleet.MDMEULA
-github.com/fleetdm/fleet/v4/server/fleet/MDMEULA	Name	string
-github.com/fleetdm/fleet/v4/server/fleet/MDMEULA	Bytes	[]uint8
-github.com/fleetdm/fleet/v4/server/fleet/MDMEULA	Sha256	[]uint8
-github.com/fleetdm/fleet/v4/server/fleet/MDMEULA	Token	string
-github.com/fleetdm/fleet/v4/server/fleet/MDMEULA	CreatedAt	time.Time
+github.com/Heretek-AI/noosphere/server/fleet/MDMEULAMetadataLookup	EULA	*fleet.MDMEULA
+github.com/Heretek-AI/noosphere/server/fleet/MDMEULA	Name	string
+github.com/Heretek-AI/noosphere/server/fleet/MDMEULA	Bytes	[]uint8
+github.com/Heretek-AI/noosphere/server/fleet/MDMEULA	Sha256	[]uint8
+github.com/Heretek-AI/noosphere/server/fleet/MDMEULA	Token	string
+github.com/Heretek-AI/noosphere/server/fleet/MDMEULA	CreatedAt	time.Time
 time/Time	wall	uint64
 time/Time	ext	int64
 time/Time	loc	*time.Location
@@ -21,4 +21,4 @@ time/Location	extend	string
 time/Location	cacheStart	int64
 time/Location	cacheEnd	int64
 time/Location	cacheZone	*time.zone
-github.com/fleetdm/fleet/v4/server/fleet/MDMEULA	Platform	fleet.MDMEULAPlatform	string
+github.com/Heretek-AI/noosphere/server/fleet/MDMEULA	Platform	fleet.MDMEULAPlatform	string

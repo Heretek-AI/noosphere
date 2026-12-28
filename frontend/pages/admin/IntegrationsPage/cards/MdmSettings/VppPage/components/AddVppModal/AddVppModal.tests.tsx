@@ -95,7 +95,7 @@ describe("AddVppModal", () => {
       within(tooltip).getByRole("link", { name: /Learn more/ })
     ).toHaveAttribute(
       "href",
-      "https://fleetdm.com/learn-more-about/vpp-tokens-best-practice"
+      "https://heretek-ai.github.io/noosphere-site/learn-more-about/vpp-tokens-best-practice"
     );
   });
 

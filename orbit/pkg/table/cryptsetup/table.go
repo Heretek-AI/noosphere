@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/dataflatten"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/dataflattentable"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/tablehelpers"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/dataflatten"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/dataflattentable"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/tablehelpers"
 	"github.com/osquery/osquery-go/plugin/table"
 	"github.com/rs/zerolog"
 )

@@ -3,7 +3,7 @@ package service
 import (
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 // plistOpt returns a pointer to queryResponses[key] cast to T, or nil if the

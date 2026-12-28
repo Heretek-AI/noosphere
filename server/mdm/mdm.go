@@ -17,7 +17,7 @@ import (
 	"math/big"
 	"unicode"
 
-	"github.com/fleetdm/fleet/v4/server/mdm/nanomdm/cryptoutil"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanomdm/cryptoutil"
 	"github.com/smallstep/pkcs7"
 )
 

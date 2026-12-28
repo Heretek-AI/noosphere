@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	fleetcrypto "github.com/fleetdm/fleet/v4/server/platform/crypto"
+	fleetcrypto "github.com/Heretek-AI/noosphere/server/platform/crypto"
 	"github.com/jmoiron/sqlx"
 	"github.com/stretchr/testify/require"
 )

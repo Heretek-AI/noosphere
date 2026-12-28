@@ -15,10 +15,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/mdm/mdmtest"
-	"github.com/fleetdm/fleet/v4/pkg/optjson"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/mdm/apple/psso/regtoken"
+	"github.com/Heretek-AI/noosphere/pkg/mdm/mdmtest"
+	"github.com/Heretek-AI/noosphere/pkg/optjson"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/mdm/apple/psso/regtoken"
 	jwt "github.com/golang-jwt/jwt/v4"
 	"github.com/stretchr/testify/require"
 )

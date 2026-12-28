@@ -13,9 +13,9 @@ import (
 	"os"
 	"sync"
 
-	"github.com/fleetdm/fleet/v4/server/mdm/nanomdm/mdm"
-	"github.com/fleetdm/fleet/v4/server/mdm/nanomdm/test"
-	"github.com/fleetdm/fleet/v4/server/mdm/nanomdm/test/protocol"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanomdm/mdm"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanomdm/test"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanomdm/test/protocol"
 	"github.com/micromdm/plist"
 )
 

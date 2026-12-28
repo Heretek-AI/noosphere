@@ -38,7 +38,7 @@ const baseClass = "ai-profile-generator";
 // The API's limit, counted in characters as it counts them.
 export const MAX_INSTRUCTIONS_LENGTH = 2000;
 
-const OS_SETTINGS_LEARN_MORE_URL = "https://fleetdm.com/os-settings";
+const OS_SETTINGS_LEARN_MORE_URL = "https://heretek-ai.github.io/noosphere-site/os-settings";
 const LIMIT_LEARN_MORE_URL = `${LEARN_MORE_ABOUT_BASE_LINK}/build-configuration-profiles-with-ai`;
 
 // The arrow overlaps the default offset, leaving no gap above the button.

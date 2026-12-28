@@ -42,7 +42,7 @@ describe("getErrorMessage", () => {
     render(<>{UPLOAD_ERROR_MESSAGES.unsigned.message}</>);
     expect(screen.getByRole("link", { name: /learn more/i })).toHaveAttribute(
       "href",
-      "https://fleetdm.com/learn-more-about/sign-bootstrap-package"
+      "https://heretek-ai.github.io/noosphere-site/learn-more-about/sign-bootstrap-package"
     );
   });
 });

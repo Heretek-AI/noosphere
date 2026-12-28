@@ -10,19 +10,19 @@ import (
 	"sync"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/ai_agent_sessions"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/ai_tools"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/cryptoinfotable"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/dataflattentable"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/filecontents"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/firefox_preferences"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/fleetd_logs"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/go_binaries"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/mcp_listening_servers"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/netskope"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/sentinelone"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/sntp_request"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/table/yaml_to_json"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/ai_agent_sessions"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/ai_tools"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/cryptoinfotable"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/dataflattentable"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/filecontents"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/firefox_preferences"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/fleetd_logs"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/go_binaries"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/mcp_listening_servers"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/netskope"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/sentinelone"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/sntp_request"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/table/yaml_to_json"
 	macadminsutils "github.com/macadmins/osquery-extension/pkg/utils"
 	"github.com/macadmins/osquery-extension/tables/chromeuserprofiles"
 	"github.com/macadmins/osquery-extension/tables/fileline"
@@ -360,7 +360,7 @@ func OrbitDefaultTables(opts PluginOpts) []osquery.OsqueryPlugin {
 
 		// Note: the logger passed here and to all other tables is the global logger from zerolog.
 		// This logger has already been configured with some required settings in
-		// orbit/cmd/orbit/orbit.go.
+		// cmd/noosphered/orbit.go.
 		firefox_preferences.TablePlugin(log.Logger),
 		cryptoinfotable.TablePlugin(log.Logger),
 

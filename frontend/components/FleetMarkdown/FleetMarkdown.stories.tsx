@@ -17,7 +17,7 @@ const TestMarkdown = `
 
 *italic*
 
-[test link](https://www.fleetdm.com)
+[test link](https://heretek-ai.github.io/noosphere-site)
 
 - test list item 1
 - test list item 2

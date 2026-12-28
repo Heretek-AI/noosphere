@@ -73,7 +73,7 @@ export interface IMdmConfig {
   /**
    * @deprecated
    * Refer to needsAbmTermsRenewal from AppContext instead of config.apple_business_terms_expired.
-   * https://github.com/fleetdm/fleet/pull/21043/files#r1705977965
+   * https://github.com/Heretek-AI/noosphere/pull/21043/files#r1705977965
    */
   apple_business_terms_expired: boolean;
   apple_business_enabled_and_configured: boolean;

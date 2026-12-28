@@ -11,9 +11,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/backoff"
-	"github.com/fleetdm/fleet/v4/pkg/certificate"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/backoff"
+	"github.com/Heretek-AI/noosphere/pkg/certificate"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/gorilla/websocket"
 	"github.com/rs/zerolog/log"
 )

@@ -8,7 +8,7 @@ import (
 	"math/big"
 	"sync"
 
-	"github.com/fleetdm/fleet/v4/server/mdm/scep/depot"
+	"github.com/Heretek-AI/noosphere/server/mdm/scep/depot"
 )
 
 var _ depot.Depot = (*Depot)(nil)

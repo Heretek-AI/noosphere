@@ -8,9 +8,9 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/devicesso"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	svcmock "github.com/fleetdm/fleet/v4/server/mock/service"
+	"github.com/Heretek-AI/noosphere/server/contexts/devicesso"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	svcmock "github.com/Heretek-AI/noosphere/server/mock/service"
 	"github.com/go-kit/kit/endpoint"
 	"github.com/stretchr/testify/require"
 )

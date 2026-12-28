@@ -1,6 +1,6 @@
 // Command check-no-testing-in-prod fails the build if any Fleet-owned (i.e.
-// github.com/fleetdm/fleet/v4/...) package reachable from cmd/fleet,
-// cmd/fleetctl, or orbit/cmd/orbit directly imports Go's "testing"
+// github.com/Heretek-AI/noosphere/...) package reachable from cmd/noosphere,
+// cmd/nooctl, or cmd/noosphered directly imports Go's "testing"
 // package.
 //
 // Background: see https://github.com/fleetdm/fleet/issues/45220. Test
@@ -35,16 +35,16 @@ import (
 // Production binaries to audit. Any first-party package reachable from
 // these must not import "testing" directly.
 //
-// Important: these are bare binary paths, NOT "./cmd/fleet/..." — the
+// Important: these are bare binary paths, NOT "./cmd/noosphere/..." — the
 // "..." form expands to include _test.go-only sibling packages that aren't
 // actually linked into the binary.
 var roots = []string{
-	"./cmd/fleet",
-	"./cmd/fleetctl",
-	"./orbit/cmd/orbit",
+	"./cmd/noosphere",
+	"./cmd/nooctl",
+	"./cmd/noosphered",
 }
 
-const fleetModulePrefix = "github.com/fleetdm/fleet/v4/"
+const fleetModulePrefix = "github.com/Heretek-AI/noosphere/"
 
 type pkgInfo struct {
 	ImportPath string   `json:"ImportPath"`
@@ -106,7 +106,7 @@ func main() {
 
 	sort.Strings(offenders)
 	fmt.Fprintln(os.Stderr, "check-no-testing-in-prod: the following Fleet packages are reachable from")
-	fmt.Fprintln(os.Stderr, "the production binaries (cmd/fleet, cmd/fleetctl, orbit/cmd/orbit) AND import")
+	fmt.Fprintln(os.Stderr, "the production binaries (cmd/noosphere, cmd/nooctl, cmd/noosphered) AND import")
 	fmt.Fprintln(os.Stderr, "the \"testing\" package directly. Move the test-only code into a sibling")
 	fmt.Fprintln(os.Stderr, "*test subpackage or a _test.go file. See https://github.com/fleetdm/fleet/issues/45220.")
 	fmt.Fprintln(os.Stderr)

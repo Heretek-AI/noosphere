@@ -7,16 +7,16 @@ import (
 	_ "embed"
 	"errors"
 	"fmt"
+	"github.com/Heretek-AI/noosphere/pkg/envcompat"
 	"log/slog"
-	"os"
 	"strings"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/mdm/nanomdm/cryptoutil"
-	"github.com/fleetdm/fleet/v4/server/mdm/nanomdm/mdm"
-	common_mysql "github.com/fleetdm/fleet/v4/server/platform/mysql"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanomdm/cryptoutil"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanomdm/mdm"
+	common_mysql "github.com/Heretek-AI/noosphere/server/platform/mysql"
 	"github.com/jmoiron/sqlx"
 )
 
@@ -129,7 +129,7 @@ func New(opts ...Option) (*MySQLStorage, error) {
 		mysqlStore.reader = cfg.reader
 	}
 
-	if v := os.Getenv("FLEET_DISABLE_ASYNC_NANO_LAST_SEEN"); v != "1" {
+	if v := envcompat.Getenv("DISABLE_ASYNC_NANO_LAST_SEEN"); v != "1" {
 		asyncLastSeen := newAsyncLastSeen(cfg.asyncInterval, cfg.asyncCap, mysqlStore.updateLastSeenBatch)
 		mysqlStore.asyncLastSeen = asyncLastSeen
 

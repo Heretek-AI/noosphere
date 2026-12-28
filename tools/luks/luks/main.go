@@ -7,9 +7,9 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/dialog"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/lvm"
-	"github.com/fleetdm/fleet/v4/orbit/pkg/zenity"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/dialog"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/lvm"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/zenity"
 	"github.com/siderolabs/go-blockdevice/v2/encryption"
 	"github.com/siderolabs/go-blockdevice/v2/encryption/luks"
 )

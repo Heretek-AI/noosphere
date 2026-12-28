@@ -105,7 +105,7 @@ const QuerySidePanel = ({
         {examples && <QueryTableExample example={examples} />}
         {notes && <QueryTableNotes notes={notes} />}
         <CustomLink
-          url={`https://www.fleetdm.com/tables/${name}`}
+          url={`https://heretek-ai.github.io/noosphere-site/tables/${name}`}
           text="Source"
           newTab
         />

@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-const packagePrefix = "github.com/fleetdm/fleet/v4/server/archtest/test_files/"
+const packagePrefix = "github.com/Heretek-AI/noosphere/server/archtest/test_files/"
 
 func TestPackage_ShouldNotDependOn(t *testing.T) {
 

@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/vulnrepo"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/vulnrepo"
 	"github.com/stretchr/testify/require"
 )
 

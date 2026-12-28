@@ -13,8 +13,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/trace"
@@ -786,7 +786,7 @@ func truncateSecondsWithFloor(d time.Duration) time.Duration {
 // If OpenTelemetry is not configured at the application level, this will be a no-op
 // Details:
 // 1. When OpenTelemetry is NOT configured (i.e., config.Logging.TracingEnabled is false):
-// - otel.SetTracerProvider() is never called in /cmd/fleet/serve.go
+// - otel.SetTracerProvider() is never called in /cmd/noosphere/serve.go
 // - The global tracer provider remains unset
 // 2. When otel.Tracer() is called:
 // - Since no global TracerProvider was set, OpenTelemetry returns a no-op tracer
@@ -795,7 +795,7 @@ func truncateSecondsWithFloor(d time.Duration) time.Duration {
 // - Has minimal performance impact (essentially just returns immediately)
 // - Still maintains proper context propagation
 func startRootSpan(ctx context.Context, name string, attrs ...attribute.KeyValue) (context.Context, trace.Span) {
-	return otel.Tracer("github.com/fleetdm/fleet/v4/server/service/schedule").Start(ctx, name,
+	return otel.Tracer("github.com/Heretek-AI/noosphere/server/service/schedule").Start(ctx, name,
 		trace.WithNewRoot(),
 		trace.WithSpanKind(trace.SpanKindInternal),
 		trace.WithAttributes(attrs...))
@@ -804,7 +804,7 @@ func startRootSpan(ctx context.Context, name string, attrs ...attribute.KeyValue
 // startSpan creates a child span
 // If OpenTelemetry is not configured at the application level, this will be a no-op
 func startSpan(ctx context.Context, name string, attrs ...attribute.KeyValue) (context.Context, trace.Span) {
-	return otel.Tracer("github.com/fleetdm/fleet/v4/server/service/schedule").Start(ctx, name,
+	return otel.Tracer("github.com/Heretek-AI/noosphere/server/service/schedule").Start(ctx, name,
 		trace.WithSpanKind(trace.SpanKindInternal),
 		trace.WithAttributes(attrs...))
 }

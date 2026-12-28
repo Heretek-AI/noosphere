@@ -16,8 +16,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	mdm_types "github.com/fleetdm/fleet/v4/server/mdm"
-	"github.com/fleetdm/fleet/v4/server/ptr"
+	mdm_types "github.com/Heretek-AI/noosphere/server/mdm"
+	"github.com/Heretek-AI/noosphere/server/ptr"
 	"github.com/google/uuid"
 )
 

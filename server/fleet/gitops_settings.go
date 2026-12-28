@@ -1,6 +1,6 @@
 package fleet
 
-import "github.com/fleetdm/fleet/v4/pkg/optjson"
+import "github.com/Heretek-AI/noosphere/pkg/optjson"
 
 // The profiles, scripts, setup assistant, setup experience script, and bootstrap package are
 // applied and read through their own endpoints, so the config and fleet settings don't have

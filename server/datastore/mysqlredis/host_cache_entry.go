@@ -1,7 +1,7 @@
 package mysqlredis
 
 import (
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 // hostCacheEnvelope is the JSON wire format for cached host lookups. It

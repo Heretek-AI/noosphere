@@ -1,4 +1,4 @@
-module github.com/fleetdm/fleet/v4/tools/ci/setboolcheck
+module github.com/Heretek-AI/noosphere/tools/ci/setboolcheck
 
 go 1.27.5
 

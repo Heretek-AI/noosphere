@@ -4,7 +4,7 @@ import (
 	"flag"
 	"fmt"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/windows/windowsmdm"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/windows/windowsmdm"
 )
 
 func main() {

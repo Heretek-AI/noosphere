@@ -12,7 +12,7 @@ const AndroidEnterpriseDeletedMessage = () => {
       color="yellow"
       cta={
         <CustomLink
-          url="https://fleetdm.com/learn-more-about/deleting-android-enterprise"
+          url="https://heretek-ai.github.io/noosphere-site/learn-more-about/deleting-android-enterprise"
           text="Learn more"
           className={baseClass}
           newTab

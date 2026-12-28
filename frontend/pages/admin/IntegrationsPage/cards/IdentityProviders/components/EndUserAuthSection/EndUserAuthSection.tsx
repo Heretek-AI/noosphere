@@ -113,7 +113,7 @@ const EndUserAuthSection = ({
           to require end users to authenticate.{" "}
           <CustomLink
             text="Learn more"
-            url="https://fleetdm.com/learn-more-about/end-user-authentication"
+            url="https://heretek-ai.github.io/noosphere-site/learn-more-about/end-user-authentication"
             newTab
           />
         </p>

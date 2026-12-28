@@ -11,7 +11,7 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	v4 "github.com/aws/aws-sdk-go-v2/aws/signer/v4"
-	"github.com/fleetdm/fleet/v4/server/aws_common"
+	"github.com/Heretek-AI/noosphere/server/aws_common"
 )
 
 const (

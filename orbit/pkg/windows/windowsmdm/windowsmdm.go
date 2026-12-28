@@ -5,7 +5,7 @@ import (
 	"errors"
 	"regexp"
 
-	"github.com/fleetdm/fleet/v4/server/mdm/microsoft/syncml"
+	"github.com/Heretek-AI/noosphere/server/mdm/microsoft/syncml"
 )
 
 // ErrWindowsServer is returned when enrollment is attempted on Windows Server, which Fleet MDM doesn't support.

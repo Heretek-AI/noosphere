@@ -398,7 +398,7 @@ const ConfigurationProfiles = ({
       <CustomLink
         newTab
         text="Learn more"
-        url="https://fleetdm.com/guides/custom-os-settings"
+        url="https://heretek-ai.github.io/noosphere-site/guides/custom-os-settings"
       />
     </>
   );

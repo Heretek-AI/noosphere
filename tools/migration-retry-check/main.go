@@ -4,6 +4,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"github.com/Heretek-AI/noosphere/pkg/envcompat"
 	"io"
 	"log"
 	"log/slog"
@@ -15,9 +16,9 @@ import (
 
 	"github.com/jmoiron/sqlx"
 
-	"github.com/fleetdm/fleet/v4/server/config"
-	"github.com/fleetdm/fleet/v4/server/datastore/mysql/migrations/tables"
-	platform_mysql "github.com/fleetdm/fleet/v4/server/platform/mysql"
+	"github.com/Heretek-AI/noosphere/server/config"
+	"github.com/Heretek-AI/noosphere/server/datastore/mysql/migrations/tables"
+	platform_mysql "github.com/Heretek-AI/noosphere/server/platform/mysql"
 )
 
 const childProcessEnvVar = "MIGRATION_RETRY_CHECK_CHILD"
@@ -178,7 +179,7 @@ func applyMigrationInSubprocess(username string) (int, string) {
 
 func openDatabase(username string, database string) (*sqlx.DB, error) {
 	address := "localhost:3307"
-	if port := os.Getenv("FLEET_MYSQL_TEST_PORT"); port != "" {
+	if port := envcompat.Getenv("MYSQL_TEST_PORT"); port != "" {
 		address = "localhost:" + port
 	}
 

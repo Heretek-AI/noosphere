@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 	"flag"
+	"github.com/Heretek-AI/noosphere/pkg/envcompat"
 	"log"
 	"net/http"
-	"os"
 	"strings"
 	"sync"
 	"time"
@@ -23,8 +23,8 @@ import (
 // Example: go run delete-events.go --users john@example.com,jane@example.com
 
 var (
-	serviceEmail = os.Getenv("FLEET_TEST_GOOGLE_CALENDAR_SERVICE_EMAIL")
-	privateKey   = os.Getenv("FLEET_TEST_GOOGLE_CALENDAR_PRIVATE_KEY")
+	serviceEmail = envcompat.Getenv("TEST_GOOGLE_CALENDAR_SERVICE_EMAIL")
+	privateKey   = envcompat.Getenv("TEST_GOOGLE_CALENDAR_PRIVATE_KEY")
 )
 
 const (

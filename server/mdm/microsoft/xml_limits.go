@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
 // encoding/xml allocates far more for an element that becomes a new slice entry, or for an attribute, than the bytes that

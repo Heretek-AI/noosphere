@@ -3,9 +3,9 @@ import { QUERYABLE_PLATFORMS } from "interfaces/platform";
 import { checkPlatformCompatibility, checkTable } from "./sql_tools";
 
 describe("checkTable", () => {
-  // from https://github.com/fleetdm/fleet/issues/26366
-  // and  https://github.com/fleetdm/fleet/issues/30109
-  // and  https://github.com/fleetdm/fleet/issues/34628
+  // from https://github.com/Heretek-AI/noosphere/issues/26366
+  // and  https://github.com/Heretek-AI/noosphere/issues/30109
+  // and  https://github.com/Heretek-AI/noosphere/issues/34628
   const SQL = `
 WITH extension_safety_hub_menu_notifications AS (
 	SELECT
@@ -68,7 +68,7 @@ WHERE triggering_extension IS NOT NULL AND username NOT LIKE '\\_%' ESCAPE '\\';
     ]);
   });
 
-  // from https://github.com/fleetdm/fleet/issues/40117
+  // from https://github.com/Heretek-AI/noosphere/issues/40117
   it("should not include table aliases from column references", () => {
     const sql =
       "SELECT * FROM mounts m, disk_encryption d WHERE m.device_alias = d.name";

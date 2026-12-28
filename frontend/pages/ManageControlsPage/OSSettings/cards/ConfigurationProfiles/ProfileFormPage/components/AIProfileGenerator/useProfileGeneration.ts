@@ -34,7 +34,7 @@ export interface IGenerationError {
   reason: string;
   /** For "limit": whole days until the limit resets, if Fleet said. */
   retryAfterDays?: number;
-  /** For "limit": the monthly limit fleetdm.com reported, for this license
+  /** For "limit": the monthly limit heretek-ai.github.io/noosphere-site reported, for this license
    * or registration. */
   limit?: number;
 }

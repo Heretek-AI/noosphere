@@ -20,7 +20,7 @@ on:
         type: string
         default: ''
       cover_pkg:
-        description: 'Go coverage package pattern (e.g., "github.com/fleetdm/fleet/v4/server/activity/..."). Defaults to all fleet packages.'
+        description: 'Go coverage package pattern (e.g., "github.com/Heretek-AI/noosphere/server/activity/..."). Defaults to all fleet packages.'
         required: false
         type: string
         default: ''
@@ -302,7 +302,7 @@ jobs:
           AWS_REGION=us-east-1 \
           NETWORK_TEST_GITHUB_TOKEN=${{ secrets.FLEET_RELEASE_GITHUB_PAT }} \
           CI_TEST_PKG="${{ env.CI_TEST_PKG }}" \
-          COVER_PKG="${{ inputs.cover_pkg || 'github.com/fleetdm/fleet/v4/...' }}" \
+          COVER_PKG="${{ inputs.cover_pkg || 'github.com/Heretek-AI/noosphere/...' }}" \
           FLEET_PREVIEW_TAG="${{ env.FLEET_PREVIEW_TAG }}" \
           make test-go 2>&1 | tee /tmp/gotest.log
 

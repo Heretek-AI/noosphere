@@ -1,7 +1,7 @@
 // Loads the fleet-gitops skill that `fleetctl new` ships, from the repo's base
 // branch, so the bot follows the same GitOps guidance as customers' agents
 // instead of a copy that drifts.
-const SKILL_DIR = "cmd/fleetctl/fleetctl/templates/new/.agents/skills/fleet-gitops";
+const SKILL_DIR = "cmd/nooctl/fleetctl/templates/new/.agents/skills/fleet-gitops";
 const REFERENCES = ["profiles-apple", "profiles-windows", "profiles-android", "queries", "software"];
 const REFRESH_MS = 60 * 60 * 1000;
 

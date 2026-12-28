@@ -4,9 +4,9 @@ import (
 	"context"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/datastore/redis"
-	"github.com/fleetdm/fleet/v4/server/mdm/acme"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/datastore/redis"
+	"github.com/Heretek-AI/noosphere/server/mdm/acme"
 	redigo "github.com/gomodule/redigo/redis"
 )
 

@@ -116,12 +116,12 @@ jobs:
           fi
 
           # Set up version ldflags
-          LDFLAGS="-X github.com/fleetdm/fleet/v4/server/version.appName=fleetctl \
-                   -X github.com/fleetdm/fleet/v4/server/version.version=${VERSION} \
-                   -X github.com/fleetdm/fleet/v4/server/version.branch=${BRANCH_NAME} \
-                   -X github.com/fleetdm/fleet/v4/server/version.revision=${GITHUB_SHA} \
-                   -X github.com/fleetdm/fleet/v4/server/version.buildDate=$(date -u +%Y-%m-%d) \
-                   -X github.com/fleetdm/fleet/v4/server/version.buildUser=github-actions"
+          LDFLAGS="-X github.com/Heretek-AI/noosphere/server/version.appName=fleetctl \
+                   -X github.com/Heretek-AI/noosphere/server/version.version=${VERSION} \
+                   -X github.com/Heretek-AI/noosphere/server/version.branch=${BRANCH_NAME} \
+                   -X github.com/Heretek-AI/noosphere/server/version.revision=${GITHUB_SHA} \
+                   -X github.com/Heretek-AI/noosphere/server/version.buildDate=$(date -u +%Y-%m-%d) \
+                   -X github.com/Heretek-AI/noosphere/server/version.buildUser=github-actions"
 
           # Build for amd64
           echo "Building fleetctl for darwin/amd64..."
@@ -129,7 +129,7 @@ jobs:
             -trimpath \
             -ldflags "$LDFLAGS" \
             -o fleetctl_amd64 \
-            ./cmd/fleetctl
+            ./cmd/nooctl
 
           # Build for arm64
           echo "Building fleetctl for darwin/arm64..."
@@ -137,7 +137,7 @@ jobs:
             -trimpath \
             -ldflags "$LDFLAGS" \
             -o fleetctl_arm64 \
-            ./cmd/fleetctl
+            ./cmd/nooctl
 
           # Create universal binary using lipo
           echo "Creating universal binary..."

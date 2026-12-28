@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/windows/windowsmdm"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/windows/windowsmdm"
 )
 
 // RunMDMEnroll is MDMEnrollCommand: it enrolls the device in Fleet's Windows MDM with the arguments that fleetd writes to in.

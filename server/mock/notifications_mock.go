@@ -6,8 +6,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	notifications_api "github.com/fleetdm/fleet/v4/server/notifications/api"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	notifications_api "github.com/Heretek-AI/noosphere/server/notifications/api"
 	"github.com/google/uuid"
 )
 

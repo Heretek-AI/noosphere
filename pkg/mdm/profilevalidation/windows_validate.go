@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/server/variables"
+	"github.com/Heretek-AI/noosphere/server/variables"
 )
 
 // windowsItem is one SyncML <Item> with a target. Data is the text of <Data> (CDATA unwrapped,

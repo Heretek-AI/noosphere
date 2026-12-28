@@ -260,7 +260,7 @@ export const ExpandableErrorLargePayload: Story = {
           replace: "osquery_info",
           with: "fleet_info",
           docs:
-            "https://fleetdm.com/docs/using-fleet/example-queries#fleet-info",
+            "https://heretek-ai.github.io/noosphere-site/docs/using-fleet/example-queries#fleet-info",
         },
       })),
       metadata: {

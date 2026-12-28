@@ -1,4 +1,4 @@
-// Command google-conditional-access-mock stands in for fleetdm.com's Google conditional
+// Command google-conditional-access-mock stands in for heretek-ai.github.io/noosphere-site's Google conditional
 // access relay, Google's Cloud Identity API, or both, so the Google conditional access
 // flow can run without a Workspace tenant or an allowlisted OAuth client. See README.md.
 package main
@@ -21,8 +21,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/fleethttp"
-	"github.com/fleetdm/fleet/v4/server/service/conditional_access_google/mockserver"
+	"github.com/Heretek-AI/noosphere/pkg/fleethttp"
+	"github.com/Heretek-AI/noosphere/server/service/conditional_access_google/mockserver"
 )
 
 func main() {
@@ -35,7 +35,7 @@ func main() {
 func run() error {
 	listen := flag.String("listen", "localhost:9090", "address to listen on")
 	publicURL := flag.String("public-url", "", "URL devices and Google reach the mock at (default http://<listen>)")
-	mock := flag.String("mock", "fleetdm,google", "surfaces to serve: fleetdm (the fleetdm.com relay), google (Cloud Identity API), or both, comma-separated")
+	mock := flag.String("mock", "noosphere,google", "surfaces to serve: noosphere (the heretek-ai.github.io/noosphere-site relay), google (Cloud Identity API), or both, comma-separated")
 	fleetURL := flag.String("fleet-url", "", "Fleet server URL to call back (default: the Origin the server registered with)")
 	fleetInsecure := flag.Bool("fleet-insecure", false, "don't verify the Fleet server's TLS certificate on the callback")
 	clientID := flag.String("google-client-id", os.Getenv("GOOGLE_CA_MOCK_CLIENT_ID"), "Fleet's Web OAuth client ID: sign in with real Google instead of the fake sign-in (env GOOGLE_CA_MOCK_CLIENT_ID)")
@@ -73,13 +73,13 @@ func run() error {
 	}
 	for s := range strings.SplitSeq(*mock, ",") {
 		switch strings.TrimSpace(s) {
-		case "fleetdm":
+		case "noosphere":
 			cfg.Relay = true
 		case "google":
 			cfg.Google = true
 		case "":
 		default:
-			return fmt.Errorf("--mock: unknown surface %q, want fleetdm and/or google", s)
+			return fmt.Errorf("--mock: unknown surface %q, want noosphere and/or google", s)
 		}
 	}
 	if !cfg.Relay && !cfg.Google {
@@ -100,10 +100,10 @@ func run() error {
 		return errors.New("--google-client-id and --google-client-secret go together")
 	}
 	if !cfg.Relay && (cfg.OAuth != nil || *partnerID != "") {
-		logger.WarnContext(context.Background(), "the Google OAuth client is only used by the fleetdm.com relay, which is off: ignoring it")
+		logger.WarnContext(context.Background(), "the Google OAuth client is only used by the heretek-ai.github.io/noosphere-site relay, which is off: ignoring it")
 	}
 	if cfg.Relay && !cfg.Google && cfg.OAuth == nil {
-		logger.WarnContext(context.Background(), "serving fleetdm.com with fake sign-ins against real Google: the fake DeviceUser names don't exist in Google, so marking them fails. Pass --google-client-id and --google-client-secret, or add google to --mock")
+		logger.WarnContext(context.Background(), "serving heretek-ai.github.io/noosphere-site with fake sign-ins against real Google: the fake DeviceUser names don't exist in Google, so marking them fails. Pass --google-client-id and --google-client-secret, or add google to --mock")
 	}
 	if *errorRate < 0 || *errorRate > 1 {
 		return errors.New("--error-rate must be between 0 and 1")
@@ -165,11 +165,11 @@ func printUsage(cfg mockserver.Config, listen string) {
 		if !cfg.Google {
 			proofs = "real Google (oauth2.googleapis.com, cloudidentity.googleapis.com)"
 		}
-		fmt.Printf("  fleetdm.com relay: on, sign-in %s\n", signIn)
+		fmt.Printf("  heretek-ai.github.io/noosphere-site relay: on, sign-in %s\n", signIn)
 		fmt.Printf("    connection proofs checked with %s\n", proofs)
 		fmt.Printf("    FLEET_GOOGLE_CONDITIONAL_ACCESS_PROXY_URI=%s fleet serve --dev\n", cfg.PublicURL)
 	} else {
-		fmt.Println("  fleetdm.com relay: off (Fleet uses its configured google_conditional_access.proxy_uri)")
+		fmt.Println("  heretek-ai.github.io/noosphere-site relay: off (Fleet uses its configured google_conditional_access.proxy_uri)")
 	}
 	if cfg.Google {
 		fmt.Printf("  Cloud Identity API: on, customers %s\n", strings.Join(cfg.CustomerIDs, ", "))

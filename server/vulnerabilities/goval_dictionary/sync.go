@@ -8,11 +8,11 @@ import (
 	"net/url"
 	"path/filepath"
 
-	"github.com/fleetdm/fleet/v4/pkg/download"
-	"github.com/fleetdm/fleet/v4/pkg/fleethttp"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/nvd"
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/oval"
+	"github.com/Heretek-AI/noosphere/pkg/download"
+	"github.com/Heretek-AI/noosphere/pkg/fleethttp"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/nvd"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/oval"
 )
 
 func Refresh(

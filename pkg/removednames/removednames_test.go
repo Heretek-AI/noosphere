@@ -33,20 +33,20 @@ func TestMessage(t *testing.T) {
 		{KindYAMLKey, "team_settings", "", `The "team_settings" key is not available anymore. What to use instead: ` + GuideURL},
 		{KindSortKey, "team_id", "", `The "team_id" parameter is not available anymore. What to use instead: ` + GuideURL},
 		{KindTargetType, "team", "", `The "team" parameter is not available anymore. What to use instead: ` + GuideURL},
-		{KindCommand, "fleetctl get teams", "", `The "fleetctl get teams" command is not available anymore. What to use instead: ` + GuideURL},
-		{KindEnvVar, "DELETE_OTHER_TEAMS", "fleetctl gitops",
+		{KindCommand, "nooctl get teams", "", `The "nooctl get teams" command is not available anymore. What to use instead: ` + GuideURL},
+		{KindEnvVar, "DELETE_OTHER_TEAMS", "nooctl gitops",
 			`The "DELETE_OTHER_TEAMS" environment variable is not available anymore. What to use instead: ` + GuideURL},
-		{KindFlagValue, "--fleet no-team", "fleetctl generate-gitops",
+		{KindFlagValue, "--fleet no-team", "nooctl generate-gitops",
 			`The "--fleet no-team" value is not available anymore. What to use instead: ` + GuideURL},
 		// Only flags are displayed differently: they get their leading dashes.
-		{KindFlag, "team", "fleetctl get hosts", `The "--team" flag is not available anymore. What to use instead: ` + GuideURL},
+		{KindFlag, "team", "nooctl get hosts", `The "--team" flag is not available anymore. What to use instead: ` + GuideURL},
 		{KindSAMLAttribute, "FLEET_JIT_USER_ROLE_TEAM_<ID>", "",
 			`The "FLEET_JIT_USER_ROLE_TEAM_<ID>" SAML attribute is not available anymore. What to use instead: ` + GuideURL},
 		{KindFleetVariable, "$FLEET_VAR_HOST_END_USER_EMAIL_IDP", "",
 			`The "$FLEET_VAR_HOST_END_USER_EMAIL_IDP" variable is not available anymore. What to use instead: ` + GuideURL},
 		// A removed endpoint leaves the replacement to the guide. The request's method is added when a handler answers it.
 		{KindPath, pathPrefix + "/spec/teams", "", `The "/spec/teams" endpoint is not available anymore. What to use instead: ` + GuideURL},
-		{KindFlag, "t", "fleetctl user create", `The "-t" flag is not available anymore. What to use instead: ` + GuideURL},
+		{KindFlag, "t", "nooctl user create", `The "-t" flag is not available anymore. What to use instead: ` + GuideURL},
 	} {
 		e, ok := Find(c.kind, c.old, c.context)
 		require.True(t, ok)
@@ -111,9 +111,9 @@ func TestFindAndFilter(t *testing.T) {
 	_, ok = FindSAMLAttribute("FLEET_JIT_USER_ROLE_FLEET_12")
 	assert.False(t, ok)
 	// A flag entry is tied to its command, and an entry without a context matches every context.
-	_, ok = Find(KindFlag, "team", "fleetctl get hosts")
+	_, ok = Find(KindFlag, "team", "nooctl get hosts")
 	assert.True(t, ok)
-	_, ok = Find(KindFlag, "team", "fleetctl gitops")
+	_, ok = Find(KindFlag, "team", "nooctl gitops")
 	assert.False(t, ok)
 	_, ok = Find(KindJSONKey, "team_id", "anything")
 	assert.True(t, ok)
@@ -256,12 +256,12 @@ func TestEntriesCoverDeprecatedSources(t *testing.T) {
 		assert.Positive(t, found)
 	})
 
-	t.Run("fleetctl flag, command, and env var aliases", func(t *testing.T) {
+	t.Run("nooctl flag, command, and env var aliases", func(t *testing.T) {
 		t.Parallel()
 		endsWithAny := func(context string, names []string) bool {
 			return slices.ContainsFunc(names, func(name string) bool { return strings.HasSuffix(context, " "+name) })
 		}
-		for rel, file := range parseFiles(t, root, []string{filepath.Join("cmd", "fleetctl", "fleetctl")}, "") {
+		for rel, file := range parseFiles(t, root, []string{filepath.Join("cmd", "nooctl", "nooctl")}, "") {
 			for _, alias := range collectCLIAliases(file, isTeamRelated) {
 				var match func(Entry) bool
 				switch alias.kind {
@@ -400,7 +400,7 @@ const (
 	cliEnvVar       = "env var"
 )
 
-// cliAlias is a team-named command alias, flag alias, or env var found in a fleetctl command definition.
+// cliAlias is a team-named command alias, flag alias, or env var found in a nooctl command definition.
 type cliAlias struct {
 	kind string
 	name string

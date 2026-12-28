@@ -12,17 +12,17 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
-	"github.com/fleetdm/fleet/v4/server/contexts/devicesso"
-	"github.com/fleetdm/fleet/v4/server/contexts/logging"
-	"github.com/fleetdm/fleet/v4/server/contexts/osqueryauth"
-	"github.com/fleetdm/fleet/v4/server/contexts/redact"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	middleware_log "github.com/fleetdm/fleet/v4/server/service/middleware/log"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/contexts/devicesso"
+	"github.com/Heretek-AI/noosphere/server/contexts/logging"
+	"github.com/Heretek-AI/noosphere/server/contexts/osqueryauth"
+	"github.com/Heretek-AI/noosphere/server/contexts/redact"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	middleware_log "github.com/Heretek-AI/noosphere/server/service/middleware/log"
 	kithttp "github.com/go-kit/kit/transport/http"
 
-	authz_ctx "github.com/fleetdm/fleet/v4/server/contexts/authz"
-	hostctx "github.com/fleetdm/fleet/v4/server/contexts/host"
+	authz_ctx "github.com/Heretek-AI/noosphere/server/contexts/authz"
+	hostctx "github.com/Heretek-AI/noosphere/server/contexts/host"
 	"github.com/go-kit/kit/endpoint"
 )
 

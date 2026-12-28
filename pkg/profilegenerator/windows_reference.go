@@ -6,8 +6,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/fleetdm/fleet/v4/pkg/profilegenerator/internal/jstext"
-	"github.com/fleetdm/fleet/v4/pkg/profilegenerator/schema"
+	"github.com/Heretek-AI/noosphere/pkg/profilegenerator/internal/jstext"
+	"github.com/Heretek-AI/noosphere/pkg/profilegenerator/schema"
 )
 
 // cspNode is a node from Microsoft's CSP reference, or a policy from a third-party ADMX template.

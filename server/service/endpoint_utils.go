@@ -10,12 +10,12 @@ import (
 	"net/url"
 	"reflect"
 
-	"github.com/fleetdm/fleet/v4/server/contexts/capabilities"
-	"github.com/fleetdm/fleet/v4/server/fleet"
-	eu "github.com/fleetdm/fleet/v4/server/platform/endpointer"
-	platform_http "github.com/fleetdm/fleet/v4/server/platform/http"
-	"github.com/fleetdm/fleet/v4/server/platform/jsondecode"
-	"github.com/fleetdm/fleet/v4/server/service/middleware/auth"
+	"github.com/Heretek-AI/noosphere/server/contexts/capabilities"
+	"github.com/Heretek-AI/noosphere/server/fleet"
+	eu "github.com/Heretek-AI/noosphere/server/platform/endpointer"
+	platform_http "github.com/Heretek-AI/noosphere/server/platform/http"
+	"github.com/Heretek-AI/noosphere/server/platform/jsondecode"
+	"github.com/Heretek-AI/noosphere/server/service/middleware/auth"
 	"github.com/go-kit/kit/endpoint"
 	kithttp "github.com/go-kit/kit/transport/http"
 )

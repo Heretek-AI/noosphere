@@ -1,2 +1,2 @@
-github.com/fleetdm/fleet/v4/server/fleet/WindowsEnrollmentDefaultFleet	FleetID	*uint
-github.com/fleetdm/fleet/v4/server/fleet/WindowsEnrollmentDefaultFleet	FleetName	string
+github.com/Heretek-AI/noosphere/server/fleet/WindowsEnrollmentDefaultFleet	FleetID	*uint
+github.com/Heretek-AI/noosphere/server/fleet/WindowsEnrollmentDefaultFleet	FleetName	string

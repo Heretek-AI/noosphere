@@ -7,7 +7,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/fleetdm/fleet/v4/server/mdm/apple/appmanifest"
+	"github.com/Heretek-AI/noosphere/server/mdm/apple/appmanifest"
 )
 
 func main() {

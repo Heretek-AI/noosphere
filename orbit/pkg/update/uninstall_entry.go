@@ -4,7 +4,7 @@ import (
 	"encoding/hex"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/orbit/pkg/constant"
+	"github.com/Heretek-AI/noosphere/orbit/pkg/constant"
 )
 
 // fleetdInstallerName is the product name of fleetd's MSI, which Installed apps shows until fleetd renames its entry.

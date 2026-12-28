@@ -31,16 +31,16 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"github.com/Heretek-AI/noosphere/pkg/envcompat"
 	"io"
 	"log"
 	"net/http"
-	"os"
 	"sort"
 	"strings"
 	"sync"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/pkg/fleethttp"
+	"github.com/Heretek-AI/noosphere/pkg/fleethttp"
 )
 
 // An instance that no request landed on for missedTicksStale ticks is shown as
@@ -220,7 +220,7 @@ func short(id string) string {
 func main() {
 	var (
 		serverURL = flag.String("server", "https://localhost:8080", "Fleet server URL")
-		token     = flag.String("token", os.Getenv("FLEET_API_TOKEN"), "Fleet API token of a global admin (defaults to FLEET_API_TOKEN)")
+		token     = flag.String("token", envcompat.Getenv("API_TOKEN"), "Fleet API token of a global admin (defaults to FLEET_API_TOKEN)")
 		addr      = flag.String("addr", "127.0.0.1:3001", "address for the dashboard to listen on")
 		insecure  = flag.Bool("insecure", false, "skip TLS certificate verification when talking to the Fleet server")
 		instances = flag.Int("instances", 1, "number of Fleet server instances behind the load balancer; sizes the per-tick request fan-out")

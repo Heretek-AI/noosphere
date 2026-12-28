@@ -12,8 +12,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/mdm/acme/internal/service"
-	"github.com/fleetdm/fleet/v4/server/mdm/acme/internal/types"
+	"github.com/Heretek-AI/noosphere/server/mdm/acme/internal/service"
+	"github.com/Heretek-AI/noosphere/server/mdm/acme/internal/types"
 	"github.com/fxamacker/cbor/v2"
 )
 

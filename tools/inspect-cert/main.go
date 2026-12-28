@@ -11,8 +11,8 @@ import (
 	"time"
 
 	"github.com/davecgh/go-spew/spew"
-	"github.com/fleetdm/fleet/v4/pkg/certificate"
-	"github.com/fleetdm/fleet/v4/server/config"
+	"github.com/Heretek-AI/noosphere/pkg/certificate"
+	"github.com/Heretek-AI/noosphere/server/config"
 )
 
 func main() {

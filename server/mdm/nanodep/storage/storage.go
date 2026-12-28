@@ -3,9 +3,9 @@ package storage
 import (
 	"errors"
 
-	"github.com/fleetdm/fleet/v4/server/mdm/nanodep/client"
-	"github.com/fleetdm/fleet/v4/server/mdm/nanodep/http/api"
-	"github.com/fleetdm/fleet/v4/server/mdm/nanodep/sync"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanodep/client"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanodep/http/api"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanodep/sync"
 )
 
 // ErrNotFound is returned by AllStorage when a requested resource is not found.

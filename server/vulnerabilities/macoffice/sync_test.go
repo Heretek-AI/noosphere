@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/io"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/io"
 	"github.com/stretchr/testify/require"
 )
 

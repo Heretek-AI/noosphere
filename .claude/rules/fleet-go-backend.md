@@ -72,7 +72,7 @@ paths:
 - NEVER use `print()` or `println()` — use structured logging
 
 ## Imports & Utilities
-- Internal packages: `github.com/fleetdm/fleet/v4/server/` prefix
+- Internal packages: `github.com/Heretek-AI/noosphere/server/` prefix
 - **HTTP clients**: Use `fleethttp.NewClient()` — never `http.Client{}` or `new(http.Client)` directly (custom linter rule)
 - **Pointers**: Use Go 1.26 `new(expression)` (e.g., `new("value")`, `new(true)`, `new(42)`) — not `server/ptr`'s deprecated constructors. Non-deprecated helpers are still fine: `ptr.ValOrZero` (deref-or-zero), `ptr.Equal` (nil-safe equality), `ptr.UintOrNilIfZero` (nil for `0`).
 - **Random numbers**: use `math/rand/v2` instead of `math/rand`

@@ -2,7 +2,7 @@ package removednames
 
 func init() { register(appleInstallerEntries...) }
 
-// appleInstallerEntries are the installer store of the removed fleetctl apple-mdm commands.
+// appleInstallerEntries are the installer store of the removed nooctl apple-mdm commands.
 var appleInstallerEntries = []Entry{
 	removedPath("/mdm/apple/installers"),
 	removedPath("/mdm/apple/installers/{installer_id}"),

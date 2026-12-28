@@ -4,7 +4,7 @@ package dataflatten
 import (
 	"fmt"
 
-	"github.com/fleetdm/fleet/v4/pkg/plist"
+	"github.com/Heretek-AI/noosphere/pkg/plist"
 )
 
 func PlistFile(file string, opts ...FlattenOpts) ([]Row, error) {

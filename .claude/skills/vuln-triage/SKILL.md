@@ -67,7 +67,7 @@ Use the routing table below. If the table looks stale (line numbers shifted, a c
 
 ### Dispatch entry points (read on each invocation)
 
-`cmd/fleet/cron.go` — `checkNVDVulnerabilities`, `checkOvalVulnerabilities`, `checkOSVVulnerabilities`, `checkRHELOSVVulnerabilities`, `checkMacOfficeVulnerabilities`, `checkWinOfficeVulnerabilities`, `checkGoVulnDBVulnerabilities`, `checkCustomVulnerabilities`. vulncheck supplements NVD: `server/vulnerabilities/nvd/sync/cve_syncer.go`.
+`cmd/noosphere/cron.go` — `checkNVDVulnerabilities`, `checkOvalVulnerabilities`, `checkOSVVulnerabilities`, `checkRHELOSVVulnerabilities`, `checkMacOfficeVulnerabilities`, `checkWinOfficeVulnerabilities`, `checkGoVulnDBVulnerabilities`, `checkCustomVulnerabilities`. vulncheck supplements NVD: `server/vulnerabilities/nvd/sync/cve_syncer.go`.
 
 Pick the scanner from the table. If the bug is on `apps`/`programs` and the software is Microsoft Office, the scanner is macoffice/winoffice — not NVD. Confirm before continuing.
 
@@ -86,7 +86,7 @@ Expected files:
 - `fleet_goval_dictionary_*.sqlite3` (Amazon Linux / RHEL kernel)
 - `macoffice/`, `winoffice/` directories
 
-If files are missing, advise the engineer to run `fleetctl vulnerability-data-stream --dir /tmp/vulndbs`. It syncs everything listed above — NVD, OVAL, MSRC, OSV (via `osv.RefreshAll` at `cmd/fleetctl/fleetctl/vulnerability_data_stream.go:106`), macoffice, and goval-dictionary. `nvdvuln -sync` uses the same `osv.RefreshAll`, so either entry point lands the same files.
+If files are missing, advise the engineer to run `fleetctl vulnerability-data-stream --dir /tmp/vulndbs`. It syncs everything listed above — NVD, OVAL, MSRC, OSV (via `osv.RefreshAll` at `cmd/nooctl/fleetctl/vulnerability_data_stream.go:106`), macoffice, and goval-dictionary. `nvdvuln -sync` uses the same `osv.RefreshAll`, so either entry point lands the same files.
 
 Do not run sync automatically — the download is large. Tell the engineer and wait.
 

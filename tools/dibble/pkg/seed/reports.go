@@ -3,7 +3,7 @@ package seed
 import (
 	"fmt"
 
-	"github.com/fleetdm/fleet/v4/tools/dibble/pkg/themes"
+	"github.com/Heretek-AI/noosphere/tools/dibble/pkg/themes"
 )
 
 // Reports (formerly "queries") are saved SQL queries with an interval. We seed

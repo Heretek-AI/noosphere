@@ -22,7 +22,7 @@ import (
 	"io"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/vulnerabilities/nvd/tools/wfn"
+	"github.com/Heretek-AI/noosphere/server/vulnerabilities/nvd/tools/wfn"
 )
 
 // TextType represents multi-language text

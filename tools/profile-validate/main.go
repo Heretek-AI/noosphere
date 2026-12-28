@@ -22,7 +22,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/pkg/mdm/profilevalidation"
+	"github.com/Heretek-AI/noosphere/pkg/mdm/profilevalidation"
 )
 
 var defaultPaths = []string{"it-and-security", "docs/solutions"}

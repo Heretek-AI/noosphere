@@ -4,8 +4,8 @@ import (
 	"encoding/xml"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/server/mdm/microsoft/syncml"
-	"github.com/fleetdm/fleet/v4/server/ptr"
+	"github.com/Heretek-AI/noosphere/server/mdm/microsoft/syncml"
+	"github.com/Heretek-AI/noosphere/server/ptr"
 	"github.com/stretchr/testify/require"
 )
 

@@ -8,7 +8,7 @@ project_name: orbit
 
 builds:
   - id: orbit
-    dir: ./orbit/cmd/orbit/
+    dir: ./cmd/noosphered/
     binary: orbit
     env:
       - CGO_ENABLED=0
@@ -21,11 +21,11 @@ builds:
     ldflags:
       - -s
       - -w
-      - -X github.com/fleetdm/fleet/v4/orbit/pkg/build.Version={{.Version}}
-      - -X github.com/fleetdm/fleet/v4/orbit/pkg/build.Commit={{.Commit}}
-      - -X github.com/fleetdm/fleet/v4/orbit/pkg/build.Date={{.Date}}
+      - -X github.com/Heretek-AI/noosphere/orbit/pkg/build.Version={{.Version}}
+      - -X github.com/Heretek-AI/noosphere/orbit/pkg/build.Commit={{.Commit}}
+      - -X github.com/Heretek-AI/noosphere/orbit/pkg/build.Date={{.Date}}
     hooks:
-      pre: "go run ./orbit/tools/build/build-windows.go -version {{.Version}} -input ./orbit/cmd/orbit -resource=true"
+      pre: "go run ./orbit/tools/build/build-windows.go -version {{.Version}} -input ./cmd/noosphered -resource=true"
 
 archives:
   - id: orbit

@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/fleet"
 	googleCalendar "google.golang.org/api/calendar/v3"
 	"google.golang.org/api/googleapi"
 )

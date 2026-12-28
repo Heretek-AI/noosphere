@@ -111,19 +111,19 @@ jobs:
             BRANCH_NAME="${GITHUB_REF#refs/heads/}"
           fi
 
-          LDFLAGS="-X github.com/fleetdm/fleet/v4/server/version.appName=fleetctl \
-                   -X github.com/fleetdm/fleet/v4/server/version.version=${VERSION} \
-                   -X github.com/fleetdm/fleet/v4/server/version.branch=${BRANCH_NAME} \
-                   -X github.com/fleetdm/fleet/v4/server/version.revision=${GITHUB_SHA} \
-                   -X github.com/fleetdm/fleet/v4/server/version.buildDate=$(date -u +%Y-%m-%d) \
-                   -X github.com/fleetdm/fleet/v4/server/version.buildUser=github-actions"
+          LDFLAGS="-X github.com/Heretek-AI/noosphere/server/version.appName=fleetctl \
+                   -X github.com/Heretek-AI/noosphere/server/version.version=${VERSION} \
+                   -X github.com/Heretek-AI/noosphere/server/version.branch=${BRANCH_NAME} \
+                   -X github.com/Heretek-AI/noosphere/server/version.revision=${GITHUB_SHA} \
+                   -X github.com/Heretek-AI/noosphere/server/version.buildDate=$(date -u +%Y-%m-%d) \
+                   -X github.com/Heretek-AI/noosphere/server/version.buildUser=github-actions"
 
           echo "Building fleetctl for windows/${{ matrix.arch }}..."
           CGO_ENABLED=0 GOOS=windows GOARCH=${{ matrix.arch }} go build \
             -trimpath \
             -ldflags "$LDFLAGS" \
             -o fleetctl.exe \
-            ./cmd/fleetctl
+            ./cmd/nooctl
 
           if [ ! -f fleetctl.exe ]; then
             echo "Error: fleetctl.exe not found after build"

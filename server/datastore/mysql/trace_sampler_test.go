@@ -3,7 +3,7 @@ package mysql
 import (
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/server/platform/tracing"
+	"github.com/Heretek-AI/noosphere/server/platform/tracing"
 	"github.com/stretchr/testify/require"
 )
 

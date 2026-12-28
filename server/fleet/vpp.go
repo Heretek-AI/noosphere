@@ -9,7 +9,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/server/variables"
+	"github.com/Heretek-AI/noosphere/server/variables"
 	"github.com/micromdm/plist"
 )
 
