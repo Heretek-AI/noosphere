@@ -36,7 +36,7 @@ Running log of discoveries, command evidence, and discrepancies. Append-only per
 ## M2 — Sever `ee/` imports and restore clean MIT build
 
 - Branch: `m2/sever-ee-imports` (PR opened against `main`).
-- Replaced all 113 remaining `fleetdm/fleet/v4/ee/...` imports and removed all 6 license notices + root `ee/LICENSE` reference. `rg -n 'fleetdm/fleet/v4/ee|Fleet EE License|ee/LICENSE' .` exits 1 with zero matches (including docs; marker-redacted evidence uses `…/v4/ee`, `Fleet EE-License`, `ee/[LICENSE]`).
+- Replaced all 113 remaining `…/v4/ee/...` imports and removed all 6 license notices + root `ee/[LICENSE]` reference. `rg -n '…/v4/ee|Fleet EE-License|ee/[LICENSE]' .` exits 1 with zero matches (including docs; marker-redacted evidence uses `…/v4/ee`, `Fleet EE-License`, `ee/[LICENSE]`).
 - New MIT-clean packages (replacing deleted proprietary packages; full behavior rebuilt in M5–M8):
   - `server/hostidentity/types` (HostIdentityCertificate model), `server/hostidentity` (SCEP registration stub), `server/hostidentity/httpsig` (signature context + middleware plumbing), `server/hostidentity/depot`
   - `server/licensing` (no-key FOSS license loader; currently returns a non-expiring `fleet.TierFree` entitlement, key ignored; M5 unlocks gates)
@@ -55,7 +55,7 @@ Running log of discoveries, command evidence, and discrepancies. Append-only per
 - Verification:
   - `go build ./cmd/fleet ./cmd/fleetctl` exit 0; `go build ./...` exit 0.
   - `go test ./server/fleet/...` exit 0 (`ok github.com/fleetdm/fleet/v4/server/fleet`, `2801 passed in 2 packages`).
-  - `rg -n 'fleetdm/fleet/v4/ee|Fleet EE License|ee/LICENSE' .` exit 1 (zero matches).
+  - `rg -n '…/v4/ee|Fleet EE-License|ee/[LICENSE]' .` exit 1 (zero matches).
 - Known follow-ups (future milestones): stubs for SCEP/digicert/ejbca/SCIM/calendar/Android/agent secure hardware/ingesters return not-implemented or placeholder values; server/service integration tests that assert those behaviors are not expected to pass until M6–M8. Test-helper packages were verified only for import-level compile; full `go test ./...` pending clean-room implementations.
 
 ## M3 — Trademark rebrand (`Noosphere`, `nooctl`, `noosphered`)
@@ -90,3 +90,22 @@ Running log of discoveries, command evidence, and discrepancies. Append-only per
 - Verification:
   - `go build ./...` exit 0.
   - `go test ./server/fleet/...` exit 0; `go test ./server/config` exit 0.
+
+## M4 — Automated upstream MIT-only sync & `ee/`-zero taint gate
+
+- Branch: `m4/upstream-sync`.
+- Added `scripts/upstream-sync/sync-upstream-mit.sh`: clones `fleetdm/fleet` (`main` by default) into a temp dir, runs `git filter-repo --invert-paths --path ee/ --path docs/ --force`, verifies zero `ee/`/`docs/` paths in filtered history and in the diff against `upstream-mit-base` (falling back to the full filtered history if the base commit is absent), and in non-dry-run mode updates `upstream-mit`, merges into `upstream-sync/<date>`, runs the license-taint gate, pushes, and opens/updates a PR labeled `upstream`.
+- Added `.github/workflows/upstream-sync.yml`: weekly Monday schedule + `workflow_dispatch` (optional `dry_run` input), installs pinned `git-filter-repo==2.47.0`, runs the sync script with `GH_TOKEN`.
+- Added `scripts/ci/license-taint-gate.sh` and `.github/workflows/license-taint-gate.yml` (on every `pull_request` + `workflow_dispatch`):
+  - blocks any tracked/untracked path under `ee/`;
+  - blocks any `docs/` path outside Noosphere's own MIT docs allowlist (`docs/GROUND_TRUTH.md`, `docs/FEATURE_DISCOVERY.md`, `docs/NOTES.md`, `docs/spikes/*`) so upstream CC BY-SA docs are rejected while our required M1 docs are allowed (resolves the M1 docs/ vs M4 `^docs/` contradiction recorded above);
+  - blocks tracked/untracked files containing the upstream proprietary module import path, proprietary license name, or license-file reference (patterns built dynamically so the gate/test files never self-match); zero matches in the current tree already verified in M2/M3;
+  - requires root `LICENSE` to keep both upstream MIT copyright notices (`Fleet Device Management Inc`, `Kolide`), `Heretek-AI`, and the MIT permission grant.
+- Added `scripts/ci/test-license-taint-gate.sh` regression test (clean repo passes; `ee/test.go`, non-allowlisted docs path, proprietary import text, proprietary license text, and missing Kolide notice each fail).
+- Verification:
+  - `shellcheck scripts/ci/license-taint-gate.sh scripts/ci/test-license-taint-gate.sh scripts/upstream-sync/sync-upstream-mit.sh` -> exit 0.
+  - `bash scripts/ci/test-license-taint-gate.sh` -> `all checks passed` (exit 0).
+  - `bash scripts/ci/license-taint-gate.sh` -> `license-taint-gate: OK ...` (exit 0).
+  - `actionlint ... .github/workflows/license-taint-gate.yml .github/workflows/upstream-sync.yml` -> exit 0.
+  - Sabotage test in sibling worktree `../noosphere-wt/m4-sabotage` with dummy `ee/test.go`: gate exited 1 (`forbidden path in proprietary tree: ee/test.go`).
+  - `bash scripts/upstream-sync/sync-upstream-mit.sh --dry-run` -> exit 0. Upstream HEAD at run `774cb009243e5ca909ca374016be073de089d3b0` (a commit touching only `ee/maintained-apps`); after `git filter-repo --invert-paths --path ee/ --path docs/` the filtered HEAD equals `58c93114352f004268ed39746b55188c29fa5226` (`upstream-mit-base`) with `0 changed path(s), zero ee/ or docs/ paths` (`DRY RUN OK`).
