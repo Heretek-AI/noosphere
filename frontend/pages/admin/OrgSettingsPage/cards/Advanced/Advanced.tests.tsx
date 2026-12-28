@@ -38,7 +38,6 @@ const renderAdvanced = (
   const render = createCustomRenderer({
     context: {
       app: {
-        isPremiumTier: (overrides.tier ?? "premium") === "premium",
         config: {
           ...config,
           gitops: {
@@ -300,13 +299,13 @@ describe("Advanced settings — Allow only Android zero-touch enrollments", () =
     expect(getCheckbox()).toBeDisabled();
   });
 
-  it("is hidden on Fleet Free", () => {
+  it("renders without license gating", () => {
     renderAdvanced({
       tier: "free",
       mdm: { android_enabled_and_configured: true },
     });
 
-    expect(screen.queryByText(LABEL)).not.toBeInTheDocument();
+    expect(getCheckbox()).toBeEnabled();
   });
 });
 
@@ -355,7 +354,7 @@ describe("Advanced settings — Generative AI and MCP server", () => {
 });
 
 describe("Advanced settings — AI sessions", () => {
-  it("shows the Store host AI sessions checkbox checked by default on Premium", () => {
+  it("shows the Store host AI sessions checkbox checked by default", () => {
     renderAdvanced();
     expect(screen.getByLabelText(/Store host AI sessions/)).toBeChecked();
   });
@@ -376,10 +375,8 @@ describe("Advanced settings — AI sessions", () => {
     expect(screen.getByLabelText(/Store host AI sessions/)).not.toBeChecked();
   });
 
-  it("hides the Store host AI sessions checkbox on Fleet Free", () => {
+  it("shows the Store host AI sessions checkbox without license gating", () => {
     renderAdvanced({ tier: "free" });
-    expect(
-      screen.queryByLabelText(/Store host AI sessions/)
-    ).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/Store host AI sessions/)).toBeInTheDocument();
   });
 });

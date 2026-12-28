@@ -10,7 +10,6 @@ import InputField from "components/forms/fields/InputField";
 import Radio from "components/forms/fields/Radio/Radio";
 import Slider from "components/forms/fields/Slider/Slider";
 import GitOpsModeTooltipWrapper from "components/GitOpsModeTooltipWrapper";
-import PremiumFeatureMessage from "components/PremiumFeatureMessage/PremiumFeatureMessage";
 import SectionHeader from "components/SectionHeader";
 import { notify } from "components/ToastNotification";
 import { AppContext } from "context/app";
@@ -48,7 +47,7 @@ const validateWebhookUrl = (val: string) => {
 };
 
 const EndUserMigrationSection = ({ router }: IEndUserMigrationSectionProps) => {
-  const { config, isPremiumTier, setConfig } = useContext(AppContext);
+  const { config, setConfig } = useContext(AppContext);
 
   const [formData, setFormData] = useState<IEndUserMigrationFormData>({
     isEnabled: config?.mdm.macos_migration.enable || false,
@@ -133,15 +132,6 @@ const EndUserMigrationSection = ({ router }: IEndUserMigrationSectionProps) => {
   const formClasses = classnames(`${baseClass}__end-user-migration-form`, {
     disabled: !formData.isEnabled || isGitOpsModeEnabled,
   });
-
-  if (!isPremiumTier) {
-    return (
-      <div className={baseClass}>
-        <SectionHeader title="End user migration workflow" />
-        <PremiumFeatureMessage />
-      </div>
-    );
-  }
 
   if (!config?.mdm.apple_business_enabled_and_configured) {
     return (

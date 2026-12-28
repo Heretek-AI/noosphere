@@ -17,7 +17,6 @@ const CONFIGURED_APP_CONTEXT = {
     { id: 1, name: "Workstations" },
     { id: 0, name: "Unassigned" },
   ],
-  isPremiumTier: true,
   isAndroidMdmEnabledAndConfigured: true,
 };
 
@@ -41,43 +40,40 @@ describe("AndroidZeroTouchPage", () => {
     jest.restoreAllMocks();
   });
 
-  // `isPremiumTier` is undefined until the config request resolves. Neither the
-  // paywall nor the premium-only request may appear in that window.
-  test("shows neither the paywall nor a request until the tier is known", async () => {
+  test("shows the prerequisite without a request when Android MDM is not configured", async () => {
     const getConfig = jest.spyOn(mdmAndroidAPI, "getZeroTouchConfiguration");
 
     const render = createCustomRenderer({
       withBackendMock: true,
       context: {
-        app: { currentUser: createMockUser(), isPremiumTier: undefined },
+        app: { currentUser: createMockUser() },
       },
     });
 
     render(<AndroidZeroTouchPage />);
 
     expect(screen.queryByText(/Fleet Premium/i)).toBeNull();
+    expect(screen.getByText(/first turn on Android MDM/i)).toBeVisible();
     expect(getConfig).not.toHaveBeenCalled();
-    expect(await screen.findByTestId("spinner")).toBeVisible();
   });
 
-  test("shows premium upsell without calling the API when not premium tier", () => {
-    const getConfig = jest.spyOn(mdmAndroidAPI, "getZeroTouchConfiguration");
+  test("loads settings without a paywall when configured", async () => {
+    const getConfig = jest
+      .spyOn(mdmAndroidAPI, "getZeroTouchConfiguration")
+      .mockResolvedValue({ test: "dpc-extras-json" });
 
     const render = createCustomRenderer({
       withBackendMock: true,
       context: {
-        app: {
-          ...CONFIGURED_APP_CONTEXT,
-          isPremiumTier: false,
-        },
+        app: CONFIGURED_APP_CONTEXT,
       },
     });
 
     render(<AndroidZeroTouchPage />);
 
-    expect(screen.getByText("Android zero-touch")).toBeVisible();
-    expect(screen.getByText(/Fleet Premium/i)).toBeVisible();
-    expect(getConfig).not.toHaveBeenCalled();
+    expect(await screen.findByText("Android zero-touch")).toBeVisible();
+    expect(screen.queryByText(/Fleet Premium/i)).toBeNull();
+    expect(getConfig).toHaveBeenCalledWith(0);
   });
 
   test("shows the prerequisite message when Android MDM is off", () => {

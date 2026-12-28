@@ -31,7 +31,7 @@ const createMockCredential = (
 
 const renderPage = (
   credentials: IMicrosoftGraphCredential[] = [],
-  { isPremiumTier = true, gitOpsModeEnabled = false } = {}
+  { gitOpsModeEnabled = false } = {}
 ) => {
   mockedAPI.getCredentials.mockResolvedValue({
     microsoft_graph_credentials: credentials,
@@ -42,7 +42,6 @@ const renderPage = (
     withBackendMock: true,
     context: {
       app: {
-        isPremiumTier,
         config: {
           ...config,
           gitops: { ...config.gitops, gitops_mode_enabled: gitOpsModeEnabled },
@@ -61,15 +60,14 @@ describe("MicrosoftGraphPage", () => {
     mockedAPI.deleteCredentials.mockResolvedValue(undefined);
   });
 
-  it("paywalls the credential fields on Fleet Free", async () => {
-    renderPage([], { isPremiumTier: false });
+  it("loads credentials and renders the form without license gating", async () => {
+    renderPage([]);
 
+    expect(await screen.findByLabelText("Tenant ID")).toBeInTheDocument();
     expect(
-      await screen.findByText("This feature is included in Fleet Premium.")
-    ).toBeInTheDocument();
-    expect(screen.queryByLabelText("Tenant ID")).not.toBeInTheDocument();
-    // The endpoint is premium-only, so Free should not even ask.
-    expect(mockedAPI.getCredentials).not.toHaveBeenCalled();
+      screen.queryByText("This feature is included in Fleet Premium.")
+    ).not.toBeInTheDocument();
+    expect(mockedAPI.getCredentials).toHaveBeenCalled();
   });
 
   it("renders empty fields and no delete action when no credential is stored", async () => {

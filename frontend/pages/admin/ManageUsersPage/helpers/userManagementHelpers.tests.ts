@@ -44,17 +44,8 @@ describe("userManagementHelpers module", () => {
     const values = (params: Parameters<typeof roleOptions>[0]) =>
       roleOptions(params).map((o) => o.value);
 
-    it("includes GitOps for API-only users on free tier", () => {
-      expect(values({ isPremiumTier: false, isApiOnly: true })).toEqual([
-        "observer",
-        "gitops",
-        "maintainer",
-        "admin",
-      ]);
-    });
-
-    it("includes GitOps for API-only users on premium tier", () => {
-      expect(values({ isPremiumTier: true, isApiOnly: true })).toEqual([
+    it("includes GitOps and all fleet roles for API-only users", () => {
+      expect(values({ isApiOnly: true })).toEqual([
         "observer",
         "observer_plus",
         "technician",
@@ -64,13 +55,8 @@ describe("userManagementHelpers module", () => {
       ]);
     });
 
-    it("excludes GitOps for non-API-only users", () => {
-      expect(values({ isPremiumTier: false })).toEqual([
-        "observer",
-        "maintainer",
-        "admin",
-      ]);
-      expect(values({ isPremiumTier: true })).toEqual([
+    it("excludes GitOps and includes all fleet roles for non-API-only users", () => {
+      expect(values({})).toEqual([
         "observer",
         "observer_plus",
         "technician",

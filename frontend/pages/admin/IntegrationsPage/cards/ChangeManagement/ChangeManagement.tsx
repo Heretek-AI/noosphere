@@ -8,7 +8,6 @@ import Checkbox from "components/forms/fields/Checkbox";
 import InputField from "components/forms/fields/InputField";
 import { isValidURL } from "components/forms/validators";
 import PageDescription from "components/PageDescription";
-import PremiumFeatureMessage from "components/PremiumFeatureMessage";
 import SectionHeader from "components/SectionHeader";
 import Spinner from "components/Spinner";
 import { notify } from "components/ToastNotification";
@@ -17,7 +16,6 @@ import { AppContext } from "context/app";
 import { IConfig } from "interfaces/config";
 import { getErrorReason } from "interfaces/errors";
 import { IInputFieldParseTarget } from "interfaces/form_field";
-import SettingsSection from "pages/admin/components/SettingsSection";
 import configAPI from "services/entities/config";
 import { LEARN_MORE_ABOUT_BASE_LINK } from "utilities/constants";
 
@@ -88,15 +86,6 @@ const ChangeManagement = () => {
       setConfig(data);
     },
   });
-
-  const { isPremiumTier } = useContext(AppContext);
-
-  if (!isPremiumTier)
-    return (
-      <SettingsSection title="Change management">
-        <PremiumFeatureMessage />
-      </SettingsSection>
-    );
 
   const {
     gitOpsModeEnabled,

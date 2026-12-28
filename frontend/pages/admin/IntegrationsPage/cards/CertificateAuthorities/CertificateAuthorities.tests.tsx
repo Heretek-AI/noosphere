@@ -35,7 +35,7 @@ describe("CertificateAuthorities", () => {
     );
     createCustomRenderer({
       withBackendMock: true,
-      context: { app: { isPremiumTier: true } },
+      context: { app: {} },
     })(<CertificateAuthorities />);
 
     expect(

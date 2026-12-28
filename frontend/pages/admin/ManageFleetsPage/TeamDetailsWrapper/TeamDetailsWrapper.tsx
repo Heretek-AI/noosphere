@@ -96,7 +96,6 @@ const TeamDetailsWrapper = ({
   const handlePageError = useErrorHandler();
   const {
     isGlobalAdmin,
-    isPremiumTier,
     setAvailableTeams,
     setUserSettings,
     setCurrentUser,
@@ -257,7 +256,7 @@ const TeamDetailsWrapper = ({
       refetchTeamSecrets();
 
       toggleSecretEditorModal();
-      isPremiumTier && refetchTeams();
+      refetchTeams();
       notify.success(
         `Successfully ${selectedSecret ? "edited" : "added"} enroll secret.`
       );

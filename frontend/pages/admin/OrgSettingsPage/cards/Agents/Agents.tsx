@@ -12,10 +12,7 @@ import PageDescription from "components/PageDescription";
 import YamlAce from "components/YamlAce";
 import SettingsSection from "pages/admin/components/SettingsSection";
 import paths from "router/paths";
-import {
-  EMPTY_AGENT_OPTIONS,
-  FLEET_GUIDES_BASE_LINK,
-} from "utilities/constants";
+import { EMPTY_AGENT_OPTIONS } from "utilities/constants";
 import { constructErrorString, agentOptionsToYaml } from "utilities/yaml";
 
 import { IAppConfigFormProps } from "../constants";
@@ -33,7 +30,6 @@ interface IAgentOptionsFormErrors {
 const Agents = ({
   appConfig,
   handleSubmit,
-  isPremiumTier,
   isUpdatingSettings,
 }: IAppConfigFormProps): JSX.Element => {
   const gitOpsModeEnabled = appConfig.gitops.gitops_mode_enabled;
@@ -110,25 +106,13 @@ const Agents = ({
         }
       />
       <form onSubmit={onFormSubmit} autoComplete="off">
-        {isPremiumTier ? (
-          <InfoBanner>
-            <div>
-              These options are not applied to hosts in a fleet. To update agent
-              options for hosts in a fleet, head to the&nbsp;
-              <CustomLink url={ADMIN_FLEETS} text="Fleets page" />.
-            </div>
-          </InfoBanner>
-        ) : (
-          <InfoBanner>
-            Want some hosts to have different options?&nbsp;
-            <CustomLink
-              url={`${FLEET_GUIDES_BASE_LINK}/fleets`}
-              text="Learn more about fleets"
-              newTab
-              variant="banner-link"
-            />
-          </InfoBanner>
-        )}
+        <InfoBanner>
+          <div>
+            These options are not applied to hosts in a fleet. To update agent
+            options for hosts in a fleet, head to the&nbsp;
+            <CustomLink url={ADMIN_FLEETS} text="Fleets page" />.
+          </div>
+        </InfoBanner>
         <YamlAce
           onChange={handleAgentOptionsChange}
           name="agentOptions"

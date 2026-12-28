@@ -1,10 +1,9 @@
-import React, { useContext, useMemo } from "react";
+import React, { useMemo } from "react";
 
 import Checkbox from "components/forms/fields/Checkbox";
 // @ts-ignore
 import Dropdown from "components/forms/fields/Dropdown";
 import GitOpsModeTooltipWrapper from "components/GitOpsModeTooltipWrapper";
-import { AppContext } from "context/app";
 import SettingsSection from "pages/admin/components/SettingsSection";
 import { ACTIVITY_EXPIRY_WINDOW_DROPDOWN_OPTIONS } from "utilities/constants";
 import { getCustomDropdownOptions } from "utilities/helpers";
@@ -15,8 +14,6 @@ const ActivityDataRetentionSection = ({
   onInputChange,
   formData,
 }: IAdvancedSectionProps) => {
-  const { isPremiumTier } = useContext(AppContext);
-
   const {
     disableQueryReports,
     disableAISessions,
@@ -151,37 +148,35 @@ const ActivityDataRetentionSection = ({
           </Checkbox>
         )}
       />
-      {isPremiumTier && (
-        <GitOpsModeTooltipWrapper
-          position="left"
-          renderChildren={(disableChildren) => (
-            <Checkbox
-              disabled={disableChildren}
-              onChange={() =>
-                onInputChange({
-                  name: "disableAISessions",
-                  value: !disableAISessions,
-                })
-              }
-              name="disableAISessions"
-              value={!disableAISessions}
-              labelTooltipContent={
-                !disableChildren && (
-                  <>
-                    When disabled, Fleet stops collecting host AI session data.
-                    <br />
-                    <i>
-                      (Default: <strong>On</strong>)
-                    </i>
-                  </>
-                )
-              }
-            >
-              Store host AI sessions
-            </Checkbox>
-          )}
-        />
-      )}
+      <GitOpsModeTooltipWrapper
+        position="left"
+        renderChildren={(disableChildren) => (
+          <Checkbox
+            disabled={disableChildren}
+            onChange={() =>
+              onInputChange({
+                name: "disableAISessions",
+                value: !disableAISessions,
+              })
+            }
+            name="disableAISessions"
+            value={!disableAISessions}
+            labelTooltipContent={
+              !disableChildren && (
+                <>
+                  When disabled, Fleet stops collecting host AI session data.
+                  <br />
+                  <i>
+                    (Default: <strong>On</strong>)
+                  </i>
+                </>
+              )
+            }
+          >
+            Store host AI sessions
+          </Checkbox>
+        )}
+      />
       <GitOpsModeTooltipWrapper
         position="left"
         renderChildren={(disableChildren) => (
@@ -212,38 +207,36 @@ const ActivityDataRetentionSection = ({
           </Checkbox>
         )}
       />
-      {isPremiumTier && (
-        <GitOpsModeTooltipWrapper
-          position="left"
-          renderChildren={(disableChildren) => (
-            <Checkbox
-              disabled={disableChildren}
-              onChange={() =>
-                onInputChange({
-                  name: "disableVulnerabilities",
-                  value: !disableVulnerabilities,
-                })
-              }
-              name="disableVulnerabilities"
-              value={!disableVulnerabilities}
-              labelTooltipContent={
-                !disableChildren && (
-                  <>
-                    When disabled, Fleet stops collecting historical
-                    vulnerability exposure data used by the dashboard chart.
-                    <br />
-                    <i>
-                      (Default: <strong>On</strong>)
-                    </i>
-                  </>
-                )
-              }
-            >
-              Vulnerability exposure historical reporting
-            </Checkbox>
-          )}
-        />
-      )}
+      <GitOpsModeTooltipWrapper
+        position="left"
+        renderChildren={(disableChildren) => (
+          <Checkbox
+            disabled={disableChildren}
+            onChange={() =>
+              onInputChange({
+                name: "disableVulnerabilities",
+                value: !disableVulnerabilities,
+              })
+            }
+            name="disableVulnerabilities"
+            value={!disableVulnerabilities}
+            labelTooltipContent={
+              !disableChildren && (
+                <>
+                  When disabled, Fleet stops collecting historical vulnerability
+                  exposure data used by the dashboard chart.
+                  <br />
+                  <i>
+                    (Default: <strong>On</strong>)
+                  </i>
+                </>
+              )
+            }
+          >
+            Vulnerability exposure historical reporting
+          </Checkbox>
+        )}
+      />
     </SettingsSection>
   );
 };

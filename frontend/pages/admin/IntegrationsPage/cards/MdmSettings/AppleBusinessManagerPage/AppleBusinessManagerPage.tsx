@@ -10,7 +10,6 @@ import DataError from "components/DataError";
 import EmptyState from "components/EmptyState";
 import MainContent from "components/MainContent";
 import PageLoadingSpinner from "components/PageLoadingSpinner";
-import PremiumFeatureMessage from "components/PremiumFeatureMessage";
 import { notify } from "components/ToastNotification";
 import { AppContext } from "context/app";
 import { IMdmAbToken } from "interfaces/mdm";
@@ -44,7 +43,7 @@ const AddAbmMessage = ({ onAddAbm }: IAddAbmMessageProps) => {
 };
 
 const AppleBusinessManagerPage = ({ router }: { router: InjectedRouter }) => {
-  const { config, isPremiumTier, setABMExpiry } = useContext(AppContext);
+  const { config, setABMExpiry } = useContext(AppContext);
 
   const [showRenewModal, setShowRenewModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -94,7 +93,6 @@ const AppleBusinessManagerPage = ({ router }: { router: InjectedRouter }) => {
           });
         }
       },
-      enabled: isPremiumTier,
     }
   );
 
@@ -220,10 +218,6 @@ const AppleBusinessManagerPage = ({ router }: { router: InjectedRouter }) => {
   const showDataError = errorAbmTokens && errorAbmTokens.status !== 404;
 
   const renderContent = () => {
-    if (!isPremiumTier) {
-      return <PremiumFeatureMessage />;
-    }
-
     if (!config?.mdm.enabled_and_configured) {
       return (
         <EmptyState
@@ -285,11 +279,9 @@ const AppleBusinessManagerPage = ({ router }: { router: InjectedRouter }) => {
         <div className={`${baseClass}__page-content`}>
           <div className={`${baseClass}__page-header-section`}>
             <h1>Apple Business (AB)</h1>
-            {isPremiumTier &&
-              abTokens?.length !== 0 &&
-              !!config?.mdm.enabled_and_configured && (
-                <Button onClick={onAddAbm}>Add AB</Button>
-              )}
+            {abTokens?.length !== 0 && !!config?.mdm.enabled_and_configured && (
+              <Button onClick={onAddAbm}>Add AB</Button>
+            )}
           </div>
           <>{renderContent()}</>
         </div>

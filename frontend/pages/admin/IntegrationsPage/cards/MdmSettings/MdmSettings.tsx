@@ -23,14 +23,9 @@ const baseClass = "mdm-settings";
 interface IMdmSettingsProps {
   router: InjectedRouter;
   appConfig?: IConfig;
-  isPremiumTier?: boolean;
 }
 
-const MdmSettings = ({
-  router,
-  appConfig,
-  isPremiumTier = false,
-}: IMdmSettingsProps) => {
+const MdmSettings = ({ router, appConfig }: IMdmSettingsProps) => {
   const isMdmEnabled = !!appConfig?.mdm.enabled_and_configured;
   const isWindowsMdmEnabled = !!appConfig?.mdm.windows_mdm_enabled;
   // The macOS EULA is shown by Apple's automated enrollment, and end user
@@ -69,7 +64,7 @@ const MdmSettings = ({
     {
       ...DEFAULT_USE_QUERY_OPTIONS,
       retry: false,
-      enabled: isPremiumTier && isMdmEnabled,
+      enabled: isMdmEnabled,
     }
   );
 
@@ -86,7 +81,7 @@ const MdmSettings = ({
     {
       ...DEFAULT_USE_QUERY_OPTIONS,
       retry: false,
-      enabled: isPremiumTier && isMdmEnabled,
+      enabled: isMdmEnabled,
     }
   );
 
@@ -102,7 +97,7 @@ const MdmSettings = ({
     {
       ...DEFAULT_USE_QUERY_OPTIONS,
       retry: false,
-      enabled: isPremiumTier && isWindowsMdmEnabled,
+      enabled: isWindowsMdmEnabled,
     }
   );
 
@@ -146,24 +141,19 @@ const MdmSettings = ({
       />
       {!isLoading && !hasError && hasAllData && (
         <>
-          <AndroidZeroTouchSection
-            router={router}
-            isPremiumTier={isPremiumTier}
-          />
+          <AndroidZeroTouchSection router={router} />
           <AppleBusinessManagerSection
             router={router}
-            isPremiumTier={isPremiumTier}
             isVppOn={!noVppTokenUploaded}
           />
           <MicrosoftEntraSection
             router={router}
             windowsMdmEnabled={!!appConfig?.mdm.windows_mdm_enabled}
             tenantAdded={!!appConfig?.mdm.windows_entra_tenant_ids?.length}
-            isPremiumTier={isPremiumTier}
           />
           {/* react-query keeps the last metadata when a refetch fails, so the
           404 that follows a delete has to hide it. */}
-          {isPremiumTier && (isAppleBusinessSetUp || isWindowsMdmEnabled) && (
+          {(isAppleBusinessSetUp || isWindowsMdmEnabled) && (
             <EulaSection
               eulas={{
                 darwin: {
@@ -181,9 +171,7 @@ const MdmSettings = ({
               }}
             />
           )}
-          {isPremiumTier && isAppleBusinessSetUp && (
-            <EndUserMigrationSection router={router} />
-          )}
+          {isAppleBusinessSetUp && <EndUserMigrationSection router={router} />}
         </>
       )}
     </div>

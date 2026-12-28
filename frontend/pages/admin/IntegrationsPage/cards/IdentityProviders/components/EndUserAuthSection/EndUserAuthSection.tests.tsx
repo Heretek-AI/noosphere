@@ -37,12 +37,10 @@ const CONFIGURED_END_USER_AUTH: IEndUserAuthentication = {
 const renderEndUserAuthSection = ({
   endUserAuth = EMPTY_END_USER_AUTH,
   onDirtyChange = noop,
-  isPremiumTier = true,
   gitOpsModeEnabled = false,
 }: {
   endUserAuth?: IEndUserAuthentication;
   onDirtyChange?: (hasUnsavedChanges: boolean) => void;
-  isPremiumTier?: boolean;
   gitOpsModeEnabled?: boolean;
 } = {}) => {
   // Deliberately left holding the empty default: the component must read the
@@ -51,7 +49,6 @@ const renderEndUserAuthSection = ({
   const render = createCustomRenderer({
     context: {
       app: {
-        isPremiumTier,
         config: {
           ...config,
           gitops: { ...config.gitops, gitops_mode_enabled: gitOpsModeEnabled },
@@ -81,10 +78,11 @@ describe("EndUserAuthSection", () => {
     updateSpy.mockRestore();
   });
 
-  it("shows the premium paywall on free tier", () => {
-    renderEndUserAuthSection({ isPremiumTier: false });
+  it("renders the authentication form without license gating", () => {
+    renderEndUserAuthSection();
 
-    expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+    expect(screen.getByLabelText("Identity provider name")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
   });
 
   it("seeds the fields from the config prop rather than AppContext", () => {

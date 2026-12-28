@@ -57,7 +57,7 @@ describe("AccountProvisioning", () => {
     expect(screen.getByText("Account provisioning")).toBeInTheDocument();
   });
 
-  it("renders premium message on free tier", () => {
+  it("renders the form without license gating", () => {
     render(
       <AccountProvisioning
         {...defaultProps}
@@ -67,8 +67,10 @@ describe("AccountProvisioning", () => {
       />
     );
     expect(
-      screen.getByText(/This feature is included in Fleet Premium/i)
-    ).toBeInTheDocument();
+      screen.queryByText(/This feature is included in Fleet Premium/i)
+    ).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/token url/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /save/i })).toBeInTheDocument();
   });
 
   it("renders all three fields and the save button", () => {

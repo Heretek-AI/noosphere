@@ -33,6 +33,27 @@ jest.mock("components/ToastNotification", () => ({
   },
 }));
 
+jest.mock("hooks/useTeamIdParam", () => ({
+  __esModule: true,
+  default: () => ({
+    currentTeamId: 1,
+    currentTeamName: "Fleet 1",
+    currentTeamSummary: { id: 1, name: "Fleet 1" },
+    isAnyTeamSelected: true,
+    isAllTeamsSelected: false,
+    isRouteOk: true,
+    isTeamAdmin: true,
+    isTeamMaintainer: false,
+    isTeamTechnician: false,
+    isTeamMaintainerOrTeamAdmin: true,
+    isTeamObserver: false,
+    isObserverPlus: false,
+    teamIdForApi: 1,
+    userTeams: [{ id: 1, name: "Fleet 1" }],
+    handleTeamChange: jest.fn(),
+  }),
+}));
+
 const TEAM = { id: 1, name: "Fleet 1", description: "", host_count: 0 };
 
 const setupHandlers = (secrets: unknown[] = []) =>
@@ -59,7 +80,6 @@ const renderPage = (
       app: {
         isGlobalAdmin: true,
         isOnGlobalTeam: true,
-        isPremiumTier: true,
         currentUser: createMockUser({ global_role: "admin" }),
         availableTeams: [createMockTeamSummary({ id: 1, name: "Fleet 1" })],
         setAvailableTeams: jest.fn(),

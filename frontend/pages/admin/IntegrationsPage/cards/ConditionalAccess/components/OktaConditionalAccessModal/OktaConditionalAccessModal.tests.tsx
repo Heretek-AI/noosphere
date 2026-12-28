@@ -41,7 +41,7 @@ const renderModal = () => {
   const onSuccess = jest.fn();
   const render = createCustomRenderer({
     withBackendMock: true,
-    context: { app: { isPremiumTier: true, config: createOktaConfig() } },
+    context: { app: { config: createOktaConfig() } },
   });
   const utils = render(
     <OktaConditionalAccessModal onCancel={jest.fn()} onSuccess={onSuccess} />

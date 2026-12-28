@@ -39,7 +39,6 @@ const renderAiAndMcp = (
   } = {}
 ) => {
   const baseConfig = createMockConfig();
-  const isPremiumTier = (overrides.tier ?? "premium") === "premium";
   const config = {
     ...baseConfig,
     license: { ...baseConfig.license, tier: overrides.tier ?? "premium" },
@@ -59,13 +58,12 @@ const renderAiAndMcp = (
   };
   const render = createCustomRenderer({
     withBackendMock: true,
-    context: { app: { isPremiumTier, config } },
+    context: { app: { config } },
   });
   const page = (
     <AiAndMcp
       appConfig={config}
       handleSubmit={jest.fn()}
-      isPremiumTier={isPremiumTier}
       isUpdatingSettings={false}
       router={createMockRouter()}
     />
@@ -123,7 +121,7 @@ describe("AI and MCP settings — Generative AI", () => {
 });
 
 describe("AI and MCP settings — MCP server", () => {
-  it("shows the MCP server checkbox checked by default on Premium", () => {
+  it("shows the MCP server checkbox checked by default", () => {
     renderAiAndMcp();
     expect(screen.getByLabelText(/MCP server/)).toBeChecked();
   });
@@ -135,7 +133,8 @@ describe("AI and MCP settings — MCP server", () => {
       .getAllByRole("link", { name: /learn more/i })
       .filter(
         (link) =>
-          link.getAttribute("href") === "https://heretek-ai.github.io/noosphere-site/guides/fleet-mcp"
+          link.getAttribute("href") ===
+          "https://heretek-ai.github.io/noosphere-site/guides/fleet-mcp"
       );
     expect(guideLinks).toHaveLength(1);
   });
@@ -152,9 +151,9 @@ describe("AI and MCP settings — MCP server", () => {
     expect(screen.getByLabelText(/MCP server/)).not.toBeChecked();
   });
 
-  it("hides the MCP server checkbox on Fleet Free", () => {
+  it("shows the MCP server checkbox without license gating", () => {
     renderAiAndMcp({ tier: "free" });
-    expect(screen.queryByLabelText(/MCP server/)).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/MCP server/)).toBeInTheDocument();
   });
 });
 
@@ -210,7 +209,9 @@ describe("AI and MCP settings — AI models", () => {
       screen
         .getAllByRole("link", { name: /learn more/i })
         .map((link) => link.getAttribute("href"))
-    ).toContain("https://heretek-ai.github.io/noosphere-site/learn-more-about/ai-provider-models");
+    ).toContain(
+      "https://heretek-ai.github.io/noosphere-site/learn-more-about/ai-provider-models"
+    );
   });
 
   it("sends the whole custom provider on save, and shows the key masked after", async () => {

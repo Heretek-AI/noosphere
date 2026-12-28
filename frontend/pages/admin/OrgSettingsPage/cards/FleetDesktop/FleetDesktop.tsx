@@ -40,7 +40,6 @@ interface IFleetDesktopFormErrors {
 const FleetDesktop = ({
   appConfig,
   handleSubmit,
-  isPremiumTier,
   isUpdatingSettings,
 }: IAppConfigFormProps): JSX.Element => {
   const gitOpsModeEnabled = appConfig.gitops.gitops_mode_enabled;
@@ -119,10 +118,6 @@ const FleetDesktop = ({
 
     handleSubmit(formDataForAPI);
   };
-
-  if (!isPremiumTier) {
-    return <></>;
-  }
 
   const isIdPConfigured = isEndUserIdPConfigured(appConfig);
 

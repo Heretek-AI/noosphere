@@ -37,7 +37,7 @@ interface IEditUserPageProps {
 const EditUserPage = ({ router, params, location }: IEditUserPageProps) => {
   const entityId = parseInt(params.user_id, 10);
   const isInvite = location.query?.type === "invite";
-  const { config, isPremiumTier } = useContext(AppContext);
+  const { config } = useContext(AppContext);
 
   const queryClient = useQueryClient();
   const [formErrors, setFormErrors] = useState<IFormErrors>({});
@@ -70,13 +70,11 @@ const EditUserPage = ({ router, params, location }: IEditUserPageProps) => {
     Error,
     ITeam[]
   >(["teams"], () => teamsAPI.loadAll(), {
-    enabled: !!isPremiumTier,
     select: (data: ILoadTeamsResponse) => data.fleets,
   });
 
   const isLoading =
-    (isInvite ? isLoadingInvite : isLoadingUser) ||
-    (isPremiumTier && isLoadingTeams);
+    (isInvite ? isLoadingInvite : isLoadingUser) || isLoadingTeams;
   const hasError = isInvite ? !!inviteError : !!userError;
   const entityData = isInvite ? invite : user;
 
@@ -222,7 +220,6 @@ const EditUserPage = ({ router, params, location }: IEditUserPageProps) => {
               api_endpoints: (entityData as IUser).api_endpoints,
             }}
             isSubmitting={isSubmitting}
-            isPremiumTier={isPremiumTier}
           />
         </>
       ) : (
@@ -232,7 +229,6 @@ const EditUserPage = ({ router, params, location }: IEditUserPageProps) => {
             onCancel={() => router.push(PATHS.ADMIN_USERS)}
             onSubmit={handleHumanUserSubmit}
             availableTeams={teams || []}
-            isPremiumTier={isPremiumTier || false}
             smtpConfigured={config?.smtp_settings?.configured || false}
             sesConfigured={config?.email?.backend === "ses" || false}
             canUseSso={config?.sso_settings?.enable_sso || false}

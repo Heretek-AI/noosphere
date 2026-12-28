@@ -7,7 +7,6 @@ import GitOpsModeTooltipWrapper from "components/GitOpsModeTooltipWrapper";
 import { HistoricalDataConfigKey } from "interfaces/charts";
 import { IConfig } from "interfaces/config";
 import { IInputFieldParseTarget } from "interfaces/form_field";
-import { isPremiumTier } from "utilities/permissions/permissions";
 
 import { IAppConfigFormProps } from "../constants";
 
@@ -46,7 +45,6 @@ interface IAdvancedConfigFormErrors {
 }
 
 export interface IAdvancedSectionProps {
-  isPremiumTier?: boolean;
   onInputChange: AdvancedInputChangeFn;
   onInputBlur?: () => void;
   formData: IAdvancedConfigFormData;
@@ -255,8 +253,6 @@ const Advanced = ({
     performSave();
   };
 
-  const isPremiumLicense = isPremiumTier(appConfig);
-
   return (
     <div>
       <form onSubmit={onFormSubmit} autoComplete="off">
@@ -264,7 +260,6 @@ const Advanced = ({
           onInputChange={onInputChange}
           formData={formData}
           formErrors={formErrors}
-          isPremiumTier={isPremiumLicense}
           appConfig={appConfig}
         />
         <ActivityDataRetentionSection

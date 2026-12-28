@@ -80,7 +80,7 @@ const renderSection = (
 ) => {
   const render = createCustomRenderer({
     context: {
-      app: { isPremiumTier: true, config: createMockConfig(configOverrides) },
+      app: { config: createMockConfig(configOverrides) },
     },
   });
   const eulas: Record<EulaPlatform, IPlatformEula> = {

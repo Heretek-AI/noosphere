@@ -37,19 +37,15 @@ jest.mock("services/entities/mdm", () => ({
 
 const SECTION_TITLE = "End user license agreement (EULA)";
 
-const renderPage = (
-  mdmOverrides: Partial<IConfig["mdm"]>,
-  isPremiumTier = true
-) => {
+const renderPage = (mdmOverrides: Partial<IConfig["mdm"]>) => {
   const render = createCustomRenderer({
-    context: { app: { isPremiumTier, config: createMockConfig() } },
+    context: { app: { config: createMockConfig() } },
     withBackendMock: true,
   });
 
   return render(
     <MdmSettings
       router={createMockRouter()}
-      isPremiumTier={isPremiumTier}
       appConfig={createMockConfig({
         mdm: createMockMdmConfig(mdmOverrides),
       })}
@@ -96,20 +92,17 @@ describe("MdmSettings end user agreement section", () => {
     expect(screen.queryByText(SECTION_TITLE)).not.toBeInTheDocument();
   });
 
-  it("hides the section on Fleet Free", async () => {
-    renderPage(
-      {
-        enabled_and_configured: false,
-        apple_business_enabled_and_configured: false,
-        windows_mdm_enabled: true,
-      },
-      false
-    );
+  it("shows the section without license gating", async () => {
+    renderPage({
+      enabled_and_configured: false,
+      apple_business_enabled_and_configured: false,
+      windows_mdm_enabled: true,
+    });
 
+    expect(await screen.findByText(SECTION_TITLE)).toBeInTheDocument();
     expect(
-      await screen.findByText("Mobile device management (MDM)")
-    ).toBeInTheDocument();
-    expect(screen.queryByText(SECTION_TITLE)).not.toBeInTheDocument();
+      screen.queryByText("This feature is included in Fleet Premium.")
+    ).not.toBeInTheDocument();
   });
 
   it("shows the uploader again after the agreement is deleted", async () => {

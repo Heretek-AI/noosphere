@@ -38,7 +38,7 @@ const useSetWindowsMdm = ({
   defaultFleet,
   router,
 }: ISetWindowsMdmOptions) => {
-  const { setConfig, isPremiumTier } = useContext(AppContext);
+  const { setConfig } = useContext(AppContext);
 
   const updateWindowsMdm = async () => {
     try {
@@ -51,10 +51,7 @@ const useSetWindowsMdm = ({
           // derive the value to avoid re-saving a stale "enabled" state.
           windows_mdm_migration_enabled:
             enableMdm && turnOnProgrammatically && enableAutoMigration,
-          // The default fleet for user-driven enrollment is Premium only; the backend rejects it otherwise.
-          ...(isPremiumTier && {
-            windows_automatic_enrollment: { default_fleet: defaultFleet },
-          }),
+          windows_automatic_enrollment: { default_fleet: defaultFleet },
         },
         true
       );
@@ -75,7 +72,7 @@ interface IWindowsMdmPageProps {
 }
 
 const WindowsMdmPage = ({ router }: IWindowsMdmPageProps) => {
-  const { config, isPremiumTier, availableTeams } = useContext(AppContext);
+  const { config, availableTeams } = useContext(AppContext);
   const gitOpsModeEnabled = config?.gitops.gitops_mode_enabled;
 
   const [mdmOn, setMdmOn] = useState(config?.mdm?.windows_mdm_enabled ?? false);
@@ -202,26 +199,22 @@ const WindowsMdmPage = ({ router }: IWindowsMdmPageProps) => {
             onChange={onChangeMdmOn}
             disabled={gitOpsModeEnabled}
           />
-          {isPremiumTier && (
-            <Slider
-              value={turnOnProgrammatically}
-              activeText="Turn on MDM programmatically"
-              inactiveText="Turn on MDM programmatically"
-              labelTooltip={programmaticToggleTooltip}
-              onChange={onChangeTurnOnProgrammatically}
-              disabled={!mdmOn || gitOpsModeEnabled}
-            />
-          )}
-          {isPremiumTier && (
-            <Checkbox
-              disabled={!turnOnProgrammatically || !mdmOn || gitOpsModeEnabled}
-              value={autoMigration}
-              onChange={onChangeAutoMigration}
-            >
-              Automatically migrate hosts connected to another MDM solution
-            </Checkbox>
-          )}
-          {isPremiumTier && defaultFleetDropdown}
+          <Slider
+            value={turnOnProgrammatically}
+            activeText="Turn on MDM programmatically"
+            inactiveText="Turn on MDM programmatically"
+            labelTooltip={programmaticToggleTooltip}
+            onChange={onChangeTurnOnProgrammatically}
+            disabled={!mdmOn || gitOpsModeEnabled}
+          />
+          <Checkbox
+            disabled={!turnOnProgrammatically || !mdmOn || gitOpsModeEnabled}
+            value={autoMigration}
+            onChange={onChangeAutoMigration}
+          >
+            Automatically migrate hosts connected to another MDM solution
+          </Checkbox>
+          {defaultFleetDropdown}
           <GitOpsModeTooltipWrapper
             tipOffset={8}
             renderChildren={(disableChildren) => (

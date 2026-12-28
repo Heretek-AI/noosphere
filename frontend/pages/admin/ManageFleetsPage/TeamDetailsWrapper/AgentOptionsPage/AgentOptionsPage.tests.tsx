@@ -70,7 +70,6 @@ const renderAgentOptionsPage = () => {
     withBackendMock: true,
     context: {
       app: {
-        isPremiumTier: true,
         isGlobalAdmin: true,
         isOnGlobalTeam: true,
         currentUser: createMockUser({ global_role: "admin" }),
