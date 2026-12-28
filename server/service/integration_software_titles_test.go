@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	ma "github.com/fleetdm/fleet/v4/ee/maintained-apps"
+	ma "github.com/fleetdm/fleet/v4/pkg/appcatalog"
 	"github.com/fleetdm/fleet/v4/server/datastore/mysql/mysqltest"
 	"github.com/fleetdm/fleet/v4/server/dev_mode"
 	"github.com/fleetdm/fleet/v4/server/fleet"

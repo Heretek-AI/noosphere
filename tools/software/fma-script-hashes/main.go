@@ -25,7 +25,7 @@ import (
 	"strings"
 	"time"
 
-	maintained_apps "github.com/fleetdm/fleet/v4/ee/maintained-apps"
+	maintained_apps "github.com/fleetdm/fleet/v4/pkg/appcatalog"
 	"github.com/fleetdm/fleet/v4/pkg/file"
 )
 

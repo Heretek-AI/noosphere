@@ -14,7 +14,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/fleetdm/fleet/v4/ee/server/service/scep/sceptest"
+	"github.com/fleetdm/fleet/v4/server/certs/sceptest"
 	scepclient "github.com/fleetdm/fleet/v4/server/mdm/scep/client"
 	"github.com/fleetdm/fleet/v4/server/mdm/scep/enrollment"
 	scepserver "github.com/fleetdm/fleet/v4/server/mdm/scep/server"

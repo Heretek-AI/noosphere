@@ -15,7 +15,6 @@ import (
 	"unicode/utf8"
 
 	"github.com/WatchBeam/clock"
-	hostidentity_types "github.com/fleetdm/fleet/v4/ee/pkg/hostidentity/types"
 	shared_mdm "github.com/fleetdm/fleet/v4/pkg/mdm"
 	"github.com/fleetdm/fleet/v4/pkg/optjson"
 	activity_api "github.com/fleetdm/fleet/v4/server/activity/api"
@@ -27,6 +26,7 @@ import (
 	"github.com/fleetdm/fleet/v4/server/contexts/viewer"
 	"github.com/fleetdm/fleet/v4/server/datastore/mysql/mysqltest"
 	"github.com/fleetdm/fleet/v4/server/fleet"
+	hostidentity_types "github.com/fleetdm/fleet/v4/server/hostidentity/types"
 	"github.com/fleetdm/fleet/v4/server/live_query/live_query_mock"
 	"github.com/fleetdm/fleet/v4/server/mdm"
 	"github.com/fleetdm/fleet/v4/server/mock"

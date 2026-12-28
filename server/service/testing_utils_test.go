@@ -24,17 +24,7 @@ import (
 	"time"
 
 	"github.com/WatchBeam/clock"
-	ma "github.com/fleetdm/fleet/v4/ee/maintained-apps"
-	"github.com/fleetdm/fleet/v4/ee/server/scim"
-	eeservice "github.com/fleetdm/fleet/v4/ee/server/service"
-	"github.com/fleetdm/fleet/v4/ee/server/service/condaccess"
-	"github.com/fleetdm/fleet/v4/ee/server/service/digicert"
-	"github.com/fleetdm/fleet/v4/ee/server/service/ejbca"
-	"github.com/fleetdm/fleet/v4/ee/server/service/est"
-	"github.com/fleetdm/fleet/v4/ee/server/service/googlecas"
-	"github.com/fleetdm/fleet/v4/ee/server/service/hostidentity"
-	"github.com/fleetdm/fleet/v4/ee/server/service/hostidentity/httpsig"
-	"github.com/fleetdm/fleet/v4/ee/server/service/scep"
+	ma "github.com/fleetdm/fleet/v4/pkg/appcatalog"
 	"github.com/fleetdm/fleet/v4/server/acl/acmeacl"
 	"github.com/fleetdm/fleet/v4/server/acl/activityacl"
 	"github.com/fleetdm/fleet/v4/server/acl/chartacl"
@@ -43,6 +33,12 @@ import (
 	activity_bootstrap "github.com/fleetdm/fleet/v4/server/activity/bootstrap"
 	apiendpoints "github.com/fleetdm/fleet/v4/server/api_endpoints"
 	"github.com/fleetdm/fleet/v4/server/authz"
+	"github.com/fleetdm/fleet/v4/server/certs/condaccess"
+	"github.com/fleetdm/fleet/v4/server/certs/digicert"
+	"github.com/fleetdm/fleet/v4/server/certs/ejbca"
+	"github.com/fleetdm/fleet/v4/server/certs/est"
+	"github.com/fleetdm/fleet/v4/server/certs/googlecas"
+	"github.com/fleetdm/fleet/v4/server/certs/scep"
 	"github.com/fleetdm/fleet/v4/server/chart"
 	chart_bootstrap "github.com/fleetdm/fleet/v4/server/chart/bootstrap"
 	"github.com/fleetdm/fleet/v4/server/config"
@@ -55,6 +51,8 @@ import (
 	"github.com/fleetdm/fleet/v4/server/dev_mode"
 	"github.com/fleetdm/fleet/v4/server/errorstore"
 	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/fleetdm/fleet/v4/server/hostidentity"
+	"github.com/fleetdm/fleet/v4/server/hostidentity/httpsig"
 	"github.com/fleetdm/fleet/v4/server/logging"
 	"github.com/fleetdm/fleet/v4/server/mail"
 	acme_bootstrap "github.com/fleetdm/fleet/v4/server/mdm/acme/bootstrap"
@@ -78,7 +76,9 @@ import (
 	"github.com/fleetdm/fleet/v4/server/platform/endpointer"
 	common_mysql "github.com/fleetdm/fleet/v4/server/platform/mysql"
 	"github.com/fleetdm/fleet/v4/server/ptr"
+	"github.com/fleetdm/fleet/v4/server/scim"
 	"github.com/fleetdm/fleet/v4/server/service/async"
+	eeservice "github.com/fleetdm/fleet/v4/server/service/extensions"
 	"github.com/fleetdm/fleet/v4/server/service/middleware/auth"
 	"github.com/fleetdm/fleet/v4/server/service/middleware/log"
 	"github.com/fleetdm/fleet/v4/server/service/mock"
@@ -175,9 +175,9 @@ func newTestServiceWithConfig(t *testing.T, ds fleet.Datastore, fleetConfig conf
 		depStorage                      nanodep_storage.AllDEPStorage = &nanodep_mock.Storage{}
 		mailer                          fleet.MailService             = &mockMailService{SendEmailFn: func(e fleet.Email) error { return nil }}
 		c                               clock.Clock                   = clock.C
-		scepConfigService                                             = scep.NewSCEPConfigService(logger, nil)
-		digiCertService                                               = digicert.NewService(digicert.WithLogger(logger))
-		ejbcaService                                                  = ejbca.NewService(ejbca.WithLogger(logger))
+		scepConfigService               fleet.SCEPConfigService       = scep.NewSCEPConfigService(logger, nil)
+		digiCertService                 fleet.DigiCertService         = digicert.NewService(digicert.WithLogger(logger))
+		ejbcaService                    fleet.EJBCAService            = ejbca.NewService(ejbca.WithLogger(logger))
 		estCAService                                                  = est.NewService(est.WithLogger(logger))
 		googleCASService                fleet.GoogleCASService        = googlecas.NewService(googlecas.WithLogger(logger))
 		conditionalAccessMicrosoftProxy ConditionalAccessMicrosoftProxy

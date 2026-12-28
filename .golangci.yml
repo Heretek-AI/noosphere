@@ -164,9 +164,9 @@ linters:
         - "(*github.com/fleetdm/fleet/v4/server/vulnerabilities/nvd.CPEIterator).Close"
         - "(github.com/fleetdm/fleet/v4/server/fleet.SoftwareIterator).Close"
         - "(*github.com/gosuri/uilive.Writer).Flush"
-        # Security hardware interface
-        - "(github.com/fleetdm/fleet/v4/ee/orbit/pkg/securehw.SecureHW).Close"
-        - "(github.com/fleetdm/fleet/v4/ee/orbit/pkg/securehw.Key).Close"
+        # Security hardware interface (Noosphere's MIT-clean orbit/pkg/securehw)
+        - "(github.com/fleetdm/fleet/v4/orbit/pkg/securehw.SecureHW).Close"
+        - "(github.com/fleetdm/fleet/v4/orbit/pkg/securehw.Key).Close"
         # Containerd
         - "(*github.com/containerd/containerd.Client).Close"
         # Windows-specific

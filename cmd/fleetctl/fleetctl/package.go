@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	eefleetctl "github.com/fleetdm/fleet/v4/ee/fleetctl"
+	"github.com/fleetdm/fleet/v4/cmd/fleetctl/fleetctl/enterprise"
 	"github.com/fleetdm/fleet/v4/orbit/pkg/constant"
 	"github.com/fleetdm/fleet/v4/orbit/pkg/packaging"
 	"github.com/fleetdm/fleet/v4/orbit/pkg/update"
@@ -64,12 +64,12 @@ func packageCommand() *cli.Command {
 			},
 			&cli.StringFlag{
 				Name:        "fleet-tls-client-certificate",
-				Usage:       "Path to a TLS client certificate to use when connecting to the Fleet server. This functionality is licensed under the Fleet EE License. Usage requires a current Fleet EE subscription.",
+				Usage:       "Path to a TLS client certificate to use when connecting to the Fleet server.",
 				Destination: &opt.FleetTLSClientCertificate,
 			},
 			&cli.StringFlag{
 				Name:        "fleet-tls-client-key",
-				Usage:       "Path to a TLS client private key to use when connecting to the Fleet server. This functionality is licensed under the Fleet EE License. Usage requires a current Fleet EE subscription.",
+				Usage:       "Path to a TLS client private key to use when connecting to the Fleet server.",
 				Destination: &opt.FleetTLSClientKey,
 			},
 			&cli.StringFlag{
@@ -160,12 +160,12 @@ func packageCommand() *cli.Command {
 			},
 			&cli.StringFlag{
 				Name:        "update-tls-client-certificate",
-				Usage:       "Path to a TLS client certificate to use when connecting to the update server. This functionality is licensed under the Fleet EE License. Usage requires a current Fleet EE subscription.",
+				Usage:       "Path to a TLS client certificate to use when connecting to the update server.",
 				Destination: &opt.UpdateTLSClientCertificate,
 			},
 			&cli.StringFlag{
 				Name:        "update-tls-client-key",
-				Usage:       "Path to a TLS client private key to use when connecting to the update server. This functionality is licensed under the Fleet EE License. Usage requires a current Fleet EE subscription.",
+				Usage:       "Path to a TLS client private key to use when connecting to the update server.",
 				Destination: &opt.UpdateTLSClientKey,
 			},
 			&cli.StringFlag{
@@ -204,7 +204,7 @@ func packageCommand() *cli.Command {
 				EnvVars:     []string{"FLEETCTL_NATIVE_TOOLING"},
 				Destination: &opt.NativeTooling,
 			},
-			eefleetctl.LocalWixDirFlag(&opt.LocalWixDir),
+			enterprise.LocalWixDirFlag(&opt.LocalWixDir),
 			&cli.StringFlag{
 				Name:        "macos-devid-pem-content",
 				Usage:       "Dev ID certificate keypair content in PEM format",
@@ -281,7 +281,7 @@ func packageCommand() *cli.Command {
 			},
 			&cli.BoolFlag{
 				Name:        "fleet-managed-host-identity-certificate",
-				Usage:       "Configures fleetd to use TPM-backed key to sign HTTP requests. This functionality is licensed under the Fleet EE License. Usage requires a current Fleet EE subscription.",
+				Usage:       "Configures fleetd to use TPM-backed key to sign HTTP requests.",
 				EnvVars:     []string{"FLEETCTL_FLEET_MANAGED_HOST_IDENTITY_CERTIFICATE"},
 				Destination: &opt.FleetManagedHostIdentityCertificate,
 			},

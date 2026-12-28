@@ -11,7 +11,7 @@ import (
 	"slices"
 	"time"
 
-	ma "github.com/fleetdm/fleet/v4/ee/maintained-apps"
+	ma "github.com/fleetdm/fleet/v4/pkg/appcatalog"
 	"github.com/fleetdm/fleet/v4/pkg/fleethttp"
 	"github.com/fleetdm/fleet/v4/server/contexts/ctxdb"
 	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
@@ -33,7 +33,7 @@ type AppsList struct {
 }
 
 const fmaOutputsBase = "https://maintained-apps.fleetdm.com/manifests"
-const fmaOutputsFallbackBase = "https://raw.githubusercontent.com/fleetdm/fleet/refs/heads/main/ee/maintained-apps/outputs"
+const fmaOutputsFallbackBase = "https://raw.githubusercontent.com/fleetdm/fleet/refs/heads/main/pkg/appcatalog/outputs"
 
 // resolveBaseURLs returns the primary and fallback base URLs for FMA manifests,
 // taking into account any dev-mode env var overrides.

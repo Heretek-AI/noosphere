@@ -16,8 +16,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fleetdm/fleet/v4/ee/server/service/ejbca/ejbcatest"
-	"github.com/fleetdm/fleet/v4/ee/server/service/scep/sceptest"
+	"github.com/fleetdm/fleet/v4/server/certs/ejbcatest"
+	"github.com/fleetdm/fleet/v4/server/certs/sceptest"
 	"github.com/fleetdm/fleet/v4/server/datastore/mysql/mysqltest"
 	"github.com/fleetdm/fleet/v4/server/fleet"
 	servermdm "github.com/fleetdm/fleet/v4/server/mdm"

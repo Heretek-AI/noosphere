@@ -8,13 +8,12 @@ import (
 	"time"
 
 	"github.com/WatchBeam/clock"
-	eeservice "github.com/fleetdm/fleet/v4/ee/server/service"
-	"github.com/fleetdm/fleet/v4/ee/server/service/digicert"
-	"github.com/fleetdm/fleet/v4/ee/server/service/ejbca"
-	"github.com/fleetdm/fleet/v4/ee/server/service/est"
-	"github.com/fleetdm/fleet/v4/ee/server/service/googlecas"
-	"github.com/fleetdm/fleet/v4/ee/server/service/scep"
 	activity_api "github.com/fleetdm/fleet/v4/server/activity/api"
+	"github.com/fleetdm/fleet/v4/server/certs/digicert"
+	"github.com/fleetdm/fleet/v4/server/certs/ejbca"
+	"github.com/fleetdm/fleet/v4/server/certs/est"
+	"github.com/fleetdm/fleet/v4/server/certs/googlecas"
+	"github.com/fleetdm/fleet/v4/server/certs/scep"
 	"github.com/fleetdm/fleet/v4/server/config"
 	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
 	"github.com/fleetdm/fleet/v4/server/contexts/license"
@@ -33,6 +32,7 @@ import (
 	nanodep_mock "github.com/fleetdm/fleet/v4/server/mock/nanodep"
 	"github.com/fleetdm/fleet/v4/server/service"
 	"github.com/fleetdm/fleet/v4/server/service/async"
+	eeservice "github.com/fleetdm/fleet/v4/server/service/extensions"
 	"github.com/fleetdm/fleet/v4/server/service/redis_install_attempts"
 	"github.com/fleetdm/fleet/v4/server/service/redis_key_value"
 	"github.com/fleetdm/fleet/v4/server/service/redis_lock"
@@ -69,9 +69,9 @@ func newTestServiceWithConfig(t *testing.T, ds fleet.Datastore, fleetConfig conf
 		depStorage                      nanodep_storage.AllDEPStorage = &nanodep_mock.Storage{}
 		mailer                          fleet.MailService             = &mockMailService{SendEmailFn: func(e fleet.Email) error { return nil }}
 		c                               clock.Clock                   = clock.C
-		scepConfigService                                             = scep.NewSCEPConfigService(logger, nil)
-		digiCertService                                               = digicert.NewService(digicert.WithLogger(logger))
-		ejbcaService                                                  = ejbca.NewService(ejbca.WithLogger(logger))
+		scepConfigService               fleet.SCEPConfigService       = scep.NewSCEPConfigService(logger, nil)
+		digiCertService                 fleet.DigiCertService         = digicert.NewService(digicert.WithLogger(logger))
+		ejbcaService                    fleet.EJBCAService            = ejbca.NewService(ejbca.WithLogger(logger))
 		estCAService                                                  = est.NewService(est.WithLogger(logger))
 		googleCASService                fleet.GoogleCASService        = googlecas.NewService(googlecas.WithLogger(logger))
 		conditionalAccessMicrosoftProxy service.ConditionalAccessMicrosoftProxy

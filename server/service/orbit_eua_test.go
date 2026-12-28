@@ -17,11 +17,11 @@ import (
 	"time"
 
 	"github.com/WatchBeam/clock"
-	hostidentity_types "github.com/fleetdm/fleet/v4/ee/pkg/hostidentity/types"
 	activity_api "github.com/fleetdm/fleet/v4/server/activity/api"
 	"github.com/fleetdm/fleet/v4/server/config"
 	"github.com/fleetdm/fleet/v4/server/contexts/license"
 	"github.com/fleetdm/fleet/v4/server/fleet"
+	hostidentity_types "github.com/fleetdm/fleet/v4/server/hostidentity/types"
 	microsoft_mdm "github.com/fleetdm/fleet/v4/server/mdm/microsoft"
 	"github.com/fleetdm/fleet/v4/server/mock"
 	mysql_errors "github.com/fleetdm/fleet/v4/server/platform/mysql"

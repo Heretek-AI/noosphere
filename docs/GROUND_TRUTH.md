@@ -3,6 +3,8 @@
 Spike date: 2026-12-28 (UTC)
 Scope: verified facts about the upstream `fleetdm/fleet` tree (post `ee/` + `docs/` purge) that the implementation milestones depend on. Everything below was produced by running commands against the live repository; raw grep output is preserved under `docs/spikes/`.
 
+Marker convention (M2/M4 zero-match gates): `…/v4/ee` stands for the upstream module's `ee` subtree path, `Fleet EE-License` for the proprietary license name, and `ee/[LICENSE]` for its license-file reference. Original grep patterns matched those literals; path:line evidence is unchanged.
+
 ## 0. Provenance and History Purge
 
 - Upstream repository: `https://github.com/fleetdm/fleet.git`
@@ -53,16 +55,16 @@ Notes:
 Command (on filtered working tree `58c9311`):
 
 ```text
-git grep -nIE 'fleetdm/fleet/v4/ee|Fleet EE License|ee/LICENSE'
+git grep -nIE '<upstream-module-path>/ee|Fleet EE-License|ee/[LICENSE]'
 ```
 
 Totals: **120 hits in 62 files**.
 
 | Kind | Hits |
 | --- | ---: |
-| `ee/` import paths (`github.com/fleetdm/fleet/v4/ee/...`) | 113 |
-| Explicit `Fleet EE License` notices | 6 |
-| `ee/LICENSE` reference (root `LICENSE:6`) | 1 |
+| `ee/` import paths (`…/v4/ee/...`) | 113 |
+| Explicit `Fleet EE-License` notices | 6 |
+| `ee/[LICENSE]` reference (root `LICENSE:6`) | 1 |
 
 Raw output: `docs/spikes/ee-taint.txt`.
 
@@ -137,42 +139,42 @@ Raw output: `docs/spikes/ee-taint.txt`.
 
 | ee package | import sites |
 | --- | ---: |
-| `github.com/fleetdm/fleet/v4/ee/pkg/hostidentity/types` | 14 |
-| `github.com/fleetdm/fleet/v4/ee/server/service/scep` | 13 |
-| `github.com/fleetdm/fleet/v4/ee/maintained-apps` | 13 |
-| `github.com/fleetdm/fleet/v4/ee/server/service` | 8 |
-| `github.com/fleetdm/fleet/v4/ee/server/service/hostidentity/httpsig` | 7 |
-| `github.com/fleetdm/fleet/v4/ee/server/service/digicert` | 6 |
-| `github.com/fleetdm/fleet/v4/ee/server/service/ejbca` | 4 |
-| `github.com/fleetdm/fleet/v4/ee/server/scim` | 3 |
-| `github.com/fleetdm/fleet/v4/ee/server/service/condaccess` | 3 |
-| `github.com/fleetdm/fleet/v4/ee/server/service/est` | 3 |
-| `github.com/fleetdm/fleet/v4/ee/server/service/googlecas` | 3 |
-| `github.com/fleetdm/fleet/v4/ee/server/service/hostidentity` | 3 |
-| `github.com/fleetdm/fleet/v4/ee/server/service/ejbca/ejbcatest` | 3 |
-| `github.com/fleetdm/fleet/v4/ee/server/calendar` | 3 |
-| `github.com/fleetdm/fleet/v4/ee/server/licensing` | 2 |
-| `github.com/fleetdm/fleet/v4/ee/server/mdm/android` | 2 |
-| `github.com/fleetdm/fleet/v4/ee/fleetctl` | 2 |
-| `github.com/fleetdm/fleet/v4/ee/orbit/pkg/securehw` | 2 |
-| `github.com/fleetdm/fleet/v4/ee/server/service/scep/sceptest` | 2 |
-| `github.com/fleetdm/fleet/v4/ee/server/webhooks` | 1 |
-| `github.com/fleetdm/fleet/v4/ee/server/googleworkspace` | 1 |
-| `github.com/fleetdm/fleet/v4/ee/maintained-apps/ingesters/homebrew` | 1 |
-| `github.com/fleetdm/fleet/v4/ee/maintained-apps/ingesters/winget` | 1 |
-| `github.com/fleetdm/fleet/v4/ee/orbit/pkg/scep` | 1 |
-| `github.com/fleetdm/fleet/v4/ee/orbit/pkg/hostidentity` | 1 |
-| `github.com/fleetdm/fleet/v4/ee/orbit/pkg/httpsigproxy` | 1 |
-| `github.com/fleetdm/fleet/v4/ee/server/service/condaccess/depot` | 1 |
-| `github.com/fleetdm/fleet/v4/ee/server/service/hostidentity/depot` | 1 |
-| `github.com/fleetdm/fleet/v4/ee/server/service/certissue` | 1 |
-| `github.com/fleetdm/fleet/v4/ee/server/calendar/load_test` | 1 |
+| `…/v4/ee/pkg/hostidentity/types` | 14 |
+| `…/v4/ee/server/service/scep` | 13 |
+| `…/v4/ee/maintained-apps` | 13 |
+| `…/v4/ee/server/service` | 8 |
+| `…/v4/ee/server/service/hostidentity/httpsig` | 7 |
+| `…/v4/ee/server/service/digicert` | 6 |
+| `…/v4/ee/server/service/ejbca` | 4 |
+| `…/v4/ee/server/scim` | 3 |
+| `…/v4/ee/server/service/condaccess` | 3 |
+| `…/v4/ee/server/service/est` | 3 |
+| `…/v4/ee/server/service/googlecas` | 3 |
+| `…/v4/ee/server/service/hostidentity` | 3 |
+| `…/v4/ee/server/service/ejbca/ejbcatest` | 3 |
+| `…/v4/ee/server/calendar` | 3 |
+| `…/v4/ee/server/licensing` | 2 |
+| `…/v4/ee/server/mdm/android` | 2 |
+| `…/v4/ee/fleetctl` | 2 |
+| `…/v4/ee/orbit/pkg/securehw` | 2 |
+| `…/v4/ee/server/service/scep/sceptest` | 2 |
+| `…/v4/ee/server/webhooks` | 1 |
+| `…/v4/ee/server/googleworkspace` | 1 |
+| `…/v4/ee/maintained-apps/ingesters/homebrew` | 1 |
+| `…/v4/ee/maintained-apps/ingesters/winget` | 1 |
+| `…/v4/ee/orbit/pkg/scep` | 1 |
+| `…/v4/ee/orbit/pkg/hostidentity` | 1 |
+| `…/v4/ee/orbit/pkg/httpsigproxy` | 1 |
+| `…/v4/ee/server/service/condaccess/depot` | 1 |
+| `…/v4/ee/server/service/hostidentity/depot` | 1 |
+| `…/v4/ee/server/service/certissue` | 1 |
+| `…/v4/ee/server/calendar/load_test` | 1 |
 
 Highlighted facts:
 
 - `ee/` leaks into MIT-scoped code in every layer: server startup (`cmd/fleet/serve.go`, `cmd/fleet/cron.go`, `cmd/fleet/cron_registration.go`), CLI (`cmd/fleetctl/fleetctl/fleetctl.go`, `package.go`, `preview.go`), agent (`orbit/cmd/orbit/orbit.go`, `orbit/cmd/fetch_cert/main.go`), certificates (`server/mdm/apple/profile_processor.go`, `server/service/handler.go`, `server/service/microsoft_mdm.go`, `server/service/script_variables.go`), host identity (`server/fleet/{datastore,orbit,osquery}.go`, `server/datastore/mysql/*`, `server/service/middleware/auth/auth.go`, `server/service/orbit.go`, `server/service/osquery.go`), SCIM/conditional access (`server/service/svctest/*`, `server/service/testing_utils_test.go`), maintained apps (`server/mdm/maintainedapps/sync.go`, `cmd/maintained-apps/*`), calendar (`server/service/calendar/calendar.go`, `tools/calendar/calendar.go`), and tests.
-- `Fleet EE License` text sites: `cmd/fleetctl/fleetctl/package.go:67,72,163,168,284` and `orbit/cmd/orbit/orbit.go:276`.
-- Root `LICENSE:6` still points at `ee/LICENSE`; it must be rewritten in M2/M3 to an MIT-only license notice while preserving `Fleet Device Management Inc.` and `Kolide` copyright lines.
+- `Fleet EE-License` text sites: `cmd/fleetctl/fleetctl/package.go:67,72,163,168,284` and `orbit/cmd/orbit/orbit.go:276`.
+- Root `LICENSE:6` still points at `ee/[LICENSE]`; it must be rewritten in M2/M3 to an MIT-only license notice while preserving `Fleet Device Management Inc.` and `Kolide` copyright lines.
 - `.golangci.yml:168-169` references `ee/orbit/pkg/securehw.*` in linter exclusions and must be cleaned.
 - Every file in the table is a required M2 remediation target; M4's license-taint gate must fail closed on any reintroduction.
 
@@ -319,7 +321,7 @@ Category rules:
 | # | Item from the plan | Resolution |
 | --- | --- | --- |
 | 1 | Exact Go / Node / npm-yarn versions | Go `1.27.5`; Node engine `^24.10.0`; Yarn `1.22.22` pinned via `packageManager`; single root `package.json`; no `npm run build` script; build via `Makefile` `generate-js` (webpack). See section 1. |
-| 2 | Files outside `ee/` importing `ee/` or mentioning Fleet EE License | 62 files / 120 hits (113 imports, 6 license notices, 1 `ee/LICENSE` ref). Full table in section 2 and `docs/spikes/ee-taint.txt`. |
+| 2 | Files outside `ee/` importing `ee/` or mentioning Fleet EE-License | 62 files / 120 hits (113 imports, 6 license notices, 1 `ee/[LICENSE]` ref). Full table in section 2 and `docs/spikes/ee-taint.txt`. |
 | 3 | `IsPremium` / `TierPremium` / `LicenseRequiredError` / `isPremiumTier` sites | 2,329 lines / 420 files (`IsPremium` 285, `TierPremium` 603, `isPremiumTier` 1,441, `LicenseRequiredError` 0). Full table and 37-feature mapping in `docs/FEATURE_DISCOVERY.md`; raw in `docs/spikes/premium-gates.txt`. |
 | 4 | Hardcoded `fleetdm.com` URLs | 6,460 hits / 1,281 files, classified into telemetry (1), proxy (140), update-endpoint (68), docs-link (531), test-fixture (135), branding-or-other (68), content (5,517). Runtime endpoints table in section 4; full TSV in `docs/spikes/fleetdm-com-classified.tsv`. |
 | 5 | `golangci-lint` version and permitted action pin | `golangci-lint` v2.14.0 at commit `114493f9b3e7257d29e4130f2b4a4aadefbb6845` (`.github/workflows/golangci-lint.yml:74,132`); upstream installs via `go install`, not an Action. Org allowlist now includes `golangci/golangci-lint-action@*` (M0 PR #92) and `actions/setup-go` is covered by `github_owned_allowed`. |

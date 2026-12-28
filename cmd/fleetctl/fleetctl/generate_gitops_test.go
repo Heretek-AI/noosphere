@@ -28,7 +28,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/urfave/cli/v2"
 
-	ma "github.com/fleetdm/fleet/v4/ee/maintained-apps"
+	ma "github.com/fleetdm/fleet/v4/pkg/appcatalog"
 )
 
 type MockClient struct {

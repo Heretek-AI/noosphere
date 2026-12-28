@@ -4,9 +4,9 @@ import (
 	"context"
 	"strings"
 
-	"github.com/fleetdm/fleet/v4/ee/pkg/hostidentity/types"
 	"github.com/fleetdm/fleet/v4/server/contexts/ctxerr"
 	"github.com/fleetdm/fleet/v4/server/fleet"
+	"github.com/fleetdm/fleet/v4/server/hostidentity/types"
 	"github.com/jmoiron/sqlx"
 )
 
