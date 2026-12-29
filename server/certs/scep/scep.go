@@ -7,14 +7,17 @@ package scep
 import (
 	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"log/slog"
+	"net"
 	"net/http"
 	"net/url"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
@@ -27,9 +30,9 @@ const (
 	MessageSCEPProxyNotConfigured = "SCEP proxy is not configured"
 
 	// NDESChallengeInvalidAfter is how long a fetched NDES challenge is reused.
-	NDESChallengeInvalidAfter = 15 * time.Minute
+	NDESChallengeInvalidAfter = 4 * time.Minute
 	// SmallstepChallengeInvalidAfter is how long a fetched Smallstep challenge is reused.
-	SmallstepChallengeInvalidAfter = 15 * time.Minute
+	SmallstepChallengeInvalidAfter = 4 * time.Minute
 )
 
 type ndesErrorKind string
@@ -306,26 +309,399 @@ func NewSCEPProxyService(ds fleet.Datastore, logger *slog.Logger, timeout *time.
 	return &SCEPProxyService{ds: ds, logger: logger, timeout: timeout}
 }
 
+type scepProxyBadRequestError struct {
+	message string
+}
+
+func (e *scepProxyBadRequestError) Error() string { return e.message }
+
+func (e *scepProxyBadRequestError) StatusCode() int { return http.StatusBadRequest }
+
 func errProxyNotConfigured() error {
-	return errors.New(MessageSCEPProxyNotConfigured)
+	return &scepProxyBadRequestError{message: MessageSCEPProxyNotConfigured}
+}
+
+func scepProxyBadRequest(msg string) error {
+	return &scepProxyBadRequestError{message: msg}
+}
+
+func (s *SCEPProxyService) timeoutDuration() time.Duration {
+	if s != nil && s.timeout != nil && *s.timeout > 0 {
+		return *s.timeout
+	}
+	return 10 * time.Second
+}
+
+func (s *SCEPProxyService) httpClient() *http.Client {
+	return &http.Client{Timeout: s.timeoutDuration()}
+}
+
+type scepProxyTarget struct {
+	hostUUID    string
+	profileUUID string
+	caName      string
+	challenge   string
+
+	appleProfile   *fleet.HostMDMCertificateProfile
+	windowsProfile *fleet.HostMDMCertificateProfile
+	androidRecord  *fleet.HostCertificateTemplate
+
+	ca *fleet.CertificateAuthority
+}
+
+func splitSCEPProxyIdentifier(identifier string) ([]string, error) {
+	parsed, err := url.PathUnescape(identifier)
+	if err != nil {
+		return nil, err
+	}
+	return strings.Split(parsed, ","), nil
+}
+
+func validSCEPProxyProfileUUID(profileUUID string) bool {
+	if len(profileUUID) < 2 {
+		return false
+	}
+	switch profileUUID[0] {
+	case fleet.MDMAppleProfileUUIDPrefix[0], fleet.MDMWindowsProfileUUIDPrefix[0]:
+		return true
+	case fleet.MDMAndroidProfileUUIDPrefix[0]:
+		_, err := strconv.ParseUint(profileUUID[1:], 10, 64)
+		return err == nil
+	default:
+		return false
+	}
+}
+
+func (s *SCEPProxyService) findCA(ctx context.Context, caType fleet.CAType, name string) (*fleet.CertificateAuthority, error) {
+	cas, err := s.ds.GetAllCertificateAuthorities(ctx, true)
+	if err != nil {
+		return nil, fmt.Errorf("list certificate authorities: %w", err)
+	}
+	for _, ca := range cas {
+		if ca.Type != string(caType) {
+			continue
+		}
+		if caType != fleet.CATypeNDESSCEPProxy {
+			if ca.Name == nil || *ca.Name != name {
+				continue
+			}
+		}
+		if ca.URL == nil || strings.TrimSpace(*ca.URL) == "" {
+			continue
+		}
+		return ca, nil
+	}
+	return nil, nil
+}
+
+func (s *SCEPProxyService) findCAByName(ctx context.Context, name string) (*fleet.CertificateAuthority, error) {
+	cas, err := s.ds.GetAllCertificateAuthorities(ctx, true)
+	if err != nil {
+		return nil, fmt.Errorf("list certificate authorities: %w", err)
+	}
+	for _, ca := range cas {
+		if ca.Name == nil || *ca.Name != name {
+			continue
+		}
+		if ca.Type != string(fleet.CATypeCustomSCEPProxy) && ca.Type != string(fleet.CATypeSmallstep) {
+			continue
+		}
+		if ca.URL == nil || strings.TrimSpace(*ca.URL) == "" {
+			continue
+		}
+		return ca, nil
+	}
+	return nil, nil
+}
+
+func (s *SCEPProxyService) resolveTarget(ctx context.Context, identifier string) (*scepProxyTarget, error) {
+	fields, err := splitSCEPProxyIdentifier(identifier)
+	if err != nil || len(fields) < 2 || fields[0] == "" || fields[1] == "" {
+		return nil, scepProxyBadRequest("invalid identifier in URL path")
+	}
+
+	hostUUID, profileUUID := fields[0], fields[1]
+	if !validSCEPProxyProfileUUID(profileUUID) {
+		return nil, scepProxyBadRequest("invalid profile UUID (only Apple, Windows, and Android profile UUIDs are supported)")
+	}
+	caName := ""
+	if len(fields) >= 3 {
+		caName = fields[2]
+	}
+	challenge := ""
+	if len(fields) >= 4 {
+		challenge = fields[3]
+	}
+
+	target := &scepProxyTarget{
+		hostUUID:    hostUUID,
+		profileUUID: profileUUID,
+		caName:      caName,
+		challenge:   challenge,
+	}
+
+	switch profileUUID[0] {
+	case fleet.MDMAppleProfileUUIDPrefix[0], fleet.MDMWindowsProfileUUIDPrefix[0]:
+		lookupCAName := caName
+		if lookupCAName == "" {
+			lookupCAName = "NDES"
+		}
+		var profile *fleet.HostMDMCertificateProfile
+		if profileUUID[0] == fleet.MDMAppleProfileUUIDPrefix[0] {
+			profile, err = s.ds.GetAppleHostMDMCertificateProfile(ctx, hostUUID, profileUUID, lookupCAName)
+		} else {
+			profile, err = s.ds.GetWindowsHostMDMCertificateProfile(ctx, hostUUID, profileUUID, lookupCAName)
+		}
+		if err != nil {
+			return nil, fmt.Errorf("get host MDM certificate profile: %w", err)
+		}
+		if profile == nil {
+			return nil, scepProxyBadRequest("unknown identifier in URL path")
+		}
+		if profile.Status != nil && *profile.Status != fleet.MDMDeliveryPending && *profile.Status != fleet.MDMDeliveryVerifying {
+			return nil, scepProxyBadRequest("profile status is not pending")
+		}
+		if profileUUID[0] == fleet.MDMAppleProfileUUIDPrefix[0] {
+			target.appleProfile = profile
+		} else {
+			target.windowsProfile = profile
+		}
+
+		var caType fleet.CAType
+		switch profile.Type {
+		case fleet.CAConfigNDES:
+			caType = fleet.CATypeNDESSCEPProxy
+		case fleet.CAConfigCustomSCEPProxy:
+			caType = fleet.CATypeCustomSCEPProxy
+		case fleet.CAConfigSmallstep:
+			caType = fleet.CATypeSmallstep
+		default:
+			return nil, errProxyNotConfigured()
+		}
+		ca, err := s.findCA(ctx, caType, profile.CAName)
+		if err != nil {
+			return nil, err
+		}
+		if ca == nil {
+			return nil, errProxyNotConfigured()
+		}
+		target.ca = ca
+		target.caName = profile.CAName
+		if profile.Type == fleet.CAConfigNDES {
+			target.challenge = ""
+		}
+
+	case fleet.MDMAndroidProfileUUIDPrefix[0]:
+		if caName == "" {
+			return nil, scepProxyBadRequest("invalid identifier in URL path")
+		}
+		templateID, err := strconv.ParseUint(profileUUID[1:], 10, 64)
+		if err != nil {
+			return nil, scepProxyBadRequest("invalid profile UUID (only Apple, Windows, and Android profile UUIDs are supported)")
+		}
+		record, err := s.ds.GetHostCertificateTemplateRecord(ctx, hostUUID, uint(templateID)) //nolint:gosec // checked uint parse above
+		if err != nil {
+			if fleet.IsNotFound(err) {
+				return nil, scepProxyBadRequest("unknown identifier in URL path")
+			}
+			return nil, fmt.Errorf("get host certificate template: %w", err)
+		}
+		if record == nil {
+			return nil, scepProxyBadRequest("unknown identifier in URL path")
+		}
+		if record.Status != fleet.CertificateTemplateDelivered {
+			return nil, scepProxyBadRequest("profile status is not delivered")
+		}
+		ca, err := s.findCAByName(ctx, caName)
+		if err != nil {
+			return nil, err
+		}
+		if ca == nil {
+			return nil, errProxyNotConfigured()
+		}
+		target.androidRecord = record
+		target.ca = ca
+	}
+	return target, nil
+}
+
+func isTimeoutError(err error) bool {
+	if errors.Is(err, context.DeadlineExceeded) {
+		return true
+	}
+	var netErr net.Error
+	return errors.As(err, &netErr) && netErr.Timeout()
+}
+
+func (s *SCEPProxyService) proxySCEPRequest(ctx context.Context, caURL, operation string, message []byte, messageIsRaw bool, genericErr string) ([]byte, http.Header, error) {
+	u, err := url.Parse(caURL)
+	if err != nil || u.Scheme == "" || u.Host == "" {
+		return nil, nil, errors.New(genericErr)
+	}
+	q := u.Query()
+	q.Set("operation", operation)
+	switch {
+	case len(message) == 0:
+		q.Del("message")
+	case messageIsRaw:
+		q.Set("message", string(message))
+	default:
+		q.Set("message", base64.StdEncoding.EncodeToString(message))
+	}
+	u.RawQuery = q.Encode()
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.String(), nil)
+	if err != nil {
+		return nil, nil, errors.New(genericErr)
+	}
+	resp, err := s.httpClient().Do(req)
+	if err != nil {
+		if isTimeoutError(err) {
+			return nil, nil, context.DeadlineExceeded
+		}
+		return nil, nil, errors.New(genericErr)
+	}
+	defer resp.Body.Close()
+	body, err := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
+	if err != nil {
+		if isTimeoutError(err) {
+			return nil, nil, context.DeadlineExceeded
+		}
+		return nil, nil, errors.New(genericErr)
+	}
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return nil, nil, errors.New(genericErr)
+	}
+	return body, resp.Header, nil
 }
 
 // GetCACaps returns the SCEP CA capabilities advertised for identifier.
-func (s *SCEPProxyService) GetCACaps(_ context.Context, _ string) ([]byte, error) {
-	return nil, errProxyNotConfigured()
+func (s *SCEPProxyService) GetCACaps(ctx context.Context, identifier string) ([]byte, error) {
+	target, err := s.resolveTarget(ctx, identifier)
+	if err != nil {
+		return nil, err
+	}
+	body, _, err := s.proxySCEPRequest(ctx, *target.ca.URL, "GetCACaps", nil, false, "Could not GetCACaps from SCEP server")
+	if err != nil {
+		return nil, err
+	}
+	return body, nil
 }
 
 // GetCACert returns the CA certificate chain for identifier.
-func (s *SCEPProxyService) GetCACert(_ context.Context, _, _ string) ([]byte, int, error) {
-	return nil, 0, errProxyNotConfigured()
+func (s *SCEPProxyService) GetCACert(ctx context.Context, message string, identifier string) ([]byte, int, error) {
+	target, err := s.resolveTarget(ctx, identifier)
+	if err != nil {
+		return nil, 0, err
+	}
+	var msg []byte
+	if message != "" {
+		msg = []byte(message)
+	}
+	body, headers, err := s.proxySCEPRequest(ctx, *target.ca.URL, "GetCACert", msg, true, "Could not GetCACert from SCEP server")
+	if err != nil {
+		return nil, 0, err
+	}
+	count := 1
+	if ct := headers.Get("Content-Type"); strings.Contains(ct, "x-x509-ca-ra-cert") || strings.Contains(ct, "pkcs7") {
+		count = 2
+	}
+	return body, count, nil
+}
+
+func profileCanBeResent(profile *fleet.HostMDMCertificateProfile) bool {
+	return profile.Status == nil || *profile.Status == fleet.MDMDeliveryPending
+}
+
+func (s *SCEPProxyService) resendProfile(ctx context.Context, target *scepProxyTarget) {
+	if target.appleProfile != nil {
+		if err := s.ds.ResendHostCertificateProfile(ctx, target.hostUUID, target.profileUUID); err != nil && s.logger != nil {
+			s.logger.ErrorContext(ctx, "failed to resend Apple certificate profile", "err", err)
+		}
+	} else if target.windowsProfile != nil {
+		if err := s.ds.ResendWindowsHostCertificateProfile(ctx, target.hostUUID, target.profileUUID); err != nil && s.logger != nil {
+			s.logger.ErrorContext(ctx, "failed to resend Windows certificate profile", "err", err)
+		}
+	}
+}
+
+func (s *SCEPProxyService) validatePKIChallenge(ctx context.Context, target *scepProxyTarget) error {
+	if target.androidRecord != nil {
+		if target.challenge == "" {
+			return scepProxyBadRequest("challenge password is required")
+		}
+		scope := fleet.ChallengeScope{
+			HostUUID:    target.hostUUID,
+			ProfileUUID: target.profileUUID,
+		}
+		if err := s.ds.ConsumeChallenge(ctx, target.challenge, scope); err != nil {
+			return scepProxyBadRequest("challenge password is invalid or has expired")
+		}
+		return nil
+	}
+
+	profile := target.appleProfile
+	if profile == nil {
+		profile = target.windowsProfile
+	}
+	if profile == nil {
+		return errProxyNotConfigured()
+	}
+
+	switch profile.Type {
+	case fleet.CAConfigNDES, fleet.CAConfigSmallstep:
+		invalidAfter := NDESChallengeInvalidAfter
+		if profile.Type == fleet.CAConfigSmallstep {
+			invalidAfter = SmallstepChallengeInvalidAfter
+		}
+		if profile.ChallengeRetrievedAt != nil && time.Since(*profile.ChallengeRetrievedAt) >= invalidAfter {
+			if profileCanBeResent(profile) {
+				s.resendProfile(ctx, target)
+			}
+			return scepProxyBadRequest("SCEP challenge password has expired")
+		}
+		return nil
+	case fleet.CAConfigCustomSCEPProxy:
+		if target.challenge == "" {
+			if profileCanBeResent(profile) {
+				s.resendProfile(ctx, target)
+			}
+			return scepProxyBadRequest("challenge password is required")
+		}
+		scope := fleet.ChallengeScope{
+			HostUUID:    target.hostUUID,
+			ProfileUUID: target.profileUUID,
+			CAName:      target.caName,
+		}
+		if err := s.ds.ConsumeChallenge(ctx, target.challenge, scope); err != nil {
+			if profileCanBeResent(profile) {
+				s.resendProfile(ctx, target)
+			}
+			return scepProxyBadRequest("challenge password is invalid or has expired")
+		}
+		return nil
+	default:
+		return errProxyNotConfigured()
+	}
 }
 
 // PKIOperation proxies a SCEP PKI message for identifier.
-func (s *SCEPProxyService) PKIOperation(_ context.Context, _ []byte, _ string) ([]byte, error) {
-	return nil, errProxyNotConfigured()
+func (s *SCEPProxyService) PKIOperation(ctx context.Context, msg []byte, identifier string) ([]byte, error) {
+	target, err := s.resolveTarget(ctx, identifier)
+	if err != nil {
+		return nil, err
+	}
+	if err := s.validatePKIChallenge(ctx, target); err != nil {
+		return nil, err
+	}
+	body, _, err := s.proxySCEPRequest(ctx, *target.ca.URL, "PKIOperation", msg, false, "Could not do PKIOperation on SCEP server")
+	if err != nil {
+		return nil, err
+	}
+	return body, nil
 }
 
 // GetNextCACert returns the next CA certificate chain, if any.
 func (s *SCEPProxyService) GetNextCACert(_ context.Context) ([]byte, error) {
-	return nil, errProxyNotConfigured()
+	return nil, errors.New("not implemented")
 }
