@@ -597,4 +597,5 @@ endpoint-control and certificate paths from public specifications; provenance is
 - **Cleanup slice:** personal Apple host lock/wipe refusals with existing public error messages, API endpoint catalog listing (`GET /api/v1/fleet/rest_api`), and available-team summaries for login/`/me`.
 - **Platform SSO (PSSO):** OIDC ROPG IdP client, nonce store wiring, device key registration, JWKS/AASA, encrypted and plaintext password login, id_token issuance/claim forwarding, and unlock key request/ECDH exchange (`TestApplePlatformSSO`, `idp_client_test.go`).
 - **Software title icons:** admin fetch with VPP fallback, multipart and GitOps hash+filename upload/no-op, activity emission, device-token fetch/redirect, and `SoftwareTitleIconStore` wiring (`TestSoftwareTitleIcons`, `TestSoftwareTitleCustomIconsPermissions`).
-- Remaining M8 work: Munki audit, AI governance/orchestration, and remaining M7 follow-ups (team OS updates/DDM/Windows profiles, CSR issuance).
+- **M8 closeout:** Munki visibility (host macadmins/aggregation) and AI governance/sessions (AI provider/autofill, embedded MCP, host AI sessions) verified against existing implementation and integration tests; fixed host AI session order-key allowlist parity (`agent`, `username`, `model`, `output_token_count`).
+- Remaining follow-ups: M7 gaps (team OS updates/DDM/Windows profiles, CSR issuance).
