@@ -557,3 +557,31 @@ Columns: total gate hits, per-token counts, mapped feature(s), and every line nu
 - F35/F36: `pkg/updates` and `nooctl updates` (`init`, `add`, `roots`, `timestamp`, `serve`) operate on self-hosted TUF repositories with channel/version control; update URLs and root keys come from `NOOSPHERE_UPDATE_URL` / `NOOSPHERE_UPDATE_ROOT_KEYS` (or `--update-url` / `--update-roots`), with no embedded Fleet root metadata.
 - F37/F30: Policy SQL autofill and AI profile generation use stored `ai_provider` settings or `NOOSPHERE_AI_BASE_URL` / `NOOSPHERE_AI_API_KEY` / `NOOSPHERE_AI_MODEL` (`NOOSPHERE_AI_LOW_MODEL` / `_HIGH_MODEL` optional), via the OpenAI-compatible `/v1/chat/completions` client. Local gateways that need no API key are supported. `NOOSPHERE_POLICY_AUTOFILL_URL` is only an explicit compatibility/dev override.
 - Supporting self-hosted settings: usage analytics requires explicit `NOOSPHERE_ANALYTICS_ENDPOINT`; APNs CSR signing requires `NOOSPHERE_APNS_CSR_SIGNING_URL`; fleetd downloads require `NOOSPHERE_DOWNLOAD_BASE_URL`; conditional-access bridges require explicit `proxy_uri`; MCP schema refresh requires `NOOSPHERE_MCP_SCHEMA_URL` (embedded snapshot otherwise); email asset URLs use `NOOSPHERE_EMAIL_ASSET_BASE_URL` (Noosphere site default).
+
+## M7 Wave C progress (clean-room rebuild)
+
+Branch `m7/wave-c` (stacked on `m6/wave-b` at `e0927a863a`) rebuilds the proprietary
+endpoint-control and certificate paths from public specifications; provenance is in
+`docs/CLEAN_ROOM_LOG.md`.
+
+- F17 Zero-touch setup: setup-experience software endpoints and orchestration, DDM
+  assets, default setup assistant, ABM token management/device release, bootstrap
+  packages, and Android zero-touch configuration are implemented.
+- F18 Fully-managed Android: zero-touch configuration (`server/mdm/android/service/zero_touch.go`)
+  and `ClearPasscode` are implemented; broader AMAPI policy paths remain as previously.
+- F22 Enforce disk encryption: BitLocker PIN flow, recovery/disk key rotation, managed
+  account passwords and FileVault profile reconciliation override are implemented.
+- F23 Recovery lock passcodes: get/rotate host recovery lock password implemented.
+- F24 Enforce OS updates: service-side setup/VPP preflight and status paths are in place;
+  team-level OS-update persistence and DDM/Windows OS-update profile generation remain gaps.
+- F25 Conditional access: `BypassConditionalAccess` device endpoint implemented (enable
+  check, failing critical CA policy block, bypass record, activity); broader IdP flows
+  remain gaps.
+- F26 Send lock and wipe commands: `ClearPasscode`, `CancelHostMDMCommand`, recovery/disk
+  key rotation and ABM device release implemented.
+- F27 Deploy certificates: clean-room DigiCert, EJBCA, EST, Google CAS and SCEP/NDES
+  clients plus certificate authority CRUD, batch apply, validation and base
+  `RequestCertificate` implemented; remaining CSR sources and test helpers are listed in
+  `docs/CLEAN_ROOM_LOG.md`.
+- Added unit coverage in `server/service/certificate_authorities_test.go` and
+  `server/service/m7_wave_c_test.go`; integration tests requiring MySQL/Redis were not run.

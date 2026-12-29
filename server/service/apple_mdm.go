@@ -5,6 +5,7 @@ import (
 	"cmp"
 	"context"
 	"crypto/md5" // nolint:gosec // used for declarative management token
+	"crypto/sha256"
 	"crypto/x509"
 	"encoding/base64"
 	"encoding/hex"
@@ -39,6 +40,7 @@ import (
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
 	"github.com/Heretek-AI/noosphere/server/contexts/logging"
 	"github.com/Heretek-AI/noosphere/server/contexts/publicip"
+	"github.com/Heretek-AI/noosphere/server/contexts/viewer"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	mdm_types "github.com/Heretek-AI/noosphere/server/mdm"
 	apple_mdm "github.com/Heretek-AI/noosphere/server/mdm/apple"
@@ -47,8 +49,10 @@ import (
 	"github.com/Heretek-AI/noosphere/server/mdm/assets"
 	mdmcrypto "github.com/Heretek-AI/noosphere/server/mdm/crypto"
 	mdmlifecycle "github.com/Heretek-AI/noosphere/server/mdm/lifecycle"
+	depclient "github.com/Heretek-AI/noosphere/server/mdm/nanodep/client"
 	"github.com/Heretek-AI/noosphere/server/mdm/nanodep/godep"
 	"github.com/Heretek-AI/noosphere/server/mdm/nanodep/storage"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanodep/tokenpki"
 	"github.com/Heretek-AI/noosphere/server/mdm/nanomdm/cryptoutil"
 	"github.com/Heretek-AI/noosphere/server/mdm/nanomdm/mdm"
 	"github.com/Heretek-AI/noosphere/server/mdm/profiles"
@@ -3121,11 +3125,21 @@ func getHostProfilesEndpoint(ctx context.Context, request interface{}, svc fleet
 }
 
 func (svc *Service) MDMListHostConfigurationProfiles(ctx context.Context, hostID uint) ([]*fleet.MDMAppleConfigProfile, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return nil, fleet.ErrMissingLicense
+	host, err := svc.ds.HostLite(ctx, hostID)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "get host for configuration profiles")
+	}
+	if err := svc.authz.Authorize(ctx, host, fleet.ActionRead); err != nil {
+		return nil, err
+	}
+	profiles, err := svc.ds.ListMDMAppleConfigProfiles(ctx, host.TeamID)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "list host configuration profiles")
+	}
+	if profiles == nil {
+		profiles = []*fleet.MDMAppleConfigProfile{}
+	}
+	return profiles, nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -3324,11 +3338,124 @@ func uploadBootstrapPackageEndpoint(ctx context.Context, request interface{}, sv
 }
 
 func (svc *Service) MDMAppleUploadBootstrapPackage(ctx context.Context, name string, pkg io.Reader, stagedUploadID string, teamID uint, dryRun bool) error {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
+	if err := svc.authz.Authorize(ctx, &fleet.MDMAppleBootstrapPackage{TeamID: teamID}, fleet.ActionWrite); err != nil {
+		return err
+	}
+	actTeamID, actTeamName, err := svc.bootstrapPackageTeamInfo(ctx, teamID)
+	if err != nil {
+		return err
+	}
+	var (
+		data         []byte
+		deleteStaged bool
+	)
+	if stagedUploadID != "" {
+		if svc.stagedUploadStore == nil {
+			return fleet.NewInvalidArgumentError("upload_id", "Staged uploads are not enabled").WithStatus(http.StatusBadRequest)
+		}
+		rc, _, err := svc.stagedUploadStore.Get(ctx, stagedUploadID)
+		if err != nil {
+			return fleet.NewInvalidArgumentError("upload_id", "Upload not found").WithStatus(http.StatusBadRequest)
+		}
+		data, err = io.ReadAll(rc)
+		_ = rc.Close()
+		if err != nil {
+			return ctxerr.Wrap(ctx, err, "read staged bootstrap package")
+		}
+		deleteStaged = true
+	} else {
+		if pkg == nil {
+			return fleet.NewInvalidArgumentError("package", "package is required").WithStatus(http.StatusBadRequest)
+		}
+		data, err = io.ReadAll(pkg)
+		if err != nil {
+			return ctxerr.Wrap(ctx, err, "read bootstrap package")
+		}
+	}
+	if err := validateBootstrapPackage(data); err != nil {
+		return err
+	}
+	if dryRun {
+		if deleteStaged {
+			if err := svc.stagedUploadStore.Delete(ctx, stagedUploadID); err != nil {
+				return ctxerr.Wrap(ctx, err, "delete staged bootstrap package")
+			}
+		}
+		return nil
+	}
 
-	return fleet.ErrMissingLicense
+	var oldMeta *fleet.MDMAppleBootstrapPackage
+	if meta, err := svc.ds.GetMDMAppleBootstrapPackageMeta(ctx, teamID); err == nil {
+		oldMeta = meta
+	} else if !fleet.IsNotFound(err) {
+		return ctxerr.Wrap(ctx, err, "get existing bootstrap package metadata")
+	}
+
+	sum := sha256.Sum256(data)
+	bp := &fleet.MDMAppleBootstrapPackage{
+		Name:   name,
+		TeamID: teamID,
+		Bytes:  data,
+		Sha256: sum[:],
+		Token:  uuid.NewString(),
+	}
+	if err := svc.ds.InsertMDMAppleBootstrapPackage(ctx, bp, svc.bootstrapPackageStore); err != nil {
+		return err
+	}
+	if deleteStaged {
+		if err := svc.stagedUploadStore.Delete(ctx, stagedUploadID); err != nil {
+			return ctxerr.Wrap(ctx, err, "delete staged bootstrap package")
+		}
+	}
+	if oldMeta != nil {
+		if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), fleet.ActivityTypeDeletedBootstrapPackage{
+			BootstrapPackageName: oldMeta.Name,
+			TeamID:               actTeamID,
+			TeamName:             actTeamName,
+		}); err != nil {
+			return ctxerr.Wrap(ctx, err, "logging activity for replaced bootstrap package")
+		}
+	}
+	if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), fleet.ActivityTypeAddedBootstrapPackage{
+		BootstrapPackageName: bp.Name,
+		TeamID:               actTeamID,
+		TeamName:             actTeamName,
+	}); err != nil {
+		return ctxerr.Wrap(ctx, err, "logging activity for added bootstrap package")
+	}
+	return nil
+}
+
+func validateBootstrapPackage(data []byte) error {
+	if err := file.CheckPKGSignature(bytes.NewReader(data)); err != nil {
+		switch {
+		case errors.Is(err, file.ErrInvalidType):
+			return fleet.NewInvalidArgumentError("package", "Couldn’t add. "+err.Error()).WithStatus(http.StatusBadRequest)
+		case errors.Is(err, file.ErrNotSigned):
+			return fleet.NewInvalidArgumentError("package", "Couldn’t add. "+err.Error()).WithStatus(http.StatusBadRequest)
+		default:
+			return fleet.NewInvalidArgumentError("package", "Couldn’t add. invalid package: "+err.Error()).WithStatus(http.StatusBadRequest)
+		}
+	}
+	hasDistribution, err := file.XARHasDistribution(bytes.NewReader(data))
+	if err != nil {
+		return fleet.NewInvalidArgumentError("package", "Couldn’t add. invalid package: "+err.Error()).WithStatus(http.StatusBadRequest)
+	}
+	if !hasDistribution {
+		return fleet.NewInvalidArgumentError("package", fleet.BootstrapPkgNotDistributionErrMsg).WithStatus(http.StatusBadRequest)
+	}
+	return nil
+}
+
+func (svc *Service) bootstrapPackageTeamInfo(ctx context.Context, teamID uint) (*uint, *string, error) {
+	if teamID == 0 {
+		return nil, nil, nil
+	}
+	id, name, err := svc.resolveProfileTeamUnlocked(ctx, &teamID)
+	if err != nil {
+		return nil, nil, err
+	}
+	return &id, &name, nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -3372,11 +3499,9 @@ func downloadBootstrapPackageEndpoint(ctx context.Context, request interface{}, 
 }
 
 func (svc *Service) GetMDMAppleBootstrapPackageBytes(ctx context.Context, token string) (*fleet.MDMAppleBootstrapPackage, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
+	// skipauth: These routes are authenticated by the unguessable package token.
 	svc.authz.SkipAuthorization(ctx)
-
-	return nil, fleet.ErrMissingLicense
+	return svc.ds.GetMDMAppleBootstrapPackageBytes(ctx, token, svc.bootstrapPackageStore)
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -3418,11 +3543,14 @@ func bootstrapPackageMetadataEndpoint(ctx context.Context, request interface{}, 
 }
 
 func (svc *Service) GetMDMAppleBootstrapPackageMetadata(ctx context.Context, teamID uint, forUpdate bool) (*fleet.MDMAppleBootstrapPackage, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return nil, fleet.ErrMissingLicense
+	action := fleet.ActionRead
+	if forUpdate {
+		action = fleet.ActionWrite
+	}
+	if err := svc.authz.Authorize(ctx, &fleet.MDMAppleBootstrapPackage{TeamID: teamID}, action); err != nil {
+		return nil, err
+	}
+	return svc.ds.GetMDMAppleBootstrapPackageMeta(ctx, teamID)
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -3449,11 +3577,32 @@ func deleteBootstrapPackageEndpoint(ctx context.Context, request interface{}, sv
 }
 
 func (svc *Service) DeleteMDMAppleBootstrapPackage(ctx context.Context, teamID *uint, dryRun bool) error {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return fleet.ErrMissingLicense
+	tid := ptr.ValOrZero(teamID)
+	if err := svc.authz.Authorize(ctx, &fleet.MDMAppleBootstrapPackage{TeamID: tid}, fleet.ActionWrite); err != nil {
+		return err
+	}
+	actTeamID, actTeamName, err := svc.bootstrapPackageTeamInfo(ctx, tid)
+	if err != nil {
+		return err
+	}
+	meta, err := svc.ds.GetMDMAppleBootstrapPackageMeta(ctx, tid)
+	if err != nil {
+		return err
+	}
+	if dryRun {
+		return nil
+	}
+	if err := svc.ds.DeleteMDMAppleBootstrapPackage(ctx, tid); err != nil {
+		return err
+	}
+	if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), fleet.ActivityTypeDeletedBootstrapPackage{
+		BootstrapPackageName: meta.Name,
+		TeamID:               actTeamID,
+		TeamName:             actTeamName,
+	}); err != nil {
+		return ctxerr.Wrap(ctx, err, "logging activity for deleted bootstrap package")
+	}
+	return nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -3481,11 +3630,10 @@ func getMDMAppleBootstrapPackageSummaryEndpoint(ctx context.Context, request int
 }
 
 func (svc *Service) GetMDMAppleBootstrapPackageSummary(ctx context.Context, teamID *uint) (*fleet.MDMAppleBootstrapPackageSummary, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return &fleet.MDMAppleBootstrapPackageSummary{}, fleet.ErrMissingLicense
+	if err := svc.authz.Authorize(ctx, &fleet.MDMAppleBootstrapPackage{TeamID: ptr.ValOrZero(teamID)}, fleet.ActionRead); err != nil {
+		return nil, err
+	}
+	return svc.ds.GetMDMAppleBootstrapPackageSummary(ctx, ptr.ValOrZero(teamID))
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -3581,11 +3729,47 @@ func getDefaultMDMAppleSetupAssistantProfileEndpoint(ctx context.Context, reques
 }
 
 func (svc *Service) GetDefaultMDMAppleSetupAssistantProfile(ctx context.Context) (godep.Profile, *time.Time, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
+	if err := svc.authorizeAnyTeamSetupAssistantRead(ctx); err != nil {
+		return godep.Profile{}, nil, err
+	}
+	profile, err := svc.ds.GetMDMAppleEnrollmentProfileByType(ctx, fleet.MDMAppleEnrollmentTypeAutomatic)
+	if err != nil {
+		if fleet.IsNotFound(err) {
+			return *(&apple_mdm.DEPService{}).GetDefaultProfile(), nil, nil
+		}
+		return godep.Profile{}, nil, err
+	}
+	data := []byte("{}")
+	if profile.DEPProfile != nil {
+		data = *profile.DEPProfile
+	}
+	var dep godep.Profile
+	if err := json.Unmarshal(data, &dep); err != nil {
+		return godep.Profile{}, nil, ctxerr.Wrap(ctx, err, "unmarshal default enrollment profile")
+	}
+	updatedAt := profile.UpdatedAt
+	if updatedAt.IsZero() {
+		return dep, nil, nil
+	}
+	return dep, &updatedAt, nil
+}
 
-	return godep.Profile{}, nil, fleet.ErrMissingLicense
+// authorizeAnyTeamSetupAssistantRead allows a user who can read setup
+// assistants for at least one team (or globally) to read the default profile.
+func (svc *Service) authorizeAnyTeamSetupAssistantRead(ctx context.Context) error {
+	firstErr := svc.authz.Authorize(ctx, &fleet.MDMAppleSetupAssistant{}, fleet.ActionRead)
+	if firstErr == nil {
+		return nil
+	}
+	if vc, ok := viewer.FromContext(ctx); ok && vc.User != nil {
+		for i := range vc.User.Teams {
+			teamID := vc.User.Teams[i].Team.ID
+			if err := svc.authz.Authorize(ctx, &fleet.MDMAppleSetupAssistant{TeamID: &teamID}, fleet.ActionRead); err == nil {
+				return nil
+			}
+		}
+	}
+	return firstErr
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -4064,7 +4248,10 @@ func (svc *Service) GetMDMManualEnrollmentProfile(ctx context.Context, personal 
 ////////////////////////////////////////////////////////////////////////////////
 
 func (svc *Service) MDMAppleReconcileFileVaultProfile(ctx context.Context, teamID *uint) error {
-	return fleet.ErrMissingLicense
+	if svc.EnterpriseOverrides != nil && svc.EnterpriseOverrides.MDMAppleReconcileFileVaultProfile != nil {
+		return svc.EnterpriseOverrides.MDMAppleReconcileFileVaultProfile(ctx, teamID)
+	}
+	return ctxerr.New(ctx, "Apple FileVault profile reconciliation is not configured")
 }
 
 type listAppleDDMAssetsRequest struct {
@@ -4088,11 +4275,34 @@ func listAppleDDMAssetsEndpoint(ctx context.Context, request any, svc fleet.Serv
 }
 
 func (svc *Service) ListAppleDDMAssets(ctx context.Context, teamID *uint) ([]*fleet.DDMAsset, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
+	membershipTeamID, _, err := svc.ddmAssetTeamInfo(ctx, teamID)
+	if err != nil {
+		return nil, err
+	}
+	if err := svc.authz.Authorize(ctx, &fleet.DDMAssetAuthz{TeamID: membershipTeamID}, fleet.ActionRead); err != nil {
+		return nil, err
+	}
+	assets, err := svc.ds.ListAppleDDMAssets(ctx, membershipTeamID)
+	if err != nil {
+		return nil, err
+	}
+	if assets == nil {
+		assets = []*fleet.DDMAsset{}
+	}
+	return assets, nil
+}
 
-	return nil, fleet.ErrMissingLicense
+// ddmAssetTeamInfo validates a team ID and returns the team ID used for authz
+// (nil for global) plus its display name.
+func (svc *Service) ddmAssetTeamInfo(ctx context.Context, teamID *uint) (*uint, *string, error) {
+	if teamID == nil || *teamID == 0 {
+		return nil, nil, nil
+	}
+	id, name, err := svc.resolveProfileTeamUnlocked(ctx, teamID)
+	if err != nil {
+		return nil, nil, err
+	}
+	return &id, &name, nil
 }
 
 type getAppleDDMAssetRequest struct {
@@ -4150,19 +4360,25 @@ func getAppleDDMAssetEndpoint(ctx context.Context, request any, svc fleet.Servic
 }
 
 func (svc *Service) GetAppleDDMAsset(ctx context.Context, assetUUID string) (*fleet.DDMAsset, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return nil, fleet.ErrMissingLicense
+	asset, err := svc.ds.GetAppleDDMAsset(ctx, assetUUID)
+	if err != nil {
+		return nil, err
+	}
+	if err := svc.authz.Authorize(ctx, &fleet.DDMAssetAuthz{TeamID: asset.TeamID}, fleet.ActionRead); err != nil {
+		return nil, err
+	}
+	return asset, nil
 }
 
 func (svc *Service) DownloadAppleDDMAsset(ctx context.Context, assetUUID string) (name string, data []byte, err error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return "", nil, fleet.ErrMissingLicense
+	asset, err := svc.ds.GetAppleDDMAssetForDownload(ctx, assetUUID)
+	if err != nil {
+		return "", nil, err
+	}
+	if err := svc.authz.Authorize(ctx, &fleet.DDMAssetAuthz{TeamID: asset.TeamID}, fleet.ActionRead); err != nil {
+		return "", nil, err
+	}
+	return asset.Name, asset.Data, nil
 }
 
 type createAppleDDMAssetRequest struct {
@@ -4232,12 +4448,53 @@ func createAppleDDMAssetEndpoint(ctx context.Context, request any, svc fleet.Ser
 	return createAppleDDMAssetResponse{AssetUUID: assetUUID}, nil
 }
 
-func (svc *Service) CreateAppleDDMAsset(ctx context.Context, teamID *uint, name string, data []byte) (string, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
+func validateDDMAssetJSON(data []byte) (*fleet.RawDDMAsset, error) {
+	if len(data) == 0 {
+		return nil, fleet.NewInvalidArgumentError("asset", "Couldn't add. The asset file is empty.").WithStatus(http.StatusBadRequest)
+	}
+	var asset fleet.RawDDMAsset
+	if err := json.Unmarshal(data, &asset); err != nil {
+		return nil, fleet.NewInvalidArgumentError("asset", "Couldn't add. The asset file is not valid JSON.").WithStatus(http.StatusBadRequest)
+	}
+	if strings.TrimSpace(asset.Type) == "" {
+		return nil, fleet.NewInvalidArgumentError("asset", "Couldn't add. The asset Type is required.").WithStatus(http.StatusBadRequest)
+	}
+	if !strings.HasPrefix(asset.Type, "com.apple.asset.") {
+		return nil, fleet.NewInvalidArgumentError("asset", "Couldn't add. Only com.apple.asset.* declarations are supported as assets.").WithStatus(http.StatusBadRequest)
+	}
+	if strings.TrimSpace(asset.Identifier) == "" {
+		return nil, fleet.NewInvalidArgumentError("asset", "Couldn't add. The asset Identifier is required.").WithStatus(http.StatusBadRequest)
+	}
+	return &asset, nil
+}
 
-	return "", fleet.ErrMissingLicense
+func (svc *Service) CreateAppleDDMAsset(ctx context.Context, teamID *uint, name string, data []byte) (string, error) {
+	nilTeamID, teamName, err := svc.ddmAssetTeamInfo(ctx, teamID)
+	if err != nil {
+		return "", err
+	}
+	if err := svc.authz.Authorize(ctx, &fleet.DDMAssetAuthz{TeamID: nilTeamID}, fleet.ActionWrite); err != nil {
+		return "", err
+	}
+	if strings.TrimSpace(name) == "" {
+		return "", fleet.NewInvalidArgumentError("name", "Asset name is required.").WithStatus(http.StatusBadRequest)
+	}
+	asset, err := validateDDMAssetJSON(data)
+	if err != nil {
+		return "", err
+	}
+	assetUUID, err := svc.ds.CreateAppleDDMAsset(ctx, name, asset.Identifier, data, nilTeamID)
+	if err != nil {
+		return "", err
+	}
+	if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), fleet.ActivityTypeCreatedDeclarationAsset{
+		AssetName: name,
+		TeamID:    nilTeamID,
+		TeamName:  teamName,
+	}); err != nil {
+		return "", ctxerr.Wrap(ctx, err, "logging activity for created declaration asset")
+	}
+	return assetUUID, nil
 }
 
 type deleteAppleDDMAssetRequest struct {
@@ -4261,11 +4518,28 @@ func deleteAppleDDMAssetEndpoint(ctx context.Context, request any, svc fleet.Ser
 }
 
 func (svc *Service) DeleteAppleDDMAsset(ctx context.Context, assetUUID string) error {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return fleet.ErrMissingLicense
+	asset, err := svc.ds.GetAppleDDMAsset(ctx, assetUUID)
+	if err != nil {
+		return err
+	}
+	if err := svc.authz.Authorize(ctx, &fleet.DDMAssetAuthz{TeamID: asset.TeamID}, fleet.ActionWrite); err != nil {
+		return err
+	}
+	_, teamName, err := svc.ddmAssetTeamInfo(ctx, asset.TeamID)
+	if err != nil {
+		return err
+	}
+	if err := svc.ds.DeleteAppleDDMAsset(ctx, assetUUID); err != nil {
+		return err
+	}
+	if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), fleet.ActivityTypeDeletedDeclarationAsset{
+		AssetName: asset.Name,
+		TeamID:    asset.TeamID,
+		TeamName:  teamName,
+	}); err != nil {
+		return ctxerr.Wrap(ctx, err, "logging activity for deleted declaration asset")
+	}
+	return nil
 }
 
 type batchSetAppleDDMAssetsRequest struct {
@@ -4292,11 +4566,83 @@ func batchSetAppleDDMAssetsEndpoint(ctx context.Context, request any, svc fleet.
 }
 
 func (svc *Service) BatchSetAppleDDMAssets(ctx context.Context, teamID *uint, teamName string, assets []fleet.MDMAppleDDMAssetBatchPayload, dryRun bool) error {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return fleet.ErrMissingLicense
+	if teamName != "" {
+		tm, err := svc.ds.TeamByName(ctx, teamName)
+		if err != nil {
+			return ctxerr.Wrap(ctx, err, "get team by name for DDM assets")
+		}
+		if teamID != nil && *teamID != 0 && *teamID != tm.ID {
+			return fleet.NewInvalidArgumentError("fleet_id", "fleet_id and fleet_name refer to different fleets").WithStatus(http.StatusBadRequest)
+		}
+		id := tm.ID
+		teamID = &id
+	}
+	nilTeamID, resolvedTeamName, err := svc.ddmAssetTeamInfo(ctx, teamID)
+	if err != nil {
+		return err
+	}
+	if err := svc.authz.Authorize(ctx, &fleet.DDMAssetAuthz{TeamID: nilTeamID}, fleet.ActionWrite); err != nil {
+		return err
+	}
+	toSet := make([]*fleet.MDMAppleDDMAssetToSet, 0, len(assets))
+	seenNames := make(map[string]struct{}, len(assets))
+	seenIdentifiers := make(map[string]struct{}, len(assets))
+	for _, payload := range assets {
+		name := strings.TrimSpace(payload.Name)
+		if name == "" {
+			return fleet.NewInvalidArgumentError("name", "Asset name is required.").WithStatus(http.StatusBadRequest)
+		}
+		if _, dup := seenNames[name]; dup {
+			return fleet.NewInvalidArgumentError("name", fmt.Sprintf("More than one asset has the name %q.", name)).WithStatus(http.StatusBadRequest)
+		}
+		seenNames[name] = struct{}{}
+		asset, err := validateDDMAssetJSON(payload.Contents)
+		if err != nil {
+			return err
+		}
+		if _, dup := seenIdentifiers[asset.Identifier]; dup {
+			return fleet.NewInvalidArgumentError("identifier", fmt.Sprintf("More than one asset has the identifier %q.", asset.Identifier)).WithStatus(http.StatusBadRequest)
+		}
+		seenIdentifiers[asset.Identifier] = struct{}{}
+		toSet = append(toSet, &fleet.MDMAppleDDMAssetToSet{
+			Name:       name,
+			Identifier: asset.Identifier,
+			Type:       asset.Type,
+			Data:       payload.Contents,
+		})
+	}
+	if dryRun {
+		return nil
+	}
+	changes, err := svc.ds.BatchSetAppleDDMAssets(ctx, nilTeamID, toSet)
+	if err != nil {
+		return err
+	}
+	if changes == nil {
+		return nil
+	}
+	logActivity := func(activity fleet.ActivityDetails) error {
+		if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), activity); err != nil {
+			return ctxerr.Wrap(ctx, err, "logging activity for DDM assets batch")
+		}
+		return nil
+	}
+	for _, name := range changes.Created {
+		if err := logActivity(fleet.ActivityTypeCreatedDeclarationAsset{AssetName: name, TeamID: nilTeamID, TeamName: resolvedTeamName}); err != nil {
+			return err
+		}
+	}
+	for _, name := range changes.Edited {
+		if err := logActivity(fleet.ActivityTypeEditedDeclarationAsset{AssetName: name, TeamID: nilTeamID, TeamName: resolvedTeamName}); err != nil {
+			return err
+		}
+	}
+	for _, name := range changes.Deleted {
+		if err := logActivity(fleet.ActivityTypeDeletedDeclarationAsset{AssetName: name, TeamID: nilTeamID, TeamName: resolvedTeamName}); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 type releaseABDevicesRequest struct {
@@ -4320,11 +4666,140 @@ func releaseABDevicesEndpoint(ctx context.Context, request any, svc fleet.Servic
 }
 
 func (svc *Service) ReleaseABDevices(ctx context.Context, hostIDs []uint) ([]*fleet.ABReleaseDeviceResponse, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
+	if len(hostIDs) == 0 {
+		return []*fleet.ABReleaseDeviceResponse{}, nil
+	}
+	if svc.depStorage == nil {
+		return nil, fleet.NewBadGatewayError("Apple Business Manager is not configured.", nil)
+	}
 
-	return nil, fleet.ErrMissingLicense
+	hosts := make(map[uint]*fleet.Host, len(hostIDs))
+	ordered := make([]*fleet.Host, 0, len(hostIDs))
+	for _, id := range hostIDs {
+		host, ok := hosts[id]
+		if !ok {
+			var err error
+			host, err = svc.ds.HostLite(ctx, id)
+			if err != nil {
+				return nil, ctxerr.Wrap(ctx, err, "get host for AB release")
+			}
+			hosts[id] = host
+			ordered = append(ordered, host)
+		}
+		if err := svc.authz.Authorize(ctx, fleet.ABReleaseDeviceAuthz{TeamID: host.TeamID}, fleet.ActionWrite); err != nil {
+			return nil, err
+		}
+	}
+
+	assignments, err := svc.ds.GetHostDEPAssignmentsByHostIDs(ctx, hostIDs)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "get host DEP assignments")
+	}
+	assignmentsByHost := make(map[uint]*fleet.HostDEPAssignment, len(assignments))
+	for _, a := range assignments {
+		assignmentsByHost[a.HostID] = a
+	}
+
+	results := make([]*fleet.ABReleaseDeviceResponse, len(hostIDs))
+	bySerial := make(map[string]int, len(hostIDs))
+	byToken := make(map[uint][]string)
+	type releaseTarget struct {
+		host   *fleet.Host
+		serial string
+		index  int
+	}
+	targets := make(map[string]releaseTarget, len(hostIDs))
+	for i, id := range hostIDs {
+		host := hosts[id]
+		res := &fleet.ABReleaseDeviceResponse{HostID: id}
+		results[i] = res
+		a, ok := assignmentsByHost[id]
+		if !ok || a.DeletedAt != nil {
+			res.Status = string(fleet.ABReleaseDeviceStatusError)
+			res.Error = "Host is not assigned in Apple Business."
+			continue
+		}
+		serial := a.HardwareSerial
+		if serial == "" {
+			serial = host.HardwareSerial
+		}
+		if a.ABMTokenID == nil {
+			res.Status = string(fleet.ABReleaseDeviceStatusError)
+			res.Error = "Host is not associated with an Apple Business token."
+			continue
+		}
+		if serial == "" {
+			res.Status = string(fleet.ABReleaseDeviceStatusError)
+			res.Error = "Host does not have a hardware serial number."
+			continue
+		}
+		if prevIdx, dup := bySerial[serial]; dup {
+			// Same physical device listed twice: mirror the first result.
+			_ = prevIdx
+			res.Status = string(fleet.ABReleaseDeviceStatusError)
+			res.Error = "Duplicate host serial in request."
+			continue
+		}
+		bySerial[serial] = i
+		targets[serial] = releaseTarget{host: host, serial: serial, index: i}
+		byToken[*a.ABMTokenID] = append(byToken[*a.ABMTokenID], serial)
+	}
+
+	depClient := apple_mdm.NewDEPClient(svc.depStorage, svc.ds, svc.logger)
+	for tokenID, serials := range byToken {
+		token, err := svc.ds.GetABMTokenByID(ctx, tokenID)
+		if err != nil {
+			for _, serial := range serials {
+				t := targets[serial]
+				results[t.index].Status = string(fleet.ABReleaseDeviceStatusError)
+				results[t.index].Error = "Couldn't find the Apple Business Manager token for this host."
+			}
+			continue
+		}
+		for start := 0; start < len(serials); start += apple_mdm.DEPSyncLimit {
+			end := min(start+apple_mdm.DEPSyncLimit, len(serials))
+			chunk := serials[start:end]
+			resp, err := depClient.DisownDevices(ctx, token.OrganizationName, chunk...)
+			if err != nil {
+				svc.logger.ErrorContext(ctx, "Apple Business disown devices request failed",
+					"abm_token_id", tokenID, "org_name", token.OrganizationName, "devices", len(chunk), "err", err)
+				for _, serial := range chunk {
+					t := targets[serial]
+					results[t.index].Status = string(fleet.ABReleaseDeviceStatusError)
+					results[t.index].Error = "Error releasing device: " + err.Error()
+				}
+				continue
+			}
+			for _, serial := range chunk {
+				t := targets[serial]
+				status := godep.DeviceStatus("")
+				if resp != nil {
+					status = resp.Devices[serial]
+				}
+				if status == godep.DeviceStatusSuccess {
+					results[t.index].Status = string(fleet.ABReleaseDeviceStatusSuccess)
+					if err := svc.ds.MarkHostDEPAssignmentDeleted(ctx, t.host.ID); err != nil {
+						svc.logger.WarnContext(ctx, "failed to mark DEP assignment deleted after AB release",
+							"host_id", t.host.ID, "err", err)
+					}
+					if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), fleet.ActivityTypeReleasedDeviceFromAB{
+						HostID:          t.host.ID,
+						HostDisplayName: t.host.DisplayName(),
+						HostSerial:      t.host.HardwareSerial,
+					}); err != nil {
+						svc.logger.WarnContext(ctx, "failed to create released_from_ab activity", "host_id", t.host.ID, "err", err)
+					}
+				} else {
+					results[t.index].Status = string(fleet.ABReleaseDeviceStatusError)
+					if status == "" {
+						status = "UNKNOWN"
+					}
+					results[t.index].Error = fmt.Sprintf("Apple rejected this request: device status %s", status)
+				}
+			}
+		}
+	}
+	return results, nil
 }
 
 type sendAPNSPingRequest struct {
@@ -4434,11 +4909,14 @@ func installSelfServiceConfigurationProfileEndpoint(ctx context.Context, request
 }
 
 func (svc *Service) InstallSelfServiceConfigurationProfile(ctx context.Context, hostID uint, profileUUID string) error {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return fleet.ErrMissingLicense
+	host, err := svc.ds.Host(ctx, hostID)
+	if err != nil {
+		return err
+	}
+	if err := svc.authz.Authorize(ctx, host, fleet.ActionWrite); err != nil {
+		return err
+	}
+	return svc.selfServiceProfileInstall(ctx, host, profileUUID, false, authz.UserFromContext(ctx))
 }
 
 type uninstallSelfServiceConfigurationProfileRequest struct {
@@ -4466,27 +4944,160 @@ func uninstallSelfServiceConfigurationProfileEndpoint(ctx context.Context, reque
 }
 
 func (svc *Service) UninstallSelfServiceConfigurationProfile(ctx context.Context, hostID uint, profileUUID string) error {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return fleet.ErrMissingLicense
+	host, err := svc.ds.Host(ctx, hostID)
+	if err != nil {
+		return err
+	}
+	if err := svc.authz.Authorize(ctx, host, fleet.ActionWrite); err != nil {
+		return err
+	}
+	return svc.selfServiceProfileUninstall(ctx, host, profileUUID, false, authz.UserFromContext(ctx))
 }
 
 func (svc *Service) DeviceInstallSelfServiceConfigurationProfile(ctx context.Context, host *fleet.Host, profileUUID string) error {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
+	// skipauth: device-authenticated endpoint, and only the authenticated host operates on itself.
 	svc.authz.SkipAuthorization(ctx)
-
-	return fleet.ErrMissingLicense
+	return svc.selfServiceProfileInstall(ctx, host, profileUUID, true, nil)
 }
 
 func (svc *Service) DeviceUninstallSelfServiceConfigurationProfile(ctx context.Context, host *fleet.Host, profileUUID string) error {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
+	// skipauth: device-authenticated endpoint, and only the authenticated host operates on itself.
 	svc.authz.SkipAuthorization(ctx)
+	return svc.selfServiceProfileUninstall(ctx, host, profileUUID, true, nil)
+}
 
-	return fleet.ErrMissingLicense
+func (svc *Service) validateSelfServiceProfileHost(ctx context.Context, host *fleet.Host) error {
+	if host == nil {
+		return fleet.NewInvalidArgumentError("host_id", "Host is required.").WithStatus(http.StatusBadRequest)
+	}
+	if host.FleetPlatform() != "darwin" {
+		return fleet.NewInvalidArgumentError("host_id", "Self-service configuration profiles are only supported on macOS hosts.").WithStatus(http.StatusBadRequest)
+	}
+	connected, err := svc.ds.IsHostConnectedToFleetMDM(ctx, host)
+	if err != nil {
+		return ctxerr.Wrap(ctx, err, "checking if host is connected to Fleet MDM")
+	}
+	if !connected {
+		return fleet.NewInvalidArgumentError("host_id", "Configuration profiles are only supported for hosts with MDM turned on.").WithStatus(http.StatusBadRequest)
+	}
+	return nil
+}
+
+func (svc *Service) selfServiceProfileForHost(ctx context.Context, host *fleet.Host, profileUUID string) (*fleet.AppleProfileForReconcile, error) {
+	profile, err := svc.ds.GetAppleProfileForReconcile(ctx, host.EffectiveTeamID(), profileUUID)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "get self-service profile")
+	}
+	if profile == nil || !profile.SelfService {
+		return nil, fleet.NewInvalidArgumentError("profile_uuid", "Profile is not a self-service profile for this host.").WithStatus(http.StatusBadRequest)
+	}
+	return profile, nil
+}
+
+func findHostAppleProfile(profs []fleet.HostMDMAppleProfile, profileUUID string) *fleet.HostMDMAppleProfile {
+	for i := range profs {
+		if profs[i].ProfileUUID == profileUUID {
+			return &profs[i]
+		}
+	}
+	return nil
+}
+
+func (svc *Service) selfServiceProfileInstall(ctx context.Context, host *fleet.Host, profileUUID string, selfService bool, user *fleet.User) error {
+	if err := svc.validateSelfServiceProfileHost(ctx, host); err != nil {
+		return err
+	}
+	profile, err := svc.selfServiceProfileForHost(ctx, host, profileUUID)
+	if err != nil {
+		return err
+	}
+	optedIn, err := svc.ds.HasHostMDMProfileOptIn(ctx, host.UUID, profileUUID)
+	if err != nil {
+		return ctxerr.Wrap(ctx, err, "checking profile opt-in")
+	}
+	if optedIn {
+		return &fleet.ConflictError{Message: "Self-service profile is already opted in for this host."}
+	}
+	profs, err := svc.ds.GetHostMDMAppleProfiles(ctx, host.UUID)
+	if err != nil {
+		return ctxerr.Wrap(ctx, err, "getting host profiles")
+	}
+	if existing := findHostAppleProfile(profs, profileUUID); existing != nil &&
+		*existing.Status == fleet.MDMDeliveryPending {
+		return &fleet.ConflictError{Message: "A profile change is already pending for this host."}
+	}
+	change := &fleet.MDMProfileOptInChanges{
+		Add: []fleet.HostProfileUUID{{HostUUID: host.UUID, ProfileUUID: profileUUID}},
+	}
+	if err := svc.ds.ApplyHostMDMProfileOptInChanges(ctx, change); err != nil {
+		return ctxerr.Wrap(ctx, err, "opting host in to profile")
+	}
+	if err := svc.ds.QueueHostMDMAppleProfileInstall(ctx, host.UUID, profile); err != nil {
+		// Best effort rollback of the opt-in so the failure is retryable.
+		_ = svc.ds.ApplyHostMDMProfileOptInChanges(ctx, &fleet.MDMProfileOptInChanges{
+			Purge: change.Add,
+		})
+		return ctxerr.Wrap(ctx, err, "queueing self-service profile install")
+	}
+	if svc.activitySvc != nil {
+		if err := svc.NewActivity(ctx, user, fleet.ActivityTypeInstalledOptInConfigurationProfile{
+			HostID:          host.ID,
+			HostDisplayName: host.DisplayName(),
+			SelfService:     selfService,
+			ProfileName:     profile.ProfileName,
+		}); err != nil {
+			return ctxerr.Wrap(ctx, err, "create installed opt-in profile activity")
+		}
+	}
+	return nil
+}
+
+func (svc *Service) selfServiceProfileUninstall(ctx context.Context, host *fleet.Host, profileUUID string, selfService bool, user *fleet.User) error {
+	if err := svc.validateSelfServiceProfileHost(ctx, host); err != nil {
+		return err
+	}
+	profile, err := svc.selfServiceProfileForHost(ctx, host, profileUUID)
+	if err != nil {
+		return err
+	}
+	optedIn, err := svc.ds.HasHostMDMProfileOptIn(ctx, host.UUID, profileUUID)
+	if err != nil {
+		return ctxerr.Wrap(ctx, err, "checking profile opt-in")
+	}
+	if !optedIn {
+		return ctxerr.Wrap(ctx, newNotFoundError(), "self-service profile is not opted in for this host")
+	}
+	profs, err := svc.ds.GetHostMDMAppleProfiles(ctx, host.UUID)
+	if err != nil {
+		return ctxerr.Wrap(ctx, err, "getting host profiles")
+	}
+	if existing := findHostAppleProfile(profs, profileUUID); existing != nil &&
+		*existing.Status == fleet.MDMDeliveryPending {
+		return &fleet.ConflictError{Message: "A profile change is already pending for this host."}
+	}
+	change := &fleet.MDMProfileOptInChanges{
+		Purge: []fleet.HostProfileUUID{{HostUUID: host.UUID, ProfileUUID: profileUUID}},
+	}
+	if err := svc.ds.ApplyHostMDMProfileOptInChanges(ctx, change); err != nil {
+		return ctxerr.Wrap(ctx, err, "opting host out of profile")
+	}
+	if err := svc.ds.QueueHostMDMAppleProfileRemoval(ctx, host.UUID, profileUUID); err != nil {
+		_ = svc.ds.ApplyHostMDMProfileOptInChanges(ctx, &fleet.MDMProfileOptInChanges{
+			Add: change.Purge,
+		})
+		return ctxerr.Wrap(ctx, err, "queueing self-service profile removal")
+	}
+	if svc.activitySvc != nil {
+		if err := svc.NewActivity(ctx, user, fleet.ActivityTypeUninstalledOptInConfigurationProfile{
+			HostID:          host.ID,
+			HostDisplayName: host.DisplayName(),
+			SelfService:     selfService,
+			ProfileName:     profile.ProfileName,
+		}); err != nil {
+			return ctxerr.Wrap(ctx, err, "create uninstalled opt-in profile activity")
+		}
+	}
+	return nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -8393,11 +9004,120 @@ func uploadABMTokenEndpoint(ctx context.Context, request interface{}, svc fleet.
 }
 
 func (svc *Service) UploadABMToken(ctx context.Context, token io.Reader) (*fleet.ABMToken, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
+	if err := svc.authz.Authorize(ctx, &fleet.ABMToken{}, fleet.ActionWrite); err != nil {
+		return nil, err
+	}
+	if token == nil {
+		return nil, errInvalidABMToken
+	}
+	encryptedToken, err := io.ReadAll(token)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "read ABM token")
+	}
+	decryptedToken, err := svc.decryptABMToken(ctx, encryptedToken)
+	if err != nil {
+		return nil, err
+	}
 
-	return nil, fleet.ErrMissingLicense
+	tok := &fleet.ABMToken{EncryptedToken: encryptedToken}
+	if err := apple_mdm.SetDecryptedABMTokenMetadata(ctx, tok, decryptedToken, svc.depStorage, svc.ds, svc.logger, false); err != nil {
+		return nil, err
+	}
+	inserted, err := svc.ds.InsertABMToken(ctx, tok)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "insert ABM token")
+	}
+	if err := svc.syncABMTokenAppConfig(ctx, inserted, true); err != nil {
+		return nil, err
+	}
+	return inserted, nil
+}
+
+var errInvalidABMToken = fleet.NewInvalidArgumentError(
+	"token",
+	"Invalid token. Please provide a valid token from Apple Business.",
+).WithStatus(http.StatusBadRequest)
+
+// decryptABMToken decrypts an uploaded Apple Business Manager .p7m token file
+// using the ABM key pair stored in Fleet.
+func (svc *Service) decryptABMToken(ctx context.Context, encryptedToken []byte) (*depclient.OAuth1Tokens, error) {
+	assetsByNames, err := svc.ds.GetAllMDMConfigAssetsByName(ctx, []fleet.MDMAssetName{
+		fleet.MDMAssetABMCert,
+		fleet.MDMAssetABMKey,
+	}, nil)
+	if err != nil {
+		if fleet.IsNotFound(err) {
+			return nil, fleet.NewInvalidArgumentError("token", "Please generate an Apple Business Manager key pair before uploading a token.").WithStatus(http.StatusBadRequest)
+		}
+		return nil, ctxerr.Wrap(ctx, err, "get ABM key pair")
+	}
+	certPEM, ok := assetsByNames[fleet.MDMAssetABMCert]
+	if !ok || len(certPEM.Value) == 0 {
+		return nil, fleet.NewInvalidArgumentError("token", "Please generate an Apple Business Manager key pair before uploading a token.").WithStatus(http.StatusBadRequest)
+	}
+	keyPEM, ok := assetsByNames[fleet.MDMAssetABMKey]
+	if !ok || len(keyPEM.Value) == 0 {
+		return nil, fleet.NewInvalidArgumentError("token", "Please generate an Apple Business Manager key pair before uploading a token.").WithStatus(http.StatusBadRequest)
+	}
+	cert, err := tokenpki.CertificateFromPEM(certPEM.Value)
+	if err != nil {
+		return nil, errInvalidABMToken
+	}
+	decrypted, err := assets.DecryptRawABMToken(encryptedToken, cert, keyPEM.Value)
+	if err != nil {
+		return nil, errInvalidABMToken
+	}
+	return decrypted, nil
+}
+
+// syncABMTokenAppConfig mirrors an ABM token in the app config's mdm.apple_business
+// list: uploads add an entry (with the token's default flag), and default changes
+// update the flag on every entry so exactly one token is marked default.
+func (svc *Service) syncABMTokenAppConfig(ctx context.Context, tok *fleet.ABMToken, ensureEntry bool) error {
+	if tok == nil {
+		return nil
+	}
+	appConfig, err := svc.ds.AppConfig(ctx)
+	if err != nil {
+		return ctxerr.Wrap(ctx, err, "get app config for ABM token")
+	}
+	entries := appConfig.MDM.AppleBusinessManager.Value
+	changed := false
+	idx := -1
+	for i := range entries {
+		if entries[i].OrganizationName == tok.OrganizationName {
+			idx = i
+			break
+		}
+	}
+	if idx == -1 {
+		if !ensureEntry {
+			return nil
+		}
+		entries = append(entries, fleet.MDMAppleABMAssignmentInfo{OrganizationName: tok.OrganizationName})
+		idx = len(entries) - 1
+		changed = true
+	}
+	if entries[idx].Default != tok.IsDefault {
+		entries[idx].Default = tok.IsDefault
+		changed = true
+	}
+	if tok.IsDefault {
+		for i := range entries {
+			if i != idx && entries[i].Default {
+				entries[i].Default = false
+				changed = true
+			}
+		}
+	}
+	if !changed {
+		return nil
+	}
+	appConfig.MDM.AppleBusinessManager = optjson.SetSlice(entries)
+	if err := svc.ds.SaveAppConfig(ctx, appConfig); err != nil {
+		return ctxerr.Wrap(ctx, err, "save app config for ABM token")
+	}
+	return nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -8425,11 +9145,36 @@ func deleteABMTokenEndpoint(ctx context.Context, request interface{}, svc fleet.
 }
 
 func (svc *Service) DeleteABMToken(ctx context.Context, tokenID uint) error {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return fleet.ErrMissingLicense
+	if err := svc.authz.Authorize(ctx, &fleet.ABMToken{}, fleet.ActionWrite); err != nil {
+		return err
+	}
+	tok, err := svc.ds.GetABMTokenByID(ctx, tokenID)
+	if err != nil {
+		return ctxerr.Wrap(ctx, err, "get ABM token for delete")
+	}
+	if err := svc.ds.DeleteABMToken(ctx, tokenID); err != nil {
+		return ctxerr.Wrap(ctx, err, "delete ABM token")
+	}
+	// Remove the token from the app config's apple_business list, if present.
+	appConfig, err := svc.ds.AppConfig(ctx)
+	if err != nil {
+		return ctxerr.Wrap(ctx, err, "get app config for ABM token delete")
+	}
+	if appConfig.MDM.AppleBusinessManager.Set {
+		kept := appConfig.MDM.AppleBusinessManager.Value[:0]
+		for _, entry := range appConfig.MDM.AppleBusinessManager.Value {
+			if entry.OrganizationName != tok.OrganizationName {
+				kept = append(kept, entry)
+			}
+		}
+		if len(kept) != len(appConfig.MDM.AppleBusinessManager.Value) {
+			appConfig.MDM.AppleBusinessManager.Value = kept
+			if err := svc.ds.SaveAppConfig(ctx, appConfig); err != nil {
+				return ctxerr.Wrap(ctx, err, "save app config after ABM token delete")
+			}
+		}
+	}
+	return nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -8457,11 +9202,14 @@ func listABMTokensEndpoint(ctx context.Context, request interface{}, svc fleet.S
 }
 
 func (svc *Service) ListABMTokens(ctx context.Context) ([]*fleet.ABMToken, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return nil, fleet.ErrMissingLicense
+	if err := svc.authz.Authorize(ctx, &fleet.ABMToken{}, fleet.ActionList); err != nil {
+		return nil, err
+	}
+	tokens, err := svc.ds.ListABMTokens(ctx)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "list ABM tokens")
+	}
+	return tokens, nil
 }
 
 // //////////////////////////////////////////////////////////////////////////////
@@ -8485,12 +9233,14 @@ func countABMTokensEndpoint(ctx context.Context, _ interface{}, svc fleet.Servic
 }
 
 func (svc *Service) CountABMTokens(ctx context.Context) (int, error) {
-	// Automatic enrollment (ABM/ADE/DEP) is a feature that requires a license.
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return 0, fleet.ErrMissingLicense
+	if err := svc.authz.Authorize(ctx, &fleet.ABMToken{}, fleet.ActionList); err != nil {
+		return 0, err
+	}
+	count, err := svc.ds.GetABMTokenCount(ctx)
+	if err != nil {
+		return 0, ctxerr.Wrap(ctx, err, "count ABM tokens")
+	}
+	return count, nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -8531,11 +9281,49 @@ func updateABMTokenTeamsEndpoint(ctx context.Context, request interface{}, svc f
 }
 
 func (svc *Service) UpdateABMTokenTeams(ctx context.Context, tokenID uint, teamIDs fleet.ABTokenTeamIDs) (*fleet.ABMToken, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return nil, fleet.ErrMissingLicense
+	if err := svc.authz.Authorize(ctx, &fleet.ABMToken{}, fleet.ActionWrite); err != nil {
+		return nil, err
+	}
+	tok, err := svc.ds.GetABMTokenByID(ctx, tokenID)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "get ABM token")
+	}
+	normalizeTeamID := func(id *uint) (*uint, error) {
+		if id == nil || *id == 0 {
+			return nil, nil
+		}
+		exists, err := svc.ds.TeamExists(ctx, *id)
+		if err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "check fleet exists")
+		}
+		if !exists {
+			return nil, fleet.NewInvalidArgumentError("fleet_id", fmt.Sprintf("fleet %d does not exist", *id)).WithStatus(http.StatusNotFound)
+		}
+		return id, nil
+	}
+	if tok.MacOSDefaultTeamID, err = normalizeTeamID(teamIDs.MacOS); err != nil {
+		return nil, err
+	}
+	if tok.IOSDefaultTeamID, err = normalizeTeamID(teamIDs.IOS); err != nil {
+		return nil, err
+	}
+	if tok.IPadOSDefaultTeamID, err = normalizeTeamID(teamIDs.IPadOS); err != nil {
+		return nil, err
+	}
+	if tok.TvOSDefaultTeamID, err = normalizeTeamID(teamIDs.TvOS); err != nil {
+		return nil, err
+	}
+	if tok.BYODDefaultTeamID, err = normalizeTeamID(teamIDs.BYOD); err != nil {
+		return nil, err
+	}
+	if err := svc.ds.SaveABMToken(ctx, tok); err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "save ABM token teams")
+	}
+	updated, err := svc.ds.GetABMTokenByID(ctx, tokenID)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "reload ABM token")
+	}
+	return updated, nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -8567,11 +9355,33 @@ func setABMTokenDefaultEndpoint(ctx context.Context, request any, svc fleet.Serv
 }
 
 func (svc *Service) SetABMTokenDefault(ctx context.Context, tokenID uint, isDefault *bool) (*fleet.ABMToken, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return nil, fleet.ErrMissingLicense
+	if err := svc.authz.Authorize(ctx, &fleet.ABMToken{}, fleet.ActionWrite); err != nil {
+		return nil, err
+	}
+	if isDefault == nil {
+		return nil, fleet.NewInvalidArgumentError("default", "missing required argument")
+	}
+	tok, err := svc.ds.GetABMTokenByID(ctx, tokenID)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "get ABM token")
+	}
+	if *isDefault {
+		if err := svc.ds.SetABMTokenDefault(ctx, tokenID); err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "set default ABM token")
+		}
+	} else if tok.IsDefault {
+		if err := svc.ds.ClearABMTokenDefault(ctx); err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "clear default ABM token")
+		}
+	}
+	updated, err := svc.ds.GetABMTokenByID(ctx, tokenID)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "reload ABM token")
+	}
+	if err := svc.syncABMTokenAppConfig(ctx, updated, true); err != nil {
+		return nil, err
+	}
+	return updated, nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -8635,11 +9445,38 @@ func renewABMTokenEndpoint(ctx context.Context, request interface{}, svc fleet.S
 }
 
 func (svc *Service) RenewABMToken(ctx context.Context, token io.Reader, tokenID uint) (*fleet.ABMToken, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return nil, fleet.ErrMissingLicense
+	if err := svc.authz.Authorize(ctx, &fleet.ABMToken{}, fleet.ActionWrite); err != nil {
+		return nil, err
+	}
+	if token == nil {
+		return nil, errInvalidABMToken
+	}
+	tok, err := svc.ds.GetABMTokenByID(ctx, tokenID)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "get ABM token")
+	}
+	encryptedToken, err := io.ReadAll(token)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "read ABM token")
+	}
+	decryptedToken, err := svc.decryptABMToken(ctx, encryptedToken)
+	if err != nil {
+		return nil, err
+	}
+	tok.EncryptedToken = encryptedToken
+	if err := apple_mdm.SetDecryptedABMTokenMetadata(ctx, tok, decryptedToken, svc.depStorage, svc.ds, svc.logger, true); err != nil {
+		return nil, err
+	}
+	tok.TermsExpired = false
+	tok.TokenInvalid = false
+	if err := svc.ds.SaveABMToken(ctx, tok); err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "save renewed ABM token")
+	}
+	updated, err := svc.ds.GetABMTokenByID(ctx, tokenID)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "reload renewed ABM token")
+	}
+	return updated, nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////

@@ -1426,12 +1426,100 @@ func TestUpdateMDMAppleConfigProfile(t *testing.T) {
 	})
 }
 
-func TestSetABMTokenDefaultFreeLicense(t *testing.T) {
-	svc, ctx, _, _ := setupAppleMDMService(t, &fleet.LicenseInfo{Tier: fleet.TierFree})
+func TestSetABMTokenDefault(t *testing.T) {
+	svc, ctx, ds, _ := setupAppleMDMService(t, &fleet.LicenseInfo{Tier: fleet.TierFree})
 	ctx = viewer.NewContext(ctx, viewer.Viewer{User: &fleet.User{GlobalRole: new(fleet.RoleAdmin)}})
 
-	_, err := svc.SetABMTokenDefault(ctx, 1, new(true))
-	assert.ErrorIs(t, err, fleet.ErrMissingLicense)
+	appCfg := &fleet.AppConfig{}
+	appCfg.MDM.AppleBusinessManager = optjson.SetSlice([]fleet.MDMAppleABMAssignmentInfo{
+		{OrganizationName: "org-a"},
+		{OrganizationName: "org-b"},
+	})
+	ds.AppConfigFunc = func(context.Context) (*fleet.AppConfig, error) { return appCfg, nil }
+	ds.SaveAppConfigFunc = func(context.Context, *fleet.AppConfig) error { return nil }
+
+	t.Run("missing default is rejected", func(t *testing.T) {
+		_, err := svc.SetABMTokenDefault(ctx, 1, nil)
+		require.Error(t, err)
+		require.Contains(t, err.Error(), "missing required argument")
+	})
+
+	t.Run("unknown token returns not found", func(t *testing.T) {
+		ds.GetABMTokenByIDFunc = func(context.Context, uint) (*fleet.ABMToken, error) {
+			return nil, newNotFoundError()
+		}
+		_, err := svc.SetABMTokenDefault(ctx, 999, new(true))
+		require.Error(t, err)
+		require.True(t, fleet.IsNotFound(err))
+	})
+
+	t.Run("setting true marks only that token default and mirrors config", func(t *testing.T) {
+		isDefault := false
+		ds.GetABMTokenByIDFunc = func(_ context.Context, id uint) (*fleet.ABMToken, error) {
+			return &fleet.ABMToken{ID: id, OrganizationName: "org-b", IsDefault: isDefault}, nil
+		}
+		ds.SetABMTokenDefaultFunc = func(_ context.Context, id uint) error {
+			require.Equal(t, uint(2), id)
+			isDefault = true
+			return nil
+		}
+		tok, err := svc.SetABMTokenDefault(ctx, 2, new(true))
+		require.NoError(t, err)
+		require.True(t, tok.IsDefault)
+		require.True(t, ds.SetABMTokenDefaultFuncInvoked)
+		require.False(t, appCfg.MDM.AppleBusinessManager.Value[0].Default)
+		require.True(t, appCfg.MDM.AppleBusinessManager.Value[1].Default)
+	})
+
+	t.Run("unsetting a non-default token is a no-op", func(t *testing.T) {
+		ds.GetABMTokenByIDFunc = func(_ context.Context, id uint) (*fleet.ABMToken, error) {
+			return &fleet.ABMToken{ID: id, OrganizationName: "org-a", IsDefault: false}, nil
+		}
+		ds.ClearABMTokenDefaultFunc = func(context.Context) error {
+			t.Fatal("ClearABMTokenDefault should not be called for a non-default token")
+			return nil
+		}
+		tok, err := svc.SetABMTokenDefault(ctx, 1, new(false))
+		require.NoError(t, err)
+		require.False(t, tok.IsDefault)
+	})
+
+	t.Run("unsetting the default clears it everywhere", func(t *testing.T) {
+		isDefault := true
+		ds.GetABMTokenByIDFunc = func(_ context.Context, id uint) (*fleet.ABMToken, error) {
+			return &fleet.ABMToken{ID: id, OrganizationName: "org-b", IsDefault: isDefault}, nil
+		}
+		ds.ClearABMTokenDefaultFunc = func(context.Context) error {
+			isDefault = false
+			return nil
+		}
+		tok, err := svc.SetABMTokenDefault(ctx, 2, new(false))
+		require.NoError(t, err)
+		require.False(t, tok.IsDefault)
+		require.True(t, ds.ClearABMTokenDefaultFuncInvoked)
+		require.False(t, appCfg.MDM.AppleBusinessManager.Value[1].Default)
+	})
+
+	t.Run("list and count authorize like admin or gitops", func(t *testing.T) {
+		ds.GetABMTokenCountFunc = func(context.Context) (int, error) { return 2, nil }
+		count, err := svc.CountABMTokens(ctx)
+		require.NoError(t, err)
+		require.Equal(t, 2, count)
+
+		obsCtx := viewer.NewContext(ctx, viewer.Viewer{User: &fleet.User{GlobalRole: new(fleet.RoleObserver)}})
+		_, err = svc.ListABMTokens(obsCtx)
+		require.Error(t, err)
+		var forbidden *authz.Forbidden
+		require.ErrorAs(t, err, &forbidden)
+
+		ds.ListABMTokensFunc = func(context.Context) ([]*fleet.ABMToken, error) {
+			return []*fleet.ABMToken{{ID: 1, OrganizationName: "org-a"}}, nil
+		}
+		gitopsCtx := viewer.NewContext(ctx, viewer.Viewer{User: &fleet.User{GlobalRole: new(fleet.RoleGitOps)}})
+		tokens, err := svc.ListABMTokens(gitopsCtx)
+		require.NoError(t, err)
+		require.Len(t, tokens, 1)
+	})
 }
 
 func TestNewMDMAppleDeclarationFreeLicenseTeam(t *testing.T) {
@@ -5890,11 +5978,30 @@ func TestUpdateMDMAppleSetup(t *testing.T) {
 	})
 }
 
-func TestAppleMDMFileVaultEscrowFunctions(t *testing.T) {
-	svc := Service{}
+func TestMDMAppleReconcileFileVaultProfile(t *testing.T) {
+	t.Run("unconfigured returns a clear error", func(t *testing.T) {
+		svc := Service{}
 
-	err := svc.MDMAppleReconcileFileVaultProfile(context.Background(), new(uint(1)))
-	require.ErrorIs(t, fleet.ErrMissingLicense, err)
+		err := svc.MDMAppleReconcileFileVaultProfile(context.Background(), new(uint(1)))
+		require.ErrorContains(t, err, "Apple FileVault profile reconciliation is not configured")
+	})
+
+	t.Run("delegates to configured override", func(t *testing.T) {
+		var gotTeamID *uint
+		svc := Service{
+			EnterpriseOverrides: &fleet.EnterpriseOverrides{
+				MDMAppleReconcileFileVaultProfile: func(ctx context.Context, teamID *uint) error {
+					gotTeamID = teamID
+					return nil
+				},
+			},
+		}
+		teamID := uint(7)
+
+		require.NoError(t, svc.MDMAppleReconcileFileVaultProfile(context.Background(), &teamID))
+		require.NotNil(t, gotTeamID)
+		require.Equal(t, teamID, *gotTeamID)
+	})
 }
 
 func TestGenerateEnrollmentProfileMobileConfig(t *testing.T) {
@@ -11649,12 +11756,38 @@ func TestGetMDMAppleEnrollmentProfileByToken(t *testing.T) {
 	})
 }
 
-func TestGetDefaultMDMAppleSetupAssistantProfileFreeLicense(t *testing.T) {
-	svc, ctx, _, _ := setupAppleMDMService(t, &fleet.LicenseInfo{Tier: fleet.TierFree})
+func TestGetDefaultMDMAppleSetupAssistantProfile(t *testing.T) {
+	svc, ctx, ds, _ := setupAppleMDMService(t, &fleet.LicenseInfo{Tier: fleet.TierFree})
 	ctx = viewer.NewContext(ctx, viewer.Viewer{User: &fleet.User{GlobalRole: ptr.String(fleet.RoleAdmin)}})
 
-	_, _, err := svc.GetDefaultMDMAppleSetupAssistantProfile(ctx)
-	assert.ErrorIs(t, err, fleet.ErrMissingLicense)
+	// When no automatic enrollment profile exists yet, the in-code default is returned.
+	ds.GetMDMAppleEnrollmentProfileByTypeFunc = func(ctx context.Context, typ fleet.MDMAppleEnrollmentType) (*fleet.MDMAppleEnrollmentProfile, error) {
+		require.Equal(t, fleet.MDMAppleEnrollmentTypeAutomatic, typ)
+		return nil, newNotFoundError()
+	}
+	profile, updatedAt, err := svc.GetDefaultMDMAppleSetupAssistantProfile(ctx)
+	require.NoError(t, err)
+	require.Nil(t, updatedAt)
+	require.Equal(t, "Fleet default enrollment profile", profile.ProfileName)
+
+	// When a stored automatic enrollment profile exists, it is returned with its updated timestamp.
+	stored := json.RawMessage(`{"profile_name":"Custom profile","is_supervised":false}`)
+	updated := time.Date(2026, 12, 28, 12, 0, 0, 0, time.UTC)
+	ds.GetMDMAppleEnrollmentProfileByTypeFunc = func(ctx context.Context, typ fleet.MDMAppleEnrollmentType) (*fleet.MDMAppleEnrollmentProfile, error) {
+		return &fleet.MDMAppleEnrollmentProfile{
+			Type:       fleet.MDMAppleEnrollmentTypeAutomatic,
+			DEPProfile: &stored,
+			UpdateCreateTimestamps: fleet.UpdateCreateTimestamps{
+				UpdatedAt: updated,
+			},
+		}, nil
+	}
+	profile, updatedAt, err = svc.GetDefaultMDMAppleSetupAssistantProfile(ctx)
+	require.NoError(t, err)
+	require.NotNil(t, updatedAt)
+	require.Equal(t, updated, *updatedAt)
+	require.Equal(t, "Custom profile", profile.ProfileName)
+	require.False(t, profile.IsSupervised)
 }
 
 func activationBytesForTest(identifier, standardConfiguration string) []byte {

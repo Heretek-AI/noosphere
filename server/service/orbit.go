@@ -24,6 +24,7 @@ import (
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/Heretek-AI/noosphere/server/hostidentity/httpsig"
 	"github.com/Heretek-AI/noosphere/server/mdm"
+	apple_mdm "github.com/Heretek-AI/noosphere/server/mdm/apple"
 	microsoft_mdm "github.com/Heretek-AI/noosphere/server/mdm/microsoft"
 	"github.com/Heretek-AI/noosphere/server/mdm/msstore"
 	common_mysql "github.com/Heretek-AI/noosphere/server/platform/mysql"
@@ -3155,11 +3156,104 @@ func getOrbitSetupExperienceStatusEndpoint(ctx context.Context, request interfac
 }
 
 func (svc *Service) GetOrbitSetupExperienceStatus(ctx context.Context, orbitNodeKey string, forceRelease bool, resetFailedSetupSteps bool) (*fleet.SetupExperienceStatusPayload, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
+	// this is an orbit-authenticated endpoint
 	svc.authz.SkipAuthorization(ctx)
+	host, ok := hostctx.FromContext(ctx)
+	if !ok {
+		return nil, fleet.OrbitError{Message: "internal error: missing host from request context"}
+	}
+	hostUUID, err := fleet.HostUUIDForSetupExperience(host)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "get host UUID for setup experience status")
+	}
+	teamID := ptr.ValOrZero(host.TeamID)
+	if resetFailedSetupSteps {
+		if _, err := svc.ds.ResetSetupExperienceItemsAfterFailure(ctx, host.Platform, host.PlatformLike, hostUUID, teamID); err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "reset failed setup experience items")
+		}
+	}
+	statuses, err := svc.ds.ListSetupExperienceResultsByHostUUID(ctx, hostUUID, teamID)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "list setup experience results")
+	}
+	payload := &fleet.SetupExperienceStatusPayload{}
+	for _, status := range statuses {
+		if status.IsForScript() {
+			if payload.Script == nil {
+				payload.Script = status
+			}
+			continue
+		}
+		if status.IsForSoftware() {
+			payload.Software = append(payload.Software, status)
+		}
+	}
 
-	return nil, fleet.ErrMissingLicense
+	appConfig, err := svc.ds.AppConfig(ctx)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "get app config for setup experience status")
+	}
+	payload.OrgLogoURL = fleet.AbsolutizeLogoURL(appConfig.OrgInfo.OrgLogoURLLightMode, appConfig.ServerSettings.ServerURL)
+	requireAll, err := svc.IsAllSetupExperienceSoftwareRequired(ctx, host)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "check require all setup experience software")
+	}
+	payload.RequireAllSoftware = requireAll
+
+	switch {
+	case host.Platform == "darwin":
+		profiles, err := svc.setupExperienceAppleProfiles(ctx, host)
+		if err != nil {
+			return nil, err
+		}
+		payload.ConfigurationProfiles = profiles
+		bootstrapPkg, err := svc.setupExperienceBootstrapPackage(ctx, host)
+		if err != nil {
+			return nil, err
+		}
+		payload.BootstrapPackage = bootstrapPkg
+		accountConfig, err := svc.setupExperienceAccountConfiguration(ctx, host)
+		if err != nil {
+			return nil, err
+		}
+		payload.AccountConfiguration = accountConfig
+	case host.Platform == "windows":
+		profiles, err := svc.WindowsZeroTouchSetupProfiles(ctx, host)
+		if err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "get Windows zero-touch setup profiles")
+		}
+		payload.ConfigurationProfiles = profiles
+	}
+
+	// Advance the setup experience after taking the snapshot returned to the
+	// caller: the next /status call reports the step as running, matching the
+	// client-side flow.
+	if _, err := svc.SetupExperienceNextStep(ctx, host); err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "advance setup experience")
+	}
+
+	if host.Platform == "darwin" {
+		allDone := true
+		for _, sw := range payload.Software {
+			if sw.Status == fleet.SetupExperienceStatusPending || sw.Status == fleet.SetupExperienceStatusRunning {
+				allDone = false
+				break
+			}
+		}
+		if payload.Script != nil && (payload.Script.Status == fleet.SetupExperienceStatusPending || payload.Script.Status == fleet.SetupExperienceStatusRunning) {
+			allDone = false
+		}
+		manual, err := svc.setupExperienceManualReleaseEnabled(ctx, host)
+		if err != nil {
+			return nil, err
+		}
+		if (forceRelease || (!manual && allDone)) && svc.mdmAppleCommander != nil {
+			if err := apple_mdm.ReleaseDevice(ctx, svc.ds, svc.mdmAppleCommander, svc.logger, host.UUID); err != nil {
+				return nil, ctxerr.Wrap(ctx, err, "release Apple device from setup experience")
+			}
+		}
+	}
+	return payload, nil
 }
 
 /////////////////////////////////////////////////////////////////////////////////
@@ -3181,9 +3275,31 @@ func orbitSetupExperienceInitEndpoint(ctx context.Context, request interface{}, 
 }
 
 func (svc *Service) SetupExperienceInit(ctx context.Context) (*fleet.SetupExperienceInitResult, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
+	// this is an orbit-authenticated endpoint
 	svc.authz.SkipAuthorization(ctx)
-
-	return nil, fleet.ErrMissingLicense
+	host, ok := hostctx.FromContext(ctx)
+	if !ok {
+		return nil, fleet.OrbitError{Message: "internal error: missing host from request context"}
+	}
+	if !fleet.IsSetupExperienceSupported(host.Platform) || host.Platform == "darwin" || fleet.IsAppleMDMOnlyPlatform(host.Platform) {
+		return &fleet.SetupExperienceInitResult{Enabled: false}, nil
+	}
+	if host.Platform == "windows" {
+		zt, err := svc.ds.GetWindowsZeroTouchHost(ctx, host.ID)
+		if err != nil && !fleet.IsNotFound(err) {
+			return nil, ctxerr.Wrap(ctx, err, "get Windows zero-touch host for setup experience init")
+		}
+		if zt != nil && zt.Status != fleet.WindowsZeroTouchSettingUp {
+			return &fleet.SetupExperienceInitResult{Enabled: false}, nil
+		}
+	}
+	hostUUID, err := fleet.HostUUIDForSetupExperience(host)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "get host UUID for setup experience init")
+	}
+	enabled, err := svc.ds.EnqueueSetupExperienceItems(ctx, host.Platform, host.PlatformLike, hostUUID, ptr.ValOrZero(host.TeamID))
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "enqueue setup experience items")
+	}
+	return &fleet.SetupExperienceInitResult{Enabled: enabled}, nil
 }

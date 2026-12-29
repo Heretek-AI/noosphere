@@ -5336,11 +5336,43 @@ func getHostRecoveryLockPasswordEndpoint(ctx context.Context, request any, svc f
 }
 
 func (svc *Service) GetHostRecoveryLockPassword(ctx context.Context, hostID uint) (*fleet.HostRecoveryLockPassword, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
+	if err := svc.authz.Authorize(ctx, &fleet.Host{}, fleet.ActionList); err != nil {
+		return nil, authz.GitOpsHostListError(ctx, err)
+	}
+	host, err := svc.ds.HostLite(ctx, hostID)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "getting host for recovery lock password")
+	}
+	if err := svc.authz.Authorize(ctx, host, fleet.ActionRead); err != nil {
+		return nil, err
+	}
+	if !host.IsAppleSilicon() {
+		return nil, fleet.NewInvalidArgumentError("host_id", "Recovery lock password is only supported on Apple Silicon Macs.").WithStatus(http.StatusUnprocessableEntity)
+	}
 
-	return nil, fleet.ErrMissingLicense
+	password, err := svc.ds.GetHostRecoveryLockPassword(ctx, host.UUID)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "getting host recovery lock password")
+	}
+	if password == nil || password.Password == nil {
+		return nil, ctxerr.Wrap(ctx, newNotFoundError(), "host recovery lock password is not available")
+	}
+	autoRotateAt, err := svc.ds.MarkRecoveryLockPasswordViewed(ctx, host.UUID)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "marking recovery lock password viewed")
+	}
+	if !autoRotateAt.IsZero() {
+		password.AutoRotateAt = &autoRotateAt
+	}
+	if svc.activitySvc != nil {
+		if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), fleet.ActivityTypeReadHostRecoveryLockPassword{
+			HostID:          host.ID,
+			HostDisplayName: host.DisplayName(),
+		}); err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "create read host recovery lock password activity")
+		}
+	}
+	return password, nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -5367,11 +5399,51 @@ func rotateRecoveryLockPasswordEndpoint(ctx context.Context, request any, svc fl
 }
 
 func (svc *Service) RotateRecoveryLockPassword(ctx context.Context, hostID uint) error {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return fleet.ErrMissingLicense
+	host, err := svc.authorizeHostMDMCommand(ctx, hostID, "rotate recovery lock password")
+	if err != nil {
+		return err
+	}
+	if !host.IsAppleSilicon() {
+		return fleet.NewInvalidArgumentError("host_id", "Recovery lock password is only supported on Apple Silicon Macs.").WithStatus(http.StatusUnprocessableEntity)
+	}
+	if svc.mdmAppleCommander == nil {
+		return ctxerr.New(ctx, "Apple MDM commander is not configured")
+	}
+	newPassword := apple_mdm.GenerateRecoveryLockPassword()
+	cmdUUID := uuid.NewString()
+	if err := svc.ds.InitiateRecoveryLockRotation(ctx, host.UUID, cmdUUID, newPassword); err != nil {
+		switch {
+		case fleet.IsNotFound(err):
+			return ctxerr.Wrap(ctx, err, "rotate recovery lock password")
+		case errors.Is(err, fleet.ErrRecoveryLockRotationPending), errors.Is(err, fleet.ErrRecoveryLockNotEligible):
+			return fleet.NewInvalidArgumentError("host_id", "Couldn't rotate recovery lock password: "+err.Error()).WithStatus(http.StatusBadRequest)
+		default:
+			return ctxerr.Wrap(ctx, err, "initiate recovery lock password rotation")
+		}
+	}
+	if err := svc.mdmAppleCommander.RotateRecoveryLock(ctx, []string{host.UUID}, cmdUUID); err != nil {
+		if notifErr, ok := errors.AsType[*apple_mdm.NotificationFailedError](err); ok {
+			// The command is persisted and will be delivered when the host
+			// checks in; treat the APNs failure as an enqueue success.
+			svc.logger.WarnContext(ctx, "recovery lock rotation command enqueued but APNs push failed",
+				"host_uuid", host.UUID, "command_uuid", cmdUUID, "error", notifErr)
+		} else {
+			if clearErr := svc.ds.ClearRecoveryLockRotation(ctx, host.UUID); clearErr != nil {
+				svc.logger.ErrorContext(ctx, "failed to clear recovery lock rotation after enqueue failure",
+					"host_uuid", host.UUID, "error", clearErr)
+			}
+			return ctxerr.Wrap(ctx, err, "enqueue recovery lock rotation command")
+		}
+	}
+	if svc.activitySvc != nil {
+		if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), fleet.ActivityTypeRotatedHostRecoveryLockPassword{
+			HostID:          host.ID,
+			HostDisplayName: host.DisplayName(),
+		}); err != nil {
+			return ctxerr.Wrap(ctx, err, "create rotate host recovery lock password activity")
+		}
+	}
+	return nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -5397,11 +5469,87 @@ func rotateDiskEncryptionKeyEndpoint(ctx context.Context, request any, svc fleet
 }
 
 func (svc *Service) RotateDiskEncryptionKey(ctx context.Context, hostID uint) error {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return fleet.ErrMissingLicense
+	host, err := svc.authorizeHostMDMCommand(ctx, hostID, "rotate disk encryption key")
+	if err != nil {
+		return err
+	}
+	if host.FleetPlatform() != "darwin" {
+		return fleet.NewInvalidArgumentError("host_id", "Disk encryption key rotation is only supported on macOS hosts.").WithStatus(http.StatusBadRequest)
+	}
+	if svc.mdmAppleCommander == nil {
+		return ctxerr.New(ctx, "Apple MDM commander is not configured")
+	}
+	connected, err := svc.ds.IsHostConnectedToFleetMDM(ctx, host)
+	if err != nil {
+		return ctxerr.Wrap(ctx, err, "checking if host is connected to Fleet MDM")
+	}
+	if !connected {
+		return fleet.NewInvalidArgumentError("host_id", "Can't rotate the disk encryption key because the host doesn't have MDM turned on.").WithStatus(http.StatusBadRequest)
+	}
+	key, err := svc.getHostDiskEncryptionKey(ctx, host, true)
+	if err != nil {
+		if fleet.IsNotFound(err) {
+			return fleet.NewInvalidArgumentError("host_id", "Couldn't rotate the disk encryption key. No disk encryption key is available for this host.").WithStatus(http.StatusUnprocessableEntity)
+		}
+		return err
+	}
+	if key == nil || key.DecryptedValue == "" {
+		return fleet.NewInvalidArgumentError("host_id", "Couldn't rotate the disk encryption key. No usable disk encryption key is available for this host.").WithStatus(http.StatusUnprocessableEntity)
+	}
+	if key.RotationCommandUUID != nil {
+		pending, err := svc.ds.IsHostDiskEncryptionKeyRotationInProgress(ctx, host.ID, host.UUID, *key.RotationCommandUUID,
+			fleet.DiskEncryptionKeyRotationStaleAfter)
+		if err != nil {
+			return ctxerr.Wrap(ctx, err, "checking pending disk encryption key rotation")
+		}
+		if pending {
+			return &fleet.ConflictError{Message: "Disk encryption key rotation is already in progress."}
+		}
+		cleared, err := svc.ds.ClearStaleHostDiskEncryptionKeyRotationCommand(ctx, host.ID, *key.RotationCommandUUID,
+			fleet.DiskEncryptionKeyRotationStaleAfter)
+		if err != nil {
+			return ctxerr.Wrap(ctx, err, "clearing stale disk encryption key rotation")
+		}
+		if !cleared {
+			return &fleet.ConflictError{Message: "Disk encryption key rotation is already in progress."}
+		}
+	}
+	caKeyPair, err := assets.CAKeyPair(ctx, svc.ds)
+	if err != nil {
+		return ctxerr.Wrap(ctx, err, "loading Apple MDM CA certificate for key rotation")
+	}
+	if caKeyPair == nil || len(caKeyPair.Certificate) == 0 {
+		return ctxerr.New(ctx, "Apple MDM CA certificate is not configured")
+	}
+	cmdUUID := uuid.NewString()
+	set, err := svc.ds.SetHostDiskEncryptionKeyRotationCommand(ctx, host.ID, cmdUUID)
+	if err != nil {
+		return ctxerr.Wrap(ctx, err, "set disk encryption key rotation command")
+	}
+	if !set {
+		return &fleet.ConflictError{Message: "Disk encryption key rotation is already in progress."}
+	}
+	if err := svc.mdmAppleCommander.RotateFileVaultKey(ctx, host.UUID, cmdUUID, caKeyPair.Certificate[0]); err != nil {
+		if notifErr, ok := errors.AsType[*apple_mdm.NotificationFailedError](err); ok {
+			svc.logger.WarnContext(ctx, "RotateFileVaultKey command enqueued but APNs push failed",
+				"host_uuid", host.UUID, "command_uuid", cmdUUID, "error", notifErr)
+		} else {
+			if clearErr := svc.ds.ClearHostDiskEncryptionKeyRotationCommand(ctx, host.ID, cmdUUID); clearErr != nil {
+				svc.logger.ErrorContext(ctx, "failed to clear disk encryption key rotation after enqueue failure",
+					"host_id", host.ID, "command_uuid", cmdUUID, "error", clearErr)
+			}
+			return ctxerr.Wrap(ctx, err, "enqueue RotateFileVaultKey command")
+		}
+	}
+	if svc.activitySvc != nil {
+		if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), fleet.ActivityTypeRotatedDiskEncryptionKey{
+			HostID:          host.ID,
+			HostDisplayName: host.DisplayName(),
+		}); err != nil {
+			return ctxerr.Wrap(ctx, err, "create rotate disk encryption key activity")
+		}
+	}
+	return nil
 }
 
 // //////////////////////////////////////////////////////////////////////////////
@@ -5432,11 +5580,44 @@ func getHostManagedAccountPasswordEndpoint(ctx context.Context, request any, svc
 }
 
 func (svc *Service) GetHostManagedAccountPassword(ctx context.Context, hostID uint) (*fleet.HostManagedLocalAccountPassword, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return nil, fleet.ErrMissingLicense
+	if err := svc.authz.Authorize(ctx, &fleet.Host{}, fleet.ActionList); err != nil {
+		return nil, authz.GitOpsHostListError(ctx, err)
+	}
+	host, err := svc.ds.HostLite(ctx, hostID)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "getting host for managed account password")
+	}
+	if err := svc.authz.Authorize(ctx, host, fleet.ActionRead); err != nil {
+		return nil, err
+	}
+	password, err := svc.ds.GetHostManagedLocalAccountPassword(ctx, host.UUID)
+	if err != nil {
+		if fleet.IsNotFound(err) {
+			return nil, fleet.NewInvalidArgumentError("host_id", "This host does not have a managed local account password.").WithStatus(http.StatusBadRequest)
+		}
+		return nil, ctxerr.Wrap(ctx, err, "getting host managed local account password")
+	}
+	rotateAt, err := svc.ds.MarkManagedLocalAccountPasswordViewed(ctx, host.UUID)
+	if err != nil {
+		status, statusErr := svc.ds.GetHostManagedLocalAccountStatus(ctx, host.UUID)
+		if statusErr == nil && status != nil && status.PendingRotation {
+			password.PendingRotation = true
+			password.AutoRotateAt = status.AutoRotateAt
+		} else {
+			return nil, ctxerr.Wrap(ctx, err, "marking managed local account password viewed")
+		}
+	} else {
+		password.AutoRotateAt = &rotateAt
+	}
+	if svc.activitySvc != nil {
+		if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), fleet.ActivityTypeViewedManagedLocalAccount{
+			HostID:          host.ID,
+			HostDisplayName: host.DisplayName(),
+		}); err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "create viewed managed local account activity")
+		}
+	}
+	return password, nil
 }
 
 type rotateManagedLocalAccountPasswordRequest struct {
@@ -5460,11 +5641,68 @@ func rotateManagedLocalAccountPasswordEndpoint(ctx context.Context, request any,
 }
 
 func (svc *Service) RotateManagedLocalAccountPassword(ctx context.Context, hostID uint) error {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
+	host, err := svc.authorizeHostMDMCommand(ctx, hostID, "rotate managed local account password")
+	if err != nil {
+		return err
+	}
+	rotated := func() error {
+		if svc.activitySvc == nil {
+			return nil
+		}
+		if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), fleet.ActivityTypeRotatedManagedLocalAccountPassword{
+			HostID:          host.ID,
+			HostDisplayName: host.DisplayName(),
+		}); err != nil {
+			return ctxerr.Wrap(ctx, err, "create rotate managed local account password activity")
+		}
+		return nil
+	}
+	mapRotationError := func(err error) error {
+		switch {
+		case errors.Is(err, fleet.ErrManagedLocalAccountRotationPending):
+			return fleet.NewInvalidArgumentError("host_id", "Managed local account password rotation is already in progress.").WithStatus(http.StatusBadRequest)
+		case errors.Is(err, fleet.ErrManagedLocalAccountNotEligible):
+			return fleet.NewInvalidArgumentError("host_id", "Couldn't rotate managed local account password: the host is not eligible for rotation.").WithStatus(http.StatusBadRequest)
+		default:
+			return ctxerr.Wrap(ctx, err, "rotate managed local account password")
+		}
+	}
 
-	return fleet.ErrMissingLicense
+	if host.FleetPlatform() == "windows" {
+		if err := svc.ds.InitiateWindowsManagedLocalAccountRotation(ctx, host.UUID); err != nil {
+			return mapRotationError(err)
+		}
+		return rotated()
+	}
+	if svc.mdmAppleCommander == nil {
+		return ctxerr.New(ctx, "Apple MDM commander is not configured")
+	}
+	accountUUID, err := svc.ds.GetManagedLocalAccountUUID(ctx, host.UUID)
+	if err != nil && !fleet.IsNotFound(err) {
+		return ctxerr.Wrap(ctx, err, "get managed local account UUID")
+	}
+	if err != nil || accountUUID == nil || strings.TrimSpace(*accountUUID) == "" {
+		if err := svc.ds.MarkManagedLocalAccountRotationDeferred(ctx, host.UUID); err != nil {
+			return mapRotationError(err)
+		}
+		return rotated()
+	}
+	cmdUUID, sendErr, rollbackErr := apple_mdm.EnqueueManagedLocalAccountRotation(
+		ctx, svc.ds, svc.mdmAppleCommander, host.UUID, *accountUUID,
+	)
+	if sendErr != nil {
+		if notifErr, ok := errors.AsType[*apple_mdm.NotificationFailedError](sendErr); ok {
+			svc.logger.WarnContext(ctx, "managed local account rotation command enqueued but APNs push failed",
+				"host_uuid", host.UUID, "command_uuid", cmdUUID, "error", notifErr)
+			return rotated()
+		}
+		if rollbackErr != nil {
+			svc.logger.ErrorContext(ctx, "failed to clear managed local account rotation after enqueue failure",
+				"host_uuid", host.UUID, "command_uuid", cmdUUID, "error", rollbackErr)
+		}
+		return mapRotationError(sendErr)
+	}
+	return rotated()
 }
 
 // availableSelfServiceAppleProfiles returns the self-service profiles that apply to the host but are not in profs,

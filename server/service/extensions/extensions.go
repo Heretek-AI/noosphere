@@ -47,11 +47,33 @@ func NewService(svc fleet.Service, args ...any) (fleet.Service, error) {
 				setter.SetSoftwareInstallerStore(store)
 			}
 		}
+		if store, ok := arg.(fleet.MDMBootstrapPackageStore); ok && store != nil {
+			if setter, ok := svc.(interface {
+				SetBootstrapPackageStore(fleet.MDMBootstrapPackageStore)
+			}); ok {
+				setter.SetBootstrapPackageStore(store)
+			}
+		}
 		if store, ok := arg.(fleet.StagedUploadStore); ok && store != nil {
 			if setter, ok := svc.(interface {
 				SetStagedUploadStore(fleet.StagedUploadStore)
 			}); ok {
 				setter.SetStagedUploadStore(store)
+			}
+		}
+		if s, ok := arg.(fleet.EJBCAService); ok && s != nil {
+			if setter, ok := svc.(interface{ SetEJBCAService(fleet.EJBCAService) }); ok {
+				setter.SetEJBCAService(s)
+			}
+		}
+		if s, ok := arg.(fleet.ESTService); ok && s != nil {
+			if setter, ok := svc.(interface{ SetESTService(fleet.ESTService) }); ok {
+				setter.SetESTService(s)
+			}
+		}
+		if s, ok := arg.(fleet.GoogleCASService); ok && s != nil {
+			if setter, ok := svc.(interface{ SetGoogleCASService(fleet.GoogleCASService) }); ok {
+				setter.SetGoogleCASService(s)
 			}
 		}
 		if factory, ok := arg.(msgraph.ClientFactory); ok && factory != nil {
@@ -197,10 +219,14 @@ func NewService(svc fleet.Service, args ...any) (fleet.Service, error) {
 		MDMWindowsEnableOSUpdates:      func(_ context.Context, _ *uint, _ fleet.WindowsUpdates) error { return nil },
 		MDMWindowsDisableOSUpdates:     func(_ context.Context, _ *uint) error { return nil },
 		MDMAppleEditedAppleOSUpdates:   func(_ context.Context, _ *uint, _ fleet.AppleDevice, _ fleet.AppleOSUpdateSettings) error { return nil },
-		SetupExperienceNextStep:        func(_ context.Context, _ *fleet.Host) (bool, error) { return false, nil },
-		CheckCanInstallVPPApps:         func(_ context.Context, _ bool, _ *fleet.Host) error { return nil },
-		InstallVPPAppPostValidation: func(_ context.Context, _ *fleet.Host, _ *fleet.VPPApp, _ fleet.HostSoftwareInstallOptions) (string, error) {
-			return "", nil
+		SetupExperienceNextStep: func(ctx context.Context, host *fleet.Host) (bool, error) {
+			return svc.SetupExperienceNextStep(ctx, host)
+		},
+		CheckCanInstallVPPApps: func(ctx context.Context, appleDevice bool, host *fleet.Host) error {
+			return svc.CheckCanInstallVPPApps(ctx, appleDevice, host)
+		},
+		InstallVPPAppPostValidation: func(ctx context.Context, host *fleet.Host, vppApp *fleet.VPPApp, opts fleet.HostSoftwareInstallOptions) (string, error) {
+			return svc.InstallVPPAppPostValidation(ctx, host, vppApp, opts)
 		},
 		VerifyAppleAccountProvisioning: func(_ context.Context, _ fleet.AppleAccountProvisioning, _ string) error { return nil },
 	})

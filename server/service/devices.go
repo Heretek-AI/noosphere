@@ -662,11 +662,25 @@ func listDevicePoliciesEndpoint(ctx context.Context, request interface{}, svc fl
 }
 
 func (svc *Service) ListDevicePolicies(ctx context.Context, host *fleet.Host, includeHidden bool) ([]*fleet.DevicePolicy, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
+	// this is a device-token-authenticated endpoint; the host is resolved by
+	// the device authentication middleware.
 	svc.authz.SkipAuthorization(ctx)
 
-	return nil, fleet.ErrMissingLicense
+	hostPolicies, err := svc.ds.ListPoliciesForHost(ctx, host)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "list policies for host")
+	}
+	visible := make([]*fleet.HostPolicy, 0, len(hostPolicies))
+	for _, p := range hostPolicies {
+		if p == nil {
+			continue
+		}
+		if !includeHidden && p.Hidden {
+			continue
+		}
+		visible = append(visible, p)
+	}
+	return fleet.HostPoliciesToDevicePolicies(visible), nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -702,11 +716,49 @@ func bypassConditionalAccessEndpoint(ctx context.Context, request any, svc fleet
 }
 
 func (svc *Service) BypassConditionalAccess(ctx context.Context, host *fleet.Host) error {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
+	// this is a device-token-authenticated endpoint; the host is resolved by
+	// the device authentication middleware.
 	svc.authz.SkipAuthorization(ctx)
 
-	return fleet.ErrMissingLicense
+	appConfig, err := svc.ds.AppConfig(ctx)
+	if err != nil {
+		return ctxerr.Wrap(ctx, err, "getting app config")
+	}
+	if appConfig.ConditionalAccess != nil && !appConfig.ConditionalAccess.BypassEnabled() {
+		return fleet.NewPermissionError("Conditional access bypass is disabled.")
+	}
+
+	hostPolicies, err := svc.ds.ListPoliciesForHost(ctx, host)
+	if err != nil {
+		return ctxerr.Wrap(ctx, err, "list policies for host")
+	}
+	for _, p := range hostPolicies {
+		if p != nil && p.ConditionalAccessEnabled && p.Critical && p.Response == "fail" {
+			return &fleet.BadRequestError{
+				Message: "Cannot bypass conditional access while a critical policy is failing.",
+			}
+		}
+	}
+
+	if err := svc.ds.ConditionalAccessBypassDevice(ctx, host.ID); err != nil {
+		return ctxerr.Wrap(ctx, err, "recording conditional access bypass")
+	}
+
+	idpFullName, err := fleet.GetEndUserIdpFullName(ctx, svc.ds, host.ID)
+	if err != nil {
+		return ctxerr.Wrap(ctx, err, "getting host end user name")
+	}
+	if idpFullName == "" {
+		idpFullName = "An end user"
+	}
+	if err := svc.NewActivity(ctx, nil, fleet.ActivityTypeHostBypassedConditionalAccess{
+		HostID:          host.ID,
+		HostDisplayName: host.DisplayName(),
+		IdPFullName:     idpFullName,
+	}); err != nil {
+		return ctxerr.Wrap(ctx, err, "creating activity for conditional access bypass")
+	}
+	return nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -1392,11 +1444,46 @@ func getDeviceSetupExperienceStatusEndpoint(ctx context.Context, request interfa
 }
 
 func (svc *Service) GetDeviceSetupExperienceStatus(ctx context.Context) (*fleet.DeviceSetupExperienceStatusPayload, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
+	// this is a device-authenticated endpoint
 	svc.authz.SkipAuthorization(ctx)
-
-	return nil, fleet.ErrMissingLicense
+	host, ok := hostctx.FromContext(ctx)
+	if !ok {
+		return nil, fleet.NewAuthRequiredError("internal error: missing host from request context")
+	}
+	hostUUID, err := fleet.HostUUIDForSetupExperience(host)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "get host UUID for setup experience status")
+	}
+	statuses, err := svc.ds.ListSetupExperienceResultsByHostUUID(ctx, hostUUID, ptr.ValOrZero(host.TeamID))
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "list setup experience results")
+	}
+	payload := &fleet.DeviceSetupExperienceStatusPayload{
+		Software: []*fleet.SetupExperienceStatusResult{},
+		Scripts:  []*fleet.SetupExperienceStatusResult{},
+	}
+	for _, status := range statuses {
+		if status.IsForScript() {
+			payload.Scripts = append(payload.Scripts, status)
+			continue
+		}
+		if status.IsForSoftware() {
+			payload.Software = append(payload.Software, status)
+		}
+	}
+	if host.Platform == "windows" {
+		zt, err := svc.ds.GetWindowsZeroTouchHost(ctx, host.ID)
+		if err != nil && !fleet.IsNotFound(err) {
+			return nil, ctxerr.Wrap(ctx, err, "get Windows zero-touch status")
+		}
+		if zt != nil {
+			payload.ZeroTouchStatus = zt.Status
+		}
+	}
+	if _, err := svc.SetupExperienceNextStep(ctx, host); err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "advance setup experience")
+	}
+	return payload, nil
 }
 
 type deviceSendAPNSPingRequest struct {

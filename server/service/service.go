@@ -73,6 +73,9 @@ type Service struct {
 	wstepCertManager  microsoft_mdm.CertManager
 	scepConfigService fleet.SCEPConfigService
 	digiCertService   fleet.DigiCertService
+	ejbcaService      fleet.EJBCAService
+	estCAService      fleet.ESTService
+	googleCASService  fleet.GoogleCASService
 
 	conditionalAccessMicrosoftProxy ConditionalAccessMicrosoftProxy
 
@@ -81,6 +84,7 @@ type Service struct {
 	keyValueStore         fleet.KeyValueStore
 	softwareInstallStore  fleet.SoftwareInstallerStore
 	stagedUploadStore     fleet.StagedUploadStore
+	bootstrapPackageStore fleet.MDMBootstrapPackageStore
 	msGraphClientFactory  msgraph.ClientFactory
 	installAttemptCounter fleet.SoftwareInstallAttemptCounter
 
@@ -352,6 +356,38 @@ func (v validationMiddleware) SetStagedUploadStore(store fleet.StagedUploadStore
 
 func (svc *Service) SetStagedUploadStore(store fleet.StagedUploadStore) {
 	svc.stagedUploadStore = store
+}
+
+func (v validationMiddleware) SetBootstrapPackageStore(store fleet.MDMBootstrapPackageStore) {
+	v.Service.(*Service).bootstrapPackageStore = store
+}
+
+func (svc *Service) SetBootstrapPackageStore(store fleet.MDMBootstrapPackageStore) {
+	svc.bootstrapPackageStore = store
+}
+
+func (v validationMiddleware) SetEJBCAService(s fleet.EJBCAService) {
+	v.Service.(*Service).ejbcaService = s
+}
+
+func (svc *Service) SetEJBCAService(s fleet.EJBCAService) {
+	svc.ejbcaService = s
+}
+
+func (v validationMiddleware) SetESTService(s fleet.ESTService) {
+	v.Service.(*Service).estCAService = s
+}
+
+func (svc *Service) SetESTService(s fleet.ESTService) {
+	svc.estCAService = s
+}
+
+func (v validationMiddleware) SetGoogleCASService(s fleet.GoogleCASService) {
+	v.Service.(*Service).googleCASService = s
+}
+
+func (svc *Service) SetGoogleCASService(s fleet.GoogleCASService) {
+	svc.googleCASService = s
 }
 
 func (v validationMiddleware) SetMicrosoftGraphClientFactory(factory msgraph.ClientFactory) {
