@@ -172,3 +172,31 @@ Branch: `m8/sso` (stacked on `m8/identity`).
   -count=1`; SAML/MySQL/Redis integration tests listed in `docs/NOTES.md`;
   `bash scripts/ci/license-taint-gate.sh`;
   `bash scripts/ci/test-license-taint-gate.sh`.
+
+## M8 cleanup slice (personal-host guards and remaining small service stubs)
+
+Branch: `m8/cleanup` (stacked on `m8/sso`).
+
+### Sources and specifications
+
+- Noosphere public REST contract for host lock/wipe/passcode commands,
+  `/api/v1/fleet/rest_api`, and login/`/me` available-team responses.
+- Fleet product policy for personal (BYOD) Apple hosts: lock, wipe, and
+  ClearPasscode are refused with the existing public error messages; Android
+  BYOD hosts still allow work-profile lock/wipe.
+- Existing `server/authz` rules for reading API endpoints (global admins and
+  team admins only).
+
+### Inventory
+
+| Area | Files | Public spec basis | Tests |
+| --- | --- | --- | --- |
+| Personal Apple host lock/wipe refusal | `server/service/scripts.go` | Noosphere host command contract; existing `fleet.CantLockPersonalHostsMessage` / `CantWipePersonalHostsMessage` | `integration_mdm_ios_ipados_test.go` (`TestAppleMDMActionsOnPersonalHost`); `TestLockUnlockWipeHostAuth` |
+| API endpoint catalog listing | `server/service/api_endpoints.go` | Public `GET /api/v1/fleet/rest_api` contract; `server/authz` `api_endpoint` read rules | `TestListAPIEndpointsAuthz`; `integration_enterprise_auth_test.go` (`TestListAPIEndpoints`) |
+| Available teams for user | `server/service/users.go` | Public login and `/me` `available_fleets` response contract | `TestListAvailableTeamsForUser`; `integration_enterprise_teams_test.go` (`TestAvailableTeams`) |
+
+### Verification
+
+- `go test ./server/service -run '^(TestLockUnlockWipeHostAuth|TestWipeHostFreeTierAndroid|TestHostMDMEndpointsMaskCrossFleetDenial|TestListAvailableTeamsForUser|TestListAPIEndpointsAuthz)$' -count=1`
+- MySQL/Redis integration: `TestIntegrationsMDM/TestAppleMDMActionsOnPersonalHost`,
+  `TestIntegrationsEnterprise/TestAvailableTeams`, `TestIntegrationsEnterprise/TestListAPIEndpoints`.
