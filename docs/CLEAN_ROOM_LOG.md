@@ -415,3 +415,29 @@ Branch: `m7/scep-proxy` (stacked on `m7/team-specs`).
 
 - `go build ./server/certs/scep ./server/service`.
 - MySQL/Redis integration tests listed above passed.
+
+## M7 CSR issuance slice
+
+Branch: `m7/csr-issuance` (stacked on `m7/scep-proxy`).
+
+### Sources and specifications
+
+- Public REST API contract for `POST /api/v1/fleet/certificate_authorities/:id/request_certificate`: supported CA types (Hydrant, custom EST, NDES/Okta, Google CAS), CSR `challengePassword`, Google CAS UPN-only SAN shape, PEM/PKCS7 response formats, host end-user binding, and IdP introspection allowlists.
+- RFC 2986 PKCS#10 CSR structure and DER encoding rules; RFC 5280 `GeneralName`/SAN forms; RFC 7662 OAuth 2.0 token introspection; RFC 8894 SCEP and the existing `server/mdm/scep/enrollment` client flow.
+- Public release notes/changelog and issue #52993 QA requirements for NDES request certificate (400 SCEP fail-info rejection, 503 with `Retry-After: 30`, ISR DER CSR forwarding, script challenge variable), identity controls (`403 Invalid IDP token`, `400 IdP verification is required`), and CSR strict-DER change (`changes/certificate-request-csr-attributes`).
+- Google Cloud Certificate Authority Service REST API (`privateca/v1`), including `CustomSans` UPN encoding, `Certificates.create`, token endpoint pinning, and transient/error classification.
+
+### Inventory
+
+| Area | Files | Public spec basis | Tests |
+| --- | --- | --- | --- |
+| Strict CSR parsing and Google CAS CSR shape | `server/service/certificate_request_csr.go`, `server/service/certificate_request.go` | RFC 2986; `changes/certificate-request-csr-attributes`; public REST API CSR requirements | `TestParseRequestCertificateCSR`, `TestParseRequestCertificateCSRStrictDER`, `TestUPNMatches`, `TestValidateGoogleCASCSR` |
+| Request certificate identity safeguards | `server/service/certificate_request.go` | Public REST API identity controls; RFC 7662 introspection; host end-user binding contract | `TestRequestCertificateIdentity`, `TestRequestCertificateAllowAnyIdP` |
+| Google CAS issuance and certificate validation | `server/certs/googlecas/googlecas.go`, `server/service/certificate_request.go` | Google CAS REST API; public Google CAS request-certificate contract | `TestRequestCertificateGoogleCAS` |
+| EST/Hydrant CSR forwarding and error mapping | `server/certs/est/est.go`, `server/certs/certissue/certissue.go`, `server/service/certificate_request.go` | Public request-certificate QA contract for Hydrant/custom EST | `TestRequestCertificateEST` |
+| NDES/Okta SCEP enrollment client and wiring | `server/certs/scep/enrollment.go`, `server/service/service.go`, `server/service/extensions/extensions.go` | RFC 8894; public issue #52993 NDES contract | `TestEnrollmentClient*`, `TestRequestCertificateNDES` (unit and integration) |
+
+### Verification
+
+- `go test ./server/certs/... ./server/service -run 'TestRequestCertificate|TestParseRequestCertificate|TestUPNMatches|TestValidateGoogleCASCSR|TestEnrollmentClient' -count=1` passed (59 tests).
+- MySQL/Redis integration `TestIntegrationsMDM/TestRequestCertificateNDES` passed; existing CA integration tests passed (17 tests).

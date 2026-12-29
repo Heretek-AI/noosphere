@@ -19,6 +19,7 @@ import (
 
 	"github.com/Heretek-AI/noosphere/pkg/profilegenerator/llm"
 	"github.com/Heretek-AI/noosphere/server/authz"
+	"github.com/Heretek-AI/noosphere/server/certs/scep"
 	"github.com/Heretek-AI/noosphere/server/config"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/Heretek-AI/noosphere/server/mdm/android"
@@ -70,12 +71,13 @@ type Service struct {
 
 	cronSchedulesService fleet.CronSchedulesService
 
-	wstepCertManager  microsoft_mdm.CertManager
-	scepConfigService fleet.SCEPConfigService
-	digiCertService   fleet.DigiCertService
-	ejbcaService      fleet.EJBCAService
-	estCAService      fleet.ESTService
-	googleCASService  fleet.GoogleCASService
+	wstepCertManager     microsoft_mdm.CertManager
+	scepConfigService    fleet.SCEPConfigService
+	scepEnrollmentClient fleet.SCEPEnrollmentClient
+	digiCertService      fleet.DigiCertService
+	ejbcaService         fleet.EJBCAService
+	estCAService         fleet.ESTService
+	googleCASService     fleet.GoogleCASService
 
 	conditionalAccessMicrosoftProxy ConditionalAccessMicrosoftProxy
 
@@ -274,6 +276,7 @@ func NewService(
 		cronSchedulesService: cronSchedulesService,
 		wstepCertManager:     wstepCertManager,
 		scepConfigService:    scepConfigService,
+		scepEnrollmentClient: scep.NewEnrollmentClient(logger, nil),
 		digiCertService:      digiCertService,
 
 		conditionalAccessMicrosoftProxy: conditionalAccessProxy,
@@ -392,6 +395,14 @@ func (v validationMiddleware) SetSoftwareTitleIconStore(store fleet.SoftwareTitl
 
 func (svc *Service) SetSoftwareTitleIconStore(store fleet.SoftwareTitleIconStore) {
 	svc.softwareTitleIconStore = store
+}
+
+func (v validationMiddleware) SetSCEPEnrollmentClient(s fleet.SCEPEnrollmentClient) {
+	v.Service.(*Service).scepEnrollmentClient = s
+}
+
+func (svc *Service) SetSCEPEnrollmentClient(s fleet.SCEPEnrollmentClient) {
+	svc.scepEnrollmentClient = s
 }
 
 func (v validationMiddleware) SetEJBCAService(s fleet.EJBCAService) {

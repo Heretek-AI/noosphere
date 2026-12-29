@@ -2,8 +2,14 @@ package service
 
 import (
 	"context"
+	"crypto/ecdsa"
+	"crypto/elliptic"
+	"crypto/rand"
+	"crypto/x509"
+	"crypto/x509/pkix"
 	"encoding/base64"
 	"encoding/json"
+	"encoding/pem"
 	"errors"
 	"fmt"
 	"io"
@@ -24,6 +30,7 @@ import (
 	apple_mdm "github.com/Heretek-AI/noosphere/server/mdm/apple"
 	"github.com/Heretek-AI/noosphere/server/mdm/apple/mobileconfig"
 	"github.com/Heretek-AI/noosphere/server/mdm/nanomdm/mdm"
+	"github.com/Heretek-AI/noosphere/server/mdm/scep/x509util"
 	"github.com/Heretek-AI/noosphere/server/ptr"
 	"github.com/Heretek-AI/noosphere/server/service/integrationtest/scep_server"
 	"github.com/google/uuid"
@@ -3184,4 +3191,71 @@ func (s *integrationMDMTestSuite) TestBatchApplyEJBCACertificateAuthorities() {
 	// Leaving the CAs out of the spec deletes them.
 	apply(false, http.StatusOK)
 	require.Empty(t, caNames())
+}
+
+// TestRequestCertificateNDES exercises the request certificate API end to end
+// against a SCEP server, using the default SCEP enrollment client.
+func (s *integrationMDMTestSuite) TestRequestCertificateNDES() {
+	t := s.T()
+	ctx := context.Background()
+	deleteCAs := func() {
+		mysqltest.ExecAdhocSQL(t, s.ds, func(q sqlx.ExtContext) error {
+			_, err := q.ExecContext(ctx, "DELETE FROM certificate_authorities")
+			return err
+		})
+	}
+	deleteCAs()
+	t.Cleanup(deleteCAs)
+
+	const challenge = "ndes-challenge-password"
+	scepServer := sceptest.NewTestSCEPServer(t, sceptest.WithIssuance(), sceptest.WithChallenge(challenge))
+	adminServer := sceptest.NewTestNDESAdminServer(t, challenge, http.StatusOK)
+
+	var createResp createCertificateAuthorityResponse
+	s.DoJSON("POST", "/api/latest/fleet/certificate_authorities", map[string]any{
+		"ndes_scep_proxy": map[string]any{
+			"url":       scepServer.URL + "/scep",
+			"admin_url": adminServer.URL,
+			"username":  "user",
+			"password":  "password",
+		},
+	}, http.StatusOK, &createResp)
+	require.NotZero(t, createResp.ID)
+	require.Equal(t, fleet.CATypeNDESSCEPProxy, createResp.Type)
+
+	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	require.NoError(t, err)
+	makeCSR := func(pw string) string {
+		der, err := x509util.CreateCertificateRequest(rand.Reader, &x509util.CertificateRequest{
+			CertificateRequest: x509.CertificateRequest{Subject: pkix.Name{CommonName: "request-cert-host"}},
+			ChallengePassword:  pw,
+		}, key)
+		require.NoError(t, err)
+		return string(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE REQUEST", Bytes: der}))
+	}
+	path := fmt.Sprintf("/api/latest/fleet/certificate_authorities/%d/request_certificate", createResp.ID)
+
+	var resp requestCertificateResponse
+	s.DoJSON("POST", path, map[string]any{"csr": makeCSR(challenge), "return_pem_certificate": true}, http.StatusOK, &resp)
+	block, _ := pem.Decode([]byte(resp.Certificate))
+	require.NotNil(t, block)
+	require.Equal(t, "CERTIFICATE", block.Type)
+	cert, err := x509.ParseCertificate(block.Bytes)
+	require.NoError(t, err)
+	require.Equal(t, "request-cert-host", cert.Subject.CommonName)
+	require.True(t, key.PublicKey.Equal(cert.PublicKey))
+	require.NoError(t, cert.CheckSignatureFrom(sceptest.CACertificate(t)))
+
+	// Default response is a PEM PKCS7 degenerate envelope.
+	resp = requestCertificateResponse{}
+	s.DoJSON("POST", path, map[string]any{"csr": makeCSR(challenge)}, http.StatusOK, &resp)
+	block, _ = pem.Decode([]byte(resp.Certificate))
+	require.NotNil(t, block)
+	require.Equal(t, "PKCS7", block.Type)
+	_, err = pkcs7.Parse(block.Bytes)
+	require.NoError(t, err)
+
+	// A rejected challenge is a client error, not a 500.
+	res := s.Do("POST", path, map[string]any{"csr": makeCSR("wrong-challenge")}, http.StatusBadRequest)
+	require.Contains(t, extractServerErrorText(res.Body), "challengePassword")
 }

@@ -22,7 +22,6 @@ import (
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/Heretek-AI/noosphere/server/ptr"
 	"github.com/Heretek-AI/noosphere/server/variables"
-	"github.com/smallstep/pkcs7"
 	"software.sslmate.com/src/go-pkcs12"
 )
 
@@ -296,81 +295,6 @@ func requestCertificateEndpoint(ctx context.Context, request interface{}, svc fl
 	}
 
 	return requestCertificateResponse{Certificate: *certificate}, nil
-}
-
-func (svc *Service) RequestCertificate(ctx context.Context, p fleet.RequestCertificatePayload) (*string, error) {
-	if err := svc.authz.Authorize(ctx, &p, fleet.ActionWrite); err != nil {
-		return nil, err
-	}
-
-	if _, err := p.IdPCredentialsProvided(); err != nil {
-		return nil, err
-	}
-
-	csr, err := parseRequestCertificateCSR(p.CSR)
-	if err != nil {
-		return nil, fleet.NewInvalidArgumentError("csr", err.Error())
-	}
-
-	ca, err := svc.ds.GetCertificateAuthorityByID(ctx, p.ID, true)
-	if err != nil {
-		return nil, err
-	}
-
-	var cert *x509.Certificate
-	switch fleet.CAType(ca.Type) {
-	case fleet.CATypeGoogleCAS:
-		if svc.googleCASService == nil {
-			return nil, &fleet.BadRequestError{Message: "Google CAS certificate authority is not configured."}
-		}
-		cfg, err := ca.GoogleCASCA()
-		if err != nil {
-			return nil, err
-		}
-		cert, err = svc.googleCASService.IssueCertificate(ctx, cfg, csr)
-		if err != nil {
-			return nil, err
-		}
-	case fleet.CATypeCustomESTProxy, fleet.CATypeHydrant, fleet.CATypeSmallstep, fleet.CATypeCustomSCEPProxy:
-		if svc.estCAService == nil {
-			return nil, &fleet.BadRequestError{Message: "EST certificate authority is not configured."}
-		}
-		if fleet.CAType(ca.Type) == fleet.CATypeCustomESTProxy || fleet.CAType(ca.Type) == fleet.CATypeHydrant {
-			cfg, err := ca.ESTProxyCA()
-			if err != nil {
-				return nil, err
-			}
-			encoded := base64.StdEncoding.EncodeToString(csr.Raw)
-			estCert, err := svc.estCAService.GetCertificate(ctx, cfg, encoded)
-			if err != nil {
-				return nil, err
-			}
-			block, _ := pem.Decode(estCert.Certificate)
-			if block == nil {
-				return nil, errors.New("EST certificate authority returned an invalid certificate")
-			}
-			cert, err = x509.ParseCertificate(block.Bytes)
-			if err != nil {
-				return nil, fmt.Errorf("parsing EST certificate: %w", err)
-			}
-		} else {
-			return nil, &fleet.BadRequestError{Message: fmt.Sprintf("Requesting certificates from %s certificate authorities is not supported.", ca.Type)}
-		}
-	default:
-		return nil, &fleet.BadRequestError{Message: fmt.Sprintf("Requesting certificates from %s certificate authorities is not supported.", ca.Type)}
-	}
-
-	var out string
-	if p.ReturnPEMCertificate {
-		out = string(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: cert.Raw}))
-	} else {
-		der, err := pkcs7.DegenerateCertificate(cert.Raw)
-		if err != nil {
-			return nil, fmt.Errorf("encoding certificate as PKCS#7: %w", err)
-		}
-		out = string(pem.EncodeToMemory(&pem.Block{Type: "PKCS7", Bytes: der}))
-	}
-	return &out, nil
 }
 
 type batchApplyCertificateAuthoritiesRequest struct {
@@ -1546,29 +1470,6 @@ func applyCAUpdate(existing *fleet.CertificateAuthority, payload fleet.Certifica
 		return nil, nil, false, nil
 	}
 	return candidate, partial, verifyNeeded, nil
-}
-
-func parseRequestCertificateCSR(raw string) (*x509.CertificateRequest, error) {
-	raw = strings.TrimSpace(raw)
-	if raw == "" {
-		return nil, errors.New("A certificate signing request is required.")
-	}
-	var der []byte
-	if block, _ := pem.Decode([]byte(raw)); block != nil {
-		der = block.Bytes
-	} else if decoded, err := base64.StdEncoding.DecodeString(raw); err == nil {
-		der = decoded
-	} else {
-		der = []byte(raw)
-	}
-	csr, err := x509.ParseCertificateRequest(der)
-	if err != nil {
-		return nil, fmt.Errorf("The certificate signing request is invalid: %w", err)
-	}
-	if err := csr.CheckSignature(); err != nil {
-		return nil, fmt.Errorf("The certificate signing request signature is invalid: %w", err)
-	}
-	return csr, nil
 }
 
 func caAddedActivity(caType, name string) activity_api.ActivityDetails {

@@ -81,6 +81,13 @@ func NewService(svc fleet.Service, args ...any) (fleet.Service, error) {
 				setter.SetEJBCAService(s)
 			}
 		}
+		if s, ok := arg.(fleet.SCEPEnrollmentClient); ok && s != nil {
+			if setter, ok := svc.(interface {
+				SetSCEPEnrollmentClient(fleet.SCEPEnrollmentClient)
+			}); ok {
+				setter.SetSCEPEnrollmentClient(s)
+			}
+		}
 		if s, ok := arg.(fleet.ESTService); ok && s != nil {
 			if setter, ok := svc.(interface{ SetESTService(fleet.ESTService) }); ok {
 				setter.SetESTService(s)

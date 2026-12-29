@@ -3,6 +3,7 @@ package certissue
 
 import (
 	"crypto/x509"
+	"crypto/x509/pkix"
 	"encoding/asn1"
 )
 
@@ -18,8 +19,23 @@ func UPNs(cert *x509.Certificate) []string {
 	if cert == nil {
 		return nil
 	}
+	return UPNsFromExtensions(cert.Extensions)
+}
+
+// CSRUPNs returns the requested user principal names in a certificate request's
+// extension request attributes.
+func CSRUPNs(csr *x509.CertificateRequest) []string {
+	if csr == nil {
+		return nil
+	}
+	return UPNsFromExtensions(csr.Extensions)
+}
+
+// UPNsFromExtensions returns the user principal names in the subject
+// alternative name extension among exts.
+func UPNsFromExtensions(exts []pkix.Extension) []string {
 	var out []string
-	for _, ext := range cert.Extensions {
+	for _, ext := range exts {
 		if !ext.Id.Equal(oidSubjectAltName) {
 			continue
 		}
