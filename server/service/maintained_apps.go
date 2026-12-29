@@ -4,10 +4,16 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
+	"net/url"
+	"path"
 	"reflect"
+	"strings"
 
+	"github.com/Heretek-AI/noosphere/pkg/fleethttp"
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	maintained_apps "github.com/Heretek-AI/noosphere/server/mdm/maintainedapps"
 	"github.com/Heretek-AI/noosphere/server/platform/endpointer"
@@ -108,12 +114,85 @@ func addFleetMaintainedAppEndpoint(ctx context.Context, request interface{}, svc
 	return &addFleetMaintainedAppResponse{SoftwareTitleID: titleId}, nil
 }
 
-func (svc *Service) AddFleetMaintainedApp(ctx context.Context, _ *uint, _ uint, _, _, _, _ string, _ bool, _ bool, _, _, _ []string) (uint, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return 0, fleet.ErrMissingLicense
+func (svc *Service) AddFleetMaintainedApp(
+	ctx context.Context,
+	teamID *uint,
+	appID uint,
+	installScript, preInstallQuery, postInstallScript, uninstallScript string,
+	selfService, automaticInstall bool,
+	labelsIncludeAny, labelsExcludeAny, labelsIncludeAll []string,
+) (uint, error) {
+	if err := svc.authz.Authorize(ctx, &fleet.SoftwareInstaller{TeamID: teamID}, fleet.ActionWrite); err != nil {
+		return 0, err
+	}
+	if err := svc.ensureTeamExists(ctx, teamID); err != nil {
+		return 0, err
+	}
+	app, err := svc.ds.GetMaintainedAppByID(ctx, appID, teamID)
+	if err != nil {
+		return 0, err
+	}
+	app, err = maintained_apps.Hydrate(ctx, app, "", teamID, nil)
+	if err != nil {
+		return 0, err
+	}
+	client := fleethttp.NewClient(fleethttp.WithTimeout(maintained_apps.InstallerTimeout))
+	tfr, filename, err := maintained_apps.DownloadInstaller(ctx, app.InstallerURL, client)
+	if err != nil {
+		return 0, err
+	}
+	defer tfr.Close()
+	if filename == "" {
+		filename = app.Name
+	}
+	script := installScript
+	if script == "" {
+		script = app.InstallScript
+	}
+	uninstall := uninstallScript
+	if uninstall == "" {
+		uninstall = app.UninstallScript
+	}
+	preInstall := preInstallQuery
+	if preInstall == "" {
+		preInstall = app.AutomaticInstallQuery
+	}
+	fmaID := app.ID
+	payload := &fleet.UploadSoftwareInstallerPayload{
+		TeamID:               teamID,
+		TitleID:              app.TitleID,
+		Title:                app.Name,
+		Version:              app.Version,
+		Source:               app.Source(),
+		Platform:             app.Platform,
+		Extension:            installerExtension(app.InstallerURL, filename),
+		BundleIdentifier:     app.BundleIdentifier(),
+		InstallScript:        script,
+		UninstallScript:      uninstall,
+		PreInstallQuery:      preInstall,
+		PostInstallScript:    postInstallScript,
+		InstallerFile:        tfr,
+		Filename:             filename,
+		SelfService:          selfService,
+		AutomaticInstall:     automaticInstall,
+		LabelsIncludeAny:     labelsIncludeAny,
+		LabelsExcludeAny:     labelsExcludeAny,
+		LabelsIncludeAll:     labelsIncludeAll,
+		Categories:           app.Categories,
+		UpgradeCode:          app.UpgradeCode,
+		PatchQuery:           app.PatchQuery,
+		AppOpenQuery:         app.AppOpenQuery,
+		FleetMaintainedAppID: &fmaID,
+		FMAName:              app.Name,
+	}
+	installer, err := svc.installerFromUploadPayload(ctx, payload)
+	if err != nil {
+		return 0, err
+	}
+	if installer.TitleID == nil {
+		return 0, ctxerr.New(ctx, "created installer has no software title ID")
+	}
+	return *installer.TitleID, nil
 }
 
 type listFleetMaintainedAppsRequest struct {
@@ -162,11 +241,23 @@ func listFleetMaintainedAppsEndpoint(ctx context.Context, request any, svc fleet
 }
 
 func (svc *Service) ListFleetMaintainedApps(ctx context.Context, teamID *uint, opts fleet.MaintainedAppListOptions) ([]fleet.MaintainedApp, *fleet.PaginationMetadata, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return nil, nil, fleet.ErrMissingLicense
+	if err := svc.authz.Authorize(ctx, &fleet.MaintainedApp{}, fleet.ActionRead); err != nil {
+		return nil, nil, err
+	}
+	if teamID != nil && *teamID != 0 {
+		exists, err := svc.ds.TeamExists(ctx, *teamID)
+		if err != nil {
+			return nil, nil, err
+		}
+		if !exists {
+			return nil, nil, fleet.NewInvalidArgumentError("fleet_id", fmt.Sprintf("fleet %d does not exist", *teamID)).WithStatus(http.StatusNotFound)
+		}
+	}
+	apps, meta, err := svc.ds.ListAvailableFleetMaintainedApps(ctx, teamID, opts)
+	if err != nil {
+		return nil, nil, err
+	}
+	return apps, meta, nil
 }
 
 type getFleetMaintainedAppRequest struct {
@@ -193,9 +284,41 @@ func getFleetMaintainedApp(ctx context.Context, request any, svc fleet.Service) 
 }
 
 func (svc *Service) GetFleetMaintainedApp(ctx context.Context, appID uint, teamID *uint) (*fleet.MaintainedApp, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
+	if err := svc.authz.Authorize(ctx, &fleet.MaintainedApp{}, fleet.ActionRead); err != nil {
+		return nil, err
+	}
+	if teamID != nil && *teamID != 0 {
+		exists, err := svc.ds.TeamExists(ctx, *teamID)
+		if err != nil {
+			return nil, err
+		}
+		if !exists {
+			return nil, fleet.NewInvalidArgumentError("fleet_id", fmt.Sprintf("fleet %d does not exist", *teamID)).WithStatus(http.StatusNotFound)
+		}
+	}
+	app, err := svc.ds.GetMaintainedAppByID(ctx, appID, teamID)
+	if err != nil {
+		return nil, err
+	}
+	hydrated, err := maintained_apps.Hydrate(ctx, app, "", teamID, nil)
+	if err != nil {
+		return nil, err
+	}
+	return hydrated, nil
+}
 
-	return nil, fleet.ErrMissingLicense
+func installerExtension(installerURL, filename string) string {
+	for _, candidate := range []string{installerURL, filename} {
+		if candidate == "" {
+			continue
+		}
+		parsed := candidate
+		if u, err := url.Parse(candidate); err == nil {
+			parsed = u.Path
+		}
+		if ext := strings.TrimPrefix(strings.ToLower(path.Ext(parsed)), "."); ext != "" {
+			return ext
+		}
+	}
+	return ""
 }

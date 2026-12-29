@@ -549,7 +549,7 @@ func (m *mockedConditionalAccessMicrosoftProxy) GetMessageStatus(
 
 var mockedConditionalAccessMicrosoftProxyInstance = &mockedConditionalAccessMicrosoftProxy{}
 
-// mockedGoogleConditionalAccessClient stands in for fleetdm.com and Google and records
+// mockedGoogleConditionalAccessClient stands in for relay.example.com and Google and records
 // the calls the service makes.
 type mockedGoogleConditionalAccessClient struct {
 	mu              sync.Mutex
@@ -565,7 +565,7 @@ type mockedGoogleConditionalAccessClient struct {
 	registerErr     error  // fails StartConnection
 	registerSecret  string // secret returned by StartConnection; "secret-<customer ID>" when empty
 	finishErr       error
-	// connectionStatus is what ConnectionStatus answers; empty is fleetdm.com not knowing
+	// connectionStatus is what ConnectionStatus answers; empty is relay.example.com not knowing
 	// the secret.
 	connectionStatus conditional_access_google.ConnectionState
 	statusErr        error
@@ -669,7 +669,7 @@ func (m *mockedGoogleConditionalAccessClient) StartConnection(ctx context.Contex
 }
 
 // FinishConnection refuses a proof that isn't for the read-only scope and the
-// connection's nonce, as fleetdm.com does.
+// connection's nonce, as relay.example.com does.
 func (m *mockedGoogleConditionalAccessClient) FinishConnection(ctx context.Context, serverURL, customerID, secret, assertion string) error {
 	if rc := m.realClient(); rc != nil {
 		return rc.Relay.FinishConnection(ctx, serverURL, customerID, secret, assertion)

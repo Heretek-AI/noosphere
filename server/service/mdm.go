@@ -714,7 +714,7 @@ func (svc *Service) validateAppleMDMCommand(ctx context.Context, rawXMLCmd []byt
 			if recoveryLockEnabled {
 				err := fleet.NewInvalidArgumentError(
 					"command",
-					"Could not run command. Recovery Lock password is already set for one or more hosts. To set a custom password, disable Recovery Lock passwords for those hosts' fleets. To rotate the password, learn how: https://fleetdm.com/learn-more-about/recovery-lock-passwords",
+					"Could not run command. Recovery Lock password is already set for one or more hosts. To set a custom password, disable Recovery Lock passwords for those hosts' fleets. To rotate the password, learn how: https://heretek-ai.github.io/noosphere-site/learn-more-about/recovery-lock-passwords",
 				).WithStatus(http.StatusConflict)
 				return ctxerr.Wrap(ctx, err, "SetRecoveryLock blocked by team config")
 			}
@@ -4396,14 +4396,14 @@ func (svc *Service) GetMDMAppleCSR(ctx context.Context) ([]byte, error) {
 		return nil, ctxerr.Wrap(ctx, err, "generate APNS cert and key")
 	}
 
-	// Submit CSR to fleetdm.com for signing
+	// Submit CSR to the configured APNs CSR signing service for signing
 	websiteClient := fleethttp.NewClient(fleethttp.WithTimeout(10 * time.Second))
 
 	signedCSRB64, err := apple_mdm.GetSignedAPNSCSRNoEmail(websiteClient, apnsCSR)
 	if err != nil {
 		var fwe apple_mdm.FleetWebsiteError
 		if errors.As(err, &fwe) {
-			// fleetdm.com returns a bad request here if the email is invalid.
+			// The signing service returns a bad request here if the email is invalid.
 			if fwe.ExitType == "invalidEmailDomain" {
 				domain := "@" + strings.SplitN(vc.Email(), "@", 2)[1]
 				return nil, ctxerr.Wrap(
@@ -4417,7 +4417,7 @@ func (svc *Service) GetMDMAppleCSR(ctx context.Context) ([]byte, error) {
 			return nil, ctxerr.Wrap(
 				ctx,
 				fleet.NewUserMessageError(
-					fmt.Errorf("FleetDM CSR request failed: %w", err),
+					fmt.Errorf("APNs CSR signing request failed: %w", err),
 					http.StatusBadGateway,
 				),
 			)

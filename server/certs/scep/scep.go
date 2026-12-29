@@ -71,37 +71,42 @@ func NewNDESTransientError(detail string) error {
 func IsTerminalNDESChallengeError(err error) bool {
 	var ndesErr *ndesChallengeError
 	if !errors.As(err, &ndesErr) {
-		return true
+		// Unknown errors may clear on their own (for example a connection
+		// refused); keep the profile queued for the next tick.
+		return false
 	}
 	return ndesErr.kind != ndesKindTransient
 }
+
+// ndesChallengeVariable is the Fleet variable name shown in profile details.
+const ndesChallengeVariable = "FLEET_VAR_" + string(fleet.FleetVarNDESSCEPChallenge)
 
 // NDESChallengeErrorToDetail renders a profile-status detail message.
 func NDESChallengeErrorToDetail(err error) string {
 	var ndesErr *ndesChallengeError
 	if !errors.As(err, &ndesErr) {
-		return fmt.Sprintf("Failed to retrieve the SCEP challenge for %s: %v", fleet.FleetVarNDESSCEPChallenge, err)
+		return fmt.Sprintf("Failed to retrieve the SCEP challenge for %s: %v", ndesChallengeVariable, err)
 	}
 	switch ndesErr.kind {
 	case ndesKindInvalid:
 		return fmt.Sprintf(
 			"Unable to retrieve the SCEP challenge for %s. Verify the NDES server URL and update credentials. %s",
-			fleet.FleetVarNDESSCEPChallenge, ndesErr.Error(),
+			ndesChallengeVariable, ndesErr.Error(),
 		)
 	case ndesKindPasswordCacheFull:
 		return fmt.Sprintf(
 			"Unable to retrieve the SCEP challenge for %s because the NDES server has reached its limit of cached passwords. %s",
-			fleet.FleetVarNDESSCEPChallenge, ndesErr.Error(),
+			ndesChallengeVariable, ndesErr.Error(),
 		)
 	case ndesKindInsufficientPerms:
 		return fmt.Sprintf(
 			"Unable to retrieve the SCEP challenge for %s because the NDES account does not have sufficient permissions. %s",
-			fleet.FleetVarNDESSCEPChallenge, ndesErr.Error(),
+			ndesChallengeVariable, ndesErr.Error(),
 		)
 	default:
 		return fmt.Sprintf(
 			"Could not reach the NDES server to retrieve the SCEP challenge for %s; the profile will be retried. %s",
-			fleet.FleetVarNDESSCEPChallenge, ndesErr.Error(),
+			ndesChallengeVariable, ndesErr.Error(),
 		)
 	}
 }
@@ -110,11 +115,11 @@ func NDESChallengeErrorToDetail(err error) string {
 func NDESChallengeErrorToScriptDetail(err error) string {
 	var ndesErr *ndesChallengeError
 	if !errors.As(err, &ndesErr) {
-		return fmt.Sprintf("Could not retrieve the SCEP challenge for %s: %v", fleet.FleetVarNDESSCEPChallenge, err)
+		return fmt.Sprintf("Could not retrieve the SCEP challenge for %s: %v", ndesChallengeVariable, err)
 	}
 	if ndesErr.kind == ndesKindTransient {
 		return fmt.Sprintf("Could not reach the NDES server to retrieve the SCEP challenge for %s; try again later. %s",
-			fleet.FleetVarNDESSCEPChallenge, ndesErr.Error())
+			ndesChallengeVariable, ndesErr.Error())
 	}
 	return NDESChallengeErrorToDetail(err)
 }

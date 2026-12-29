@@ -5294,7 +5294,7 @@ func testGetMDMConfigProfileStatus(t *testing.T, ds *Datastore) {
 	host11 := newHost.Host
 
 	for _, h := range []*fleet.Host{host1, host2, host3, host4, host5, host6, host7, host8} {
-		err = ds.SetOrUpdateMDMData(ctx, h.ID, false, true, "https://fleetdm.com", false, fleet.WellKnownMDMFleet, "", fleet.PersonalEnrollmentTypeNone)
+		err = ds.SetOrUpdateMDMData(ctx, h.ID, false, true, "https://noosphere.example", false, fleet.WellKnownMDMFleet, "", fleet.PersonalEnrollmentTypeNone)
 		require.NoError(t, err)
 	}
 
@@ -5558,7 +5558,7 @@ func testDeleteMDMProfilesCancelsInstalls(t *testing.T, ds *Datastore) {
 	require.NoError(t, err)
 
 	for _, h := range []*fleet.Host{host1, host2, host3, host4, host5, host6} {
-		err = ds.SetOrUpdateMDMData(ctx, h.ID, false, true, "https://fleetdm.com", false, fleet.WellKnownMDMFleet, "", fleet.PersonalEnrollmentTypeNone)
+		err = ds.SetOrUpdateMDMData(ctx, h.ID, false, true, "https://noosphere.example", false, fleet.WellKnownMDMFleet, "", fleet.PersonalEnrollmentTypeNone)
 		require.NoError(t, err)
 	}
 

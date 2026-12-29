@@ -136,12 +136,12 @@ Yes! Orbit is licensed under an MIT license and all uses are encouraged.
 
 ### How does orbit update osquery? And how do the stable and edge channels get triggered to update osquery on a self hosted Fleet instance?
 
-Orbit uses a configurable update server. We expect that many folks will just use the update server we manage (similar to what Kolide does with Launcher's update server). We are also offering [tooling for self-managing an update server](https://fleetdm.com/docs/deploying/fleetctl-agent-updates) as part of Fleet Premium (the subscription offering).
+Orbit uses a configurable update server. We expect that many folks will just use the update server we manage (similar to what Kolide does with Launcher's update server). We are also offering [tooling for self-managing an update server](https://heretek-ai.github.io/noosphere-site/docs/deploying/fleetctl-agent-updates) as part of Fleet Premium (the subscription offering).
 
 ## Community
 
 ### Chat
 
-Please join us in the #fleet channel on [osquery Slack](https://fleetdm.com/slack).
+Please join us in the #fleet channel on [osquery Slack](https://heretek-ai.github.io/noosphere-site/slack).
 
-<a href="https://fleetdm.com"><img alt="Banner featuring a futuristic cloud city with the Fleet logo" src="https://user-images.githubusercontent.com/618009/98254443-eaf21100-1f41-11eb-9e2c-63a0545601f3.jpg"/></a>
+<a href="https://heretek-ai.github.io/noosphere-site"><img alt="Banner featuring a futuristic cloud city with the Fleet logo" src="https://user-images.githubusercontent.com/618009/98254443-eaf21100-1f41-11eb-9e2c-63a0545601f3.jpg"/></a>

@@ -61,7 +61,6 @@ var mdmMigrationTemplatePreSonoma = template.Must(template.New("mdmMigrationTemp
 ### Migrate to Fleet
 
 Select **Start** and look for this notification in your notification center:` +
-	"\n\n![Image showing MDM migration notification](https://fleetdm.com/images/permanent/mdm-migration-screenshot-notification-2048x480.png)\n\n" +
 	"After you start, this window will popup every 3 minutes until you finish.",
 ))
 
@@ -69,7 +68,6 @@ var mdmManualMigrationTemplate = template.Must(template.New("").Parse(`
 ### Migrate to Fleet
 
 Select **Start** and My device page will appear soon:` +
-	"\n\n![Image showing MDM migration notification](https://fleetdm.com/images/permanent/mdm-manual-migration-1024x500.png)\n\n" +
 	"After you start, this dialog will popup every 3 minutes until you finish.",
 ))
 
@@ -77,7 +75,6 @@ var mdmADEMigrationTemplate = template.Must(template.New("").Parse(`
 ### Migrate to Fleet
 
 Select **Start** and Remote Management window will appear soon:` +
-	"\n\n![Image showing MDM migration notification](https://fleetdm.com/images/permanent/mdm-ade-migration-1024x500.png)\n\n" +
 	"After you start, **Remote Management** will popup every minute until you finish.",
 ))
 
@@ -280,15 +277,18 @@ func (m *swiftDialogMDMMigrator) render(message string, flags ...string) (chan s
 		icon = m.props.OrgInfo.OrgLogoURLLightMode
 	}
 
-	// If the user has not set an org logo url, we will use the default fleet logo.
 	if icon == "" {
-		icon = "https://fleetdm.com/images/permanent/fleet-mark-color-40x40@4x.png"
+		icon = "none"
 	}
 
-	iconSize, err := swiftdialog.GetIconSize(icon)
-	if err != nil {
-		log.Error().Err(err).Msg("mdm migrator: getting icon size")
-		iconSize = swiftdialog.DefaultIconSize
+	iconSize := swiftdialog.DefaultIconSize
+	if icon != "none" {
+		var err error
+		iconSize, err = swiftdialog.GetIconSize(icon)
+		if err != nil {
+			log.Error().Err(err).Msg("mdm migrator: getting icon size")
+			iconSize = swiftdialog.DefaultIconSize
+		}
 	}
 
 	flags = append([]string{
@@ -309,16 +309,7 @@ func (m *swiftDialogMDMMigrator) render(message string, flags ...string) (chan s
 }
 
 func (m *swiftDialogMDMMigrator) renderLoadingSpinner(preSonoma, isManual bool) (chan swiftDialogExitCode, chan error) {
-	var body string
-	switch {
-	case preSonoma:
-		body = fmt.Sprintf(unenrollBody, "![Image showing MDM migration notification](https://fleetdm.com/images/permanent/mdm-migration-pre-sonoma-unenroll-1024x500.png)")
-	case isManual:
-		body = fmt.Sprintf(unenrollBody, "![Image showing MDM migration notification](https://fleetdm.com/images/permanent/mdm-manual-migration-1024x500.png)")
-	default:
-		// ADE migration, macOS > 14
-		body = fmt.Sprintf(unenrollBody, "![Image showing MDM migration notification](https://fleetdm.com/images/permanent/mdm-ade-migration-1024x500.png)")
-	}
+	body := fmt.Sprintf(unenrollBody, "")
 
 	return m.render(body,
 		"--button1text", "Start",

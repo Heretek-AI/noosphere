@@ -1,4 +1,4 @@
-// Package mockserver stands in for fleetdm.com's Google conditional access relay and for
+// Package mockserver stands in for the relay service's Google conditional access relay and for
 // Google's Cloud Identity API, for development and tests. Either surface can be served
 // alone: the Fleet server points its relay at the mock with
 // google_conditional_access.proxy_uri and its Cloud Identity calls with
@@ -24,7 +24,7 @@ import (
 
 // Config configures a Server.
 type Config struct {
-	// Relay serves fleetdm.com's routes.
+	// Relay serves the relay service's routes.
 	Relay bool
 	// Google serves the Cloud Identity API and its token endpoint.
 	Google bool
@@ -290,7 +290,7 @@ func failToken(w http.ResponseWriter, _ bool) {
 	writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "temporarily_unavailable", "error_description": "simulated server error"})
 }
 
-// failRelay answers without an error code, as fleetdm.com does when it fails before it
+// failRelay answers without an error code, as the relay service does when it fails before it
 // gets to answer: a code would read as the relay's verdict on the connection.
 func failRelay(w http.ResponseWriter, rateLimited bool) {
 	if rateLimited {

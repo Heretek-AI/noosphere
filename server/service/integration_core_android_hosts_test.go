@@ -308,7 +308,7 @@ func (s *integrationTestSuite) TestAndroidAgentVitals() {
 
 	t.Run("roaming is shown for personally-owned hosts", func(t *testing.T) {
 		personalHost := createOrbitEnrolledHost(t, "android", "-personal", s.ds)
-		require.NoError(t, s.ds.SetOrUpdateMDMData(t.Context(), personalHost.ID, false, true, "https://fleetdm.com", false,
+		require.NoError(t, s.ds.SetOrUpdateMDMData(t.Context(), personalHost.ID, false, true, "https://noosphere.example", false,
 			fleet.WellKnownMDMFleet, "", fleet.PersonalEnrollmentTypeWorkProfile))
 		putVitals(*personalHost.OrbitNodeKey, map[string]any{"is_roaming": true}, http.StatusOK)
 
@@ -319,7 +319,7 @@ func (s *integrationTestSuite) TestAndroidAgentVitals() {
 
 	t.Run("carrier is shown for personally-owned hosts", func(t *testing.T) {
 		personalHost := createOrbitEnrolledHost(t, "android", "-personal-carrier", s.ds)
-		require.NoError(t, s.ds.SetOrUpdateMDMData(t.Context(), personalHost.ID, false, true, "https://fleetdm.com", false,
+		require.NoError(t, s.ds.SetOrUpdateMDMData(t.Context(), personalHost.ID, false, true, "https://noosphere.example", false,
 			fleet.WellKnownMDMFleet, "", fleet.PersonalEnrollmentTypeWorkProfile))
 		require.NoError(t, s.ds.SetOrUpdateHostMDMAndroidDeviceVitals(t.Context(), personalHost.UUID, fleet.MDMAndroidDeviceVitals{
 			IMEI: new("A1000031212"),

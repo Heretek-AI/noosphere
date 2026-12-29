@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/WatchBeam/clock"
 	"github.com/Heretek-AI/noosphere/server/ptr"
+	"github.com/WatchBeam/clock"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -616,7 +616,7 @@ func TestMDMNameFromServerURL(t *testing.T) {
 		{"awmdm", "https://example.awmdm.com", WellKnownMDMVMWare},
 		{"microsoft intune", "https://manage.microsoft.com", WellKnownMDMIntune},
 		{"simplemdm", "https://example.simplemdm.com", WellKnownMDMSimpleMDM},
-		{"fleetdm", "https://example.fleetdm.com", WellKnownMDMFleet},
+		{"fleetdm", "https://example.fleetdm.example.com", WellKnownMDMFleet},
 		{"mosyle", "https://example.mosyle.com", WellKnownMDMMosyle},
 		{"mixed case is normalized", "https://Example.JumpCloud.com", WellKnownMDMJumpCloud},
 		// Ambiguous URLs must resolve deterministically. JumpCloud's MDM is hosted on

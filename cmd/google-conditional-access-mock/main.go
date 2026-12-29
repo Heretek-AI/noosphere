@@ -1,4 +1,4 @@
-// Command google-conditional-access-mock stands in for heretek-ai.github.io/noosphere-site's Google conditional
+// Command google-conditional-access-mock stands in for the relay service's Google conditional
 // access relay, Google's Cloud Identity API, or both, so the Google conditional access
 // flow can run without a Workspace tenant or an allowlisted OAuth client. See README.md.
 package main

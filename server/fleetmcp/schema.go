@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/Heretek-AI/noosphere/pkg/envcompat"
 	"io"
 	"log/slog"
 	"net/http"
@@ -16,15 +15,15 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/Heretek-AI/noosphere/pkg/envcompat"
 	"github.com/Heretek-AI/noosphere/pkg/fleethttp"
 	"github.com/Heretek-AI/noosphere/schema"
 )
 
-// SchemaTable is the source-of-truth representation of an osquery/Fleet table.
-// Field tags match the canonical schema JSON shape published in the Fleet
-// monorepo at /schema/osquery_fleet_schema.json (also rendered at
-// https://fleetdm.com/tables). MCP clients receive these structs as-is in the
-// `get_osquery_schema` and `prepare_live_query` responses.
+// SchemaTable is the source-of-truth representation of an osquery table.
+// Field tags match the schema JSON shape embedded in this repository
+// (schema/osquery_fleet_schema.json). MCP clients receive these structs as-is
+// in the `get_osquery_schema` and `prepare_live_query` responses.
 type SchemaTable struct {
 	Name        string   `json:"name"`
 	Platforms   []string `json:"platforms"`
@@ -49,7 +48,8 @@ type Column struct {
 
 // schemaSource records where the live schema came from on the most recent
 // successful load — surfaced in the get_osquery_schema response so callers can
-// tell whether the data is fresh from fleetdm.com or the embedded fallback.
+// tell whether the data came from a configured refresh source or the embedded
+// snapshot.
 //
 // FetchedAt is only set on a live HTTP fetch. The embedded snapshot leaves it
 // nil so a vendored copy doesn't masquerade as freshly fetched data.
@@ -60,14 +60,15 @@ type schemaSource struct {
 }
 
 const (
-	// canonicalSchemaURL is the live source the schema is refreshed from.
-	// It points at the same JSON file the fleetdm.com/tables page is generated
-	// from, so the in-memory schema always reflects the documented surface.
-	canonicalSchemaURL = "https://raw.githubusercontent.com/fleetdm/fleet/main/schema/osquery_fleet_schema.json"
-
 	defaultRefreshInterval = 24 * time.Hour
 	fetchTimeout           = 15 * time.Second
 )
+
+// schemaRefreshURL returns the explicitly configured schema JSON URL. No
+// upstream host is assumed: when unset, only the embedded schema is used.
+func schemaRefreshURL() string {
+	return strings.TrimSpace(envcompat.Getenv("MCP_SCHEMA_URL"))
+}
 
 var (
 	schemaMu    sync.RWMutex
@@ -114,14 +115,18 @@ func init() {
 }
 
 // StartSchemaRefresh kicks off a background goroutine that fetches the
-// canonical schema from canonicalSchemaURL once on entry and then on
-// `interval` ticks. Safe to call exactly once; subsequent calls are no-ops.
-// If interval is zero, defaultRefreshInterval is used. If the env var
-// FLEET_MCP_SCHEMA_REFRESH_DISABLE is set, the function returns without
-// spawning anything (useful for offline / air-gapped deployments).
+// schema from NOOSPHERE_MCP_SCHEMA_URL once on entry and then on `interval`
+// ticks. Safe to call exactly once; subsequent calls are no-ops. If interval
+// is zero, defaultRefreshInterval is used. When no refresh URL is configured
+// (or NOOSPHERE_MCP_SCHEMA_REFRESH_DISABLE is set), the embedded snapshot is
+// used without any network request.
 func StartSchemaRefresh(ctx context.Context, logger *slog.Logger, interval time.Duration) {
 	if envcompat.Getenv("MCP_SCHEMA_REFRESH_DISABLE") != "" {
-		logger.InfoContext(ctx, "schema refresh disabled via FLEET_MCP_SCHEMA_REFRESH_DISABLE; using embedded snapshot only")
+		logger.InfoContext(ctx, "schema refresh disabled; using embedded snapshot only")
+		return
+	}
+	if schemaRefreshURL() == "" {
+		logger.InfoContext(ctx, "schema refresh URL is not configured (NOOSPHERE_MCP_SCHEMA_URL); using embedded snapshot only")
 		return
 	}
 	if interval <= 0 {
@@ -160,12 +165,16 @@ func StartSchemaRefresh(ctx context.Context, logger *slog.Logger, interval time.
 	})
 }
 
-// RefreshSchemaNow performs a one-shot fetch from canonicalSchemaURL and
+// RefreshSchemaNow performs a one-shot fetch from NOOSPHERE_MCP_SCHEMA_URL and
 // replaces the in-memory schema on success. The previous schema is retained on
 // failure — never returns the binary into a no-schema state. Exposed both for
 // the background loop and for the MCP `refresh_osquery_schema` tool.
 func RefreshSchemaNow(ctx context.Context, logger *slog.Logger) error {
-	body, err := fetchCanonicalSchema(ctx, canonicalSchemaURL)
+	url := schemaRefreshURL()
+	if url == "" {
+		return errors.New("schema refresh URL is not configured (set NOOSPHERE_MCP_SCHEMA_URL)")
+	}
+	body, err := fetchCanonicalSchema(ctx, url)
 	if err != nil {
 		return err
 	}
@@ -176,20 +185,18 @@ func RefreshSchemaNow(ctx context.Context, logger *slog.Logger) error {
 	now := time.Now()
 	storeSchema(tables, schemaSource{
 		Origin:    "live",
-		URL:       canonicalSchemaURL,
+		URL:       url,
 		FetchedAt: &now,
 	})
-	logger.InfoContext(ctx, "refreshed osquery schema", "url", canonicalSchemaURL, "tables", len(tables))
+	logger.InfoContext(ctx, "refreshed osquery schema", "url", url, "tables", len(tables))
 	return nil
 }
 
 func fetchCanonicalSchema(ctx context.Context, url string) ([]byte, error) {
 	client := fleethttp.NewClient(fleethttp.WithTimeout(fetchTimeout))
-	// Refuse cross-host redirects: the canonical URL is a fixed
-	// githubusercontent.com path, so any redirect to a different host is
-	// unexpected and could be bent toward an internal/metadata endpoint.
-	// raw.githubusercontent.com serves 200 directly, so this
-	// does not break the normal fetch.
+	// Refuse cross-host redirects: the operator-configured schema URL should
+	// serve the file directly, so a redirect to another host is unexpected and
+	// could be bent toward an internal/metadata endpoint.
 	client.CheckRedirect = func(req *http.Request, via []*http.Request) error {
 		if len(via) > 0 && req.URL.Host != via[0].URL.Host {
 			return fmt.Errorf("refusing cross-host redirect to %q", req.URL.Host)

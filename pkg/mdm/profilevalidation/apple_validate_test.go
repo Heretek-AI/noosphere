@@ -443,7 +443,7 @@ func TestValidateAppleProfile(t *testing.T) {
 		{
 			name: "seeded allow entries",
 			profile: mobileconfig(
-				payload("com.google.Chrome", `<key>HomepageLocation</key><string>https://fleetdm.com</string>`),
+				payload("com.google.Chrome", `<key>HomepageLocation</key><string>https://noosphere.example</string>`),
 				payload("us.zoom.config", `<key>nogoogle</key><integer>1</integer>`),
 				payload("com.apple.universalcontrol", `<key>Disable</key><true/>`),
 			),

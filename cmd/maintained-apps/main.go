@@ -15,6 +15,7 @@ import (
 
 	maintained_apps "github.com/Heretek-AI/noosphere/pkg/appcatalog"
 	"github.com/Heretek-AI/noosphere/pkg/appcatalog/ingesters/homebrew"
+	"github.com/Heretek-AI/noosphere/pkg/appcatalog/ingesters/linux"
 	"github.com/Heretek-AI/noosphere/pkg/appcatalog/ingesters/winget"
 	"github.com/Heretek-AI/noosphere/pkg/file"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
@@ -36,9 +37,18 @@ func main() {
 	ingesters := map[string]maintained_apps.Ingester{
 		"pkg/appcatalog/inputs/homebrew": homebrew.IngestApps,
 		"pkg/appcatalog/inputs/winget":   winget.IngestApps,
+		"pkg/appcatalog/inputs/linux":    linux.IngestApps,
 	}
 
 	for inputDir, ingest := range ingesters {
+		if _, err := os.Stat(inputDir); err != nil {
+			if os.IsNotExist(err) {
+				logger.DebugContext(ctx, "app catalog input directory not present, skipping", "dir", inputDir)
+				continue
+			}
+			logger.ErrorContext(ctx, "checking app catalog input directory", "dir", inputDir, "err", err)
+			continue
+		}
 		apps, err := ingest(ctx, logger, inputDir, *slugPtr)
 		if err != nil {
 			panic(err)

@@ -96,7 +96,7 @@ func (s *Server) handleConnect(w http.ResponseWriter, r *http.Request) {
 		relayError(w, http.StatusBadRequest, errInvalidRequest)
 		return
 	}
-	// fleetdm.com also refuses a URL that isn't in its canonical form, which a dev server's
+	// the relay service also refuses a URL that isn't in its canonical form, which a dev server's
 	// URL isn't.
 	if origin == "" {
 		relayError(w, http.StatusBadRequest, errInvalidOrigin)

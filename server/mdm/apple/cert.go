@@ -8,6 +8,7 @@ import (
 	"crypto/x509"
 	"crypto/x509/pkix"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -19,7 +20,6 @@ import (
 )
 
 const (
-	defaultFleetDMAPIURL     = "https://fleetdm.com"
 	getSignedAPNSCSRPath     = "/api/v1/deliver-apple-csr"
 	depCertificateCommonName = "Fleet"
 	depCertificateExpiryDays = 30
@@ -80,8 +80,8 @@ type websiteSignCSRResponse struct {
 	CSR []byte `json:"csr"`
 }
 
-// GetSignedAPNSCSRNoEmail makes a request to the fleetdm.com API to get a signed APNs
-// CSR and returns the signed CSR directly.
+// GetSignedAPNSCSRNoEmail makes a request to the configured self-hosted APNs CSR
+// signing service (NOOSPHERE_APNS_CSR_SIGNING_URL) and returns the signed CSR directly.
 func GetSignedAPNSCSRNoEmail(client *http.Client, csr *x509.CertificateRequest) ([]byte, error) {
 	csrPEM := EncodeCertRequestPEM(csr)
 
@@ -94,27 +94,26 @@ func GetSignedAPNSCSRNoEmail(client *http.Client, csr *x509.CertificateRequest) 
 		return nil, fmt.Errorf("marshal payload: %w", err)
 	}
 
-	// for testing
-	baseURL := defaultFleetDMAPIURL
-	if x := os.Getenv("TEST_FLEETDM_API_URL"); x != "" {
-		baseURL = strings.TrimRight(x, "/")
+	baseURL := strings.TrimRight(os.Getenv("NOOSPHERE_APNS_CSR_SIGNING_URL"), "/")
+	if baseURL == "" {
+		return nil, errors.New("APNs CSR signing service is not configured (set NOOSPHERE_APNS_CSR_SIGNING_URL)")
 	}
 	u := baseURL + getSignedAPNSCSRPath + "?deliveryMethod=json"
 
 	req, err := http.NewRequest(http.MethodPost, u, bytes.NewReader(b))
 	if err != nil {
-		return nil, fmt.Errorf("creating csr signing request for fleetdm api: %w", err)
+		return nil, fmt.Errorf("creating APNs CSR signing request: %w", err)
 	}
 
 	resp, err := client.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("sending csr signing request to fleetdm api: %w", err)
+		return nil, fmt.Errorf("sending APNs CSR signing request: %w", err)
 	}
 	defer resp.Body.Close()
 
 	respBytes, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return nil, fmt.Errorf("parsing CSR body response from fleetdm api: %w", err)
+		return nil, fmt.Errorf("parsing APNs CSR signing response: %w", err)
 	}
 	if resp.StatusCode != http.StatusOK {
 		return nil, FleetWebsiteError{Status: resp.StatusCode, message: string(respBytes), ExitType: resp.Header.Get("x-exit")}
@@ -122,7 +121,7 @@ func GetSignedAPNSCSRNoEmail(client *http.Client, csr *x509.CertificateRequest) 
 
 	var csrResp websiteSignCSRResponse
 	if err := json.Unmarshal(respBytes, &csrResp); err != nil {
-		return nil, fmt.Errorf("unmarshalling signed csr response from fleetdm api: %w", err)
+		return nil, fmt.Errorf("unmarshalling signed CSR response: %w", err)
 	}
 
 	return csrResp.CSR, nil

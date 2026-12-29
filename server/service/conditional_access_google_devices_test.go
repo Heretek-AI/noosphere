@@ -89,7 +89,7 @@ func TestGoogleConditionalAccessDeviceRegistration(t *testing.T) {
 		return result
 	}
 
-	t.Run("a sign-in is logged and marked when fleetdm.com disconnects", func(t *testing.T) {
+	t.Run("a sign-in is logged and marked when relay.example.com disconnects", func(t *testing.T) {
 		g := newGoogleCADeviceTest(t)
 		g.onStored = g.relay.disconnect
 		require.Equal(t, fleet.GoogleConditionalAccessRegisterDone, signIn(t, g))

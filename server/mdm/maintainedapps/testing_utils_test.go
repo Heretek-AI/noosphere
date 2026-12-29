@@ -22,7 +22,7 @@ import (
 func SyncApps(t *testing.T, ds fleet.Datastore) []fleet.MaintainedApp {
 	_, filename, _, _ := runtime.Caller(0)
 	base := filepath.Dir(filepath.Dir(filepath.Dir(filepath.Dir(filename))))
-	outputsDir := filepath.Join(base, "ee/maintained-apps/outputs")
+	outputsDir := filepath.Join(base, "pkg/appcatalog/outputs")
 
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		b, err := os.ReadFile(filepath.Join(outputsDir, r.URL.Path))
@@ -64,7 +64,7 @@ func SyncApps(t *testing.T, ds fleet.Datastore) []fleet.MaintainedApp {
 func ExpectedAppSlugs(t *testing.T) []string {
 	_, filename, _, _ := runtime.Caller(0)
 	base := filepath.Dir(filepath.Dir(filepath.Dir(filepath.Dir(filename))))
-	outputsDir := filepath.Join(base, "ee/maintained-apps/outputs")
+	outputsDir := filepath.Join(base, "pkg/appcatalog/outputs")
 	b, err := os.ReadFile(filepath.Join(outputsDir, "apps.json"))
 	require.NoError(t, err)
 
@@ -82,7 +82,7 @@ func ExpectedAppSlugs(t *testing.T) []string {
 func SyncAndRemoveApps(t *testing.T, ds fleet.Datastore) {
 	_, filename, _, _ := runtime.Caller(0)
 	base := filepath.Dir(filepath.Dir(filepath.Dir(filepath.Dir(filename))))
-	outputsDir := filepath.Join(base, "ee/maintained-apps/outputs")
+	outputsDir := filepath.Join(base, "pkg/appcatalog/outputs")
 
 	b, err := os.ReadFile(filepath.Join(outputsDir, "apps.json"))
 	require.NoError(t, err)

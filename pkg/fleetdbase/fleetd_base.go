@@ -1,11 +1,14 @@
-// pacakge fleetdbase contains functions to interact with downloads.fleetdm.com
+// Package fleetdbase contains functions to interact with the configured
+// self-hosted fleetd base artifact store.
 package fleetdbase
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
+	"os"
 
 	"github.com/Heretek-AI/noosphere/server/dev_mode"
 )
@@ -20,15 +23,20 @@ type Metadata struct {
 }
 
 func getBaseURL() string {
-	devURL := dev_mode.Env("FLEET_DEV_DOWNLOAD_FLEETDM_URL")
-	if devURL != "" {
+	if u := os.Getenv("NOOSPHERE_DOWNLOAD_BASE_URL"); u != "" {
+		return u
+	}
+	if devURL := dev_mode.Env("FLEET_DEV_DOWNLOAD_FLEETDM_URL"); devURL != "" {
 		return devURL
 	}
-	return "https://download.fleetdm.com"
+	return ""
 }
 
 func GetMetadata() (*Metadata, error) {
 	baseURL := getBaseURL()
+	if baseURL == "" {
+		return nil, errors.New("download base URL is not configured (set NOOSPHERE_DOWNLOAD_BASE_URL)")
+	}
 	rawURL := fmt.Sprintf("%s/stable/meta.json", baseURL)
 
 	parsedURL, err := url.Parse(rawURL)
@@ -56,5 +64,8 @@ func GetMetadata() (*Metadata, error) {
 
 func GetPKGManifestURL() string {
 	baseURL := getBaseURL()
+	if baseURL == "" {
+		return ""
+	}
 	return fmt.Sprintf("%s/stable/fleetd-base-manifest.plist", baseURL)
 }

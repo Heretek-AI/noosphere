@@ -21,20 +21,20 @@ func TestGetBaseURLAndBuildMetadataRequest(t *testing.T) {
 	defer dev_mode.ClearAllOverrides()
 	t.Run("Default URL", func(t *testing.T) {
 		baseURL := getBaseURL(false, "us")
-		require.Equal(t, "https://fleetdm.com/api/vpp/v1/metadata/us?platform=iphone&additionalPlatforms=ipad,mac,appletv&extend[apps]=latestVersionInfo", baseURL)
+		require.Equal(t, "https://api.ent.apple.com/v1/catalog/us/stoken-authenticated-apps?platform=iphone&additionalPlatforms=ipad,mac,appletv&extend[apps]=latestVersionInfo", baseURL)
 
 		req, err := buildMetadataRequest(baseURL, []string{"1"}, "this-is-a-token")
 		require.NoError(t, err)
-		require.Equal(t, "this-is-a-token", req.Header.Get("vpp-token"))
-		require.Empty(t, req.Header.Get("Cookie"))
+		require.Empty(t, req.Header.Get("vpp-token"))
+		require.Equal(t, "itvt=this-is-a-token", req.Header.Get("Cookie"))
 	})
 
 	t.Run("Empty region falls back to us", func(t *testing.T) {
-		require.Equal(t, "https://fleetdm.com/api/vpp/v1/metadata/us?platform=iphone&additionalPlatforms=ipad,mac,appletv&extend[apps]=latestVersionInfo", getBaseURL(false, ""))
+		require.Equal(t, "https://api.ent.apple.com/v1/catalog/us/stoken-authenticated-apps?platform=iphone&additionalPlatforms=ipad,mac,appletv&extend[apps]=latestVersionInfo", getBaseURL(false, ""))
 	})
 
 	t.Run("Caller-supplied region", func(t *testing.T) {
-		require.Equal(t, "https://fleetdm.com/api/vpp/v1/metadata/de?platform=iphone&additionalPlatforms=ipad,mac,appletv&extend[apps]=latestVersionInfo", getBaseURL(false, "de"))
+		require.Equal(t, "https://api.ent.apple.com/v1/catalog/de/stoken-authenticated-apps?platform=iphone&additionalPlatforms=ipad,mac,appletv&extend[apps]=latestVersionInfo", getBaseURL(false, "de"))
 	})
 
 	t.Run("Custom URL", func(t *testing.T) {
@@ -52,7 +52,7 @@ func TestGetBaseURLAndBuildMetadataRequest(t *testing.T) {
 	t.Run("FLEET_DEV_VPP_REGION overrides caller region", func(t *testing.T) {
 		dev_mode.SetOverride("FLEET_DEV_STOKEN_AUTHENTICATED_APPS_URL", "", t)
 		dev_mode.SetOverride("FLEET_DEV_VPP_REGION", "fr", t)
-		require.Equal(t, "https://fleetdm.com/api/vpp/v1/metadata/fr?platform=iphone&additionalPlatforms=ipad,mac,appletv&extend[apps]=latestVersionInfo", getBaseURL(false, "us"))
+		require.Equal(t, "https://api.ent.apple.com/v1/catalog/fr/stoken-authenticated-apps?platform=iphone&additionalPlatforms=ipad,mac,appletv&extend[apps]=latestVersionInfo", getBaseURL(false, "us"))
 	})
 
 	t.Run("Direct to Apple via FLEET_DEV env var", func(t *testing.T) {

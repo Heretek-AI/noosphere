@@ -361,7 +361,7 @@ func testActivityDetailsForSoftwareTitleIcon(t *testing.T, ds *Datastore) {
 			vppApp := &fleet.VPPApp{
 				Name:    "foo",
 				TitleID: titleID,
-				IconURL: "fleetdm.com/icon.png",
+				IconURL: "example.com/icon.png",
 				VPPAppTeam: fleet.VPPAppTeam{
 					VPPAppID: fleet.VPPAppID{
 						AdamID:   "1",
@@ -420,7 +420,7 @@ func testActivityDetailsForSoftwareTitleIcon(t *testing.T, ds *Datastore) {
 			require.Equal(t, "1", *activity.AdamID)
 			require.NotEmpty(t, *activity.VPPAppTeamID)
 			require.Equal(t, &vppTokenID, activity.VPPTokenID)
-			require.Equal(t, "fleetdm.com/icon.png", *activity.VPPIconUrl)
+			require.Equal(t, "example.com/icon.png", *activity.VPPIconUrl)
 			require.Equal(t, "foo", activity.SoftwareTitle)
 			require.Nil(t, activity.Filename)
 			require.Equal(t, "team1", *activity.TeamName)
@@ -805,7 +805,7 @@ func testDeleteIconsAssociatedWithTitlesWithoutInstallers(t *testing.T, ds *Data
 				vppApp := &fleet.VPPApp{
 					Name:    "foo",
 					TitleID: titleID,
-					IconURL: "fleetdm.com/icon.png",
+					IconURL: "example.com/icon.png",
 					VPPAppTeam: fleet.VPPAppTeam{
 						VPPAppID: fleet.VPPAppID{
 							AdamID:   "1",

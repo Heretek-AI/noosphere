@@ -179,7 +179,7 @@ func TestRelayStatusError(t *testing.T) {
 	require.Equal(t, http.StatusConflict, se.StatusCode())
 	require.Equal(t, "registered from another origin", se.Body())
 	require.False(t, fleet.IsNotFound(err))
-	// The caller names the operation, so the error carries only fleetdm.com's answer.
+	// The caller names the operation, so the error carries only relay.example.com's answer.
 	require.EqualError(t, err, "409: registered from another origin")
 	require.EqualError(t, p.Deregister(t.Context(), origin, "C02cajzvg", "s3cret"), "409: registered from another origin")
 
@@ -218,7 +218,7 @@ func TestRelayRequiresOriginAndValidURI(t *testing.T) {
 	require.ErrorContains(t, err, "missing origin")
 
 	// An unusable or unparsable URI fails the request, not NewRelay.
-	for _, uri := range []string{"fleetdm.com", srv.URL + "?x=1", srv.URL + "#frag", srv.URL + "/%zz"} {
+	for _, uri := range []string{"relay.example.com", srv.URL + "?x=1", srv.URL + "#frag", srv.URL + "/%zz"} {
 		p := NewRelay(uri, AllowHTTP())
 		require.ErrorContains(t, p.Deregister(t.Context(), origin, "C02cajzvg", "s3cret"), "invalid relay uri", uri)
 	}

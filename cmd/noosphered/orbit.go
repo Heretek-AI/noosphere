@@ -779,9 +779,9 @@ func orbitAction(c *cli.Context) error {
 		}
 	}
 
-	if updateURL := c.String("update-url"); updateURL != update.OldFleetTUFURL && updateURL != update.DefaultURL {
-		// Migrate agents running with a custom TUF to use the new metadata file.
-		// We'll keep the old metadata file to support downgrades.
+	if updateURL := c.String("update-url"); updateURL != "" {
+		// Migrate agents that still have the pre-1.38 metadata file to the new
+		// metadata file name. The old file is kept to support downgrades.
 		newMetadataFilePath := filepath.Join(c.String("root-dir"), update.MetadataFileName)
 		ok, err := file.Exists(newMetadataFilePath)
 		if err != nil {
@@ -790,10 +790,15 @@ func orbitAction(c *cli.Context) error {
 		}
 		if !ok {
 			oldMetadataFilePath := filepath.Join(c.String("root-dir"), update.OldMetadataFileName)
-			err := file.Copy(oldMetadataFilePath, newMetadataFilePath, constant.DefaultFileMode)
+			oldExists, err := file.Exists(oldMetadataFilePath)
 			if err != nil {
-				// If we cannot write to this file then we cannot do other operations on it thus we fail with fatal error.
-				log.Fatal().Err(err).Msg("failed to copy new metadata file path")
+				log.Fatal().Err(err).Msg("failed to check for old metadata file path")
+			}
+			if oldExists {
+				if err := file.Copy(oldMetadataFilePath, newMetadataFilePath, constant.DefaultFileMode); err != nil {
+					// If we cannot write to this file then we cannot do other operations on it thus we fail with fatal error.
+					log.Fatal().Err(err).Msg("failed to copy new metadata file path")
+				}
 			}
 		}
 	}
@@ -834,15 +839,6 @@ func orbitAction(c *cli.Context) error {
 
 	opt.RootDirectory = c.String("root-dir")
 	opt.ServerURL = c.String("update-url")
-	if opt.ServerURL == update.OldFleetTUFURL {
-		//
-		// This only gets executed on orbit 1.38.0+
-		// when it is configured to connect to the old TUF server
-		// (fleetd instances packaged before the migration,
-		// built by fleetctl previous to v4.63.0).
-		//
-		opt.ServerURL = update.DefaultURL
-	}
 	opt.LocalStore = localStore
 	opt.InsecureTransport = c.Bool("insecure")
 	opt.ServerCertificatePath = c.String("update-tls-certificate")

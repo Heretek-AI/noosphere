@@ -24,7 +24,6 @@ import (
 )
 
 const (
-	autofillConfigProfileDefaultBaseURL = "https://fleetdm.com"
 	// Lets developers and QA point Fleet at a local or preview website.
 	autofillConfigProfileBaseURLEnvVar = "FLEET_DEV_AI_AUTOFILL_BASE_URL"
 
@@ -42,7 +41,7 @@ const (
 // Just inside the UI's 10-second cap, for registering and generating together.  A var so tests can shorten it.
 var autofillConfigProfileTimeout = 9500 * time.Millisecond
 
-// Registering is a database write on fleetdm.com, so it gets a small part of the budget.
+// Registering is a database write on the profile generator, so it gets a small part of the budget.
 const autofillConfigProfileRegistrationTimeout = 3 * time.Second
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -85,6 +84,9 @@ func (svc *Service) AutofillConfigProfileNameDescription(ctx context.Context, in
 	defer cancel()
 	if aiProvider.Configured() {
 		return svc.nameAndDescribeConfigProfileWithAIProvider(ctx, callCtx, aiProvider, instructions, platform)
+	}
+	if autofillConfigProfileBaseURL() == "" {
+		return "", "", ctxerr.Wrap(ctx, &fleet.BadRequestError{Message: "AI features are not configured: configure ai_provider or NOOSPHERE_AI_BASE_URL"})
 	}
 	credential, err := svc.profileGeneratorCredential(callCtx, fleet.AutofillConfigProfileNameDescriptionErrorMessage)
 	if err != nil {
@@ -162,6 +164,9 @@ func (svc *Service) AutofillConfigProfileContent(ctx context.Context, instructio
 	if aiProvider.Configured() {
 		generated, err = svc.generateConfigProfileWithAIProvider(ctx, callCtx, aiProvider, instructions, platform)
 	} else {
+		if autofillConfigProfileBaseURL() == "" {
+			return nil, ctxerr.Wrap(ctx, &fleet.BadRequestError{Message: "AI features are not configured: configure ai_provider or NOOSPHERE_AI_BASE_URL"})
+		}
 		generated, err = svc.generateConfigProfileWithFleetdmCom(ctx, callCtx, instructions, platform)
 	}
 	if err != nil {
@@ -225,7 +230,7 @@ func (svc *Service) AutofillConfigProfileContent(ctx context.Context, instructio
 	return result, nil
 }
 
-// generateConfigProfileWithFleetdmCom generates a profile with the fleetdm.com configuration profile generator.
+// generateConfigProfileWithFleetdmCom generates a profile with the the profile generator configuration profile generator.
 func (svc *Service) generateConfigProfileWithFleetdmCom(ctx, callCtx context.Context, instructions, platform string) (*fleet.AIGeneratedProfile, error) {
 	credential, err := svc.profileGeneratorCredential(callCtx, fleet.AutofillConfigProfileContentErrorMessage)
 	if err != nil {
@@ -336,18 +341,20 @@ func (svc *Service) validateAutofillConfigProfileRequest(ctx context.Context, in
 		}, "platform MDM is off")
 	}
 
-	return instructions, appConfig.AIProvider, nil
+	return instructions, effectiveAIProvider(appConfig.AIProvider), nil
 }
 
-// autofillConfigProfileBaseURL is fleetdm.com unless dev mode overrides it.
+// autofillConfigProfileBaseURL is the explicitly configured development or
+// compatibility generator base URL. Production Noosphere does not fall back to
+// a Fleet-hosted generator; use ai_provider or the NOOSPHERE_AI_* settings.
 func autofillConfigProfileBaseURL() string {
 	if baseURL := dev_mode.Env(autofillConfigProfileBaseURLEnvVar); baseURL != "" {
 		return strings.TrimSuffix(baseURL, "/")
 	}
-	return autofillConfigProfileDefaultBaseURL
+	return ""
 }
 
-// postToConfigProfileGenerator sends the instructions to fleetdm.com and returns the status and body.  It uses
+// postToConfigProfileGenerator sends the instructions to the profile generator and returns the status and body.  It uses
 // the request's context, so a client that disconnects cancels the call.
 func postToConfigProfileGenerator(ctx context.Context, path, instructions, platform string, credential profileGeneratorCredential) (int, []byte, error) {
 	reqBody := map[string]any{
@@ -390,7 +397,7 @@ func postJSONToConfigProfileGenerator(ctx context.Context, path string, reqBody 
 	return resp.StatusCode, body, nil
 }
 
-// profileGeneratorCredential is what Fleet authenticates to the fleetdm.com configuration profile generator with:
+// profileGeneratorCredential is what Fleet authenticates to the the profile generator configuration profile generator with:
 // its license key, or the secret it got by registering.
 type profileGeneratorCredential struct {
 	licenseKey string
@@ -403,7 +410,7 @@ var profileGeneratorRegistrations singleflight.Group
 // profileGeneratorCredential returns the configured license key for an unexpired license, and otherwise the stored
 // registration secret, registering first if there is none.
 func (svc *Service) profileGeneratorCredential(ctx context.Context, errMessage string) (profileGeneratorCredential, error) {
-	// fleetdm.com treats an expired license as Fleet Free, so fall back to registration for one.
+	// the profile generator treats an expired license as Fleet Free, so fall back to registration for one.
 	if lic, ok := license.FromContext(ctx); ok {
 		if licInfo, ok := lic.(*fleet.LicenseInfo); ok && !licInfo.IsExpired() && svc.config.License.Key != "" {
 			return profileGeneratorCredential{licenseKey: svc.config.License.Key}, nil
@@ -469,12 +476,12 @@ type profileGeneratorRegistrationError struct {
 
 func (e *profileGeneratorRegistrationError) Error() string {
 	if e.status != 0 {
-		return "fleetdm.com returned " + http.StatusText(e.status) + " to registration"
+		return "the profile generator returned " + http.StatusText(e.status) + " to registration"
 	}
-	return "registering with fleetdm.com: " + e.err.Error()
+	return "registering with the profile generator: " + e.err.Error()
 }
 
-// registerWithProfileGenerator registers this Fleet server with the fleetdm.com configuration profile generator
+// registerWithProfileGenerator registers this Fleet server with the the profile generator configuration profile generator
 // and stores the secret it returns.  A rejected secret isn't registered again.
 func (svc *Service) registerWithProfileGenerator(ctx context.Context) (string, error) {
 	// Another request may have stored a secret since this one looked.
@@ -508,11 +515,11 @@ func (svc *Service) registerWithProfileGenerator(ctx context.Context) (string, e
 	}); err != nil {
 		return "", ctxerr.Wrap(ctx, err, "store profile generator secret")
 	}
-	svc.logger.InfoContext(ctx, "registered with the fleetdm.com configuration profile generator")
+	svc.logger.InfoContext(ctx, "registered with the the profile generator configuration profile generator")
 	return registration.FleetServerSecret, nil
 }
 
-// autofillLimitError reports fleetdm.com's Fleet Free limit as the endpoint's own 429, or returns nil for any
+// autofillLimitError reports the profile generator's Fleet Free limit as the endpoint's own 429, or returns nil for any
 // other response.
 func autofillLimitError(ctx context.Context, message string, status int, body []byte, now time.Time) error {
 	if status != http.StatusTooManyRequests {
@@ -526,7 +533,7 @@ func autofillLimitError(ctx context.Context, message string, status int, body []
 	if json.Unmarshal(body, &limit) != nil || limit.Error != "generationLimitReached" {
 		return nil
 	}
-	// The limit resets on the 1st of the month (UTC), the fallback when fleetdm.com sends no date.
+	// The limit resets on the 1st of the month (UTC), the fallback when the profile generator sends no date.
 	resetsAt := limit.ResetsAt
 	if resetsAt.IsZero() {
 		nowUTC := now.UTC()
@@ -558,7 +565,7 @@ func autofillUpstreamError(ctx context.Context, message string, err error) error
 		Field:       "base",
 		Reason:      reason,
 		InternalErr: err,
-	}, "calling fleetdm.com")
+	}, "calling the profile generator")
 }
 
 // autofillDeclinedError is the generator declining the request, with its reason when it gave one.
@@ -580,8 +587,8 @@ func autofillUnavailableError(ctx context.Context, message string, status int) e
 		Message:     message,
 		Field:       "base",
 		Reason:      autofillUnavailableReason,
-		InternalErr: errors.New("fleetdm.com returned " + http.StatusText(status)),
-	}, "calling fleetdm.com")
+		InternalErr: errors.New("the profile generator returned " + http.StatusText(status)),
+	}, "calling the profile generator")
 }
 
 func autofillUnreadableError(ctx context.Context, message string, err error) error {
@@ -593,7 +600,7 @@ func autofillUnreadableError(ctx context.Context, message string, err error) err
 		Field:       "base",
 		Reason:      "The AI service returned a response Fleet couldn't read.",
 		InternalErr: err,
-	}, "reading fleetdm.com response")
+	}, "reading the profile generator response")
 }
 
 // autofillCheckError reports a profile the add checks reject the way the autofill API documents it, with the

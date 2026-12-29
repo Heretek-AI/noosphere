@@ -109,7 +109,7 @@ type EnterprisesCreateRequest struct {
 type EnterprisesCreateResponse struct {
 	// EnterpriseName is the Google name of the Android Enterprise, like: enterprise/LC00r8aycu
 	EnterpriseName string
-	// FleetServerSecret is the secret used to authenticate with fleetdm.com. It is encrypted at rest.
+	// FleetServerSecret is the historical secret used to authenticate with a self-hosted Android management proxy. It is encrypted at rest.
 	FleetServerSecret string
 	// TopicName is the Google PubSub topic name, like: projects/project_id/topics/topic_id. It is only present Google API client is used
 	// directly (no proxy). We save it for debugging purposes.

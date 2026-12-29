@@ -2,7 +2,7 @@ package fleet
 
 import "net/http"
 
-// MaxAutofillConfigProfileInstructionsLength is the same limit fleetdm.com
+// MaxAutofillConfigProfileInstructionsLength is the same limit the AI service
 // enforces, checked here so an oversized request never leaves Fleet.
 const MaxAutofillConfigProfileInstructionsLength = 2000
 
@@ -73,7 +73,7 @@ func (e *AutofillConfigProfileError) Internal() string {
 }
 
 // IsClientError keeps declines and failed checks out of error-level logs,
-// while a fleetdm.com failure, which carries its cause, still reaches them.
+// while an AI service failure, which carries its cause, still reaches them.
 func (e *AutofillConfigProfileError) IsClientError() bool {
 	return e.InternalErr == nil
 }

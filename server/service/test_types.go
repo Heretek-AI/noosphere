@@ -12,7 +12,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/WatchBeam/clock"
 	"github.com/Heretek-AI/noosphere/pkg/profilegenerator/llm"
 	android_mock "github.com/Heretek-AI/noosphere/server/mdm/android/mock"
 	nanodep_storage "github.com/Heretek-AI/noosphere/server/mdm/nanodep/storage"
@@ -22,6 +21,7 @@ import (
 	notifications_api "github.com/Heretek-AI/noosphere/server/notifications/api"
 	"github.com/Heretek-AI/noosphere/server/platform/endpointer"
 	common_mysql "github.com/Heretek-AI/noosphere/server/platform/mysql"
+	"github.com/WatchBeam/clock"
 
 	"github.com/Heretek-AI/noosphere/server/config"
 	"github.com/Heretek-AI/noosphere/server/fleet"
@@ -100,7 +100,7 @@ type TestServerOpts struct {
 	GoogleCASService                fleet.GoogleCASService
 	EnableSCIM                      bool
 	ConditionalAccessMicrosoftProxy ConditionalAccessMicrosoftProxy
-	// ConditionalAccessGoogleClient replaces fleetdm.com and Google.
+	// ConditionalAccessGoogleClient replaces the hosted conditional-access service and Google.
 	ConditionalAccessGoogleClient *GoogleConditionalAccessClient
 	HostIdentity                  *HostIdentity
 	AndroidMockClient             *android_mock.Client

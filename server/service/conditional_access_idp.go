@@ -212,7 +212,7 @@ var conditionalAccessAppleProfileTemplateParsed = template.Must(
 		Parse(conditionalAccessAppleProfileTemplate))
 
 // fleetConditionalAccessNamespace is a custom UUID namespace for Fleet Okta conditional access profiles.
-// Generated using: uuid.NewSHA1(uuid.NameSpaceURL, []byte("https://fleetdm.com/learn-more-about/okta-conditional-access"))
+// Generated using: uuid.NewSHA1(uuid.NameSpaceURL, []byte("https://heretek-ai.github.io/noosphere-site/learn-more-about/okta-conditional-access"))
 // This ensures UUIDs are unique to Fleet's Okta conditional access feature and won't collide with other systems.
 var fleetConditionalAccessNamespace = uuid.Must(uuid.Parse("fe5c0046-e83e-5a1d-9693-ace1348d34ec"))
 

@@ -5,10 +5,12 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"net/url"
+	"strings"
 	"time"
 
 	"github.com/Heretek-AI/noosphere/pkg/fleethttp"
@@ -26,11 +28,15 @@ type Proxy struct {
 
 // New creates a Proxy that will use the given URI.
 func New(uri string, originGetter func() (string, error)) (*Proxy, error) {
-	if _, err := url.Parse(uri); err != nil {
+	u, err := url.Parse(uri)
+	if err != nil {
 		return nil, fmt.Errorf("parse uri: %w", err)
 	}
+	if uri != "" && (u.Scheme == "" || u.Host == "") {
+		return nil, fmt.Errorf("invalid microsoft compliance partner bridge uri %q", uri)
+	}
 	return &Proxy{
-		uri: uri,
+		uri: strings.TrimRight(uri, "/"),
 
 		originGetter: originGetter,
 
@@ -190,6 +196,9 @@ func (p *Proxy) GetMessageStatus(
 }
 
 func (p *Proxy) post(path string, request interface{}, response interface{}) error {
+	if p.uri == "" {
+		return errors.New("microsoft compliance partner bridge is not configured (set microsoft_compliance_partner.proxy_uri)")
+	}
 	b, err := json.Marshal(request)
 	if err != nil {
 		return fmt.Errorf("marshal request: %w", err)
@@ -222,6 +231,9 @@ func (p *Proxy) post(path string, request interface{}, response interface{}) err
 }
 
 func (p *Proxy) get(path string, query url.Values, response any) error {
+	if p.uri == "" {
+		return errors.New("microsoft compliance partner bridge is not configured (set microsoft_compliance_partner.proxy_uri)")
+	}
 	getURL := p.uri + path
 	if len(query) > 0 {
 		getURL += "?" + query.Encode()
@@ -252,6 +264,9 @@ func (p *Proxy) get(path string, query url.Values, response any) error {
 }
 
 func (p *Proxy) delete(path string, query url.Values, response any) error {
+	if p.uri == "" {
+		return errors.New("microsoft compliance partner bridge is not configured (set microsoft_compliance_partner.proxy_uri)")
+	}
 	deleteURL := p.uri + path
 	if len(query) > 0 {
 		deleteURL += "?" + query.Encode()

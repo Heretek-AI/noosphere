@@ -560,7 +560,7 @@ func (s *integrationEnterpriseTestSuite) TestCertificatesSpecs() {
 	require.NotNil(t, getCertResp.Certificate)
 
 	// Delete is authorized properly
-	observerEmail := "observer-cert-test@fleetdm.com"
+	observerEmail := "observer-cert-test@example.com"
 	observerPwd := test.GoodPassword
 	observerUser := &fleet.User{
 		Name:       "Observer User",

@@ -304,7 +304,7 @@ func InitializeUpdates(updateOpt update.Options) (*UpdatesData, error) {
 	// Copy the new metadata file to the old location (pre-migration) to
 	// support orbit downgrades to 1.37.0 or lower.
 	//
-	// Once https://tuf.fleetctl.com is brought down (which means downgrades to 1.37.0 or
+	// Once the legacy TUF repository is brought down (which means downgrades to 1.37.0 or
 	// lower won't be possible), we can remove this copy.
 	oldMetadataPath := filepath.Join(updateOpt.RootDirectory, update.OldMetadataFileName)
 	newMetadataPath := filepath.Join(updateOpt.RootDirectory, update.MetadataFileName)

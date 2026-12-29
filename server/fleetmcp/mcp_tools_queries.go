@@ -312,13 +312,13 @@ func registerRunLiveQuery(s *server.MCPServer, fleetClient *FleetClient) {
 }
 
 func registerGetOsquerySchema(s *server.MCPServer, logger *slog.Logger, schemaRefresh bool) {
-	source := "The data is the schema this Fleet server was built with (also rendered at https://fleetdm.com/tables) and includes per-column TYPES and DESCRIPTIONS."
+	source := "The data is the schema embedded in this Noosphere server and includes per-column TYPES and DESCRIPTIONS."
 	if schemaRefresh {
-		source = "The data is sourced from https://fleetdm.com/tables (refreshed periodically from the canonical JSON in the fleetdm/fleet repo) and includes per-column TYPES and DESCRIPTIONS — call refresh_osquery_schema if you suspect the response is stale."
+		source = "The data is the embedded schema, optionally refreshed from the operator-configured NOOSPHERE_MCP_SCHEMA_URL, and includes per-column TYPES and DESCRIPTIONS — call refresh_osquery_schema if you suspect the response is stale."
 	}
 	tool := mcp.NewTool("get_osquery_schema",
 		mcp.WithDescription("Returns the canonical, source-of-truth schema for Fleet/osquery tables. "+source+"\n\nDefaults to a curated short list of common security-ops tables filtered by platform. Pass `tables` (comma-separated) to fetch the full canonical schema for specific tables — use this for any table not in the curated default. ALWAYS call this before writing SQL — column TYPES vary per table, and assumed types (e.g. assuming `result_code` is integer when it is text) cause silent zero-row queries."),
-		mcp.WithString("platform", mcp.Description("Target platform: 'darwin'/'macos', 'windows', 'linux', 'chrome'/'chromeos', or 'all'. Mirrors the platform tabs on https://fleetdm.com/tables. Defaults to 'all'.")),
+		mcp.WithString("platform", mcp.Description("Target platform: 'darwin'/'macos', 'windows', 'linux', 'chrome'/'chromeos', or 'all'. Defaults to 'all'.")),
 		mcp.WithString("tables", mcp.Description("Optional comma-separated list of specific table names (e.g. 'windows_update_history,programs'). When set, returns the full canonical schema for those tables (every column, ignores `platform`). When unset, returns the curated short list filtered by platform.")),
 		mcp.WithReadOnlyHintAnnotation(true),
 		mcp.WithDestructiveHintAnnotation(false),
@@ -372,12 +372,12 @@ func registerGetOsquerySchema(s *server.MCPServer, logger *slog.Logger, schemaRe
 
 func registerRefreshOsquerySchema(s *server.MCPServer, logger *slog.Logger) {
 	tool := mcp.NewTool("refresh_osquery_schema",
-		mcp.WithDescription("Force-refresh the in-memory osquery/Fleet schema from the canonical JSON at https://raw.githubusercontent.com/fleetdm/fleet/main/schema/osquery_fleet_schema.json (the same source that powers https://fleetdm.com/tables). Use when get_osquery_schema returns data that conflicts with the live docs, or after Fleet upstream releases a new osquery version. The schema also auto-refreshes in the background; manual refresh is for the rare 'I just saw a new column on fleetdm.com that the response is missing' case."),
+		mcp.WithDescription("Force-refresh the in-memory osquery schema from the JSON configured by NOOSPHERE_MCP_SCHEMA_URL. The schema also auto-refreshes in the background when that URL is set; use this when you need to reload it immediately. Returns an error when no refresh URL is configured; the embedded schema is kept."),
 		mcp.WithReadOnlyHintAnnotation(true),
 		mcp.WithDestructiveHintAnnotation(false),
 		// Not idempotent in the sense that the upstream JSON can change between calls.
 		mcp.WithIdempotentHintAnnotation(false),
-		// openWorld=true because it talks to raw.githubusercontent.com
+		// openWorld=true because it fetches the operator-configured schema URL
 		mcp.WithOpenWorldHintAnnotation(true),
 	)
 	s.AddTool(tool, func(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {

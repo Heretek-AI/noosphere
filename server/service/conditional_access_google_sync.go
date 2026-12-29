@@ -153,7 +153,7 @@ func (s *GoogleConditionalAccessSyncer) settings(ctx context.Context) (*fleet.Go
 }
 
 // start returns nil when the integration can't call Google: it isn't connected, or its
-// key is gone. An integration fleetdm.com never registered is left to the admin's next
+// key is gone. An integration the relay service never registered is left to the admin's next
 // connect, or recovering its delegation would show it connected.
 func (s *GoogleConditionalAccessSyncer) start(
 	ctx context.Context, integration *fleet.ConditionalAccessGoogleIntegration, settings fleet.GoogleConditionalAccessIntegration,

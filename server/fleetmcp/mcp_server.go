@@ -30,7 +30,7 @@ CRITICAL WORKFLOW for any tool that takes a 'sql' argument (run_live_query):
 
 `
 
-const schemaRefreshInstructions = `Schema freshness: the in-memory schema is refreshed periodically from https://raw.githubusercontent.com/fleetdm/fleet/main/schema/osquery_fleet_schema.json (the JSON behind https://fleetdm.com/tables). If you suspect a schema mismatch — e.g. fleet docs show a column the response is missing — call refresh_osquery_schema and try again.
+const schemaRefreshInstructions = `Schema freshness: the in-memory schema can be refreshed periodically from the operator-configured NOOSPHERE_MCP_SCHEMA_URL; otherwise the embedded snapshot is authoritative. If you suspect a schema mismatch, call refresh_osquery_schema and try again.
 
 `
 
@@ -43,8 +43,8 @@ Skipping step 1 produces queries that parse and run but return wrong or empty re
 // SetupMCPServer creates the standalone MCP server. Tool registrations are
 // split by domain across mcp_tools_*.go files.
 func SetupMCPServer(ctx context.Context, fleetClient *FleetClient) *server.MCPServer {
-	// A standalone binary can outlive the Fleet version it was built against, so
-	// it keeps the embedded schema fresh from GitHub.
+	// A standalone binary can refresh its schema from an operator-configured
+	// NOOSPHERE_MCP_SCHEMA_URL; otherwise it uses the embedded snapshot.
 	StartSchemaRefresh(ctx, fleetClient.logger, 0)
 	return newMCPServer(fleetClient, true)
 }

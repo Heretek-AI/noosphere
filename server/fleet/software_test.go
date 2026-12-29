@@ -1355,19 +1355,19 @@ func TestParseSoftwareTypeFilter(t *testing.T) {
 			name:       "the ai_tools pseudo-source is never stored",
 			source:     "ai_tools",
 			wantArg:    "source",
-			wantReason: `Invalid source: "ai_tools" isn't a valid source. See the options: https://fleetdm.com/docs/rest-api/rest-api#list-software`,
+			wantReason: `Invalid source: "ai_tools" isn't a valid source. See the options: https://heretek-ai.github.io/noosphere-site/docs/rest-api/rest-api#list-software`,
 		},
 		{
 			name:       "unknown source",
 			source:     "apps,app",
 			wantArg:    "source",
-			wantReason: `Invalid source: "app" isn't a valid source. See the options: https://fleetdm.com/docs/rest-api/rest-api#list-software`,
+			wantReason: `Invalid source: "app" isn't a valid source. See the options: https://heretek-ai.github.io/noosphere-site/docs/rest-api/rest-api#list-software`,
 		},
 		{
 			name:       "source is case sensitive",
 			source:     "Apps",
 			wantArg:    "source",
-			wantReason: `Invalid source: "Apps" isn't a valid source. See the options: https://fleetdm.com/docs/rest-api/rest-api#list-software`,
+			wantReason: `Invalid source: "Apps" isn't a valid source. See the options: https://heretek-ai.github.io/noosphere-site/docs/rest-api/rest-api#list-software`,
 		},
 		{
 			name:   "empty values in source are ignored",
@@ -1383,7 +1383,7 @@ func TestParseSoftwareTypeFilter(t *testing.T) {
 			source:       "chrome_extensions",
 			extensionFor: "brav",
 			wantArg:      "extension_for",
-			wantReason:   `Invalid extension_for: "brav" isn't a valid browser or IDE. See the options: https://fleetdm.com/docs/rest-api/rest-api#list-software`,
+			wantReason:   `Invalid extension_for: "brav" isn't a valid browser or IDE. See the options: https://heretek-ai.github.io/noosphere-site/docs/rest-api/rest-api#list-software`,
 		},
 		{
 			// osquery's jetbrains_plugins.product_type is snake_case (kProductTypeToString), not the
@@ -1392,7 +1392,7 @@ func TestParseSoftwareTypeFilter(t *testing.T) {
 			source:       "jetbrains_plugins",
 			extensionFor: "IntelliJIdea",
 			wantArg:      "extension_for",
-			wantReason:   `Invalid extension_for: "IntelliJIdea" isn't a valid browser or IDE. See the options: https://fleetdm.com/docs/rest-api/rest-api#list-software`,
+			wantReason:   `Invalid extension_for: "IntelliJIdea" isn't a valid browser or IDE. See the options: https://heretek-ai.github.io/noosphere-site/docs/rest-api/rest-api#list-software`,
 		},
 		{
 			name:         "empty values in extension_for are ignored",

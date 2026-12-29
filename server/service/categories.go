@@ -2,8 +2,11 @@ package service
 
 import (
 	"context"
+	"fmt"
 	"net/http"
+	"strings"
 
+	"github.com/Heretek-AI/noosphere/server/authz"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
 	hostctx "github.com/Heretek-AI/noosphere/server/contexts/host"
 	"github.com/Heretek-AI/noosphere/server/fleet"
@@ -33,12 +36,52 @@ func getSelfServiceCategoriesEndpoint(ctx context.Context, request any, svc flee
 	return getSelfServiceCategoriesResponse{SelfServiceCategories: categories}, nil
 }
 
-func (svc *Service) ListSoftwareCategories(ctx context.Context, _ *uint) ([]fleet.SoftwareCategory, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
+func (svc *Service) softwareCategoryTeam(ctx context.Context, teamID *uint) error {
+	if teamID == nil {
+		return ctxerr.Wrap(ctx, fleet.NewInvalidArgumentError("fleet_id", "fleet_id is required"))
+	}
+	if *teamID == 0 {
+		return nil
+	}
+	exists, err := svc.ds.TeamExists(ctx, *teamID)
+	if err != nil {
+		return ctxerr.Wrap(ctx, err, "checking if fleet exists")
+	}
+	if !exists {
+		return ctxerr.Wrap(ctx, fleet.NewInvalidArgumentError("fleet_id", fmt.Sprintf("fleet %d does not exist", *teamID)).WithStatus(http.StatusNotFound))
+	}
+	return nil
+}
 
-	return nil, fleet.ErrMissingLicense
+func (svc *Service) categoryTeamName(ctx context.Context, teamID uint) (*string, error) {
+	if teamID == 0 {
+		return nil, nil
+	}
+	tm, err := svc.ds.TeamLite(ctx, teamID)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "get fleet for self-service category activity")
+	}
+	return &tm.Name, nil
+}
+
+func (svc *Service) ListSoftwareCategories(ctx context.Context, teamID *uint) ([]fleet.SoftwareCategory, error) {
+	if teamID == nil {
+		return nil, ctxerr.Wrap(ctx, fleet.NewInvalidArgumentError("fleet_id", "fleet_id is required"))
+	}
+	if err := svc.authz.Authorize(ctx, &fleet.SoftwareCategory{TeamID: *teamID}, fleet.ActionRead); err != nil {
+		return nil, err
+	}
+	if err := svc.softwareCategoryTeam(ctx, teamID); err != nil {
+		return nil, err
+	}
+	categories, err := svc.ds.ListSoftwareCategories(ctx, *teamID)
+	if err != nil {
+		return nil, err
+	}
+	if categories == nil {
+		categories = []fleet.SoftwareCategory{}
+	}
+	return categories, nil
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -75,11 +118,19 @@ func getDeviceSelfServiceCategoriesEndpoint(ctx context.Context, request any, sv
 }
 
 func (svc *Service) ListSelfServiceSoftwareCategoriesForHost(ctx context.Context, host *fleet.Host) ([]fleet.SoftwareCategory, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
 	svc.authz.SkipAuthorization(ctx)
-
-	return nil, fleet.ErrMissingLicense
+	var teamID uint
+	if host.TeamID != nil {
+		teamID = *host.TeamID
+	}
+	categories, err := svc.ds.ListSoftwareCategories(ctx, teamID)
+	if err != nil {
+		return nil, err
+	}
+	if categories == nil {
+		categories = []fleet.SoftwareCategory{}
+	}
+	return categories, nil
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -107,12 +158,36 @@ func addSelfServiceCategoriesEndpoint(ctx context.Context, request any, svc flee
 	return addSelfServiceCategoriesResponse{SelfServiceCategory: category}, nil
 }
 
-func (svc *Service) NewSoftwareCategory(ctx context.Context, _ *uint, _ string) (*fleet.SoftwareCategory, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return nil, fleet.ErrMissingLicense
+func (svc *Service) NewSoftwareCategory(ctx context.Context, teamID *uint, name string) (*fleet.SoftwareCategory, error) {
+	if teamID == nil {
+		return nil, ctxerr.Wrap(ctx, fleet.NewInvalidArgumentError("fleet_id", "fleet_id is required"))
+	}
+	if err := svc.authz.Authorize(ctx, &fleet.SoftwareCategory{TeamID: *teamID}, fleet.ActionWrite); err != nil {
+		return nil, err
+	}
+	if err := svc.softwareCategoryTeam(ctx, teamID); err != nil {
+		return nil, err
+	}
+	name = strings.TrimSpace(name)
+	if err := (fleet.SoftwareCategory{Name: name}).Validate(); err != nil {
+		return nil, ctxerr.Wrap(ctx, err)
+	}
+	category, err := svc.ds.NewSoftwareCategory(ctx, *teamID, name)
+	if err != nil {
+		return nil, err
+	}
+	teamName, err := svc.categoryTeamName(ctx, *teamID)
+	if err != nil {
+		return nil, err
+	}
+	if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), fleet.ActivityTypeAddedSelfServiceCategory{
+		SelfServiceCategoryName: category.Name,
+		TeamID:                  teamID,
+		TeamName:                teamName,
+	}); err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "create activity for added self-service category")
+	}
+	return category, nil
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -140,12 +215,38 @@ func patchSelfServiceCategoriesEndpoint(ctx context.Context, request any, svc fl
 	return patchSelfServiceCategoriesResponse{SelfServiceCategory: category}, nil
 }
 
-func (svc *Service) UpdateSoftwareCategory(ctx context.Context, _ uint, _ string) (*fleet.SoftwareCategory, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return nil, fleet.ErrMissingLicense
+func (svc *Service) UpdateSoftwareCategory(ctx context.Context, id uint, name string) (*fleet.SoftwareCategory, error) {
+	current, err := svc.ds.SoftwareCategory(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if err := svc.authz.Authorize(ctx, current, fleet.ActionWrite); err != nil {
+		return nil, err
+	}
+	name = strings.TrimSpace(name)
+	if err := (fleet.SoftwareCategory{Name: name}).Validate(); err != nil {
+		return nil, ctxerr.Wrap(ctx, err)
+	}
+	if fleet.SoftwareCategoryNamesEqual(current.Name, name) {
+		return current, nil
+	}
+	updated, err := svc.ds.UpdateSoftwareCategory(ctx, id, name)
+	if err != nil {
+		return nil, err
+	}
+	teamID := updated.TeamID
+	teamName, err := svc.categoryTeamName(ctx, teamID)
+	if err != nil {
+		return nil, err
+	}
+	if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), fleet.ActivityTypeEditedSelfServiceCategory{
+		SelfServiceCategoryName: updated.Name,
+		TeamID:                  &teamID,
+		TeamName:                teamName,
+	}); err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "create activity for edited self-service category")
+	}
+	return updated, nil
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -171,10 +272,28 @@ func deleteSelfServiceCategoriesEndpoint(ctx context.Context, request any, svc f
 	return deleteSelfServiceCategoriesResponse{}, nil
 }
 
-func (svc *Service) DeleteSoftwareCategory(ctx context.Context, _ uint) error {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return fleet.ErrMissingLicense
+func (svc *Service) DeleteSoftwareCategory(ctx context.Context, id uint) error {
+	current, err := svc.ds.SoftwareCategory(ctx, id)
+	if err != nil {
+		return err
+	}
+	if err := svc.authz.Authorize(ctx, current, fleet.ActionWrite); err != nil {
+		return err
+	}
+	if err := svc.ds.DeleteSoftwareCategory(ctx, id); err != nil {
+		return err
+	}
+	teamID := current.TeamID
+	teamName, err := svc.categoryTeamName(ctx, teamID)
+	if err != nil {
+		return err
+	}
+	if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), fleet.ActivityTypeDeletedSelfServiceCategory{
+		SelfServiceCategoryName: current.Name,
+		TeamID:                  &teamID,
+		TeamName:                teamName,
+	}); err != nil {
+		return ctxerr.Wrap(ctx, err, "create activity for deleted self-service category")
+	}
+	return nil
 }

@@ -1189,13 +1189,13 @@ func (w WebSocketConfig) Validate(initFatal func(err error, msg string)) {
 	}
 }
 
-// DefaultMicrosoftCompliancePartnerClientID is the client ID of Fleet's production
-// Microsoft Compliance Partner app (the one fleetdm.com's proxy uses).
+// DefaultMicrosoftCompliancePartnerClientID is the client ID of the
+// Microsoft Compliance Partner application.
 const DefaultMicrosoftCompliancePartnerClientID = "f505600d-d90e-4bd0-bea4-065e48377bd6"
 
 // MicrosoftCompliancePartnerConfig holds the server configuration for the "Conditional access" feature.
 type MicrosoftCompliancePartnerConfig struct {
-	// ProxyURI is the URI of the Microsoft Compliance Partner proxy (for development/testing).
+	// ProxyURI is the URI of the self-hosted Microsoft Compliance Partner bridge.
 	ProxyURI string `yaml:"proxy_uri"`
 	// ClientID is the client ID of Fleet's multi-tenant Entra app, the audience of the
 	// device ID tokens reported by macOS and Windows hosts.
@@ -1204,7 +1204,7 @@ type MicrosoftCompliancePartnerConfig struct {
 
 // GoogleConditionalAccessConfig holds the server configuration for Google conditional access.
 type GoogleConditionalAccessConfig struct {
-	// ProxyURI is the URI of the fleetdm.com relay (for development/testing).
+	// ProxyURI is the URI of the self-hosted Google conditional access relay.
 	ProxyURI string `yaml:"proxy_uri"`
 }
 
@@ -2380,9 +2380,9 @@ func (man Manager) addConfigs() {
 	man.addConfigBool("partnerships.enable_secureframe", false, "Point transparency URL at Secureframe landing page")
 
 	// Microsoft Compliance Partner
-	man.addConfigString("microsoft_compliance_partner.proxy_uri", "https://fleetdm.com", "URI of the Microsoft Compliance Partner proxy (for development/testing)")
+	man.addConfigString("microsoft_compliance_partner.proxy_uri", "", "URI of the self-hosted Microsoft Compliance Partner bridge (required for conditional access)")
 	man.addConfigString("microsoft_compliance_partner.client_id", DefaultMicrosoftCompliancePartnerClientID, "Client ID of Fleet's Microsoft Compliance Partner Entra app (for development/testing)")
-	man.addConfigString("google_conditional_access.proxy_uri", "https://fleetdm.com", "URI of the Google conditional access relay (for development/testing)")
+	man.addConfigString("google_conditional_access.proxy_uri", "", "URI of the self-hosted Google conditional access relay (required for conditional access)")
 
 	man.addConfigBool("partnerships.enable_primo", false, "Disables the ability to manage multiple fleets in an instance, even in premium tier")
 

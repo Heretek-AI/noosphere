@@ -586,7 +586,7 @@
 
 ## 1.38.0 (Jan 24, 2025), 1.38.1 (Jan 27, 2025)
 
-* Added changes to migrate to new TUF repository from https://tuf.fleetctl.com to https://updates.fleetdm.com.
+* Added changes to migrate to new TUF repository from https://tuf.heretek-ai.github.io/noosphere-site to https://heretek-ai.github.io/noosphere-site.
 
 ## 1.37.0 (Dec 13, 2024)
 

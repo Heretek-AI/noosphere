@@ -38,7 +38,7 @@ func (s *integrationMDMTestSuite) TestAutofillConfigProfiles() {
 	// t.Context() is already canceled when cleanups run.
 	t.Cleanup(func() { deleteSecret(context.Background()) })
 
-	// A stand-in for fleetdm.com that registers Fleet and answers the profile route with whatever the subtest set.
+	// A stand-in for relay.example.com that registers Fleet and answers the profile route with whatever the subtest set.
 	// A generation status other than 0 replaces the answer on both generation routes.
 	var mu sync.Mutex
 	var contentBody string
@@ -233,7 +233,7 @@ func (s *integrationMDMTestSuite) TestAutofillConfigProfiles() {
 		assert.Empty(t, lastAuthorization)
 		mu.Unlock()
 
-		// Its limit is relayed the same way, with fleetdm.com's number for a license.
+		// Its limit is relayed the same way, with relay.example.com's number for a license.
 		setGenerationResponse(t, http.StatusTooManyRequests, `{"error": "generationLimitReached", "resetsAt": "`+time.Now().Add(time.Hour).UTC().Format(time.RFC3339)+`", "limit": 300}`)
 		for _, path := range []string{"/api/latest/fleet/autofill/configuration_profile/content", "/api/latest/fleet/autofill/configuration_profile/name_description"} {
 			req, err := http.NewRequestWithContext(ctx, http.MethodPost, premiumServer.URL+path, bytes.NewReader(reqBody))
@@ -388,7 +388,7 @@ func (s *integrationMDMTestSuite) TestAutofillConfigProfiles() {
 
 	t.Run("profiles that pass strict validation are returned", func(t *testing.T) {
 		setProfileValidation(true)
-		chrome := autofillMobileconfig("com.google.Chrome", `<key>HomepageLocation</key><string>https://fleetdm.com</string>`)
+		chrome := autofillMobileconfig("com.google.Chrome", `<key>HomepageLocation</key><string>https://heretek-ai.github.io/noosphere-site</string>`)
 		generate("mobileconfig", chrome)
 		var resp autofillConfigProfileContentResponse
 		s.DoJSON("POST", "/api/latest/fleet/autofill/configuration_profile/content", map[string]any{
@@ -397,7 +397,7 @@ func (s *integrationMDMTestSuite) TestAutofillConfigProfiles() {
 		assert.Equal(t, chrome, resp.Content)
 
 		// built from Chrome's ADMX template, using the generator's AppName
-		winChrome := `<Replace><Item><Target><LocURI>./Device/Vendor/MSFT/Policy/Config/GoogleChrome~Policy~googlechrome~Startup/HomepageLocation</LocURI></Target><Meta><Format xmlns="syncml:metinf">chr</Format></Meta><Data><![CDATA[<enabled/><data id="HomepageLocation" value="https://fleetdm.com"/>]]></Data></Item></Replace>`
+		winChrome := `<Replace><Item><Target><LocURI>./Device/Vendor/MSFT/Policy/Config/GoogleChrome~Policy~googlechrome~Startup/HomepageLocation</LocURI></Target><Meta><Format xmlns="syncml:metinf">chr</Format></Meta><Data><![CDATA[<enabled/><data id="HomepageLocation" value="https://heretek-ai.github.io/noosphere-site"/>]]></Data></Item></Replace>`
 		generate("csp", winChrome)
 		var winResp autofillConfigProfileContentResponse
 		s.DoJSON("POST", "/api/latest/fleet/autofill/configuration_profile/content", map[string]any{
@@ -553,7 +553,7 @@ func (s *integrationMDMTestSuite) TestAutofillConfigProfiles() {
 		assert.Equal(t, "base", body.Errors[0]["name"])
 	})
 
-	t.Run("requests stopped before calling fleetdm.com", func(t *testing.T) {
+	t.Run("requests stopped before calling relay.example.com", func(t *testing.T) {
 		before := callCount()
 
 		s.Do("POST", "/api/latest/fleet/autofill/configuration_profile/content", map[string]any{
@@ -603,7 +603,7 @@ func (s *integrationMDMTestSuite) TestAutofillConfigProfiles() {
 		}, http.StatusOK)
 	})
 
-	t.Run("fleetdm.com's limit is a 429 with Retry-After on both endpoints", func(t *testing.T) {
+	t.Run("relay.example.com's limit is a 429 with Retry-After on both endpoints", func(t *testing.T) {
 		resetsAt := time.Now().Add(72 * time.Hour).UTC().Truncate(time.Second)
 		setGenerationResponse(t, http.StatusTooManyRequests, `{"error": "generationLimitReached", "resetsAt": "`+resetsAt.Format(time.RFC3339)+`", "limit": 15}`)
 

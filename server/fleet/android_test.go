@@ -887,7 +887,7 @@ func TestValidateUserProvided_SoftwareKeys(t *testing.T) {
 
 		err := prof.ValidateUserProvided()
 		require.EqualError(t, err, AndroidForbiddenJSONKeys[key])
-		require.Contains(t, err.Error(), "https://fleetdm.com/learn-more-about/android-software")
+		require.Contains(t, err.Error(), "https://heretek-ai.github.io/noosphere-site/learn-more-about/android-software")
 	}
 }
 

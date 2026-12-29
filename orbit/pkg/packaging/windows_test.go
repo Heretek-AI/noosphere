@@ -48,7 +48,7 @@ func TestCreateVersionInfo(t *testing.T) {
 		require.Equal(t, result.FixedFileInfo.FileSubType, "00")
 
 		require.Equal(t, result.StringFileInfo.Comments, "Fleet osquery")
-		require.Equal(t, result.StringFileInfo.CompanyName, "Fleet Device Management (fleetdm.com)")
+		require.Equal(t, result.StringFileInfo.CompanyName, "Noosphere")
 		require.Equal(t, result.StringFileInfo.FileDescription, "Fleet osquery installer")
 		require.Equal(t, result.StringFileInfo.FileVersion, "1.2.3.0")
 		require.Equal(t, result.StringFileInfo.LegalCopyright, fmt.Sprintf("%d Fleet Device Management Inc.", time.Now().Year()))

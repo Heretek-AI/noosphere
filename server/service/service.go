@@ -8,6 +8,7 @@ import (
 	"html/template"
 	"log/slog"
 	"net/url"
+	"os"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -79,6 +80,7 @@ type Service struct {
 
 	keyValueStore         fleet.KeyValueStore
 	softwareInstallStore  fleet.SoftwareInstallerStore
+	stagedUploadStore     fleet.StagedUploadStore
 	msGraphClientFactory  msgraph.ClientFactory
 	installAttemptCounter fleet.SoftwareInstallAttemptCounter
 
@@ -344,6 +346,14 @@ func (svc *Service) SetSoftwareInstallerStore(store fleet.SoftwareInstallerStore
 	svc.softwareInstallStore = store
 }
 
+func (v validationMiddleware) SetStagedUploadStore(store fleet.StagedUploadStore) {
+	v.Service.(*Service).stagedUploadStore = store
+}
+
+func (svc *Service) SetStagedUploadStore(store fleet.StagedUploadStore) {
+	svc.stagedUploadStore = store
+}
+
 func (v validationMiddleware) SetMicrosoftGraphClientFactory(factory msgraph.ClientFactory) {
 	v.Service.(*Service).msGraphClientFactory = factory
 }
@@ -352,9 +362,14 @@ func (svc *Service) SetMicrosoftGraphClientFactory(factory msgraph.ClientFactory
 	svc.msGraphClientFactory = factory
 }
 
-// getAssetURL simply returns the base url used for retrieving image assets from fleetdm.com.
+// getAssetURL returns the base URL for image assets referenced by
+// transactional email templates. Operators can point it at their own asset
+// host with NOOSPHERE_EMAIL_ASSET_BASE_URL; the default is the project site.
 func getAssetURL() template.URL {
-	return template.URL("https://fleetdm.com/images/permanent")
+	if base := os.Getenv("NOOSPHERE_EMAIL_ASSET_BASE_URL"); base != "" {
+		return template.URL(strings.TrimRight(base, "/"))
+	}
+	return template.URL("https://heretek-ai.github.io/noosphere-site/images")
 }
 
 // emailLinkBaseURL returns the base URL used to build links in transactional

@@ -704,7 +704,7 @@ func (s *integrationEnterpriseTestSuite) TestBatchSetSoftwareInstallers() {
 	defer manifestServer.Close()
 	mockTransport = &mockRoundTripper{
 		mockServer:  manifestServer.URL,
-		origBaseURL: "https://maintained-apps.fleetdm.com",
+		origBaseURL: "https://catalog.example.test",
 		next:        http.DefaultTransport,
 	}
 	http.DefaultTransport = mockTransport

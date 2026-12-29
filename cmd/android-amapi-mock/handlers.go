@@ -419,7 +419,7 @@ func handlePolicyAction(store *deviceStore) http.HandlerFunc {
 		// Only a simulated device's policy is checked: a real device's policy can be created
 		// through Google, which this process doesn't track.
 		if store.requirePolicies && store.getByESID(hostUUID) != nil && !store.policyExists(name) {
-			// The body Fleet sees from AMAPI, through the heretek-ai.github.io/noosphere-site proxy, for a policy that
+			// The body Fleet sees from AMAPI, through the Android management proxy, for a policy that
 			// doesn't exist.
 			log.Printf("Policy action on missing policy %q", name) // #nosec G706 -- load testing tool
 			http.Error(w, "Not Found", http.StatusNotFound)

@@ -2267,8 +2267,8 @@ func (g *googleCATest) storedKey() []byte {
 func (g *googleCATest) requireCalls(wantChecks, wantCreates, wantDeletes []string) {
 	checks, registers, deregisters, _ := g.client.calls()
 	require.Equal(g.t, wantChecks, checks, "delegation checks")
-	require.Equal(g.t, wantCreates, registers, "fleetdm.com registrations")
-	require.Equal(g.t, wantDeletes, deregisters, "fleetdm.com deregistrations")
+	require.Equal(g.t, wantCreates, registers, "relay.example.com registrations")
+	require.Equal(g.t, wantDeletes, deregisters, "relay.example.com deregistrations")
 }
 
 func (g *googleCATest) addedCount() int {
@@ -2401,7 +2401,7 @@ func (s *integrationEnterpriseTestSuite) TestConditionalAccessGoogle() {
 	host0 := test.NewHost(t, s.ds, "gca-host-0", "", "gca-host-0-key", uuid.NewString(), time.Now())
 	insertGoogleDeviceUsers(t, s.ds, "C02cajzvg", host0, "devices/old/deviceUsers/u1", "devices/old/deviceUsers/u2")
 
-	// If fleetdm.com can't drop the previous registration, nothing changes.
+	// If relay.example.com can't drop the previous registration, nothing changes.
 	g.client.deregisterErr = &conditional_access_google.RelayStatusError{Code: http.StatusServiceUnavailable}
 	g.connect("C03other", "admin2@example.com", key, http.StatusBadGateway)
 	g.requireCalls([]string{"admin2@example.com/C03other"}, nil, []string{"C02cajzvg"})
@@ -2422,7 +2422,7 @@ func (s *integrationEnterpriseTestSuite) TestConditionalAccessGoogle() {
 	g.connect("C03other", "admin2@example.com", key, http.StatusOK)
 	g.requireCalls([]string{"admin2@example.com/C03other"}, []string{"C03other"}, []string{"C02cajzvg"})
 	require.Equal(t, []string{"secret-C02cajzvg"}, g.client.deregisterSecrets())
-	// fleetdm.com calls the server back at the app config's server URL.
+	// relay.example.com calls the server back at the app config's server URL.
 	serverURL := g.getConfig().ServerSettings.ServerURL
 	require.NotEmpty(t, serverURL)
 	require.Equal(t, []string{serverURL, serverURL}, g.client.serverURLs())
@@ -2439,7 +2439,7 @@ func (s *integrationEnterpriseTestSuite) TestConditionalAccessGoogle() {
 	require.Equal(t, editedBefore+1, g.editedCount())
 	g.client.reset()
 
-	// DELETE drops the fleetdm.com registration first, so a failure is a 502 and changes
+	// DELETE drops the relay.example.com registration first, so a failure is a 502 and changes
 	// nothing.
 	host1 := test.NewHost(t, s.ds, "gca-host-1", "", "gca-host-1-key", uuid.NewString(), time.Now())
 	host2 := test.NewHost(t, s.ds, "gca-host-2", "", "gca-host-2-key", uuid.NewString(), time.Now())
@@ -2493,7 +2493,7 @@ func (s *integrationEnterpriseTestSuite) TestConditionalAccessGoogle() {
 	require.Equal(t, editedBefore, g.editedCount())
 	g.client.reset()
 
-	// A registration fleetdm.com no longer has doesn't block DELETE.
+	// A registration relay.example.com no longer has doesn't block DELETE.
 	g.client.deregisterErr = &notFoundError{}
 	s.DoJSON("DELETE", "/api/latest/fleet/conditional_access/google", nil, http.StatusOK, &deleteGoogleConditionalAccessResponse{})
 	g.requireCalls(nil, nil, []string{"C03other"})
@@ -2542,9 +2542,9 @@ func (s *integrationEnterpriseTestSuite) TestConditionalAccessGoogle() {
 	g.requireCalls(nil, nil, nil)
 	require.Equal(t, deletedBefore, g.deletedCount())
 
-	// A fleetdm.com failure during upload is a 502 and is recorded as a registration
+	// A relay.example.com failure during upload is a 502 and is recorded as a registration
 	// error; the key and the setting are kept.
-	g.client.registerErr = &conditional_access_google.RelayStatusError{Code: http.StatusUnauthorized, RespErr: "fleetdm.com unavailable"}
+	g.client.registerErr = &conditional_access_google.RelayStatusError{Code: http.StatusUnauthorized, RespErr: "relay.example.com unavailable"}
 	g.connect("C02cajzvg", "admin@example.com", key, http.StatusBadGateway)
 	g.requireCalls([]string{"admin@example.com/C02cajzvg"}, []string{"C02cajzvg"}, nil)
 	require.JSONEq(t, key, string(g.storedKey()))
@@ -2553,7 +2553,7 @@ func (s *integrationEnterpriseTestSuite) TestConditionalAccessGoogle() {
 	require.True(t, st.ServiceAccountKeyConfigured)
 	require.Equal(t, fleet.ConditionalAccessGoogleStateRegistrationFailed, st.State)
 	require.NotNil(t, st.ErrorMessage)
-	require.Contains(t, *st.ErrorMessage, "fleetdm.com unavailable")
+	require.Contains(t, *st.ErrorMessage, "relay.example.com unavailable")
 	g.client.reset()
 
 	// Sending the same values again retries the check and the registration, which logs
@@ -2845,7 +2845,7 @@ func (s *integrationEnterpriseTestSuite) TestConditionalAccessGoogleAppConfig() 
 	g.client.reset()
 
 	// Changing the customer ID drops the previous customer's registration and re-registers,
-	// since fleetdm.com keys the server by it. Nothing is unmarked, and the previous
+	// since relay.example.com keys the server by it. Nothing is unmarked, and the previous
 	// customer's device rows are left for the cron.
 	oldHost := test.NewHost(t, s.ds, "gca-config-old-host", "", "gca-config-old-host-key", uuid.NewString(), time.Now())
 	insertGoogleDeviceUsers(t, s.ds, "C02cajzvg", oldHost, "devices/old/deviceUsers/u1")
@@ -2866,7 +2866,7 @@ func (s *integrationEnterpriseTestSuite) TestConditionalAccessGoogleAppConfig() 
 	require.Equal(t, editedBefore+2, g.editedCount())
 	g.client.reset()
 
-	// A gitops run without the setting turns it off like DELETE. If fleetdm.com can't drop
+	// A gitops run without the setting turns it off like DELETE. If relay.example.com can't drop
 	// the registration, it fails with a 502 and changes nothing.
 	host := test.NewHost(t, s.ds, "gca-config-host", "", "gca-config-host-key", uuid.NewString(), time.Now())
 	insertGoogleDeviceUsers(t, s.ds, "C03other", host, "devices/d1/deviceUsers/u1")
@@ -2927,9 +2927,9 @@ func (s *integrationEnterpriseTestSuite) TestConditionalAccessGoogleAppConfig() 
 	g.deleteRows(ctx)
 	g.client.reset()
 
-	// After a key upload that fleetdm.com failed, an unrelated config update doesn't retry,
-	// so it can't fail because of Google or fleetdm.com.
-	g.client.registerErr = errors.New("fleetdm.com unavailable")
+	// After a key upload that relay.example.com failed, an unrelated config update doesn't retry,
+	// so it can't fail because of Google or relay.example.com.
+	g.client.registerErr = errors.New("relay.example.com unavailable")
 	g.connect("C02cajzvg", "admin@example.com", key, http.StatusBadGateway)
 	g.client.reset()
 	g.client.registerErr = errors.New("still unavailable")
@@ -2969,7 +2969,7 @@ func (s *integrationEnterpriseTestSuite) TestConditionalAccessGoogleAppConfig() 
 	// Turning off an integration whose connection never completed still removes the key.
 	s.DoJSON("DELETE", "/api/latest/fleet/conditional_access/google", nil, http.StatusOK, &deleteGoogleConditionalAccessResponse{})
 	g.deleteRows(ctx)
-	g.client.registerErr = errors.New("fleetdm.com unavailable")
+	g.client.registerErr = errors.New("relay.example.com unavailable")
 	g.connect("C02cajzvg", "admin@example.com", key, http.StatusBadGateway)
 	require.NotNil(t, g.storedKey())
 	g.client.reset()
@@ -3006,7 +3006,7 @@ func (s *integrationEnterpriseTestSuite) TestConditionalAccessGoogleAppConfig() 
 	require.NotNil(t, origAgentOptions)
 	agentOptionsEdits := s.countActivitiesOfType(fleet.ActivityTypeEditedAgentOptions{}.ActivityName())
 	addedBefore, deletedBefore, editedBefore = g.addedCount(), g.deletedCount(), g.editedCount()
-	g.client.registerErr = errors.New("fleetdm.com unavailable")
+	g.client.registerErr = errors.New("relay.example.com unavailable")
 	patch(`{
 		"agent_options": {"config": {"options": {"distributed_interval": 13}}},
 		"integrations": {"google_conditional_access": {"customer_id": "C03other"}}

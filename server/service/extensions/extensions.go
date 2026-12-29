@@ -47,6 +47,13 @@ func NewService(svc fleet.Service, args ...any) (fleet.Service, error) {
 				setter.SetSoftwareInstallerStore(store)
 			}
 		}
+		if store, ok := arg.(fleet.StagedUploadStore); ok && store != nil {
+			if setter, ok := svc.(interface {
+				SetStagedUploadStore(fleet.StagedUploadStore)
+			}); ok {
+				setter.SetStagedUploadStore(store)
+			}
+		}
 		if factory, ok := arg.(msgraph.ClientFactory); ok && factory != nil {
 			if setter, ok := svc.(interface {
 				SetMicrosoftGraphClientFactory(msgraph.ClientFactory)

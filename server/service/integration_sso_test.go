@@ -17,12 +17,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/crewjam/saml"
 	"github.com/Heretek-AI/noosphere/server/datastore/mysql/mysqltest"
 	"github.com/Heretek-AI/noosphere/server/datastore/redis/redistest"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	"github.com/Heretek-AI/noosphere/server/ptr"
 	"github.com/Heretek-AI/noosphere/server/test"
+	"github.com/crewjam/saml"
 	"github.com/jmoiron/sqlx"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -97,7 +97,7 @@ func (s *integrationSSOTestSuite) TestGetSSOSettings() {
 func (s *integrationSSOTestSuite) TestSSOInvalidMetadataURL() {
 	t := s.T()
 
-	badMetadataUrl := "https://www.fleetdm.com"
+	badMetadataUrl := "https://www.fleet.example.invalid"
 	acResp := appConfigResponse{}
 	s.DoJSON(
 		"PATCH", "/api/latest/fleet/config", json.RawMessage(

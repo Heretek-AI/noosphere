@@ -21,8 +21,9 @@ import (
 	"google.golang.org/api/option"
 )
 
-// GoogleClient connects directly to Google's Android Management API. It is intended to be used for development/debugging.
-// To enable, set the following env vars: FLEET_DEV_ANDROID_GOOGLE_CLIENT=1 and FLEET_DEV_ANDROID_GOOGLE_SERVICE_CREDENTIALS=$(cat credentials.json)
+// GoogleClient connects directly to Google's Android Management API using a
+// service account. Configure NOOSPHERE_ANDROID_GOOGLE_SERVICE_CREDENTIALS with
+// the service account JSON.
 type GoogleClient struct {
 	logger                    *slog.Logger
 	mgmt                      *androidmanagement.Service
@@ -34,7 +35,10 @@ type GoogleClient struct {
 var _ Client = &GoogleClient{}
 
 func NewGoogleClient(ctx context.Context, logger *slog.Logger, getenv dev_mode.GetEnv) Client {
-	androidServiceCredentials := getenv("FLEET_DEV_ANDROID_GOOGLE_SERVICE_CREDENTIALS")
+	androidServiceCredentials := getenv("NOOSPHERE_ANDROID_GOOGLE_SERVICE_CREDENTIALS")
+	if androidServiceCredentials == "" {
+		androidServiceCredentials = getenv("FLEET_DEV_ANDROID_GOOGLE_SERVICE_CREDENTIALS")
+	}
 	if androidServiceCredentials == "" {
 		return nil
 	}

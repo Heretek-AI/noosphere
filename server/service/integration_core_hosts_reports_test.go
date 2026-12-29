@@ -2610,7 +2610,7 @@ func (s *integrationTestSuite) TestHostsMDMPersonalEnrollmentFilters() {
 		{companyManual, false, fleet.PersonalEnrollmentTypeNone},
 		{ade, true, fleet.PersonalEnrollmentTypeNone},
 	} {
-		require.NoError(t, s.ds.SetOrUpdateMDMData(ctx, c.host.ID, false, true, "https://fleetdm.com", c.fromDEP, fleet.WellKnownMDMFleet, "", c.personalType))
+		require.NoError(t, s.ds.SetOrUpdateMDMData(ctx, c.host.ID, false, true, "https://noosphere.example", c.fromDEP, fleet.WellKnownMDMFleet, "", c.personalType))
 	}
 
 	label, err := s.ds.NewLabel(ctx, &fleet.Label{Name: t.Name(), Query: "select 1"})

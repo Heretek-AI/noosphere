@@ -138,8 +138,8 @@ func NewRunner(updater *Updater, opt RunnerOptions) (*Runner, error) {
 	if _, err := updater.Lookup(constant.OrbitTUFTargetName); errors.Is(err, client.ErrNoLocalSnapshot) {
 		// Return early and skip optimization, this will cause an unnecessary auto-update of orbit
 		// but allows orbit to start up if there's no local metadata AND if the TUF server is down
-		// (which may be the case during the migration from https://tuf.fleetctl.com to
-		// https://updates.fleetdm.com).
+		// (which may be the case during migration from the legacy TUF repository to the
+		// self-hosted update server).
 		return runner, nil
 	}
 

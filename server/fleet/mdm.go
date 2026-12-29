@@ -52,7 +52,7 @@ const (
 	DiskEncryptionProfileExistsErrorMessage                      = "Couldn't update disk encryption settings. A custom disk encryption profile already exists. Remove the custom profile first."
 	CouldNotUpdateAppleOSSettingsWithCustomProfileErrorMessage   = "Couldn't update OS updates settings. A custom OS updates declaration profile already exists. Remove the custom profile first."
 	CouldNotUpdateWindowsOSSettingsWithCustomProfileErrorMessage = "Couldn't update OS updates settings. A custom OS updates profile already exists. Remove the custom profile first."
-	WindowsMDMNotTurnedOnMessage                                 = `Windows MDM isn’t turned on. This can be enabled by setting "controls.windows_mdm_enabled: true" in the default configuration. Visit https://fleetdm.com/guides/windows-mdm-setup and https://fleetdm.com/docs/configuration/yaml-files#controls to learn more about enabling MDM.`
+	WindowsMDMNotTurnedOnMessage                                 = `Windows MDM isn’t turned on. This can be enabled by setting "controls.windows_mdm_enabled: true" in the default configuration. Visit https://heretek-ai.github.io/noosphere-site/guides/windows-mdm-setup and https://heretek-ai.github.io/noosphere-site/docs/configuration/yaml-files#controls to learn more about enabling MDM.`
 )
 
 // FleetVarName represents the name of a Fleet variable (without the FLEET_VAR_ prefix).
@@ -1225,7 +1225,7 @@ const (
 	MDMAssetNDESPassword MDMAssetName = "ndes_password"
 	// MDMAssetAndroidPubSubToken is the token used to authenticate the Android PubSub messages coming from Google.
 	MDMAssetAndroidPubSubToken MDMAssetName = "android_pubsub_token" // nolint:gosec // Ignore G101: Potential hardcoded credentials
-	// MDMAssetAndroidFleetServerSecret is the bearer token for Android requests sent to the fleetdm.com Android management proxy.
+	// MDMAssetAndroidFleetServerSecret is the historical bearer token for Android management requests. Direct Google AMAPI uses service-account credentials instead.
 	MDMAssetAndroidFleetServerSecret MDMAssetName = "android_fleet_server_secret" // nolint:gosec // Ignore G101: Potential hardcoded credentials
 	// MDMAssetHostIdentityCACert is the name of the root CA certificate used for host identity
 	MDMAssetHostIdentityCACert MDMAssetName = "host_identity_ca_cert"
@@ -1240,10 +1240,11 @@ const (
 	// MDMAssetConditionalAccessIDPKey is the private key Fleet uses to sign SAML assertions as an IdP for conditional access
 	MDMAssetConditionalAccessIDPKey MDMAssetName = "conditional_access_idp_key"
 
-	// MDMAssetVPPProxyBearerToken is the bearer token Fleet uses to communicate with the fleetdm.com VPP metadata proxy
+	// MDMAssetVPPProxyBearerToken is the bearer token used for Apple VPP metadata requests (legacy asset name).
 	MDMAssetVPPProxyBearerToken MDMAssetName = "vpp_proxy_bearer_token" //nolint:gosec // no, this is not a credential
-	// MDMAssetProfileGeneratorFleetServerSecret is the bearer token Fleet sends to the fleetdm.com configuration
-	// profile generator when it has no unexpired Premium license to send instead.
+	// MDMAssetProfileGeneratorFleetServerSecret is the historical bearer token for
+	// the configuration profile generator; BYOK configurations use ai_provider or
+	// the NOOSPHERE_AI_* environment variables.
 	MDMAssetProfileGeneratorFleetServerSecret MDMAssetName = "profile_generator_fleet_server_secret" //nolint:gosec // no, this is not a credential
 	// MDMAssetPSSOSigningKey is the EC P-256 private key Fleet uses to sign Platform SSO responses
 	// and publishes via the PSSO JWKS endpoint for the Mac extension to verify.

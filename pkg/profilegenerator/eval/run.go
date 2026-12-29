@@ -25,7 +25,7 @@ const (
 	DefaultRepeats = 3
 	// MaxRepeats keeps a mistyped repeat count from costing hundreds of real model calls.
 	MaxRepeats = 10
-	// DefaultLatencyBudget is how long Fleet waits for fleetdm.com.  A profile the admin waits half a minute for is a
+	// DefaultLatencyBudget is how long Fleet waits for the AI service.  A profile the admin waits half a minute for is a
 	// broken feature even when it's right, so latency is checked like content, declines included.
 	DefaultLatencyBudget = 10 * time.Second
 	// BYOLatencyBudget is how long Fleet waits for a customer's own models.  It covers the whole request, which Fleet

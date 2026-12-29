@@ -44,7 +44,7 @@ const (
 	AgentLinuxProcessName = "fleet"
 	// AgentPublisher is the Manufacturer of fleetd's MSI and the company name of its Windows executables. Installed apps
 	// shows it as the publisher, which tells fleetd's "Fleet" entry apart from other apps with that name.
-	AgentPublisher = "Fleet Device Management (fleetdm.com)"
+	AgentPublisher = "Noosphere"
 	// WindowsMSIUpgradeCode is the UpgradeCode of fleetd's MSI. Windows Installer finds the installed fleetd by it.
 	WindowsMSIUpgradeCode = "B681CB20-107E-428A-9B14-2D3C1AFED244"
 	// WindowsZeroTouchResetMarker is in the answer file fleetd keeps for a zero-touch reset, so only that one is ever replaced or

@@ -622,7 +622,7 @@ func testGetHostsForRecoveryLockAction(t *testing.T, ds *Datastore) {
 		test.WithPlatform("darwin"), test.WithTeamID(teamPersonal.ID))
 	setHostCPUType(hostPersonal.ID, "arm64e")
 	nanoEnroll(t, ds, hostPersonal, false)
-	err = ds.SetOrUpdateMDMData(ctx, hostPersonal.ID, false, true, "https://fleetdm.com", false, fleet.WellKnownMDMFleet, "", fleet.PersonalEnrollmentTypeManualProfile)
+	err = ds.SetOrUpdateMDMData(ctx, hostPersonal.ID, false, true, "https://noosphere.example", false, fleet.WellKnownMDMFleet, "", fleet.PersonalEnrollmentTypeManualProfile)
 	require.NoError(t, err)
 
 	hosts, err = ds.GetHostsForRecoveryLockAction(ctx)
@@ -904,7 +904,7 @@ func testClaimHostsForRecoveryLockClear(t *testing.T, ds *Datastore) {
 			test.WithPlatform("darwin"), test.WithTeamID(team.ID))
 		setHostCPUType(t, host.ID, "arm64")
 		nanoEnroll(t, ds, host, false)
-		err := ds.SetOrUpdateMDMData(ctx, host.ID, false, true, "https://fleetdm.com", false, fleet.WellKnownMDMFleet, "", fleet.PersonalEnrollmentTypeManualProfile)
+		err := ds.SetOrUpdateMDMData(ctx, host.ID, false, true, "https://noosphere.example", false, fleet.WellKnownMDMFleet, "", fleet.PersonalEnrollmentTypeManualProfile)
 		require.NoError(t, err)
 
 		// Give it a verified password record that would otherwise be claimed for clear.

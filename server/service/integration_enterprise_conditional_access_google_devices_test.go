@@ -783,7 +783,7 @@ func (s *integrationEnterpriseTestSuite) TestConditionalAccessGoogleDelegationFa
 	g.client.setDev(func(d *googleDeviceMock) { d.markErrs, d.leftDevices = nil, nil })
 	row = getRow()
 
-	// A recovered delegation doesn't connect an integration fleetdm.com never registered.
+	// A recovered delegation doesn't connect an integration relay.example.com never registered.
 	row.ProxyServerSecret, row.State, row.ErrorMessage = "", fleet.ConditionalAccessGoogleStateDelegationFailed, new("refused")
 	require.NoError(t, s.ds.SaveGoogleConditionalAccessIntegration(t.Context(), row))
 	g.sync()
@@ -1002,7 +1002,7 @@ func (s *integrationEnterpriseTestSuite) TestConditionalAccessGoogleCleanup() {
 	require.True(t, g.registered(takeover))
 
 	// DELETE drops the registration, and the cron purges the device rows and the row 30
-	// days later, with no Google or fleetdm.com call.
+	// days later, with no Google or relay.example.com call.
 	s.DoJSON("DELETE", "/api/latest/fleet/conditional_access/google", nil, http.StatusOK, &deleteGoogleConditionalAccessResponse{})
 	require.Equal(t, fleet.GoogleConditionalAccessDeviceStatus{}, g.iosStatus(takeover))
 	// The device is still marked in Google, so host details keep showing its ID.
@@ -1055,7 +1055,7 @@ func (s *integrationEnterpriseTestSuite) TestConditionalAccessGoogleRemovedDurin
 	require.Equal(t, map[string]fleet.GoogleConditionalAccessDeviceUserState{failedName: fleet.GoogleConditionalAccessDeviceUserPending}, g.states(failed))
 }
 
-// TestConditionalAccessGoogleMockServer runs the real fleetdm.com relay client and Cloud
+// TestConditionalAccessGoogleMockServer runs the real relay.example.com relay client and Cloud
 // Identity client against the mock server.
 func (s *integrationEnterpriseTestSuite) TestConditionalAccessGoogleMockServer() {
 	t := s.T()
@@ -1086,7 +1086,7 @@ func (s *integrationEnterpriseTestSuite) TestConditionalAccessGoogleMockServer()
 		return res, string(b)
 	}
 
-	// Without the read-only scope in the delegation, connecting fails before fleetdm.com
+	// Without the read-only scope in the delegation, connecting fails before relay.example.com
 	// is called.
 	key := newGoogleCATestKey(t, "sa@example.iam.gserviceaccount.com")
 	mock.SetReadOnlyScope(false)

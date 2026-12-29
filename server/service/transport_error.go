@@ -153,7 +153,7 @@ type ssoSignInStartJSONError struct {
 }
 
 // autofillLimitJSONError is the standard error envelope plus the monthly limit
-// fleetdm.com reported, which the limit banner shows.
+// the AI service reported, which the limit banner shows.
 type autofillLimitJSONError struct {
 	endpointer.JsonError
 	Limit int `json:"limit"`
