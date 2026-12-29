@@ -1,6 +1,7 @@
 package service
 
 import (
+	"bytes"
 	"context"
 	"crypto/x509"
 	"encoding/json"
@@ -356,7 +357,7 @@ func (svc *Service) ModifyTeam(ctx context.Context, id uint, payload fleet.TeamP
 
 	var effects teamMDMUpdateEffects
 	if !isDefaultTeam && payload.MDM != nil {
-		effects, err = svc.applyTeamMDMPayload(ctx, id, &team.Config.MDM, payload.MDM, appCfg, invalid)
+		effects, err = svc.applyTeamMDMPayload(ctx, id, &team.Config.MDM, payload.MDM, appCfg, invalid, false, true, false)
 		if err != nil {
 			return nil, err
 		}
@@ -468,8 +469,48 @@ func (req *applyTeamSpecsRequest) DecodeBody(ctx context.Context, r io.Reader, u
 	if req.Force {
 		decode = fleet.JSONDecode
 	}
-	if err := decode(r, req); err != nil {
+	body, err := io.ReadAll(r)
+	if err != nil {
 		return ctxerr.Wrap(ctx, fleet.NewUserMessageError(err, http.StatusBadRequest), "strict decode team specs")
+	}
+	if err := decode(bytes.NewReader(body), req); err != nil {
+		return ctxerr.Wrap(ctx, fleet.NewUserMessageError(err, http.StatusBadRequest), "strict decode team specs")
+	}
+
+	// Record which specs explicitly carried setup_experience keys. Go structs
+	// cannot otherwise distinguish an omitted boolean from an explicit false.
+	var rawReq struct {
+		Specs []json.RawMessage `json:"specs"`
+	}
+	if err := json.Unmarshal(body, &rawReq); err == nil {
+		for i, rawSpec := range rawReq.Specs {
+			if i >= len(req.Specs) || req.Specs[i] == nil {
+				continue
+			}
+			var top map[string]json.RawMessage
+			if json.Unmarshal(rawSpec, &top) != nil {
+				continue
+			}
+			rawMDM, ok := top["mdm"]
+			if !ok {
+				continue
+			}
+			var mdmMap map[string]json.RawMessage
+			if json.Unmarshal(rawMDM, &mdmMap) != nil {
+				continue
+			}
+			rawSetup, ok := mdmMap["setup_experience"]
+			if !ok {
+				continue
+			}
+			req.Specs[i].MDMSetupExperienceSet = true
+			var setupMap map[string]json.RawMessage
+			if json.Unmarshal(rawSetup, &setupMap) == nil {
+				if _, ok := setupMap["enable_end_user_authentication"]; ok {
+					req.Specs[i].EnableEndUserAuthenticationSet = true
+				}
+			}
+		}
 	}
 
 	// the MacOSSettings field must be validated separately, since it
@@ -532,7 +573,49 @@ func applyTeamSpecsEndpoint(ctx context.Context, request interface{}, svc fleet.
 	return applyTeamSpecsResponse{TeamIDsByName: idsByName}, nil
 }
 
+func validateTeamSpecBatchNames(specs []*fleet.TeamSpec) error {
+	type seenName struct {
+		name     string
+		filename string
+		key      string
+	}
+	seen := make(map[string]seenName, len(specs))
+	for _, spec := range specs {
+		if spec == nil {
+			continue
+		}
+		key := fleet.TeamNameKey(spec.Name)
+		if key == "" {
+			continue
+		}
+		filename := ""
+		if spec.Filename != nil {
+			filename = *spec.Filename
+		}
+		if prev, ok := seen[key]; ok {
+			return fleet.NewInvalidArgumentError(
+				"base",
+				fmt.Sprintf(
+					"duplicate fleet names in request: %q (filename %q) and %q (filename %q). Please try another name.",
+					prev.name, prev.filename, spec.Name, filename,
+				),
+			).WithStatus(http.StatusConflict)
+		}
+		seen[key] = seenName{name: spec.Name, filename: filename, key: key}
+	}
+	return nil
+}
+
 func (svc *Service) ApplyTeamSpecs(ctx context.Context, specs []*fleet.TeamSpec, opts fleet.ApplyTeamSpecOptions) (map[string]uint, error) {
+	// Mark the authorization context checked for early validation failures.
+	// Per-spec checks below still decide whether the caller may write each fleet
+	// or create a new one; this probe is intentionally ignored.
+	_ = svc.authz.Authorize(ctx, &fleet.Team{}, fleet.ActionWrite)
+
+	if err := validateTeamSpecBatchNames(specs); err != nil {
+		return nil, err
+	}
+
 	var config *fleet.AppConfig
 	getConfig := func() (*fleet.AppConfig, error) {
 		if config == nil {
@@ -554,112 +637,243 @@ func (svc *Service) ApplyTeamSpecs(ctx context.Context, specs []*fleet.TeamSpec,
 		}
 
 		// Try the global team write first, then fall back to a team-scoped
-		// authorization check once the team is resolved. Authorization is
+		// authorization check once the fleet is resolved. Authorization is
 		// always marked checked so middleware does not report a missing check
 		// when the datastore lookup below fails.
 		globalErr := svc.authz.Authorize(ctx, &fleet.Team{}, fleet.ActionWrite)
 
-		team, err := svc.ds.TeamByName(ctx, spec.Name)
-		isNew := false
-		if err != nil {
-			if !fleet.IsNotFound(err) {
+		var team *fleet.Team
+		matchedByFilename := false
+		if spec.Filename != nil && *spec.Filename != "" {
+			tm, err := svc.ds.TeamByFilename(ctx, *spec.Filename)
+			if err == nil {
+				team = tm
+				matchedByFilename = true
+			} else if !fleet.IsNotFound(err) {
 				return nil, err
 			}
+		}
+		if team == nil {
+			tm, err := svc.ds.TeamByName(ctx, spec.Name)
+			if err == nil {
+				team = tm
+			} else if !fleet.IsNotFound(err) {
+				return nil, err
+			}
+		}
+
+		isNew := team == nil
+		if isNew {
 			if globalErr != nil {
 				return nil, globalErr
 			}
-			isNew = true
 		} else {
 			if err := svc.authz.Authorize(ctx, &fleet.Team{ID: team.ID}, fleet.ActionWrite); err != nil {
 				return nil, err
 			}
 		}
 
-		if isNew {
-			if _, err := svc.ds.TeamConflictsWithName(ctx, spec.Name, 0); err != nil {
+		mdmPayload, specHasBootstrap, mdmRelevant, mdmPayloadErr := teamSpecMDMPayload(spec)
+		if mdmPayloadErr != nil {
+			return nil, ctxerr.Wrap(ctx, fleet.NewUserMessageError(mdmPayloadErr, http.StatusBadRequest), "decode team spec apple settings")
+		}
+
+		var normalizedName string
+		var err error
+		if isNew || matchedByFilename {
+			excludeID := uint(0)
+			if team != nil {
+				excludeID = team.ID
+			}
+			normalizedName, err = svc.validateTeamName(ctx, spec.Name, excludeID)
+			if err != nil {
+				return nil, err
+			}
+		} else {
+			// A spec without a filename that matches an existing fleet by name
+			// adopts that fleet and keeps its stored name.
+			if _, err := svc.validateTeamName(ctx, spec.Name, team.ID); err != nil {
+				return nil, err
+			}
+			normalizedName = team.Name
+		}
+
+		webhooksOrIntegrations := teamSpecWebhooksOrIntegrationsProvided(spec)
+		needConfig := isNew || webhooksOrIntegrations || mdmRelevant
+		var appCfg *fleet.AppConfig
+		if needConfig {
+			appCfg, err = getConfig()
+			if err != nil {
 				return nil, err
 			}
 		}
 
-		var secrets []*fleet.EnrollSecret
-		if spec.Secrets != nil {
-			secrets = make([]*fleet.EnrollSecret, 0, len(*spec.Secrets))
+		if isNew {
+			team = &fleet.Team{Name: normalizedName}
+		} else {
+			team.Name = normalizedName
+		}
+		if spec.Filename != nil {
+			if *spec.Filename == "" {
+				team.Filename = nil
+			} else {
+				filename := *spec.Filename
+				team.Filename = &filename
+			}
+		}
+
+		if spec.HostExpirySettings != nil {
+			if err := validateTeamHostExpiry(*spec.HostExpirySettings); err != nil {
+				return nil, err
+			}
+			team.Config.HostExpirySettings = *spec.HostExpirySettings
+		}
+
+		oldHistoricalData, historicalChanged, err := applyTeamSpecFeatures(team, spec.Features, appCfg, isNew)
+		if err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "unmarshal team features")
+		}
+
+		if spec.AgentOptions == nil {
+			if isNew {
+				team.Config.AgentOptions = copyAgentOptions(appCfg.AgentOptions)
+			}
+		} else if string(bytes.TrimSpace(spec.AgentOptions)) == "null" {
+			team.Config.AgentOptions = nil
+		} else {
+			if !opts.Force {
+				validationTeamID := uint(0)
+				if !isNew {
+					validationTeamID = team.ID
+				}
+				if err := fleet.ValidateJSONAgentOptions(ctx, svc.ds, spec.AgentOptions, validationTeamID); err != nil {
+					err = fleet.SuggestAgentOptionsCorrection(err)
+					err = fleet.NewUserMessageError(err, http.StatusBadRequest)
+					return nil, ctxerr.Wrap(ctx, err, "validate agent options")
+				}
+			}
+			optsCopy := append(json.RawMessage(nil), spec.AgentOptions...)
+			team.Config.AgentOptions = &optsCopy
+		}
+
+		if spec.Software != nil {
+			applyTeamSpecSoftware(team, spec.Software)
+		}
+
+		var newSecrets []*fleet.EnrollSecret
+		secretsProvided := spec.Secrets != nil
+		if secretsProvided {
+			secrets := make([]*fleet.EnrollSecret, 0, len(*spec.Secrets))
 			for _, s := range *spec.Secrets {
-				available, err := svc.ds.IsEnrollSecretAvailable(ctx, s.Secret, isNew, nil)
+				ss := s
+				secrets = append(secrets, &ss)
+			}
+			if err := validateTeamEnrollSecrets(secrets); err != nil {
+				return nil, err
+			}
+			var teamIDForAvailability *uint
+			if !isNew {
+				teamIDForAvailability = &team.ID
+			}
+			for _, s := range secrets {
+				available, err := svc.ds.IsEnrollSecretAvailable(ctx, s.Secret, isNew, teamIDForAvailability)
 				if err != nil {
 					return nil, err
 				}
 				if !available {
 					return nil, ctxerr.Wrap(ctx, fleet.NewInvalidArgumentError("secrets", "a provided global enroll secret is already being used"))
 				}
-				ss := s
-				secrets = append(secrets, &ss)
+			}
+			newSecrets = secrets
+			if isNew {
+				team.Secrets = newSecrets
+			}
+		} else if isNew {
+			secret, err := server.GenerateRandomText(fleet.EnrollSecretDefaultLength)
+			if err != nil {
+				return nil, err
+			}
+			team.Secrets = []*fleet.EnrollSecret{{Secret: secret}}
+		}
+
+		invalid := &fleet.InvalidArgumentError{}
+
+		if webhooksOrIntegrations {
+			oldConditionalAccess := team.Config.Integrations.ConditionalAccessEnabled.Value
+			mergeTeamWebhookSettings(team, &spec.WebhookSettings)
+			caProvided := applyTeamSpecIntegrations(team, &spec.Integrations)
+			if err := svc.validateTeamWebhooksAndIntegrations(
+				ctx, team, oldConditionalAccess, caProvided, appCfg, invalid,
+			); err != nil {
+				return nil, err
 			}
 		}
 
-		if isNew {
-			if spec.Secrets == nil {
-				secret, err := server.GenerateRandomText(fleet.EnrollSecretDefaultLength)
-				if err != nil {
-					return nil, err
-				}
-				secrets = []*fleet.EnrollSecret{{Secret: secret}}
+		var mdmEffects teamMDMUpdateEffects
+		if mdmRelevant {
+			mdmEffects, err = svc.applyTeamSpecMDMPayload(
+				ctx, team, isNew, mdmPayload, specHasBootstrap, appCfg, invalid,
+			)
+			if err != nil {
+				return nil, err
 			}
+		}
 
-			var features fleet.Features
-			if spec.Features == nil {
-				cfg, err := getConfig()
-				if err != nil {
-					return nil, err
-				}
-				features = cfg.Features
-			} else {
-				features.ApplyDefaultsForNewInstalls()
-				if err := json.Unmarshal(*spec.Features, &features); err != nil {
-					return nil, ctxerr.Wrap(ctx, err, "unmarshal team features")
-				}
-			}
-			if opts.DryRun {
+		if invalid.HasErrors() {
+			return nil, invalid
+		}
+
+		if opts.DryRun {
+			if isNew {
 				idsByName[spec.Name] = 0
-				continue
+			} else {
+				idsByName[spec.Name] = team.ID
 			}
-			team = &fleet.Team{
-				Name:    spec.Name,
-				Secrets: secrets,
-				Config: fleet.TeamConfig{
-					Features: features,
-				},
-			}
+			continue
+		}
+
+		if isNew {
 			created, err := svc.ds.NewTeam(ctx, team)
 			if err != nil {
 				return nil, err
 			}
+			if err := svc.applyTeamMDMEffects(ctx, created, mdmEffects, appCfg); err != nil {
+				return nil, err
+			}
 			idsByName[spec.Name] = created.ID
-			activityTeams = append(activityTeams, fleet.TeamActivityDetail{ID: created.ID, Name: spec.Name})
+			activityTeams = append(activityTeams, fleet.TeamActivityDetail{ID: created.ID, Name: team.Name})
 			continue
 		}
 
-		if spec.Features != nil {
-			var features fleet.Features
-			if err := json.Unmarshal(*spec.Features, &features); err != nil {
-				return nil, ctxerr.Wrap(ctx, err, "unmarshal team features")
-			}
-			team.Config.Features = features
-		}
-		if spec.Secrets != nil {
-			team.Secrets = secrets
-		}
-		if opts.DryRun {
-			idsByName[spec.Name] = team.ID
-			continue
-		}
-		saved, err := svc.ds.SaveTeam(ctx, team)
-		if err != nil {
+		if _, err := svc.ds.SaveTeam(ctx, team); err != nil {
 			return nil, err
 		}
+		if secretsProvided {
+			if _, err := svc.applyTeamEnrollSecretsChange(ctx, team.ID, team.Name, newSecrets); err != nil {
+				return nil, err
+			}
+		}
+		if err := svc.applyTeamMDMEffects(ctx, team, mdmEffects, appCfg); err != nil {
+			return nil, err
+		}
+		if historicalChanged {
+			teamID := team.ID
+			teamName := team.Name
+			if err := fleet.OnHistoricalDataChanged(
+				ctx,
+				svc,
+				svc.ds,
+				authz.UserFromContext(ctx),
+				oldHistoricalData,
+				team.Config.Features.HistoricalData,
+				&teamID,
+				&teamName,
+			); err != nil {
+				return nil, ctxerr.Wrap(ctx, err, "on historical data changed")
+			}
+		}
 		idsByName[spec.Name] = team.ID
-		activityTeams = append(activityTeams, fleet.TeamActivityDetail{ID: team.ID, Name: spec.Name})
-		_ = saved
+		activityTeams = append(activityTeams, fleet.TeamActivityDetail{ID: team.ID, Name: team.Name})
 	}
 
 	if !opts.DryRun && len(activityTeams) > 0 {

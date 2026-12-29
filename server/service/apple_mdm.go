@@ -3657,12 +3657,42 @@ func (svc *Service) SetOrUpdateMDMAppleSetupAssistant(ctx context.Context, asst 
 	if err := svc.authz.Authorize(ctx, asst, fleet.ActionWrite); err != nil {
 		return nil, ctxerr.Wrap(ctx, err)
 	}
+	var team *fleet.Team
 	if asst.TeamID != nil && *asst.TeamID > 0 {
-		if _, err := svc.profileTeamByID(ctx, *asst.TeamID); err != nil {
+		var err error
+		team, err = svc.profileTeamByID(ctx, *asst.TeamID)
+		if err != nil {
 			return nil, ctxerr.Wrap(ctx, err, "get team for setup assistant")
 		}
 	}
-	return svc.ds.SetOrUpdateMDMAppleSetupAssistant(ctx, asst)
+	var profile map[string]json.RawMessage
+	if err := json.Unmarshal(asst.Profile, &profile); err == nil {
+		if _, ok := profile["configuration_web_url"]; ok {
+			var euaEnabled bool
+			if team != nil {
+				euaEnabled = team.Config.MDM.MacOSSetup.EnableEndUserAuthentication
+			} else {
+				cfg, err := svc.ds.AppConfig(ctx)
+				if err != nil {
+					return nil, ctxerr.Wrap(ctx, err, "get app config for setup assistant")
+				}
+				euaEnabled = cfg.MDM.MacOSSetup.EnableEndUserAuthentication
+			}
+			if euaEnabled {
+				return nil, fleet.NewInvalidArgumentError("configuration_web_url", fleet.EndUserAuthDEPWebURLConfiguredErrMsg)
+			}
+		}
+	}
+	updated, err := svc.ds.SetOrUpdateMDMAppleSetupAssistant(ctx, asst)
+	if err != nil {
+		return nil, err
+	}
+	if svc.EnterpriseOverrides != nil && svc.EnterpriseOverrides.MDMAppleSyncDEPProfiles != nil {
+		if err := svc.EnterpriseOverrides.MDMAppleSyncDEPProfiles(ctx); err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "sync DEP profiles after setup assistant update")
+		}
+	}
+	return updated, nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////
