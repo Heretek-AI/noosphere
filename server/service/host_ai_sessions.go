@@ -2,8 +2,12 @@ package service
 
 import (
 	"context"
+	"fmt"
+	"strings"
 
+	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
 	"github.com/Heretek-AI/noosphere/server/fleet"
+	platform_http "github.com/Heretek-AI/noosphere/server/platform/http"
 )
 
 type listHostAISessionsRequest struct {
@@ -51,11 +55,33 @@ func listHostAISessionsEndpoint(ctx context.Context, request any, svc fleet.Serv
 }
 
 func (svc *Service) ListHostAISessions(ctx context.Context, hostID uint, opts fleet.HostAISessionListOptions) ([]*fleet.HostAISession, *fleet.PaginationMetadata, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
+	host, err := svc.authorizeHostAISessionRead(ctx, hostID)
+	if err != nil {
+		return nil, nil, err
+	}
+	_ = host
 
-	return nil, nil, fleet.ErrMissingLicense
+	if opts.Agent != "" && !containsString(fleet.AISessionAgents, opts.Agent) {
+		return nil, nil, fleet.NewInvalidArgumentError("agent",
+			fmt.Sprintf("invalid agent %q, must be one of %s", opts.Agent, strings.Join(fleet.AISessionAgents, ", ")))
+	}
+	if err := validateAISessionCategory(opts.Category); err != nil {
+		return nil, nil, err
+	}
+	if opts.OrderKey != "" && opts.OrderKey != "started_at" && opts.OrderKey != "ended_at" {
+		return nil, nil, fleet.NewInvalidArgumentError("order_key", "order_key must be one of started_at, ended_at")
+	}
+	if opts.After != "" {
+		return nil, nil, fleet.NewInvalidArgumentError("after", "cursor-based pagination is not supported")
+	}
+	if opts.PerPage > platform_http.MaxPerPage {
+		return nil, nil, fleet.NewInvalidArgumentError("per_page", fmt.Sprintf("per_page must be no greater than %d", platform_http.MaxPerPage))
+	}
+	if opts.PerPage == 0 {
+		opts.PerPage = 50
+	}
+	opts.IncludeMetadata = true
+	return svc.ds.ListHostAISessions(ctx, hostID, opts)
 }
 
 type getHostAISessionRequest struct {
@@ -82,11 +108,10 @@ func getHostAISessionEndpoint(ctx context.Context, request any, svc fleet.Servic
 }
 
 func (svc *Service) GetHostAISession(ctx context.Context, hostID, aiSessionID uint) (*fleet.HostAISession, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return nil, fleet.ErrMissingLicense
+	if _, err := svc.authorizeHostAISessionRead(ctx, hostID); err != nil {
+		return nil, err
+	}
+	return svc.ds.GetHostAISession(ctx, hostID, aiSessionID)
 }
 
 type listHostAISessionEventsRequest struct {
@@ -126,9 +151,53 @@ func listHostAISessionEventsEndpoint(ctx context.Context, request any, svc fleet
 }
 
 func (svc *Service) ListHostAISessionEvents(ctx context.Context, hostID, aiSessionID uint, opts fleet.HostAISessionEventListOptions) ([]*fleet.HostAISessionEvent, *fleet.PaginationMetadata, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
+	if _, err := svc.authorizeHostAISessionRead(ctx, hostID); err != nil {
+		return nil, nil, err
+	}
+	if _, err := svc.ds.GetHostAISession(ctx, hostID, aiSessionID); err != nil {
+		return nil, nil, err
+	}
+	if err := validateAISessionCategory(opts.Category); err != nil {
+		return nil, nil, err
+	}
+	if opts.After != "" {
+		return nil, nil, fleet.NewInvalidArgumentError("after", "cursor-based pagination is not supported")
+	}
+	if opts.PerPage > platform_http.MaxPerPage {
+		return nil, nil, fleet.NewInvalidArgumentError("per_page", fmt.Sprintf("per_page must be no greater than %d", platform_http.MaxPerPage))
+	}
+	if opts.PerPage == 0 {
+		opts.PerPage = 50
+	}
+	opts.IncludeMetadata = true
+	return svc.ds.ListHostAISessionEvents(ctx, aiSessionID, opts)
+}
 
-	return nil, nil, fleet.ErrMissingLicense
+func (svc *Service) authorizeHostAISessionRead(ctx context.Context, hostID uint) (*fleet.Host, error) {
+	host, err := svc.ds.HostLite(ctx, hostID)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "get host lite")
+	}
+	if err := svc.authz.Authorize(ctx, &fleet.HostAISessionAuthz{TeamID: host.TeamID}, fleet.ActionRead); err != nil {
+		return nil, err
+	}
+	return host, nil
+}
+
+func validateAISessionCategory(category fleet.AISessionCategory) error {
+	switch category {
+	case "", fleet.AISessionCategoryCommand, fleet.AISessionCategoryFileAccess:
+		return nil
+	default:
+		return fleet.NewInvalidArgumentError("category", `invalid category: must be "command" or "file_access"`)
+	}
+}
+
+func containsString(values []string, target string) bool {
+	for _, v := range values {
+		if v == target {
+			return true
+		}
+	}
+	return false
 }

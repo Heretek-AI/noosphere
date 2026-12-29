@@ -612,16 +612,9 @@ func (s *integrationTestSuite) TestListVulnerabilities() {
 	// Invalid Order Key
 	s.DoJSON("GET", "/api/latest/fleet/vulnerabilities", nil, http.StatusBadRequest, &resp, "order_key", "foo", "order_direction", "asc")
 
-	// EE Order Key is an invalid order key
-	s.DoJSON("GET", "/api/latest/fleet/vulnerabilities", nil, http.StatusBadRequest, &resp, "order_key", "cvss_score", "order_direction", "asc")
-
-	// Exploit is an EE only filter
-	s.DoJSON("GET", "/api/latest/fleet/vulnerabilities", nil, http.StatusPaymentRequired, &resp, "exploit", "true")
-
-	// Server-internal options can't be set through the request body.
-	internalOpts := map[string]any{"IsEE": true, "ValidSortColumns": []string{"cvss_score"}}
-	s.DoJSON("GET", "/api/latest/fleet/vulnerabilities", internalOpts, http.StatusPaymentRequired, &resp, "exploit", "true")
-	s.DoJSON("GET", "/api/latest/fleet/vulnerabilities", internalOpts, http.StatusBadRequest, &resp, "order_key", "cvss_score", "order_direction", "asc")
+	// CVSS sort and known-exploit filtering are available without a license.
+	s.DoJSON("GET", "/api/latest/fleet/vulnerabilities", nil, http.StatusOK, &resp, "order_key", "cvss_score", "order_direction", "asc")
+	s.DoJSON("GET", "/api/latest/fleet/vulnerabilities", nil, http.StatusOK, &resp, "exploit", "true")
 
 	s.DoJSON("GET", "/api/latest/fleet/vulnerabilities", nil, http.StatusOK, &resp)
 	s.Require().Empty(resp.Vulnerabilities)
@@ -774,14 +767,17 @@ func (s *integrationTestSuite) TestListVulnerabilities() {
 		Source      fleet.VulnerabilitySource
 	}{
 		"CVE-2021-12345": {
+			CVEMeta:     fleet.CVEMeta{CVE: "CVE-2021-12345", CVSSScore: new(7.5), EPSSProbability: new(0.5), CISAKnownExploit: new(true), Description: "Test CVE 2021-12345"},
 			HostCount:   1,
 			DetailsLink: "https://nvd.nist.gov/vuln/detail/CVE-2021-12345",
 		},
 		"CVE-2021-1235": {
+			CVEMeta:     fleet.CVEMeta{CVE: "CVE-2021-1235", CVSSScore: new(5.4), EPSSProbability: new(0.6), CISAKnownExploit: new(false), Description: "Test CVE 2021-1235"},
 			HostCount:   1,
 			DetailsLink: "https://nvd.nist.gov/vuln/detail/CVE-2021-1235",
 		},
 		"CVE-2021-1246": {
+			CVEMeta:     fleet.CVEMeta{CVE: "CVE-2021-1246", CVSSScore: new(5.4), EPSSProbability: new(0.6), CISAKnownExploit: new(false), Description: "Test CVE 2021-1246"},
 			HostCount:   1,
 			DetailsLink: "https://nvd.nist.gov/vuln/detail/CVE-2021-1246",
 		},
@@ -792,8 +788,17 @@ func (s *integrationTestSuite) TestListVulnerabilities() {
 		require.True(t, ok, vuln.CVE.CVE)
 		require.Equal(t, expectedVuln.HostCount, vuln.HostsCount)
 		require.Equal(t, expectedVuln.DetailsLink, vuln.DetailsLink)
-		require.Empty(t, vuln.CVSSScore)
+		require.NotNil(t, vuln.CVSSScore)
+		require.Equal(t, *expectedVuln.CVSSScore, **vuln.CVSSScore)
+		require.NotNil(t, vuln.CISAKnownExploit)
+		require.Equal(t, *expectedVuln.CISAKnownExploit, **vuln.CISAKnownExploit)
+		require.NotNil(t, vuln.Description)
+		require.Equal(t, expectedVuln.Description, **vuln.Description)
 	}
+
+	s.DoJSON("GET", "/api/latest/fleet/vulnerabilities", nil, http.StatusOK, &resp, "exploit", "true")
+	require.Len(t, resp.Vulnerabilities, 1)
+	require.Equal(t, "CVE-2021-12345", resp.Vulnerabilities[0].CVE.CVE)
 
 	// test list with matching query containing leading/trailing whitespace
 	// TODO(jacob) - this may be another parsing bug
@@ -804,29 +809,13 @@ func (s *integrationTestSuite) TestListVulnerabilities() {
 	require.False(t, resp.Meta.HasPreviousResults)
 	require.False(t, resp.Meta.HasNextResults)
 
-	expected = map[string]struct {
-		fleet.CVEMeta
-		HostCount   uint
-		DetailsLink string
-		Source      fleet.VulnerabilitySource
-	}{
-		"CVE-2021-12345": {
-			HostCount:   1,
-			DetailsLink: "https://nvd.nist.gov/vuln/detail/CVE-2021-12345",
-		},
-		"CVE-2021-1235": {
-			HostCount:   1,
-			DetailsLink: "https://nvd.nist.gov/vuln/detail/CVE-2021-1235",
-		},
-		// ...1246 should not match the query
-	}
-
 	for _, vuln := range resp.Vulnerabilities {
 		expectedVuln, ok := expected[vuln.CVE.CVE]
 		require.True(t, ok)
 		require.Equal(t, expectedVuln.HostCount, vuln.HostsCount)
 		require.Equal(t, expectedVuln.DetailsLink, vuln.DetailsLink)
-		require.Empty(t, vuln.CVSSScore)
+		require.NotNil(t, vuln.CVSSScore)
+		require.Equal(t, *expectedVuln.CVSSScore, **vuln.CVSSScore)
 	}
 
 	// test list with non-matching query
@@ -878,7 +867,8 @@ func (s *integrationTestSuite) TestListVulnerabilities() {
 		require.True(t, ok)
 		require.Equal(t, expectedVuln.HostCount, vuln.HostsCount)
 		require.Equal(t, expectedVuln.DetailsLink, vuln.DetailsLink)
-		require.Empty(t, vuln.CVSSScore)
+		require.NotNil(t, vuln.CVSSScore)
+		require.Equal(t, *expectedVuln.CVSSScore, **vuln.CVSSScore)
 	}
 
 	// No filter (global)
@@ -922,11 +912,15 @@ func (s *integrationTestSuite) TestListVulnerabilities() {
 	require.Equal(t, "CVE-2021-12345", gResp.Vulnerability.CVE.CVE)
 	require.Equal(t, uint(1), gResp.Vulnerability.HostsCount)
 	require.Equal(t, "https://nvd.nist.gov/vuln/detail/CVE-2021-12345", gResp.Vulnerability.DetailsLink)
-	require.Empty(t, gResp.Vulnerability.Description)
-	require.Empty(t, gResp.Vulnerability.CVSSScore)
-	require.Empty(t, gResp.Vulnerability.CISAKnownExploit)
-	require.Empty(t, gResp.Vulnerability.EPSSProbability)
-	require.Empty(t, gResp.Vulnerability.CVEPublished)
+	require.NotNil(t, gResp.Vulnerability.Description)
+	require.Equal(t, "Test CVE 2021-12345", **gResp.Vulnerability.Description)
+	require.NotNil(t, gResp.Vulnerability.CVSSScore)
+	require.Equal(t, 7.5, **gResp.Vulnerability.CVSSScore)
+	require.NotNil(t, gResp.Vulnerability.CISAKnownExploit)
+	require.True(t, **gResp.Vulnerability.CISAKnownExploit)
+	require.NotNil(t, gResp.Vulnerability.EPSSProbability)
+	require.Equal(t, 0.5, **gResp.Vulnerability.EPSSProbability)
+	require.NotNil(t, gResp.Vulnerability.CVEPublished)
 	require.Len(t, gResp.OSVersions, 1)
 	require.Equal(t, "Windows 11 Enterprise 22H2", gResp.OSVersions[0].NameOnly)
 	require.Equal(t, "windows", gResp.OSVersions[0].Platform)
@@ -951,11 +945,15 @@ func (s *integrationTestSuite) TestListVulnerabilities() {
 	require.Equal(t, "CVE-2021-1235", gResp.Vulnerability.CVE.CVE)
 	require.Equal(t, uint(1), gResp.Vulnerability.HostsCount)
 	require.Equal(t, "https://nvd.nist.gov/vuln/detail/CVE-2021-1235", gResp.Vulnerability.DetailsLink)
-	require.Empty(t, gResp.Vulnerability.Description)
-	require.Empty(t, gResp.Vulnerability.CVSSScore)
-	require.Empty(t, gResp.Vulnerability.CISAKnownExploit)
-	require.Empty(t, gResp.Vulnerability.EPSSProbability)
-	require.Empty(t, gResp.Vulnerability.CVEPublished)
+	require.NotNil(t, gResp.Vulnerability.Description)
+	require.Equal(t, "Test CVE 2021-1235", **gResp.Vulnerability.Description)
+	require.NotNil(t, gResp.Vulnerability.CVSSScore)
+	require.Equal(t, 5.4, **gResp.Vulnerability.CVSSScore)
+	require.NotNil(t, gResp.Vulnerability.CISAKnownExploit)
+	require.False(t, **gResp.Vulnerability.CISAKnownExploit)
+	require.NotNil(t, gResp.Vulnerability.EPSSProbability)
+	require.Equal(t, 0.6, **gResp.Vulnerability.EPSSProbability)
+	require.NotNil(t, gResp.Vulnerability.CVEPublished)
 	require.Len(t, gResp.Software, 1)
 	require.Equal(t, "Google Chrome", gResp.Software[0].Name)
 	require.Equal(t, "0.0.1", gResp.Software[0].Version)

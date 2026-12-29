@@ -165,3 +165,13 @@ Running log of discoveries, command evidence, and discrepancies. Append-only per
 - Wired `VerifyAppleAccountProvisioning` override to an OAuth 2.0 client-credentials check against the configured IdP token URL; wired setup-assistant/bootstrap delete overrides to existing service methods.
 - Verification: `go build ./...`; `go test ./server/service ./server/service/extensions ./server/certs/... ./server/mdm/scep/enrollment ./server/mdm/android/service -count=1` all passed.
 - Remaining follow-ups: team MDM OS-update persistence and DDM/Windows OS-update/DEP-sync profile overrides; CSR issuance through DigiCert/EJBCA/SCEP in `RequestCertificate`.
+
+## M8 — Wave C Part 2 (in progress)
+
+### Visibility slice (`m8/visibility`)
+
+- Implemented `GetPatchDeadlineSettings` / `UpdatePatchDeadlineSettings` with required `fleet_id` validation, authz, team existence check, day/time normalization, no-op detection, and `edited_patch_deadline_settings` activity.
+- Implemented host AI session endpoints/state: `ListHostAISessions`, `GetHostAISession`, `ListHostAISessionEvents` with host-scoped authz, agent/category/order-key validation, default page size 50, metadata, and event ownership checks.
+- Unlocked vulnerability intelligence: removed the `KnownExploit` license gate and always project CVSS/EPSS/CISA KEV/description metadata; added CVSS sort keys; updated `integration_core_software_test.go` legacy license expectations to unlocked behavior.
+- Verification: `go build ./...`; `go test ./server/service -run 'TestPatchDeadlineSettings|TestHostAISessionsService|TestListVulnerabilities...'` passed; full service suite run pending.
+- Still to do in M8: SCIM/Google Workspace/SSO/PSSO identity slice, Google Calendar client/webhook, software title icons, Munki audit, orchestration/AI governance, remaining M7 gaps (OS updates/team MDM/DEP sync, CSR issuance, PSSO).

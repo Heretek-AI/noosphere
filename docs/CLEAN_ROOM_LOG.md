@@ -62,6 +62,9 @@ Branch: `m7/wave-c` (stacked on `m6/wave-b` at `e0927a863a`).
 | MDM migration webhook | `server/service/devices.go` | macOS/Windows MDM migration webhook contract; device eligibility and critical-query refetch window | `server/service/devices_migration_test.go` |
 | Clean-room SCEP/EJBCA test servers and UPN helper | `server/certs/{sceptest,ejbcatest,certissue}`, `server/certs/ejbca` | RFC 8894 SCEP, RFC 5280 SAN/OtherName, Microsoft UPN OID `1.3.6.1.4.1.311.20.2.3`, EJBCA REST API | `server/mdm/scep/enrollment/enrollment_test.go`, `server/certs/ejbca/ejbca_test.go`, `server/certs/certissue/certissue_test.go` |
 | Apple account provisioning credential check | `server/service/extensions/extensions.go` | OAuth 2.0 client credentials (RFC 6749) against the configured IdP token endpoint | `server/service/extensions/verify_test.go` |
+| Patch deadline settings | `server/service/patch_deadline_settings.go` | Patch deadline scheduling API contract; week-order day normalization and HH:MM validation | `TestPatchDeadlineSettings` in `server/service/m8_visibility_test.go` |
+| Host AI sessions list/get/events | `server/service/host_ai_sessions.go` | Host AI session API contract (fleetd AI session/event collection); host-scoped authorization | `TestHostAISessionsService` in `server/service/m8_visibility_test.go` |
+| Vulnerability CVSS/EPSS/CISA KEV visibility | `server/service/vulnerabilities.go` | NVD CVSS and CISA KEV public feeds (already consumed by `server/vulnerabilities/nvd`); public vulnerability API contract | `TestListVulnerabilitiesUnlocked`; updated `integration_core_software_test.go` |
 
 ## Known gaps / follow-ups
 
