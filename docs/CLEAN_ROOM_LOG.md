@@ -259,3 +259,31 @@ Branch: `m8/calendar` (stacked on `m8/psso`).
 - `go build ./...`; `go vet ./server/service ./server/calendar`;
   `go test ./server/service ./server/calendar ./server/cron -count=1`.
 - MySQL/Redis integration: all four `TestCalendar*` enterprise tests passed.
+
+## M8 software title icons slice
+
+Branch: `m8/software-icons` (stacked on `m8/calendar`).
+
+### Sources and specifications
+
+- Noosphere public software title icon API contract: multipart upload or
+  GitOps `hash_sha256`/`filename` reuse, authenticated fetch with VPP icon
+  fallback, device-token fetch/redirect, activity emission, and no-op behavior
+  for unchanged GitOps uploads.
+- Existing software title icon store contract (`server/fleet/software_title_icons.go`)
+  and public `ValidateIcon` limits (PNG, <=100 KiB, 120..1024 px square).
+
+### Inventory
+
+| Area | Files | Public spec basis | Tests |
+| --- | --- | --- | --- |
+| Admin icon fetch/upload and activity records | `server/service/software_title_icons.go` | Noosphere software title icon API; existing activity types | `TestIntegrationsEnterprise/TestSoftwareTitleIcons`; `TestIntegrationsMDM/TestSoftwareTitleCustomIconsPermissions`; `software_title_icons_test.go` |
+| Device icon fetch/redirect path | `server/service/devices.go` | Existing device software title icon endpoint contract | `TestGetSoftwareTitleIcon` helper path |
+| Icon store wiring | `server/service/service.go`, `server/service/extensions/extensions.go` | Existing `SoftwareTitleIconStore` service dependency | integration icon suites |
+
+### Verification
+
+- `go build ./...`; `go vet ./server/service ./server/service/extensions`;
+  `go test ./server/service -count=1`.
+- MySQL/Redis integration: `TestSoftwareTitleIcons` and
+  `TestSoftwareTitleCustomIconsPermissions` passed.

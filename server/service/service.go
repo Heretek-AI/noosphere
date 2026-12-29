@@ -81,12 +81,13 @@ type Service struct {
 
 	googleConditionalAccess *GoogleConditionalAccessClient
 
-	keyValueStore         fleet.KeyValueStore
-	softwareInstallStore  fleet.SoftwareInstallerStore
-	stagedUploadStore     fleet.StagedUploadStore
-	bootstrapPackageStore fleet.MDMBootstrapPackageStore
-	msGraphClientFactory  msgraph.ClientFactory
-	installAttemptCounter fleet.SoftwareInstallAttemptCounter
+	keyValueStore          fleet.KeyValueStore
+	softwareInstallStore   fleet.SoftwareInstallerStore
+	stagedUploadStore      fleet.StagedUploadStore
+	bootstrapPackageStore  fleet.MDMBootstrapPackageStore
+	softwareTitleIconStore fleet.SoftwareTitleIconStore
+	msGraphClientFactory   msgraph.ClientFactory
+	installAttemptCounter  fleet.SoftwareInstallAttemptCounter
 
 	// configETagStore powers the osquery config ETag SHORT CIRCUIT (see
 	// GetClientConfigWithETag in osquery.go). It is nil unless the
@@ -383,6 +384,14 @@ func (v validationMiddleware) SetBootstrapPackageStore(store fleet.MDMBootstrapP
 
 func (svc *Service) SetBootstrapPackageStore(store fleet.MDMBootstrapPackageStore) {
 	svc.bootstrapPackageStore = store
+}
+
+func (v validationMiddleware) SetSoftwareTitleIconStore(store fleet.SoftwareTitleIconStore) {
+	v.Service.(*Service).softwareTitleIconStore = store
+}
+
+func (svc *Service) SetSoftwareTitleIconStore(store fleet.SoftwareTitleIconStore) {
+	svc.softwareTitleIconStore = store
 }
 
 func (v validationMiddleware) SetEJBCAService(s fleet.EJBCAService) {
