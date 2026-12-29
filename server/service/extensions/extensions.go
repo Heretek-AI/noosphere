@@ -18,6 +18,7 @@ import (
 
 	"github.com/Heretek-AI/noosphere/pkg/file"
 	"github.com/Heretek-AI/noosphere/pkg/optjson"
+	"github.com/Heretek-AI/noosphere/server/authz"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
 	"github.com/Heretek-AI/noosphere/server/contexts/viewer"
 	"github.com/Heretek-AI/noosphere/server/fleet"
@@ -138,6 +139,38 @@ func NewService(svc fleet.Service, args ...any) (fleet.Service, error) {
 		})
 	}
 
+	reconcileFileVaultProfile := func(ctx context.Context, teamID *uint) error {
+		var cfg fleet.DiskEncryptionConfig
+		if teamID == nil {
+			appConfig, err := ds.AppConfig(ctx)
+			if err != nil {
+				return err
+			}
+			cfg = appConfig.MDM.DiskEncryptionConfig()
+		} else {
+			teamMDM, err := ds.TeamMDMConfig(ctx, *teamID)
+			if err != nil {
+				return err
+			}
+			cfg = teamMDM.DiskEncryptionConfig()
+		}
+
+		if !cfg.MacOSEnabled && !cfg.MacOSEscrowEnabled {
+			return ds.DeleteMDMAppleConfigProfileByTeamAndIdentifier(ctx, teamID, mobileconfig.FleetFileVaultPayloadIdentifier)
+		}
+
+		profile := fleet.MDMAppleConfigProfile{
+			TeamID:                         teamID,
+			Identifier:                     mobileconfig.FleetFileVaultPayloadIdentifier,
+			Name:                           fleetmdm.FleetFileVaultProfileName,
+			Scope:                          fleet.PayloadScopeSystem,
+			Mobileconfig:                   buildFleetFileVaultMobileconfig(cfg),
+			HasFileVaultPayload:            cfg.MacOSEnabled,
+			HasFDERecoveryKeyEscrowPayload: cfg.MacOSEscrowEnabled,
+		}
+		return ds.UpsertMDMAppleFleetConfigProfile(ctx, profile)
+	}
+
 	svc.SetEnterpriseOverrides(fleet.EnterpriseOverrides{
 		HostFeatures: func(ctx context.Context, host *fleet.Host) (*fleet.Features, error) {
 			if host != nil && host.TeamID != nil {
@@ -162,30 +195,78 @@ func NewService(svc fleet.Service, args ...any) (fleet.Service, error) {
 			if tm == nil {
 				return ctxerr.New(ctx, "nil team")
 			}
+			oldConfig := tm.Config.MDM.DiskEncryptionConfig()
 			changed := false
-			apply := func(dst *optjson.Bool, v *bool) {
+			apply := func(dst *optjson.Bool, v *bool) bool {
 				if v == nil || dst.Value == *v {
-					return
+					return false
 				}
 				*dst = optjson.SetBool(*v)
 				changed = true
+				return true
 			}
-			apply(&tm.Config.MDM.MacOSSettings.EnableDiskEncryption, changes.MacOSEnable)
-			apply(&tm.Config.MDM.MacOSSettings.EnableEscrowDiskEncryptionKey, changes.MacOSEscrow)
-			apply(&tm.Config.MDM.WindowsSettings.EnableDiskEncryption, changes.WindowsEnable)
-			apply(&tm.Config.MDM.LinuxSettings.EnableEscrowDiskEncryptionKey, changes.LinuxEscrow)
+			macOSChanged := apply(&tm.Config.MDM.MacOSSettings.EnableDiskEncryption, changes.MacOSEnable)
+			macOSChanged = apply(&tm.Config.MDM.MacOSSettings.EnableEscrowDiskEncryptionKey, changes.MacOSEscrow) || macOSChanged
+			windowsChanged := apply(&tm.Config.MDM.WindowsSettings.EnableDiskEncryption, changes.WindowsEnable)
+			linuxChanged := apply(&tm.Config.MDM.LinuxSettings.EnableEscrowDiskEncryptionKey, changes.LinuxEscrow)
 			if requireBitLockerPIN != nil {
-				if tm.Config.MDM.WindowsSettings.RequireBitLockerPIN.Value != *requireBitLockerPIN {
+				if tm.Config.MDM.DiskEncryptionConfig().BitLockerPINRequired != *requireBitLockerPIN {
+					windowsChanged = true
 					changed = true
 				}
-				tm.Config.MDM.WindowsSettings.RequireBitLockerPIN = optjson.SetBool(*requireBitLockerPIN)
 				tm.Config.MDM.RequireBitLockerPIN = *requireBitLockerPIN
+				tm.Config.MDM.WindowsSettings.RequireBitLockerPIN = optjson.SetBool(*requireBitLockerPIN)
 			}
 			if !changed {
 				return nil
 			}
-			_, err := ds.SaveTeam(ctx, tm)
-			return err
+			newConfig := tm.Config.MDM.DiskEncryptionConfig()
+			if field, msg := fleet.BitLockerPINRequirementError(oldConfig.WindowsEnabled, newConfig); msg != "" {
+				return ctxerr.Wrap(ctx, fleet.NewInvalidArgumentError(field, msg))
+			}
+			if _, msg, err := fleet.DiskEncryptionSettingsConflict(ctx, ds, tm.ID, oldConfig, newConfig); err != nil {
+				return ctxerr.Wrap(ctx, err, "check custom disk encryption profiles")
+			} else if msg != "" {
+				return ctxerr.Wrap(ctx, &fleet.BadRequestError{Message: msg})
+			}
+			tm.Config.MDM.EnableDiskEncryption = newConfig.MacOSEnabled && newConfig.MacOSEscrowEnabled &&
+				newConfig.WindowsEnabled && newConfig.LinuxEscrowEnabled
+			if _, err := ds.SaveTeam(ctx, tm); err != nil {
+				return err
+			}
+			if macOSChanged {
+				appCfg, err := ds.AppConfig(ctx)
+				if err != nil {
+					return ctxerr.Wrap(ctx, err, "get app config for team filevault reconcile")
+				}
+				if appCfg.MDM.EnabledAndConfigured {
+					if err := reconcileFileVaultProfile(ctx, &tm.ID); err != nil {
+						return ctxerr.Wrap(ctx, err, "reconcile team filevault profile")
+					}
+				}
+			}
+			teamID := tm.ID
+			teamName := tm.Name
+			for _, pc := range []struct {
+				platform string
+				changed  bool
+			}{
+				{"macos", macOSChanged},
+				{"windows", windowsChanged},
+				{"linux", linuxChanged},
+			} {
+				if !pc.changed {
+					continue
+				}
+				if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), fleet.ActivityTypeEditedDiskEncryptionSettings{
+					FleetID:   &teamID,
+					FleetName: &teamName,
+					Platform:  pc.platform,
+				}); err != nil {
+					return ctxerr.Wrap(ctx, err, "create activity for team disk encryption settings")
+				}
+			}
+			return nil
 		},
 		UpdateTeamMDMHostNameTemplate: func(ctx context.Context, tm *fleet.Team, nameTemplate string) error {
 			if tm == nil {
@@ -210,37 +291,7 @@ func NewService(svc fleet.Service, args ...any) (fleet.Service, error) {
 			teamName := team.Name
 			return applyHostNameTemplateChange(ctx, &teamID, &teamName, nameTemplate)
 		},
-		MDMAppleReconcileFileVaultProfile: func(ctx context.Context, teamID *uint) error {
-			var cfg fleet.DiskEncryptionConfig
-			if teamID == nil {
-				appConfig, err := ds.AppConfig(ctx)
-				if err != nil {
-					return err
-				}
-				cfg = appConfig.MDM.DiskEncryptionConfig()
-			} else {
-				teamMDM, err := ds.TeamMDMConfig(ctx, *teamID)
-				if err != nil {
-					return err
-				}
-				cfg = teamMDM.DiskEncryptionConfig()
-			}
-
-			if !cfg.MacOSEnabled && !cfg.MacOSEscrowEnabled {
-				return ds.DeleteMDMAppleConfigProfileByTeamAndIdentifier(ctx, teamID, mobileconfig.FleetFileVaultPayloadIdentifier)
-			}
-
-			profile := fleet.MDMAppleConfigProfile{
-				TeamID:                         teamID,
-				Identifier:                     mobileconfig.FleetFileVaultPayloadIdentifier,
-				Name:                           fleetmdm.FleetFileVaultProfileName,
-				Scope:                          fleet.PayloadScopeSystem,
-				Mobileconfig:                   buildFleetFileVaultMobileconfig(cfg),
-				HasFileVaultPayload:            cfg.MacOSEnabled,
-				HasFDERecoveryKeyEscrowPayload: cfg.MacOSEscrowEnabled,
-			}
-			return ds.UpsertMDMAppleFleetConfigProfile(ctx, profile)
-		},
+		MDMAppleReconcileFileVaultProfile: reconcileFileVaultProfile,
 		DeleteMDMAppleSetupAssistant: func(ctx context.Context, teamID *uint) error {
 			return svc.DeleteMDMAppleSetupAssistant(ctx, teamID)
 		},
@@ -255,9 +306,15 @@ func NewService(svc fleet.Service, args ...any) (fleet.Service, error) {
 		DeleteMDMAppleBootstrapPackage: func(ctx context.Context, teamID *uint, dryRun bool) error {
 			return svc.DeleteMDMAppleBootstrapPackage(ctx, teamID, dryRun)
 		},
-		MDMWindowsEnableOSUpdates:    func(_ context.Context, _ *uint, _ fleet.WindowsUpdates) error { return nil },
-		MDMWindowsDisableOSUpdates:   func(_ context.Context, _ *uint) error { return nil },
-		MDMAppleEditedAppleOSUpdates: func(_ context.Context, _ *uint, _ fleet.AppleDevice, _ fleet.AppleOSUpdateSettings) error { return nil },
+		MDMWindowsEnableOSUpdates: func(ctx context.Context, teamID *uint, updates fleet.WindowsUpdates) error {
+			return applyWindowsOSUpdatesProfile(ctx, ds, teamID, updates)
+		},
+		MDMWindowsDisableOSUpdates: func(ctx context.Context, teamID *uint) error {
+			return applyWindowsOSUpdatesProfile(ctx, ds, teamID, fleet.WindowsUpdates{})
+		},
+		MDMAppleEditedAppleOSUpdates: func(ctx context.Context, teamID *uint, appleDevice fleet.AppleDevice, updates fleet.AppleOSUpdateSettings) error {
+			return applyAppleOSUpdatesDeclaration(ctx, ds, teamID, appleDevice, updates)
+		},
 		SetupExperienceNextStep: func(ctx context.Context, host *fleet.Host) (bool, error) {
 			return svc.SetupExperienceNextStep(ctx, host)
 		},

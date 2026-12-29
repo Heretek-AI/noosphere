@@ -315,3 +315,32 @@ Branch: `m8/audit-closeout` (stacked on `m8/software-icons`).
 - Integration (MySQL/Redis):
   - `TestIntegrations/TestGetMacadminsData`, `TestAIProviderSettings`, `TestAIProviderGeneration`.
   - `TestIntegrationsEnterprise/TestEmbeddedMCP`, `TestHostAISessions`.
+
+## M7 MDM override slice (Apple DDM and Windows OS-update profiles, team disk encryption)
+
+Branch: `m7/mdm-overrides` (stacked on `m8/audit-closeout`).
+
+### Sources and specifications
+
+- Apple Declarative Device Management public declaration schema:
+  `com.apple.configuration.softwareupdate.enforcement.specific` with
+  `TargetOSVersion` and `TargetLocalDateTime`, and Fleet's host-target OS
+  variables for the `latest` sentinel.
+- Microsoft Update CSP public documentation (`./Device/Vendor/MSFT/Policy/Config/Update`)
+  for deadline, grace-period, and no-auto-reboot policies.
+- Noosphere public disk-encryption conflict, BitLocker PIN, FileVault profile
+  reconciliation, and activity contracts.
+
+### Inventory
+
+| Area | Files | Public spec basis | Tests |
+| --- | --- | --- | --- |
+| Apple-reserved OS-update DDM declaration upsert/delete | `server/service/extensions/mdm_os_updates.go`, `server/service/extensions/extensions.go` | Apple DDM software-update declaration schema; Fleet target variables | `mdm_os_updates_test.go`; `TestIntegrationsEnterprise/TestMDMAppleOSUpdates` |
+| Windows OS Updates SyncML profile upsert/delete | `server/service/extensions/mdm_os_updates.go`, `server/service/extensions/extensions.go` | Microsoft Update CSP | `mdm_os_updates_test.go`; `TestIntegrationsEnterprise/TestMDMWindowsUpdates` |
+| Team disk-encryption override parity | `server/service/extensions/extensions.go` | Noosphere disk-encryption settings, BitLocker PIN and FileVault contracts | `TestIntegrationsMDM/TestDiskEncryptionSettingsConflict` (follow-up verification) |
+
+### Verification
+
+- `go test ./server/service/extensions -count=1`.
+- MySQL/Redis integration: `TestIntegrationsEnterprise/TestMDMAppleOSUpdates`
+  and `TestIntegrationsEnterprise/TestMDMWindowsUpdates` passed.
