@@ -7,8 +7,14 @@ package extensions
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
+	"io"
 	"log/slog"
+	"net/http"
+	"net/url"
+	"strings"
+	"time"
 
 	"github.com/Heretek-AI/noosphere/pkg/file"
 	"github.com/Heretek-AI/noosphere/pkg/optjson"
@@ -213,12 +219,16 @@ func NewService(svc fleet.Service, args ...any) (fleet.Service, error) {
 			}
 			return ds.UpsertMDMAppleFleetConfigProfile(ctx, profile)
 		},
-		DeleteMDMAppleSetupAssistant:   func(_ context.Context, _ *uint) error { return nil },
-		MDMAppleSyncDEPProfiles:        func(_ context.Context) error { return nil },
-		DeleteMDMAppleBootstrapPackage: func(_ context.Context, _ *uint, _ bool) error { return nil },
-		MDMWindowsEnableOSUpdates:      func(_ context.Context, _ *uint, _ fleet.WindowsUpdates) error { return nil },
-		MDMWindowsDisableOSUpdates:     func(_ context.Context, _ *uint) error { return nil },
-		MDMAppleEditedAppleOSUpdates:   func(_ context.Context, _ *uint, _ fleet.AppleDevice, _ fleet.AppleOSUpdateSettings) error { return nil },
+		DeleteMDMAppleSetupAssistant: func(ctx context.Context, teamID *uint) error {
+			return svc.DeleteMDMAppleSetupAssistant(ctx, teamID)
+		},
+		MDMAppleSyncDEPProfiles: func(_ context.Context) error { return nil },
+		DeleteMDMAppleBootstrapPackage: func(ctx context.Context, teamID *uint, dryRun bool) error {
+			return svc.DeleteMDMAppleBootstrapPackage(ctx, teamID, dryRun)
+		},
+		MDMWindowsEnableOSUpdates:    func(_ context.Context, _ *uint, _ fleet.WindowsUpdates) error { return nil },
+		MDMWindowsDisableOSUpdates:   func(_ context.Context, _ *uint) error { return nil },
+		MDMAppleEditedAppleOSUpdates: func(_ context.Context, _ *uint, _ fleet.AppleDevice, _ fleet.AppleOSUpdateSettings) error { return nil },
 		SetupExperienceNextStep: func(ctx context.Context, host *fleet.Host) (bool, error) {
 			return svc.SetupExperienceNextStep(ctx, host)
 		},
@@ -228,7 +238,7 @@ func NewService(svc fleet.Service, args ...any) (fleet.Service, error) {
 		InstallVPPAppPostValidation: func(ctx context.Context, host *fleet.Host, vppApp *fleet.VPPApp, opts fleet.HostSoftwareInstallOptions) (string, error) {
 			return svc.InstallVPPAppPostValidation(ctx, host, vppApp, opts)
 		},
-		VerifyAppleAccountProvisioning: func(_ context.Context, _ fleet.AppleAccountProvisioning, _ string) error { return nil },
+		VerifyAppleAccountProvisioning: verifyAppleAccountProvisioning,
 	})
 	return svc, nil
 }
@@ -387,4 +397,50 @@ func ValidateSoftwareLabelsForUpdate(ctx context.Context, svc fleet.Service, exi
 		return false, nil, fmt.Errorf("software label validation unavailable")
 	}
 	return v.ValidateSoftwareLabelsForUpdate(ctx, existing, includeAny, excludeAny, includeAll)
+}
+
+// verifyAppleAccountProvisioning checks the configured OAuth token endpoint
+// accepts the client credentials. It performs a standard OAuth 2.0
+// client_credentials request against the public token endpoint.
+func verifyAppleAccountProvisioning(ctx context.Context, settings fleet.AppleAccountProvisioning, clientSecret string) error {
+	tokenURL := settings.OAuthIdPTokenURL.Value
+	clientID := settings.OAuthIdPClientID.Value
+	if tokenURL == "" || clientID == "" {
+		return fleet.NewInvalidArgumentError("mdm.apple_account_provisioning",
+			"OAuth token URL and client ID are required.")
+	}
+	form := url.Values{
+		"grant_type":    {"client_credentials"},
+		"client_id":     {clientID},
+		"client_secret": {clientSecret},
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, tokenURL, strings.NewReader(form.Encode()))
+	if err != nil {
+		return fleet.NewInvalidArgumentError("mdm.apple_account_provisioning.oauth_idp_token_url",
+			"Fleet couldn't get an OAuth response from the token URL.")
+	}
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	req.Header.Set("Accept", "application/json")
+	client := &http.Client{Timeout: 30 * time.Second}
+	resp, err := client.Do(req)
+	if err != nil {
+		return fleet.NewInvalidArgumentError("mdm.apple_account_provisioning.oauth_idp_token_url",
+			"Fleet couldn't get an OAuth response from the token URL.")
+	}
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	if resp.StatusCode >= 200 && resp.StatusCode < 300 {
+		return nil
+	}
+	var oauthErr struct {
+		Error            string `json:"error"`
+		ErrorDescription string `json:"error_description"`
+	}
+	_ = json.Unmarshal(body, &oauthErr)
+	code := oauthErr.Error
+	if code == "" {
+		code = fmt.Sprintf("HTTP %d", resp.StatusCode)
+	}
+	return fleet.NewInvalidArgumentError("mdm.apple_account_provisioning",
+		fmt.Sprintf("Your IdP rejected the client ID or client secret (%s).", code))
 }

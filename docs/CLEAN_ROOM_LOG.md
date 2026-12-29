@@ -59,6 +59,9 @@ Branch: `m7/wave-c` (stacked on `m6/wave-b` at `e0927a863a`).
 | Certificate service clients: DigiCert, EJBCA, EST, Google CAS, SCEP/NDES helpers | `server/certs/digicert`, `server/certs/ejbca`, `server/certs/est`, `server/certs/googlecas`, `server/certs/scep` | Public vendor API docs and RFC 7030/RFC 8894 | unit tests in `server/service/certificate_authorities_test.go` |
 | Certificate authority CRUD, validation, batch apply, request certificate | `server/service/certificate_authorities.go` | Fleet-compatible certificate authorities REST API and vendor APIs above | `server/service/certificate_authorities_test.go` |
 | Device policies and conditional-access bypass | `server/service/devices.go` | Device-authenticated endpoint contract; Okta/Microsoft conditional access bypass behavior | `TestListDevicePoliciesHiddenFilter`, `TestBypassConditionalAccess` in `m7_wave_c_test.go` |
+| MDM migration webhook | `server/service/devices.go` | macOS/Windows MDM migration webhook contract; device eligibility and critical-query refetch window | `server/service/devices_migration_test.go` |
+| Clean-room SCEP/EJBCA test servers and UPN helper | `server/certs/{sceptest,ejbcatest,certissue}`, `server/certs/ejbca` | RFC 8894 SCEP, RFC 5280 SAN/OtherName, Microsoft UPN OID `1.3.6.1.4.1.311.20.2.3`, EJBCA REST API | `server/mdm/scep/enrollment/enrollment_test.go`, `server/certs/ejbca/ejbca_test.go`, `server/certs/certissue/certissue_test.go` |
+| Apple account provisioning credential check | `server/service/extensions/extensions.go` | OAuth 2.0 client credentials (RFC 6749) against the configured IdP token endpoint | `server/service/extensions/verify_test.go` |
 
 ## Known gaps / follow-ups
 
@@ -68,15 +71,12 @@ are carried forward explicitly rather than hidden:
 - Account-driven Apple enrollment SSO URL/profile, MDM SSO initiation, Platform
   SSO (PSSO) endpoints (`PSSONonce`, `PSSORegisterDevice`, `PSSOToken`,
   `PSSOJWKS`, `PSSOAASA`), device SSO initiate/exchange.
-- MDM migration trigger webhook (`TriggerMigrateMDMDevice`) and calendar webhook
-  callback (`CalendarWebhook`).
+- Calendar webhook callback (`CalendarWebhook`).
 - Team MDM configuration persistence for OS updates/settings in `ModifyTeam`,
   plus Apple DDM and Windows OS-update profile generation and DEP profile sync
-  overrides (`MDMWindowsEnableOSUpdates`, `MDMWindowsDisableOSUpdates`,
-  `MDMAppleEditedAppleOSUpdates`, `MDMAppleSyncDEPProfiles`,
-  `VerifyAppleAccountProvisioning`).
+  override (`MDMWindowsEnableOSUpdates`, `MDMWindowsDisableOSUpdates`,
+  `MDMAppleEditedAppleOSUpdates`, `MDMAppleSyncDEPProfiles`).
 - `RequestCertificate` currently issues via Google CAS and EST/Hydrant; DigiCert,
   EJBCA and SCEP enrollment through caller-supplied CSRs are not yet wired.
-- Test-helper packages `server/certs/sceptest` and `server/certs/ejbcatest` are
-  still compile-compatible stubs; integration tests that depend on them require
-  MySQL/Redis and were not executed in this environment.
+- Integration tests that depend on MySQL/Redis were not executed in this
+  environment; the clean-room SCEP/EJBCA test helpers now back them.

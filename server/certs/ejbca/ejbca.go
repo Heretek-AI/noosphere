@@ -10,6 +10,7 @@ import (
 	"crypto/tls"
 	"crypto/x509"
 	"crypto/x509/pkix"
+	"encoding/asn1"
 	"encoding/base64"
 	"encoding/json"
 	"encoding/pem"
@@ -175,6 +176,13 @@ func (s *Service) GetCertificate(ctx context.Context, config fleet.EJBCA) (*flee
 		return nil, fmt.Errorf("generating EJBCA private key: %w", err)
 	}
 	tmpl := &x509.CertificateRequest{Subject: pkix.Name{CommonName: config.CertificateCommonName}}
+	if len(config.CertificateUserPrincipalNames) > 0 {
+		san, err := buildUPNSANExtension(config.CertificateUserPrincipalNames)
+		if err != nil {
+			return nil, fmt.Errorf("building EJBCA subject alternative name: %w", err)
+		}
+		tmpl.ExtraExtensions = []pkix.Extension{san}
+	}
 	csrDER, err := x509.CreateCertificateRequest(rand.Reader, tmpl, key)
 	if err != nil {
 		return nil, fmt.Errorf("creating EJBCA CSR: %w", err)
@@ -189,7 +197,19 @@ func (s *Service) GetCertificate(ctx context.Context, config fleet.EJBCA) (*flee
 	}
 	body, status, err := s.do(ctx, client, config, http.MethodPost, "/v1/certificate/pkcs10enroll", req)
 	if err != nil {
+		if strings.HasPrefix(err.Error(), "EJBCA request failed:") {
+			return nil, fleet.CertificateAuthorityTransientError{
+				Message:           fmt.Sprintf("EJBCA enrollment failed: %v", err),
+				RetryAfterSeconds: 5,
+			}
+		}
 		return nil, err
+	}
+	if status == http.StatusTooManyRequests || status >= 500 {
+		return nil, fleet.CertificateAuthorityTransientError{
+			Message:           fmt.Sprintf("EJBCA enrollment failed (status %d): %s", status, strings.TrimSpace(string(body))),
+			RetryAfterSeconds: 5,
+		}
 	}
 	if status < 200 || status >= 300 {
 		return nil, fmt.Errorf("EJBCA enrollment failed (status %d): %s", status, strings.TrimSpace(string(body)))
@@ -239,4 +259,37 @@ func (s *Service) GetCertificate(ctx context.Context, config fleet.EJBCA) (*flee
 		NotValidAfter:  cert.NotAfter,
 		SerialNumber:   serial,
 	}, nil
+}
+
+var (
+	oidSAN = asn1.ObjectIdentifier{2, 5, 29, 17}
+	oidUPN = asn1.ObjectIdentifier{1, 3, 6, 1, 4, 1, 311, 20, 2, 3}
+)
+
+// buildUPNSANExtension creates a SubjectAltName extension containing Microsoft
+// user principal name OtherName entries per RFC 5280.
+func buildUPNSANExtension(upns []string) (pkix.Extension, error) {
+	names := make([]asn1.RawValue, 0, len(upns))
+	for _, upn := range upns {
+		oidDER, err := asn1.Marshal(oidUPN)
+		if err != nil {
+			return pkix.Extension{}, err
+		}
+		valueDER, err := asn1.MarshalWithParams(upn, "utf8")
+		if err != nil {
+			return pkix.Extension{}, err
+		}
+		explicit := asn1.RawValue{Class: asn1.ClassContextSpecific, Tag: 0, IsCompound: true, Bytes: valueDER}
+		explicitDER, err := asn1.Marshal(explicit)
+		if err != nil {
+			return pkix.Extension{}, err
+		}
+		content := append(append([]byte{}, oidDER...), explicitDER...)
+		names = append(names, asn1.RawValue{Class: asn1.ClassContextSpecific, Tag: 0, IsCompound: true, Bytes: content})
+	}
+	value, err := asn1.Marshal(names)
+	if err != nil {
+		return pkix.Extension{}, err
+	}
+	return pkix.Extension{Id: oidSAN, Value: value}, nil
 }

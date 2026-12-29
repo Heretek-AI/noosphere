@@ -156,3 +156,12 @@ Running log of discoveries, command evidence, and discrepancies. Append-only per
 - Unit tests added/updated: `server/service/certificate_authorities_test.go`, `server/service/m7_wave_c_test.go`, `server/service/zero_touch_test.go`, rewritten free-license expectations in `bitlocker_pin_test.go` and `apple_mdm_test.go`.
 - Verification: `go build ./...`; `go test ./server/service ./server/mdm/android/service -count=1`; `bash scripts/ci/license-taint-gate.sh`; `bash scripts/ci/test-license-taint-gate.sh` (see command output in the commit handoff).
 - Known gaps carried forward: Apple account-driven enrollment/PSSO/device SSO flows, MDM migration and calendar webhooks, team MDM OS-update persistence + DDM/Windows OS-update/DEP sync overrides, VerifyAppleAccountProvisioning, CSR issuance via DigiCert/EJBCA/SCEP, and `certs/sceptest`/`certs/ejbcatest` test-helper bodies; integration tests requiring MySQL/Redis were not executed. See `docs/CLEAN_ROOM_LOG.md`.
+
+### M7 follow-up (`m7/wave-c-followups`)
+
+- Implemented `TriggerMigrateMDMDevice` (macOS migration eligibility, webhook POST, critical-query refetch window suppression) with unit tests in `server/service/devices_migration_test.go`.
+- Implemented clean-room `server/certs/sceptest` and `server/certs/ejbcatest` test servers (SCEP/RFC 8894 issuance/challenge/RA chain/crafted responses; EJBCA mTLS REST API with client-cert validation, CA/profile/end-entity checks, enrollment and snapshots) and `server/certs/certissue.UPNs`.
+- Improved `server/certs/ejbca`: UPN SubjectAltName extension on CSR, and transient error classification for 5xx/429/network failures so profile retries work.
+- Wired `VerifyAppleAccountProvisioning` override to an OAuth 2.0 client-credentials check against the configured IdP token URL; wired setup-assistant/bootstrap delete overrides to existing service methods.
+- Verification: `go build ./...`; `go test ./server/service ./server/service/extensions ./server/certs/... ./server/mdm/scep/enrollment ./server/mdm/android/service -count=1` all passed.
+- Remaining follow-ups: team MDM OS-update persistence and DDM/Windows OS-update/DEP-sync profile overrides; CSR issuance through DigiCert/EJBCA/SCEP in `RequestCertificate`.
