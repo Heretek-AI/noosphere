@@ -1680,9 +1680,30 @@ func (svc *Service) RequestPasswordReset(ctx context.Context, email string) erro
 }
 
 func (svc *Service) ListAvailableTeamsForUser(ctx context.Context, user *fleet.User) ([]*fleet.TeamSummary, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
+	// skipauth: Callers have already authorized access to the target user (or
+	// established the session user); this only lists the teams available to it.
 	svc.authz.SkipAuthorization(ctx)
 
-	return nil, fleet.ErrMissingLicense
+	if user == nil {
+		return []*fleet.TeamSummary{}, nil
+	}
+	if user.GlobalRole == nil {
+		available := make([]*fleet.TeamSummary, 0, len(user.Teams))
+		for _, team := range user.Teams {
+			available = append(available, &fleet.TeamSummary{
+				ID:          team.ID,
+				Name:        team.Name,
+				Description: team.Description,
+			})
+		}
+		return available, nil
+	}
+	teams, err := svc.ds.TeamsSummary(ctx)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "list available teams for user")
+	}
+	if teams == nil {
+		teams = []*fleet.TeamSummary{}
+	}
+	return teams, nil
 }

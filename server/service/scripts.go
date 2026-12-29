@@ -1268,6 +1268,19 @@ func (svc *Service) LockHost(ctx context.Context, hostID uint, viewPIN bool) (st
 		return "", err
 	}
 
+	// Personal (BYOD) Apple hosts must not be locked: locking would take over
+	// the user's own device. Android BYOD hosts can be locked because the
+	// command targets the work profile, so only non-Android hosts are checked.
+	if !fleet.IsAndroidPlatform(host.Platform) {
+		hostMDM, err := svc.ds.GetHostMDM(ctx, host.ID)
+		if err != nil {
+			return "", ctxerr.Wrap(ctx, err, "get host MDM info for lock host")
+		}
+		if hostMDM != nil && hostMDM.IsPersonalEnrollment {
+			return "", fleet.NewInvalidArgumentError("host_id", fleet.CantLockPersonalHostsMessage).WithStatus(http.StatusBadRequest)
+		}
+	}
+
 	lockWipe, err := svc.ds.GetHostLockWipeStatus(ctx, host)
 	if err != nil {
 		return "", ctxerr.Wrap(ctx, err, "get host lock wipe status")
@@ -1368,6 +1381,19 @@ func (svc *Service) WipeHost(ctx context.Context, hostID uint) error {
 	host, err := svc.authorizeHostMDMCommand(ctx, hostID, "wipe host")
 	if err != nil {
 		return err
+	}
+
+	// Personal (BYOD) Apple hosts must not be wiped: wiping would erase the
+	// user's own device. Android BYOD hosts can be wiped because the command
+	// removes the work profile only, so only non-Android hosts are checked.
+	if !fleet.IsAndroidPlatform(host.Platform) {
+		hostMDM, err := svc.ds.GetHostMDM(ctx, host.ID)
+		if err != nil {
+			return ctxerr.Wrap(ctx, err, "get host MDM info for wipe host")
+		}
+		if hostMDM != nil && hostMDM.IsPersonalEnrollment {
+			return fleet.NewInvalidArgumentError("host_id", fleet.CantWipePersonalHostsMessage).WithStatus(http.StatusBadRequest)
+		}
 	}
 
 	if host.FleetPlatform() == "android" {

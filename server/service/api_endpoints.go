@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 
+	apiendpoints "github.com/Heretek-AI/noosphere/server/api_endpoints"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
@@ -28,7 +29,8 @@ func listAPIEndpointsEndpoint(ctx context.Context, request any, svc fleet.Servic
 }
 
 func (svc *Service) ListAPIEndpoints(ctx context.Context) ([]fleet.APIEndpoint, error) {
-	// skipauth: No authorization check, this is a premium feature only
-	svc.authz.SkipAuthorization(ctx)
-	return nil, fleet.ErrMissingLicense
+	if err := svc.authz.Authorize(ctx, &fleet.APIEndpoint{}, fleet.ActionRead); err != nil {
+		return nil, err
+	}
+	return apiendpoints.GetAPIEndpoints(), nil
 }
