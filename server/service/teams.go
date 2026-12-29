@@ -53,7 +53,12 @@ func (svc *Service) ListTeams(ctx context.Context, opt fleet.ListOptions) ([]*fl
 	if err := svc.authz.Authorize(ctx, &fleet.Team{}, fleet.ActionRead); err != nil {
 		return nil, err
 	}
-	return svc.ds.ListTeams(ctx, fleet.TeamFilter{User: authz.UserFromContext(ctx)}, opt)
+	teams, err := svc.ds.ListTeams(ctx, fleet.TeamFilter{User: authz.UserFromContext(ctx), IncludeObserver: true}, opt)
+	if err != nil {
+		return nil, err
+	}
+	svc.maskTeamsSecrets(ctx, teams)
+	return teams, nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -119,7 +124,12 @@ func (svc *Service) GetTeam(ctx context.Context, tid uint) (*fleet.Team, error) 
 		}
 		return &fleet.Team{ID: 0, Name: fleet.DisplayNameNoTeam, Config: *cfg}, nil
 	}
-	return svc.ds.TeamWithExtras(ctx, tid)
+	team, err := svc.ds.TeamWithExtras(ctx, tid)
+	if err != nil {
+		return nil, err
+	}
+	svc.maskTeamSecrets(ctx, team)
+	return team, nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -151,14 +161,56 @@ func (svc *Service) NewTeam(ctx context.Context, p fleet.TeamPayload) (*fleet.Te
 	if err := svc.authz.Authorize(ctx, &fleet.Team{}, fleet.ActionWrite); err != nil {
 		return nil, err
 	}
-	team := &fleet.Team{}
+
+	rawName := ""
 	if p.Name != nil {
-		team.Name = *p.Name
+		rawName = *p.Name
 	}
+	name, err := svc.validateTeamName(ctx, rawName, 0)
+	if err != nil {
+		return nil, err
+	}
+
+	appCfg, err := svc.ds.AppConfig(ctx)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "get app config")
+	}
+
+	team := &fleet.Team{Name: name}
 	if p.Description != nil {
 		team.Description = *p.Description
 	}
-	return svc.ds.NewTeam(ctx, team)
+	team.Config.Features = *appCfg.Features.Copy()
+	team.Config.AgentOptions = copyAgentOptions(appCfg.AgentOptions)
+
+	if p.HostExpirySettings != nil {
+		if err := validateTeamHostExpiry(*p.HostExpirySettings); err != nil {
+			return nil, err
+		}
+		team.Config.HostExpirySettings = *p.HostExpirySettings
+	}
+
+	var secrets []*fleet.EnrollSecret
+	if p.Secrets != nil {
+		if err := validateTeamEnrollSecrets(p.Secrets); err != nil {
+			return nil, err
+		}
+		secrets = copyEnrollSecrets(p.Secrets)
+	} else {
+		secret, err := server.GenerateRandomText(fleet.EnrollSecretDefaultLength)
+		if err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "generate team enroll secret")
+		}
+		secrets = []*fleet.EnrollSecret{{Secret: secret}}
+	}
+	team.Secrets = secrets
+
+	created, err := svc.ds.NewTeam(ctx, team)
+	if err != nil {
+		return nil, err
+	}
+	svc.maskTeamSecrets(ctx, created)
+	return created, nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -218,17 +270,150 @@ func (svc *Service) ModifyTeam(ctx context.Context, id uint, payload fleet.TeamP
 	if err := svc.authz.Authorize(ctx, &fleet.Team{ID: id}, fleet.ActionWrite); err != nil {
 		return nil, err
 	}
-	team, err := svc.ds.TeamWithExtras(ctx, id)
+
+	isDefaultTeam := id == 0
+	var team *fleet.Team
+	var err error
+	if isDefaultTeam {
+		cfg, cfgErr := svc.ds.DefaultTeamConfig(ctx)
+		if cfgErr != nil {
+			return nil, cfgErr
+		}
+		if cfg == nil {
+			cfg = &fleet.TeamConfig{}
+		}
+		team = &fleet.Team{ID: 0, Name: fleet.DisplayNameNoTeam, Config: *cfg}
+	} else {
+		team, err = svc.ds.TeamWithExtras(ctx, id)
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	appCfg, err := svc.ds.AppConfig(ctx)
 	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "get app config")
+	}
+
+	invalid := &fleet.InvalidArgumentError{}
+
+	if !isDefaultTeam {
+		if payload.Name != nil {
+			name, err := svc.validateTeamName(ctx, *payload.Name, id)
+			if err != nil {
+				return nil, err
+			}
+			team.Name = name
+		}
+		if payload.Description != nil {
+			team.Description = *payload.Description
+		}
+		if payload.HostExpirySettings != nil {
+			if err := validateTeamHostExpiry(*payload.HostExpirySettings); err != nil {
+				return nil, err
+			}
+			team.Config.HostExpirySettings = *payload.HostExpirySettings
+		}
+	}
+
+	var (
+		oldHistoricalData     fleet.HistoricalDataSettings
+		historicalDataChanged bool
+	)
+	if !isDefaultTeam && payload.Features != nil {
+		oldHistoricalData, historicalDataChanged = applyTeamFeaturesPayload(&team.Config.Features, payload.Features)
+	}
+
+	var (
+		newSecrets      []*fleet.EnrollSecret
+		secretsProvided bool
+	)
+	if !isDefaultTeam && payload.Secrets != nil {
+		secretsProvided = true
+		if err := validateTeamEnrollSecrets(payload.Secrets); err != nil {
+			if !appendInvalidArgument(invalid, err) {
+				return nil, err
+			}
+		} else {
+			newSecrets = copyEnrollSecrets(payload.Secrets)
+		}
+	}
+
+	oldConditionalAccessEnabled := team.Config.Integrations.ConditionalAccessEnabled.Value
+	mergeTeamWebhookSettings(team, payload.WebhookSettings)
+	mergeTeamIntegrations(team, payload.Integrations)
+	conditionalAccessProvided := payload.Integrations != nil && payload.Integrations.ConditionalAccessEnabled.Set
+	if err := svc.validateTeamWebhooksAndIntegrations(
+		ctx,
+		team,
+		oldConditionalAccessEnabled,
+		conditionalAccessProvided,
+		appCfg,
+		invalid,
+	); err != nil {
 		return nil, err
 	}
-	if payload.Name != nil {
-		team.Name = *payload.Name
+
+	var effects teamMDMUpdateEffects
+	if !isDefaultTeam && payload.MDM != nil {
+		effects, err = svc.applyTeamMDMPayload(ctx, id, &team.Config.MDM, payload.MDM, appCfg, invalid)
+		if err != nil {
+			return nil, err
+		}
 	}
-	if payload.Description != nil {
-		team.Description = *payload.Description
+
+	if invalid.HasErrors() {
+		return nil, invalid
 	}
-	return svc.ds.SaveTeam(ctx, team)
+
+	if isDefaultTeam {
+		if err := svc.ds.SaveDefaultTeamConfig(ctx, &team.Config); err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "save default team config")
+		}
+		cfg, err := svc.ds.DefaultTeamConfig(ctx)
+		if err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "reload default team config")
+		}
+		if cfg == nil {
+			cfg = &fleet.TeamConfig{}
+		}
+		return &fleet.Team{ID: 0, Name: fleet.DisplayNameNoTeam, Config: *cfg}, nil
+	}
+
+	if _, err := svc.ds.SaveTeam(ctx, team); err != nil {
+		return nil, err
+	}
+	if secretsProvided {
+		if _, err := svc.applyTeamEnrollSecretsChange(ctx, id, team.Name, newSecrets); err != nil {
+			return nil, err
+		}
+	}
+
+	saved, err := svc.ds.TeamWithExtras(ctx, id)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "reload team after save")
+	}
+	if err := svc.applyTeamMDMEffects(ctx, saved, effects, appCfg); err != nil {
+		return nil, err
+	}
+	if historicalDataChanged {
+		savedID := saved.ID
+		savedName := saved.Name
+		if err := fleet.OnHistoricalDataChanged(
+			ctx,
+			svc,
+			svc.ds,
+			authz.UserFromContext(ctx),
+			oldHistoricalData,
+			saved.Config.Features.HistoricalData,
+			&savedID,
+			&savedName,
+		); err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "on historical data changed")
+		}
+	}
+	svc.maskTeamSecrets(ctx, saved)
+	return saved, nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -256,6 +441,9 @@ func deleteTeamEndpoint(ctx context.Context, request interface{}, svc fleet.Serv
 
 func (svc *Service) DeleteTeam(ctx context.Context, tid uint) error {
 	if err := svc.authz.Authorize(ctx, &fleet.Team{}, fleet.ActionWrite); err != nil {
+		return err
+	}
+	if _, err := svc.ds.TeamLite(ctx, tid); err != nil {
 		return err
 	}
 	return svc.ds.DeleteTeam(ctx, tid)
@@ -514,14 +702,42 @@ func (svc *Service) ModifyTeamAgentOptions(ctx context.Context, id uint, teamOpt
 		return nil, err
 	}
 	if len(teamOptions) > 0 {
-		opts := teamOptions
-		team.Config.AgentOptions = &opts
-		if !applyOptions.DryRun {
-			if _, err := svc.ds.SaveTeam(ctx, team); err != nil {
-				return nil, err
+		if !applyOptions.Force {
+			if err := fleet.ValidateJSONAgentOptions(ctx, svc.ds, teamOptions, id); err != nil {
+				err = fleet.SuggestAgentOptionsCorrection(err)
+				err = fleet.NewUserMessageError(err, http.StatusBadRequest)
+				return nil, ctxerr.Wrap(ctx, err, "validate agent options")
 			}
 		}
+		if applyOptions.DryRun {
+			svc.maskTeamSecrets(ctx, team)
+			return team, nil
+		}
+		opts := append(json.RawMessage(nil), teamOptions...)
+		changed := team.Config.AgentOptions == nil || string(*team.Config.AgentOptions) != string(opts)
+		team.Config.AgentOptions = &opts
+		if _, err := svc.ds.SaveTeam(ctx, team); err != nil {
+			return nil, err
+		}
+		if changed {
+			teamID := id
+			teamName := team.Name
+			if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), fleet.ActivityTypeEditedAgentOptions{
+				Global:   false,
+				TeamID:   &teamID,
+				TeamName: &teamName,
+			}); err != nil {
+				return nil, ctxerr.Wrap(ctx, err, "create activity for edited agent options")
+			}
+		}
+		saved, err := svc.ds.TeamWithExtras(ctx, id)
+		if err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "reload team after agent options update")
+		}
+		svc.maskTeamSecrets(ctx, saved)
+		return saved, nil
 	}
+	svc.maskTeamSecrets(ctx, team)
 	return team, nil
 }
 
@@ -552,6 +768,11 @@ func (svc *Service) ListTeamUsers(ctx context.Context, teamID uint, opt fleet.Li
 	if err := svc.authz.Authorize(ctx, &fleet.Team{ID: teamID}, fleet.ActionRead); err != nil {
 		return nil, err
 	}
+	if teamID != 0 {
+		if _, err := svc.ds.TeamLite(ctx, teamID); err != nil {
+			return nil, err
+		}
+	}
 	return svc.ds.ListUsers(ctx, fleet.UserListOptions{ListOptions: opt, TeamID: teamID})
 }
 
@@ -580,8 +801,45 @@ func (svc *Service) AddTeamUsers(ctx context.Context, teamID uint, users []fleet
 	if err := svc.authz.Authorize(ctx, &fleet.Team{ID: teamID}, fleet.ActionWriteMembers); err != nil {
 		return nil, err
 	}
-	if _, err := svc.ds.UpdateTeamUsers(ctx, teamID, users, nil); err != nil {
+	team, err := svc.ds.TeamLite(ctx, teamID)
+	if err != nil {
 		return nil, err
+	}
+	for _, u := range users {
+		if !fleet.ValidTeamRole(u.Role) {
+			return nil, fleet.NewInvalidArgumentError("role", fmt.Sprintf("invalid role %q", u.Role))
+		}
+	}
+	previous, err := svc.ds.UpdateTeamUsers(ctx, teamID, users, nil)
+	if err != nil {
+		return nil, err
+	}
+	user := authz.UserFromContext(ctx)
+	for _, u := range users {
+		prev, ok := previous[u.ID]
+		if !ok {
+			continue
+		}
+		var oldRole string
+		for _, ut := range prev.Teams {
+			if ut.ID == teamID {
+				oldRole = ut.Role
+				break
+			}
+		}
+		if oldRole == u.Role {
+			continue
+		}
+		if err := svc.NewActivity(ctx, user, fleet.ActivityTypeChangedUserTeamRole{
+			UserID:    u.ID,
+			UserName:  prev.Name,
+			UserEmail: prev.Email,
+			Role:      u.Role,
+			TeamID:    teamID,
+			TeamName:  team.Name,
+		}); err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "create activity for changed user team role")
+		}
 	}
 	return svc.ds.TeamWithExtras(ctx, teamID)
 }
@@ -599,12 +857,44 @@ func (svc *Service) DeleteTeamUsers(ctx context.Context, teamID uint, users []fl
 	if err := svc.authz.Authorize(ctx, &fleet.Team{ID: teamID}, fleet.ActionWriteMembers); err != nil {
 		return nil, err
 	}
+	team, err := svc.ds.TeamLite(ctx, teamID)
+	if err != nil {
+		return nil, err
+	}
 	removeIDs := make([]uint, 0, len(users))
 	for _, u := range users {
 		removeIDs = append(removeIDs, u.ID)
 	}
-	if _, err := svc.ds.UpdateTeamUsers(ctx, teamID, nil, removeIDs); err != nil {
+	previous, err := svc.ds.UpdateTeamUsers(ctx, teamID, nil, removeIDs)
+	if err != nil {
 		return nil, err
+	}
+	user := authz.UserFromContext(ctx)
+	for _, u := range users {
+		prev, ok := previous[u.ID]
+		if !ok {
+			continue
+		}
+		var oldRole string
+		for _, ut := range prev.Teams {
+			if ut.ID == teamID {
+				oldRole = ut.Role
+				break
+			}
+		}
+		if oldRole == "" {
+			continue
+		}
+		if err := svc.NewActivity(ctx, user, fleet.ActivityTypeDeletedUserTeamRole{
+			UserID:    u.ID,
+			UserName:  prev.Name,
+			UserEmail: prev.Email,
+			Role:      oldRole,
+			TeamID:    teamID,
+			TeamName:  team.Name,
+		}); err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "create activity for deleted user team role")
+		}
 	}
 	return svc.ds.TeamWithExtras(ctx, teamID)
 }
@@ -638,7 +928,18 @@ func (svc *Service) TeamEnrollSecrets(ctx context.Context, teamID uint) ([]*flee
 	if err := svc.authz.Authorize(ctx, &fleet.Team{ID: teamID}, fleet.ActionRead); err != nil {
 		return nil, err
 	}
-	return svc.ds.TeamEnrollSecrets(ctx, teamID)
+	secrets, err := svc.ds.TeamEnrollSecrets(ctx, teamID)
+	if err != nil {
+		return nil, err
+	}
+	if !svc.canReadTeamEnrollSecrets(ctx, teamID) {
+		for _, s := range secrets {
+			if s != nil {
+				s.Secret = fleet.MaskedPassword
+			}
+		}
+	}
+	return secrets, nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -664,16 +965,23 @@ func (svc *Service) ModifyTeamEnrollSecrets(ctx context.Context, teamID uint, se
 	if err := svc.authz.Authorize(ctx, &fleet.EnrollSecret{TeamID: &teamID}, fleet.ActionWrite); err != nil {
 		return nil, err
 	}
+	if secrets == nil {
+		return nil, fleet.NewInvalidArgumentError("secrets", "secrets must be provided")
+	}
 	enrollSecrets := make([]*fleet.EnrollSecret, 0, len(secrets))
 	for i := range secrets {
 		s := secrets[i]
 		s.TeamID = &teamID
 		enrollSecrets = append(enrollSecrets, &s)
 	}
-	if err := svc.ds.ApplyEnrollSecrets(ctx, &teamID, enrollSecrets); err != nil {
+	if err := validateTeamEnrollSecrets(enrollSecrets); err != nil {
 		return nil, err
 	}
-	return enrollSecrets, nil
+	team, err := svc.ds.TeamLite(ctx, teamID)
+	if err != nil {
+		return nil, err
+	}
+	return svc.applyTeamEnrollSecretsChange(ctx, teamID, team.Name, enrollSecrets)
 }
 
 // removedFleetName returns the error reason when name is "No team", or "All teams" for a caller that accepts "All fleets".

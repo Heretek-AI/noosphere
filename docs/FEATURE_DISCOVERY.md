@@ -600,3 +600,5 @@ endpoint-control and certificate paths from public specifications; provenance is
 - **M8 closeout:** Munki visibility (host macadmins/aggregation) and AI governance/sessions (AI provider/autofill, embedded MCP, host AI sessions) verified against existing implementation and integration tests; fixed host AI session order-key allowlist parity (`agent`, `username`, `model`, `output_token_count`).
 - **M7 MDM overrides:** reserved Apple DDM OS-update declarations (fixed and `latest` host-target variables), six-policy Windows OS Updates SyncML profile, and team disk-encryption override parity.
 - Remaining follow-ups: full team PATCH/spec settings, SCEP proxy, CSR issuance, and full integration sweep.
+
+- **M7 team PATCH (`m7/team-patch`):** full `ModifyTeam` payload handling (names, secrets/masking, host expiry, features, webhooks, integrations, disk encryption, Apple/Windows OS updates, recovery lock, setup experience, host name templates), plus team CRUD/member/agent-options/secret endpoint contract fixes. Remaining follow-up: `m7/team-specs` (`ApplyTeamSpecs`).
