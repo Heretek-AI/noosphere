@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Heretek-AI/noosphere/server/authz"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxdb"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
 	"github.com/Heretek-AI/noosphere/server/fleet"
@@ -45,11 +46,34 @@ func putSetupExperienceSoftware(ctx context.Context, request interface{}, svc fl
 }
 
 func (svc *Service) SetSetupExperienceSoftware(ctx context.Context, platform string, teamID uint, titleIDs []uint) error {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
+	if err := svc.authz.Authorize(ctx, &fleet.Team{ID: teamID}, fleet.ActionWrite); err != nil {
+		return err
+	}
 
-	return fleet.ErrMissingLicense
+	var teamName string
+	if teamID != 0 {
+		team, err := svc.ds.TeamLite(ctx, teamID)
+		if err != nil {
+			return ctxerr.Wrap(ctx, err, "get fleet for setup experience software")
+		}
+		teamName = team.Name
+	}
+
+	if titleIDs == nil {
+		titleIDs = []uint{}
+	}
+	if err := svc.ds.SetSetupExperienceSoftwareTitles(ctx, platform, teamID, titleIDs); err != nil {
+		return ctxerr.Wrap(ctx, err, "set setup experience software")
+	}
+
+	if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), fleet.ActivityEditedSetupExperienceSoftware{
+		Platform: platform,
+		TeamID:   teamID,
+		TeamName: teamName,
+	}); err != nil {
+		return ctxerr.Wrap(ctx, err, "create edited setup experience software activity")
+	}
+	return nil
 }
 
 type getSetupExperienceSoftwareRequest struct {
@@ -83,11 +107,23 @@ func getSetupExperienceSoftware(ctx context.Context, request interface{}, svc fl
 }
 
 func (svc *Service) ListSetupExperienceSoftware(ctx context.Context, platform string, teamID uint, opts fleet.ListOptions) ([]fleet.SoftwareTitleListResult, int, *fleet.PaginationMetadata, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
+	if err := svc.authz.Authorize(ctx, &fleet.Team{ID: teamID}, fleet.ActionRead); err != nil {
+		return nil, 0, nil, err
+	}
+	if teamID != 0 {
+		if _, err := svc.ds.TeamLite(ctx, teamID); err != nil {
+			return nil, 0, nil, ctxerr.Wrap(ctx, err, "get fleet for setup experience software")
+		}
+	}
 
-	return nil, 0, nil, fleet.ErrMissingLicense
+	titles, count, meta, err := svc.ds.ListSetupExperienceSoftwareTitles(ctx, platform, teamID, opts)
+	if err != nil {
+		return nil, 0, nil, ctxerr.Wrap(ctx, err, "list setup experience software")
+	}
+	if titles == nil {
+		titles = []fleet.SoftwareTitleListResult{}
+	}
+	return titles, count, meta, nil
 }
 
 type getSetupExperienceScriptRequest struct {
@@ -252,11 +288,259 @@ func (svc *Service) DeleteSetupExperienceScript(ctx context.Context, teamID *uin
 }
 
 func (svc *Service) SetupExperienceNextStep(ctx context.Context, host *fleet.Host) (bool, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
+	// Internal server-driven flow; no user auth.
 	svc.authz.SkipAuthorization(ctx)
+	if host == nil {
+		return false, ctxerr.New(ctx, "nil host for setup experience")
+	}
+	if !fleet.IsSetupExperienceSupported(host.Platform) {
+		return true, nil
+	}
+	hostUUID, err := fleet.HostUUIDForSetupExperience(host)
+	if err != nil {
+		return false, ctxerr.Wrap(ctx, err, "get host UUID for setup experience")
+	}
+	teamID := ptr.ValOrZero(host.TeamID)
+	statuses, err := svc.ds.ListSetupExperienceResultsByHostUUID(ctx, hostUUID, teamID)
+	if err != nil {
+		return false, ctxerr.Wrap(ctx, err, "list setup experience status results")
+	}
+	if len(statuses) == 0 {
+		return true, nil
+	}
 
-	return false, fleet.ErrMissingLicense
+	for _, status := range statuses {
+		if status.Status == fleet.SetupExperienceStatusCancelled {
+			continue
+		}
+		if err := status.IsValid(); err != nil {
+			return false, ctxerr.Wrap(ctx, err, "invalid setup experience status row")
+		}
+		if status.Status == fleet.SetupExperienceStatusSuccess || status.Status == fleet.SetupExperienceStatusFailure {
+			continue
+		}
+		if status.Status == fleet.SetupExperienceStatusRunning {
+			return false, nil
+		}
+
+		// Pending item. If an execution was already recorded (e.g. a
+		// previous attempt persisted it before marking running), just move
+		// it to running.
+		if status.HostSoftwareInstallsExecutionID != nil || status.NanoCommandUUID != nil || status.ScriptExecutionID != nil {
+			status.Status = fleet.SetupExperienceStatusRunning
+			if err := svc.ds.UpdateSetupExperienceStatusResult(ctx, status); err != nil {
+				return false, ctxerr.Wrap(ctx, err, "mark setup experience step running")
+			}
+			return false, nil
+		}
+
+		started, err := svc.startSetupExperienceStep(ctx, host, teamID, status)
+		if err != nil {
+			return false, err
+		}
+		if started {
+			return false, nil
+		}
+		// The step was skipped (e.g. policy gate passed) and marked terminal;
+		// stop here so the next poll advances to the following step.
+		return false, nil
+	}
+	return true, nil
+}
+
+// startSetupExperienceStep queues one pending setup experience item and
+// updates its status row. It returns true when the item was queued (status
+// running) or marked failed/skipped, false when it was left pending.
+func (svc *Service) startSetupExperienceStep(
+	ctx context.Context,
+	host *fleet.Host,
+	teamID uint,
+	status *fleet.SetupExperienceStatusResult,
+) (bool, error) {
+	switch {
+	case status.SoftwareInstallerID != nil:
+		if status.PolicyGated && (host.Platform == "windows" || fleet.IsLinux(host.Platform)) {
+			policyIDs, err := svc.ds.GetSetupExperiencePolicyIDsForInstaller(ctx, *status.SoftwareInstallerID)
+			if err != nil {
+				return false, ctxerr.Wrap(ctx, err, "get setup experience gating policies")
+			}
+			if len(policyIDs) > 0 {
+				allPass := true
+				anyFail := false
+				for _, policyID := range policyIDs {
+					res, err := svc.ds.GetSetupExperiencePolicyResult(ctx, host.ID, policyID, host.LastEnrolledAt)
+					if err != nil {
+						return false, ctxerr.Wrap(ctx, err, "get setup experience policy result")
+					}
+					if res == nil {
+						allPass = false
+						continue
+					}
+					if !*res {
+						anyFail = true
+						break
+					}
+				}
+				if !anyFail && allPass {
+					status.Status = fleet.SetupExperienceStatusSuccess
+					if err := svc.ds.UpdateSetupExperienceStatusResult(ctx, status); err != nil {
+						return false, ctxerr.Wrap(ctx, err, "mark skipped setup experience step success")
+					}
+					return true, nil
+				}
+				if !anyFail {
+					// Still waiting for fresh policy results.
+					return false, nil
+				}
+			}
+		}
+		execID, err := svc.ds.InsertSoftwareInstallRequest(ctx, host.ID, *status.SoftwareInstallerID, fleet.HostSoftwareInstallOptions{
+			ForSetupExperience: true,
+			WithRetries:        true,
+		})
+		if err != nil {
+			if err := svc.markSetupExperienceStepFailed(ctx, status, err); err != nil {
+				return false, err
+			}
+			return true, nil
+		}
+		status.HostSoftwareInstallsExecutionID = &execID
+		status.Status = fleet.SetupExperienceStatusRunning
+		if err := svc.ds.UpdateSetupExperienceStatusResult(ctx, status); err != nil {
+			return false, ctxerr.Wrap(ctx, err, "update setup experience software status")
+		}
+		return true, nil
+
+	case status.VPPAppTeamID != nil:
+		if status.SoftwareTitleID == nil {
+			if err := svc.markSetupExperienceStepFailed(ctx, status, fmt.Errorf("missing software title ID for VPP app")); err != nil {
+				return false, err
+			}
+			return true, nil
+		}
+		// Windows Microsoft Store apps are delivered by fleetd using a host
+		// software install execution ID, not an MDM command.
+		if status.VPPAppPlatform != nil && *status.VPPAppPlatform == string(fleet.WindowsPlatform) {
+			execID, err := svc.ds.InsertMicrosoftStoreAppInstallRequest(ctx, host.ID, *status.VPPAppTeamID, fleet.HostSoftwareInstallOptions{
+				ForSetupExperience: true,
+				WithRetries:        true,
+			})
+			if err != nil {
+				if err := svc.markSetupExperienceStepFailed(ctx, status, err); err != nil {
+					return false, err
+				}
+				return true, nil
+			}
+			status.HostSoftwareInstallsExecutionID = &execID
+			status.Status = fleet.SetupExperienceStatusRunning
+			if err := svc.ds.UpdateSetupExperienceStatusResult(ctx, status); err != nil {
+				return false, ctxerr.Wrap(ctx, err, "update setup experience store app status")
+			}
+			return true, nil
+		}
+		appID, err := status.VPPAppID()
+		if err != nil {
+			if err := svc.markSetupExperienceStepFailed(ctx, status, err); err != nil {
+				return false, err
+			}
+			return true, nil
+		}
+		vppApp := &fleet.VPPApp{
+			TitleID: *status.SoftwareTitleID,
+			VPPAppTeam: fleet.VPPAppTeam{
+				VPPAppID:   *appID,
+				AppTeamID:  *status.VPPAppTeamID,
+				VPPTokenID: status.VPPAppVPPTokenID,
+			},
+		}
+		// Platform is promoted from VPPAppID, but set explicitly for clarity in
+		// downstream code that reads VPPApp.Platform.
+		vppApp.Platform = appID.Platform
+		commandUUID, err := svc.InstallVPPAppPostValidation(ctx, host, vppApp, fleet.HostSoftwareInstallOptions{
+			ForSetupExperience: true,
+			WithRetries:        true,
+		})
+		if err != nil {
+			if err := svc.markSetupExperienceStepFailed(ctx, status, err); err != nil {
+				return false, err
+			}
+			return true, nil
+		}
+		status.NanoCommandUUID = &commandUUID
+		status.Status = fleet.SetupExperienceStatusRunning
+		if err := svc.ds.UpdateSetupExperienceStatusResult(ctx, status); err != nil {
+			return false, ctxerr.Wrap(ctx, err, "update setup experience VPP app status")
+		}
+		return true, nil
+
+	case status.InHouseAppID != nil:
+		if status.SoftwareTitleID == nil {
+			if err := svc.markSetupExperienceStepFailed(ctx, status, fmt.Errorf("missing software title ID for in-house app")); err != nil {
+				return false, err
+			}
+			return true, nil
+		}
+		commandUUID, err := svc.InstallInHouseAppForSetupExperience(ctx, host, *status.InHouseAppID, *status.SoftwareTitleID)
+		if err != nil {
+			if err := svc.markSetupExperienceStepFailed(ctx, status, err); err != nil {
+				return false, err
+			}
+			return true, nil
+		}
+		status.NanoCommandUUID = &commandUUID
+		status.Status = fleet.SetupExperienceStatusRunning
+		if err := svc.ds.UpdateSetupExperienceStatusResult(ctx, status); err != nil {
+			return false, ctxerr.Wrap(ctx, err, "update setup experience in-house app status")
+		}
+		return true, nil
+
+	case status.SetupExperienceScriptID != nil:
+		script, err := svc.ds.GetSetupExperienceScriptByID(ctx, *status.SetupExperienceScriptID)
+		if err != nil {
+			if err := svc.markSetupExperienceStepFailed(ctx, status, err); err != nil {
+				return false, err
+			}
+			return true, nil
+		}
+		scriptID := script.ID
+		result, err := svc.ds.NewHostScriptExecutionRequest(ctx, &fleet.HostScriptRequestPayload{
+			HostID:                  host.ID,
+			TeamID:                  teamID,
+			ScriptContentID:         script.ScriptContentID,
+			ScriptName:              script.Name,
+			SetupExperienceScriptID: &scriptID,
+		})
+		if err != nil {
+			if err := svc.markSetupExperienceStepFailed(ctx, status, err); err != nil {
+				return false, err
+			}
+			return true, nil
+		}
+		execID := result.ExecutionID
+		status.ScriptExecutionID = &execID
+		status.Status = fleet.SetupExperienceStatusRunning
+		if err := svc.ds.UpdateSetupExperienceStatusResult(ctx, status); err != nil {
+			return false, ctxerr.Wrap(ctx, err, "update setup experience script status")
+		}
+		return true, nil
+	}
+	return false, nil
+}
+
+func (svc *Service) markSetupExperienceStepFailed(ctx context.Context, status *fleet.SetupExperienceStatusResult, cause error) error {
+	msg := ""
+	if cause != nil {
+		msg = cause.Error()
+	}
+	if len(msg) > 255 {
+		msg = msg[:255]
+	}
+	status.Status = fleet.SetupExperienceStatusFailure
+	status.Error = &msg
+	if err := svc.ds.UpdateSetupExperienceStatusResult(ctx, status); err != nil {
+		return ctxerr.Wrap(ctx, err, "mark setup experience step failed")
+	}
+	return nil
 }
 
 func (svc *Service) IsAllSetupExperienceSoftwareRequired(ctx context.Context, host *fleet.Host) (bool, error) {
@@ -516,4 +800,119 @@ func transformPlatformListForSetupExperience(platforms string) string {
 		return "darwin"
 	}
 	return strings.ReplaceAll(platforms, "macos", "darwin")
+}
+
+// setupExperienceAppleProfiles returns the delivery status of the host's Apple
+// configuration profiles and declarations for the setup experience payload.
+func (svc *Service) setupExperienceAppleProfiles(ctx context.Context, host *fleet.Host) ([]*fleet.SetupExperienceConfigurationProfileResult, error) {
+	profiles, err := svc.ds.GetHostMDMAppleProfiles(ctx, host.UUID)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "get host Apple profiles for setup experience")
+	}
+	results := make([]*fleet.SetupExperienceConfigurationProfileResult, 0, len(profiles))
+	for i := range profiles {
+		prof := &profiles[i]
+		if prof.OperationType == fleet.MDMOperationTypeRemove {
+			continue
+		}
+		status := fleet.MDMDeliveryPending
+		if prof.Status != nil {
+			status = *prof.Status
+		}
+		results = append(results, &fleet.SetupExperienceConfigurationProfileResult{
+			ProfileUUID: prof.ProfileUUID,
+			Name:        prof.Name,
+			Status:      status,
+		})
+	}
+	return results, nil
+}
+
+// setupExperienceBootstrapPackage returns the status of the team's macOS
+// bootstrap package installation for this host, or nil when none is configured.
+func (svc *Service) setupExperienceBootstrapPackage(ctx context.Context, host *fleet.Host) (*fleet.SetupExperienceBootstrapPackageResult, error) {
+	teamID := ptr.ValOrZero(host.TeamID)
+	meta, err := svc.ds.GetMDMAppleBootstrapPackageMeta(ctx, teamID)
+	if err != nil {
+		if fleet.IsNotFound(err) {
+			return nil, nil
+		}
+		return nil, ctxerr.Wrap(ctx, err, "get bootstrap package metadata for setup experience")
+	}
+	status := fleet.MDMBootstrapPackagePending
+	if cmdUUID, err := svc.ds.GetHostBootstrapPackageCommand(ctx, host.UUID); err == nil && cmdUUID != "" {
+		results, err := svc.ds.GetMDMAppleCommandResults(ctx, cmdUUID, host.UUID)
+		if err != nil && !fleet.IsNotFound(err) {
+			return nil, ctxerr.Wrap(ctx, err, "get bootstrap package command results")
+		}
+		if len(results) > 0 {
+			switch results[0].Status {
+			case fleet.MDMAppleStatusAcknowledged:
+				status = fleet.MDMBootstrapPackageInstalled
+			case fleet.MDMAppleStatusError, fleet.MDMAppleStatusCommandFormatError:
+				status = fleet.MDMBootstrapPackageFailed
+			}
+		}
+	} else if err != nil && !fleet.IsNotFound(err) {
+		return nil, ctxerr.Wrap(ctx, err, "get bootstrap package command")
+	}
+	return &fleet.SetupExperienceBootstrapPackageResult{Name: meta.Name, Status: status}, nil
+}
+
+// setupExperienceAccountConfiguration returns the status of the optional
+// AccountConfiguration (SSO/managed local account) command, or nil if none was
+// sent to the host.
+func (svc *Service) setupExperienceAccountConfiguration(ctx context.Context, host *fleet.Host) (*fleet.SetupExperienceAccountConfigurationResult, error) {
+	adminFilter := fleet.TeamFilter{User: &fleet.User{GlobalRole: ptr.String(fleet.RoleAdmin)}}
+	cmds, _, _, err := svc.ds.ListMDMCommands(ctx, adminFilter, &fleet.MDMCommandListOptions{
+		ListOptions: fleet.ListOptions{PerPage: 1},
+		Filters: fleet.MDMCommandFilters{
+			HostIdentifier: host.UUID,
+			RequestType:    fleet.AccountConfigurationCmdName,
+		},
+	})
+	if err != nil {
+		if fleet.IsNotFound(err) {
+			return nil, nil
+		}
+		return nil, ctxerr.Wrap(ctx, err, "list AccountConfiguration commands for setup experience")
+	}
+	if len(cmds) == 0 {
+		return nil, nil
+	}
+	cmdUUID := cmds[0].CommandUUID
+	status := fleet.MDMDeliveryPending
+	results, err := svc.ds.GetMDMAppleCommandResults(ctx, cmdUUID, host.UUID)
+	if err != nil && !fleet.IsNotFound(err) {
+		return nil, ctxerr.Wrap(ctx, err, "get AccountConfiguration command results")
+	}
+	if len(results) > 0 {
+		switch results[0].Status {
+		case fleet.MDMAppleStatusAcknowledged:
+			status = fleet.MDMDeliveryVerified
+		case fleet.MDMAppleStatusError, fleet.MDMAppleStatusCommandFormatError:
+			status = fleet.MDMDeliveryFailed
+		}
+	}
+	return &fleet.SetupExperienceAccountConfigurationResult{
+		CommandUUID: cmdUUID,
+		Status:      string(status),
+	}, nil
+}
+
+// setupExperienceManualReleaseEnabled reports whether the host's team (or
+// global config) requires manual setup-assistant release.
+func (svc *Service) setupExperienceManualReleaseEnabled(ctx context.Context, host *fleet.Host) (bool, error) {
+	if host.TeamID == nil || *host.TeamID == 0 {
+		cfg, err := svc.ds.AppConfig(ctx)
+		if err != nil {
+			return false, ctxerr.Wrap(ctx, err, "get app config for setup experience release")
+		}
+		return cfg.MDM.MacOSSetup.EnableReleaseDeviceManually.Value, nil
+	}
+	team, err := svc.ds.TeamLite(ctx, *host.TeamID)
+	if err != nil {
+		return false, ctxerr.Wrap(ctx, err, "get fleet for setup experience release")
+	}
+	return team.Config.MDM.MacOSSetup.EnableReleaseDeviceManually.Value, nil
 }

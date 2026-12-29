@@ -5,10 +5,17 @@
 package scep
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"log/slog"
+	"net/http"
+	"net/url"
+	"regexp"
+	"strings"
 	"time"
 
 	"github.com/Heretek-AI/noosphere/server/fleet"
@@ -139,29 +146,152 @@ func NewSCEPConfigService(logger *slog.Logger, timeout *time.Duration) fleet.SCE
 	return &SCEPConfigService{Timeout: timeout, logger: logger}
 }
 
-// ValidateNDESSCEPAdminURL validates the configured NDES admin URL.
-func (s *SCEPConfigService) ValidateNDESSCEPAdminURL(_ context.Context, _ fleet.NDESSCEPProxyCA) error {
-	return errors.New("NDES SCEP proxy is not configured")
+func (s *SCEPConfigService) timeout() time.Duration {
+	if s != nil && s.Timeout != nil && *s.Timeout > 0 {
+		return *s.Timeout
+	}
+	return 10 * time.Second
+}
+
+func (s *SCEPConfigService) httpClient() *http.Client {
+	return &http.Client{Timeout: s.timeout()}
+}
+
+var ndesChallengeRegex = regexp.MustCompile(`(?is)(?:challenge password is:?\s*)?<B>\s*([^<\s]+)\s*</B>`)
+
+// ValidateNDESSCEPAdminURL validates the configured NDES admin URL by
+// requesting a challenge page with the configured credentials.
+func (s *SCEPConfigService) ValidateNDESSCEPAdminURL(ctx context.Context, proxy fleet.NDESSCEPProxyCA) error {
+	if _, err := s.fetchNDESChallenge(ctx, proxy, false); err != nil {
+		return err
+	}
+	return nil
 }
 
 // GetNDESSCEPChallenge requests a challenge from the NDES admin endpoint.
-func (s *SCEPConfigService) GetNDESSCEPChallenge(_ context.Context, _ fleet.NDESSCEPProxyCA) (string, error) {
-	return "", NewNDESTransientError("NDES SCEP proxy is not configured")
+func (s *SCEPConfigService) GetNDESSCEPChallenge(ctx context.Context, proxy fleet.NDESSCEPProxyCA) (string, error) {
+	return s.fetchNDESChallenge(ctx, proxy, true)
 }
 
-// ValidateSCEPURL validates a SCEP CA URL.
-func (s *SCEPConfigService) ValidateSCEPURL(_ context.Context, _ string) error {
-	return errors.New("SCEP URL validation is not available in this build")
+func (s *SCEPConfigService) fetchNDESChallenge(ctx context.Context, proxy fleet.NDESSCEPProxyCA, requireChallenge bool) (string, error) {
+	if strings.TrimSpace(proxy.AdminURL) == "" {
+		return "", NewNDESInvalidError("NDES SCEP admin URL is empty")
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, proxy.AdminURL, nil)
+	if err != nil {
+		return "", NewNDESInvalidError(fmt.Sprintf("Invalid NDES SCEP admin URL: %v", err))
+	}
+	if proxy.Username != "" || proxy.Password != "" {
+		req.SetBasicAuth(proxy.Username, proxy.Password)
+	}
+	resp, err := s.httpClient().Do(req)
+	if err != nil {
+		var urlErr *url.Error
+		if errors.As(err, &urlErr) && urlErr.Timeout() {
+			return "", NewNDESTransientError(fmt.Sprintf("Couldn't connect to NDES SCEP admin URL: %v", err))
+		}
+		return "", NewNDESTransientError(fmt.Sprintf("Couldn't connect to NDES SCEP admin URL: %v", err))
+	}
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	switch {
+	case resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden:
+		return "", NewNDESInsufficientPermissionsError("Invalid NDES SCEP admin URL or credentials")
+	case resp.StatusCode < 200 || resp.StatusCode >= 300:
+		lower := strings.ToLower(string(body))
+		switch {
+		case strings.Contains(lower, "password cache") || strings.Contains(lower, "cache full"):
+			return "", NewNDESPasswordCacheFullError("NDES SCEP password cache is full")
+		case strings.Contains(lower, "permission") || strings.Contains(lower, "not authorized"):
+			return "", NewNDESInsufficientPermissionsError("NDES SCEP account has insufficient permissions")
+		case resp.StatusCode >= 500:
+			return "", NewNDESTransientError(fmt.Sprintf("NDES SCEP admin request failed with status %d", resp.StatusCode))
+		default:
+			return "", NewNDESInvalidError(fmt.Sprintf("NDES SCEP admin request failed with status %d", resp.StatusCode))
+		}
+	}
+	var challenge string
+	if matches := ndesChallengeRegex.FindStringSubmatch(string(body)); len(matches) > 1 {
+		challenge = matches[1]
+	}
+	if requireChallenge && challenge == "" {
+		return "", NewNDESInvalidError("NDES SCEP admin response did not include a challenge password")
+	}
+	return challenge, nil
 }
 
-// ValidateSmallstepChallengeURL validates a Smallstep challenge URL.
-func (s *SCEPConfigService) ValidateSmallstepChallengeURL(_ context.Context, _ fleet.SmallstepSCEPProxyCA) error {
-	return errors.New("Smallstep SCEP proxy is not configured")
+// ValidateSCEPURL validates a SCEP CA URL by requesting its CA capabilities.
+func (s *SCEPConfigService) ValidateSCEPURL(ctx context.Context, rawURL string) error {
+	u, err := url.Parse(rawURL)
+	if err != nil || u.Scheme == "" || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https") {
+		return fmt.Errorf("Invalid SCEP URL")
+	}
+	q := u.Query()
+	q.Set("operation", "GetCACaps")
+	u.RawQuery = q.Encode()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.String(), nil)
+	if err != nil {
+		return fmt.Errorf("Invalid SCEP URL")
+	}
+	resp, err := s.httpClient().Do(req)
+	if err != nil {
+		return fmt.Errorf("couldn't find the CA at the specified URL: %w", err)
+	}
+	defer resp.Body.Close()
+	_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 1<<20))
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return fmt.Errorf("couldn't find the CA at the specified URL (status %d)", resp.StatusCode)
+	}
+	return nil
+}
+
+// ValidateSmallstepChallengeURL validates a Smallstep challenge URL and
+// its credentials.
+func (s *SCEPConfigService) ValidateSmallstepChallengeURL(ctx context.Context, ca fleet.SmallstepSCEPProxyCA) error {
+	if strings.TrimSpace(ca.ChallengeURL) == "" {
+		return errors.New("Invalid challenge URL or credentials")
+	}
+	_, err := s.fetchSmallstepChallenge(ctx, ca)
+	return err
 }
 
 // GetSmallstepSCEPChallenge requests a challenge from a Smallstep CA.
-func (s *SCEPConfigService) GetSmallstepSCEPChallenge(_ context.Context, _ fleet.SmallstepSCEPProxyCA) (string, error) {
-	return "", errors.New("Smallstep SCEP proxy is not configured")
+func (s *SCEPConfigService) GetSmallstepSCEPChallenge(ctx context.Context, ca fleet.SmallstepSCEPProxyCA) (string, error) {
+	return s.fetchSmallstepChallenge(ctx, ca)
+}
+
+func (s *SCEPConfigService) fetchSmallstepChallenge(ctx context.Context, ca fleet.SmallstepSCEPProxyCA) (string, error) {
+	if strings.TrimSpace(ca.ChallengeURL) == "" {
+		return "", errors.New("Invalid challenge URL or credentials")
+	}
+	reqBody, _ := json.Marshal(map[string]any{})
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, ca.ChallengeURL, bytes.NewReader(reqBody))
+	if err != nil {
+		return "", fmt.Errorf("Invalid challenge URL or credentials: %w", err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+	if ca.Username != "" || ca.Password != "" {
+		req.SetBasicAuth(ca.Username, ca.Password)
+	}
+	resp, err := s.httpClient().Do(req)
+	if err != nil {
+		return "", fmt.Errorf("Invalid challenge URL or credentials: %w", err)
+	}
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return "", fmt.Errorf("Invalid challenge URL or credentials (status %d)", resp.StatusCode)
+	}
+	var parsed struct {
+		Challenge string `json:"challenge"`
+	}
+	if err := json.Unmarshal(body, &parsed); err == nil && parsed.Challenge != "" {
+		return parsed.Challenge, nil
+	}
+	if trimmed := strings.TrimSpace(string(body)); trimmed != "" {
+		return trimmed, nil
+	}
+	return "", errors.New("Invalid challenge URL or credentials: no challenge returned")
 }
 
 // SCEPProxyService implements the SCEP proxy endpoints.

@@ -27,9 +27,11 @@ import (
 	"github.com/Heretek-AI/noosphere/server/contexts/installersize"
 	"github.com/Heretek-AI/noosphere/server/contexts/logging"
 	"github.com/Heretek-AI/noosphere/server/fleet"
+	apple_mdm "github.com/Heretek-AI/noosphere/server/mdm/apple"
 	"github.com/Heretek-AI/noosphere/server/mdm/apple/apple_apps"
 	"github.com/Heretek-AI/noosphere/server/mdm/apple/appmanifest"
 	"github.com/Heretek-AI/noosphere/server/mdm/apple/vpp"
+	"github.com/Heretek-AI/noosphere/server/mdm/nanomdm/mdm"
 	"github.com/Heretek-AI/noosphere/server/platform/endpointer"
 	platform_logging "github.com/Heretek-AI/noosphere/server/platform/logging"
 
@@ -816,6 +818,9 @@ func decodeStagedUploadFields(form *multipart.Form, fileField string) (uploadID,
 	if uploadID == "" {
 		return "", "", nil
 	}
+	if _, err := uuid.Parse(uploadID); err != nil {
+		return "", "", &fleet.BadRequestError{Message: "Invalid upload_id"}
+	}
 	if len(form.File[fileField]) > 0 {
 		return "", "", &fleet.BadRequestError{Message: fmt.Sprintf("only one of %s or upload_id can be provided", fileField)}
 	}
@@ -1397,11 +1402,179 @@ func (svc *Service) InstallVPPAppPostValidation(ctx context.Context, host *fleet
 		opts.VPPTokenID = tok.ID
 	}
 	opts.VPPAppTeamID = vppApp.AppTeamID
+
+	// Microsoft Store apps on Windows are delivered by fleetd and have no
+	// Apple VPP license or managed app configuration.
+	if vppApp.Platform == fleet.WindowsPlatform {
+		return svc.ds.InsertMicrosoftStoreAppInstallRequest(ctx, host.ID, vppApp.AppTeamID, opts)
+	}
+
+	// Preflight managed app configuration substitution so unresolvable Fleet
+	// variables fail the install with a visible reason instead of reserving a
+	// license or queueing a command that can never succeed.
 	commandUUID := uuid.NewString()
-	if err := svc.ds.InsertHostVPPSoftwareInstall(ctx, host.ID, vppApp.VPPAppID, commandUUID, "", opts); err != nil {
+	if len(vppApp.Configuration) > 0 {
+		if _, err := apple_mdm.SubstituteFleetVarsInAppConfig(ctx, svc.ds, vppApp.Configuration, apple_mdm.AppConfigSubstitutionHost{
+			HostID:         host.ID,
+			UUID:           host.UUID,
+			HardwareSerial: host.HardwareSerial,
+			Platform:       host.Platform,
+		}); err != nil {
+			var unresolvable *apple_mdm.UnresolvableAppConfigVarError
+			if errors.As(err, &unresolvable) {
+				reason := unresolvable.Error()
+				user, act, recErr := svc.ds.RecordFailedVPPAppInstall(ctx, host.ID, vppApp.VPPAppID, commandUUID, reason, opts)
+				if recErr != nil {
+					return "", ctxerr.Wrap(ctx, recErr, "record failed VPP app install")
+				}
+				if act != nil {
+					if actErr := svc.NewActivity(ctx, user, act); actErr != nil {
+						return "", ctxerr.Wrap(ctx, actErr, "create failed VPP app install activity")
+					}
+				}
+				if opts.ForSetupExperience {
+					return "", &fleet.PreflightInstallFailedError{Reason: reason}
+				}
+				return "", nil
+			}
+			return "", ctxerr.Wrap(ctx, err, "preflight app configuration substitution")
+		}
+	}
+
+	associatedEventID, err := svc.associateVPPAppSeat(ctx, host, vppApp, &opts)
+	if err != nil {
+		return "", err
+	}
+	if err := svc.ds.InsertHostVPPSoftwareInstall(ctx, host.ID, vppApp.VPPAppID, commandUUID, associatedEventID, opts); err != nil {
+		if associatedEventID != "" {
+			svc.releaseVPPSeatByID(ctx, host, vppApp, &opts)
+		}
 		return "", err
 	}
 	return commandUUID, nil
+}
+
+// associateVPPAppSeat reserves a VPP license seat for the host on the app's
+// VPP token and returns the Apple association event ID. Device-assigned
+// licenses use the host serial; Account-Driven User Enrollment hosts use the
+// Managed Apple ID's VPP client user ID.
+func (svc *Service) associateVPPAppSeat(ctx context.Context, host *fleet.Host, vppApp *fleet.VPPApp, opts *fleet.HostSoftwareInstallOptions) (string, error) {
+	if vppApp.VPPTokenID == nil {
+		return "", fleet.NewInvalidArgumentError("software", "Couldn't install. VPP token is not configured for this app.").WithStatus(http.StatusUnprocessableEntity)
+	}
+	tok, err := svc.ds.GetVPPToken(ctx, *vppApp.VPPTokenID)
+	if err != nil {
+		return "", ctxerr.Wrap(ctx, err, "get VPP token for license association")
+	}
+	opts.VPPTokenID = tok.ID
+	if vppTokenExpired(tok) {
+		return "", fleet.NewInvalidArgumentError("software", fmt.Sprintf("Couldn't install. VPP token %q is expired. Please renew it and try again.", tok.Location)).WithStatus(http.StatusBadRequest)
+	}
+	assets, err := vpp.GetAssets(ctx, tok.Token, &vpp.AssetFilter{AdamID: vppApp.AdamID})
+	if err != nil {
+		return "", ctxerr.Wrap(ctx, err, "get VPP assets for install")
+	}
+	var asset *vpp.Asset
+	for i := range assets {
+		if assets[i].AdamID == vppApp.AdamID {
+			asset = &assets[i]
+			break
+		}
+	}
+	if asset == nil {
+		return "", fleet.NewInvalidArgumentError("software", fmt.Sprintf("Couldn't install. App Store app %q is not available on VPP token %q.", vppApp.Name, tok.Location)).WithStatus(http.StatusUnprocessableEntity)
+	}
+	if asset.AvailableCount == 0 {
+		return "", fleet.NewInvalidArgumentError("software", fmt.Sprintf("Couldn't install. No available licenses for %q on VPP token %q.", vppApp.Name, tok.Location)).WithStatus(http.StatusUnprocessableEntity)
+	}
+	pricingParam := asset.PricingParam
+	if pricingParam == "" {
+		pricingParam = "STDQ"
+	}
+	req := &vpp.AssociateAssetsRequest{Assets: []vpp.Asset{{AdamID: vppApp.AdamID, PricingParam: pricingParam}}}
+
+	nanoEnroll, err := svc.ds.GetNanoMDMEnrollment(ctx, host.UUID)
+	if err != nil {
+		if !fleet.IsNotFound(err) {
+			return "", ctxerr.Wrap(ctx, err, "get nano MDM enrollment for VPP install")
+		}
+	} else if nanoEnroll != nil && nanoEnroll.Type == mdm.EnrollType(mdm.UserEnrollmentDevice).String() {
+		managedAppleID, err := svc.ds.GetHostManagedAppleID(ctx, host.ID)
+		if err != nil {
+			if fleet.IsNotFound(err) {
+				return "", fleet.NewInvalidArgumentError("software", "Couldn't install. Host has no Managed Apple ID for user-scoped VPP install.").WithStatus(http.StatusUnprocessableEntity)
+			}
+			return "", ctxerr.Wrap(ctx, err, "get host managed Apple ID")
+		}
+		if managedAppleID == "" {
+			return "", fleet.NewInvalidArgumentError("software", "Couldn't install. Host has no Managed Apple ID for user-scoped VPP install.").WithStatus(http.StatusUnprocessableEntity)
+		}
+		clientUser, err := svc.ds.GetVPPClientUser(ctx, tok.ID, managedAppleID)
+		if err != nil && !fleet.IsNotFound(err) {
+			return "", ctxerr.Wrap(ctx, err, "get VPP client user")
+		}
+		if clientUser == nil {
+			clientID := uuid.NewString()
+			appleUserID, err := vpp.RegisterUser(ctx, tok.Token, clientID, managedAppleID)
+			if err != nil {
+				return "", ctxerr.Wrap(ctx, err, "register VPP client user")
+			}
+			row := &fleet.VPPClientUser{
+				VPPTokenID:     tok.ID,
+				ManagedAppleID: managedAppleID,
+				ClientUserID:   clientID,
+				Status:         fleet.VPPClientUserStatusRegistered,
+			}
+			if appleUserID != "" {
+				row.AppleUserID = &appleUserID
+			}
+			if err := svc.ds.InsertVPPClientUser(ctx, row); err != nil {
+				return "", ctxerr.Wrap(ctx, err, "store VPP client user")
+			}
+			clientUser = row
+		}
+		req.ClientUserIds = []string{clientUser.ClientUserID}
+	} else {
+		if host.HardwareSerial == "" {
+			return "", fleet.NewInvalidArgumentError("software", "Couldn't install. Host has no hardware serial for VPP license association.").WithStatus(http.StatusUnprocessableEntity)
+		}
+		req.SerialNumbers = []string{host.HardwareSerial}
+	}
+
+	eventID, err := vpp.AssociateAssets(ctx, tok.Token, req)
+	if err != nil {
+		return "", ctxerr.Wrap(ctx, err, "associate VPP assets")
+	}
+	return eventID, nil
+}
+
+func (svc *Service) releaseVPPSeatByID(ctx context.Context, host *fleet.Host, vppApp *fleet.VPPApp, opts *fleet.HostSoftwareInstallOptions) {
+	if opts.VPPTokenID == 0 {
+		return
+	}
+	tok, err := svc.ds.GetVPPToken(ctx, opts.VPPTokenID)
+	if err != nil {
+		return
+	}
+	req := &vpp.DisassociateAssetsRequest{Assets: []vpp.Asset{{AdamID: vppApp.AdamID, PricingParam: "STDQ"}}}
+	nanoEnroll, _ := svc.ds.GetNanoMDMEnrollment(ctx, host.UUID)
+	if nanoEnroll != nil && nanoEnroll.Type == mdm.EnrollType(mdm.UserEnrollmentDevice).String() {
+		managedAppleID, _ := svc.ds.GetHostManagedAppleID(ctx, host.ID)
+		if managedAppleID == "" {
+			return
+		}
+		clientUser, err := svc.ds.GetVPPClientUser(ctx, tok.ID, managedAppleID)
+		if err != nil || clientUser == nil {
+			return
+		}
+		req.ClientUserIds = []string{clientUser.ClientUserID}
+	} else {
+		if host.HardwareSerial == "" {
+			return
+		}
+		req.SerialNumbers = []string{host.HardwareSerial}
+	}
+	_, _ = vpp.DisassociateAssets(tok.Token, req)
 }
 
 func (svc *Service) InstallInHouseAppForSetupExperience(ctx context.Context, host *fleet.Host, inHouseAppID uint, softwareTitleID uint) (string, error) {
@@ -1409,7 +1582,35 @@ func (svc *Service) InstallInHouseAppForSetupExperience(ctx context.Context, hos
 		return "", fleet.NewInvalidArgumentError("host", "host is required").WithStatus(http.StatusBadRequest)
 	}
 	appUUID := uuid.NewString()
-	if err := svc.ds.InsertHostInHouseAppInstall(ctx, host.ID, inHouseAppID, softwareTitleID, appUUID, fleet.HostSoftwareInstallOptions{ForSetupExperience: true}); err != nil {
+	opts := fleet.HostSoftwareInstallOptions{ForSetupExperience: true}
+	cfg, err := svc.ds.GetInHouseAppConfiguration(ctx, inHouseAppID)
+	if err == nil && len(cfg) > 0 {
+		if _, subErr := apple_mdm.SubstituteFleetVarsInAppConfig(ctx, svc.ds, cfg, apple_mdm.AppConfigSubstitutionHost{
+			HostID:         host.ID,
+			UUID:           host.UUID,
+			HardwareSerial: host.HardwareSerial,
+			Platform:       host.Platform,
+		}); subErr != nil {
+			var unresolvable *apple_mdm.UnresolvableAppConfigVarError
+			if errors.As(subErr, &unresolvable) {
+				reason := unresolvable.Error()
+				user, act, recErr := svc.ds.RecordFailedInHouseAppInstall(ctx, host.ID, inHouseAppID, appUUID, reason, opts)
+				if recErr != nil {
+					return "", ctxerr.Wrap(ctx, recErr, "record failed in-house app install")
+				}
+				if act != nil {
+					if actErr := svc.NewActivity(ctx, user, act); actErr != nil {
+						return "", ctxerr.Wrap(ctx, actErr, "create failed in-house app install activity")
+					}
+				}
+				return "", &fleet.PreflightInstallFailedError{Reason: reason}
+			}
+			return "", ctxerr.Wrap(ctx, subErr, "preflight in-house app configuration substitution")
+		}
+	} else if err != nil && !fleet.IsNotFound(err) {
+		return "", ctxerr.Wrap(ctx, err, "get in-house app configuration")
+	}
+	if err := svc.ds.InsertHostInHouseAppInstall(ctx, host.ID, inHouseAppID, softwareTitleID, appUUID, opts); err != nil {
 		return "", err
 	}
 	return appUUID, nil

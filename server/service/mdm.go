@@ -57,6 +57,7 @@ import (
 	"github.com/Heretek-AI/noosphere/server/variables"
 	"github.com/Heretek-AI/noosphere/server/worker"
 	"github.com/go-sql-driver/mysql"
+	"github.com/google/uuid"
 )
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -5028,11 +5029,80 @@ func clearPasscodeEndpoint(ctx context.Context, request any, svc fleet.Service) 
 }
 
 func (svc *Service) ClearPasscode(ctx context.Context, hostID uint) (*fleet.CommandEnqueueResult, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return nil, fleet.ErrMissingLicense
+	if err := svc.authz.Authorize(ctx, &fleet.Host{}, fleet.ActionList); err != nil {
+		return nil, authz.GitOpsHostListError(ctx, err)
+	}
+	host, err := svc.ds.Host(ctx, hostID)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "get host for clear passcode")
+	}
+	notFoundErr := ctxerr.Wrap(ctx, common_mysql.NotFound("Host").WithID(hostID), "clear passcode")
+	if err := svc.authz.AuthorizeOrNotFound(ctx, fleet.MDMCommandAuthz{
+		TeamID:   host.TeamID,
+		Platform: host.Platform,
+	}, fleet.ActionClearPasscode, notFoundErr); err != nil {
+		return nil, err
+	}
+	if fleet.IsAndroidPlatform(host.Platform) {
+		if svc.androidSvc == nil {
+			return nil, ctxerr.New(ctx, "Android MDM is not configured")
+		}
+		cmdUUID, err := svc.androidSvc.ClearAndroidPasscode(ctx, hostID)
+		if err != nil {
+			return nil, err
+		}
+		if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), fleet.ActivityTypeClearedPasscode{
+			HostID:          host.ID,
+			HostDisplayName: host.DisplayName(),
+		}); err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "create cleared passcode activity")
+		}
+		return &fleet.CommandEnqueueResult{
+			CommandUUID: cmdUUID,
+			RequestType: string(android.MDMAndroidCommandTypeResetPassword),
+			Platform:    "android",
+		}, nil
+	}
+	if !fleet.IsAppleMobilePlatform(host.Platform) {
+		return nil, fleet.NewInvalidArgumentError("host_id", "ClearPasscode command is only available for iOS and iPadOS hosts.").WithStatus(http.StatusBadRequest)
+	}
+	hostMDM, err := svc.ds.GetHostMDM(ctx, hostID)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "get host MDM info for clear passcode")
+	}
+	if hostMDM != nil && hostMDM.IsPersonalEnrollment {
+		return nil, fleet.NewInvalidArgumentError("host_id", fleet.CantClearPasscodePersonalHostsMessage).WithStatus(http.StatusBadRequest)
+	}
+	connected, err := svc.ds.IsHostConnectedToFleetMDM(ctx, host)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "check if host is connected to Fleet MDM")
+	}
+	if !connected {
+		return nil, fleet.NewInvalidArgumentError("host_id", "Couldn't clear the passcode because the host doesn't have MDM turned on.").WithStatus(http.StatusBadRequest)
+	}
+	if svc.mdmAppleCommander == nil {
+		return nil, ctxerr.New(ctx, "Apple MDM commander is not configured")
+	}
+	cmdUUID := uuid.NewString()
+	if err := svc.mdmAppleCommander.ClearPasscode(ctx, []string{host.UUID}, cmdUUID); err != nil {
+		if notifErr, ok := errors.AsType[*apple_mdm.NotificationFailedError](err); ok {
+			svc.logger.WarnContext(ctx, "ClearPasscode command enqueued but APNs push failed",
+				"host_uuid", host.UUID, "command_uuid", cmdUUID, "error", notifErr)
+		} else {
+			return nil, ctxerr.Wrap(ctx, err, "enqueue ClearPasscode command")
+		}
+	}
+	if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), fleet.ActivityTypeClearedPasscode{
+		HostID:          host.ID,
+		HostDisplayName: host.DisplayName(),
+	}); err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "create cleared passcode activity")
+	}
+	return &fleet.CommandEnqueueResult{
+		CommandUUID: cmdUUID,
+		RequestType: fleet.AppleMDMCommandTypeClearPasscode,
+		Platform:    host.Platform,
+	}, nil
 }
 
 type cancelHostMDMCommandRequest struct {
@@ -5056,9 +5126,23 @@ func cancelHostMDMCommandEndpoint(ctx context.Context, request any, svc fleet.Se
 }
 
 func (svc *Service) CancelHostMDMCommand(ctx context.Context, hostID uint, commandUUID string) error {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return fleet.ErrMissingLicense
+	host, err := svc.authorizeHostMDMCommand(ctx, hostID, "cancel MDM command")
+	if err != nil {
+		return err
+	}
+	if !fleet.IsApplePlatform(host.Platform) {
+		return fleet.NewInvalidArgumentError("host_id", "Only Apple MDM commands can be canceled.").WithStatus(http.StatusBadRequest)
+	}
+	requestType, err := svc.ds.CancelHostMDMCommand(ctx, host, commandUUID)
+	if err != nil {
+		return err
+	}
+	if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), fleet.ActivityTypeCanceledMDMCommand{
+		HostID:          host.ID,
+		HostDisplayName: host.DisplayName(),
+		CommandType:     requestType,
+	}); err != nil {
+		return ctxerr.Wrap(ctx, err, "create canceled MDM command activity")
+	}
+	return nil
 }
