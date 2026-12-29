@@ -287,3 +287,31 @@ Branch: `m8/software-icons` (stacked on `m8/calendar`).
   `go test ./server/service -count=1`.
 - MySQL/Redis integration: `TestSoftwareTitleIcons` and
   `TestSoftwareTitleCustomIconsPermissions` passed.
+
+## M8 audit closeout (Munki visibility and AI governance/sessions verification)
+
+Branch: `m8/audit-closeout` (stacked on `m8/software-icons`).
+
+### Verification scope and sources
+
+- Public Munki compatibility/visibility contract: `munki_info` osquery ingestion,
+  host `macadmins` Munki version/issues, aggregated Munki versions/issues, and
+  `GenerateAggregatedMunkiAndMDM` cron. Re-verified against the existing clean-room
+  implementation and integration tests rather than rebuilding it.
+- Public AI governance/sessions contract: AI provider settings/BYOK, AI Profile
+  Builder/autofill, embedded MCP availability/authz/origin checks, and host AI
+  session list/get/event endpoints. Re-verified with unit and MySQL/Redis integration tests.
+
+### Defect found and fixed during audit
+
+- Host AI session listing rejected valid datastore-supported order keys
+  (`agent`, `username`, `model`, `output_token_count`) with 422 in the service
+  layer, contradicting the integration contract. Updated service validation to
+  accept the same allowlist as `server/datastore/mysql/host_ai_sessions.go`.
+
+### Verification
+
+- Unit: Munki/MCP/AI-focused `go test ./server/service -run '...'` -> 75 passed.
+- Integration (MySQL/Redis):
+  - `TestIntegrations/TestGetMacadminsData`, `TestAIProviderSettings`, `TestAIProviderGeneration`.
+  - `TestIntegrationsEnterprise/TestEmbeddedMCP`, `TestHostAISessions`.

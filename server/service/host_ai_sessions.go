@@ -68,8 +68,10 @@ func (svc *Service) ListHostAISessions(ctx context.Context, hostID uint, opts fl
 	if err := validateAISessionCategory(opts.Category); err != nil {
 		return nil, nil, err
 	}
-	if opts.OrderKey != "" && opts.OrderKey != "started_at" && opts.OrderKey != "ended_at" {
-		return nil, nil, fleet.NewInvalidArgumentError("order_key", "order_key must be one of started_at, ended_at")
+	switch opts.OrderKey {
+	case "", "started_at", "ended_at", "agent", "username", "model", "output_token_count":
+	default:
+		return nil, nil, fleet.NewInvalidArgumentError("order_key", "order_key must be one of started_at, ended_at, agent, username, model, output_token_count")
 	}
 	if opts.After != "" {
 		return nil, nil, fleet.NewInvalidArgumentError("after", "cursor-based pagination is not supported")
