@@ -132,6 +132,10 @@ type Service struct {
 	// skipping replay protection.
 	pssoNonceStore fleet.PSSONonceStore
 
+	// distributedLock is the Redis-backed lock used by calendar webhook
+	// processing and other cross-instance workflows.
+	distributedLock fleet.Lock
+
 	// packConfigCache caches marshaled pack config JSON per (teamID, queryReportsDisabled).
 	// Avoids redundant DB queries and JSON marshaling for identical pack configs.
 	// Nil when osquery.config_in_memory_cache is disabled.
@@ -334,6 +338,11 @@ func (svc *Service) SetPSSONonceStore(store fleet.PSSONonceStore) {
 	svc.pssoNonceStore = store
 }
 
+// SetDistributedLock sets the cross-instance lock used by calendar webhooks.
+func (svc *Service) SetDistributedLock(lock fleet.Lock) {
+	svc.distributedLock = lock
+}
+
 type validationMiddleware struct {
 	fleet.Service
 	ds              fleet.Datastore
@@ -402,6 +411,10 @@ func (svc *Service) SetGoogleCASService(s fleet.GoogleCASService) {
 
 func (v validationMiddleware) SetPSSONonceStore(store fleet.PSSONonceStore) {
 	v.Service.(*Service).SetPSSONonceStore(store)
+}
+
+func (v validationMiddleware) SetDistributedLock(lock fleet.Lock) {
+	v.Service.(*Service).SetDistributedLock(lock)
 }
 
 func (v validationMiddleware) SetMicrosoftGraphClientFactory(factory msgraph.ClientFactory) {

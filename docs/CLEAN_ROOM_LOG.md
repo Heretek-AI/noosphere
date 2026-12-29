@@ -232,3 +232,30 @@ Branch: `m8/psso` (stacked on `m8/cleanup`).
 - `go build ./...`; `go vet ./server/service ./server/mdm/psso`;
   `go test ./server/service ./server/mdm/psso -count=1`.
 - MySQL/Redis integration: `TestIntegrationsMDM/TestApplePlatformSSO` passed.
+
+## M8 maintenance-window calendar slice (Google Calendar client and webhook)
+
+Branch: `m8/calendar` (stacked on `m8/psso`).
+
+### Sources and specifications
+
+- Google Calendar API v3 public REST contract: event list/insert/get/update/delete,
+  push notification channels (`Events.Watch`/`Channels.Stop`), and service
+  account JWT domain-wide delegation.
+- Noosphere public calendar maintenance-window contract: business-day 30-minute
+  slots, event body regeneration, Google push callback validation, event queueing
+  under the distributed lock, and channel lifecycle (`server/fleet/calendar.go`,
+  `server/cron/calendar_cron.go`, integration tests).
+
+### Inventory
+
+| Area | Files | Public spec basis | Tests |
+| --- | --- | --- | --- |
+| Google Calendar client and mock provider | `server/calendar/calendar.go` | Google Calendar API v3; service account delegation; existing mock helper contract | `server/calendar/calendar_test.go`; `server/cron/calendar_cron_test.go` |
+| Calendar webhook processing, channel validation, lock/queue and replacement | `server/service/calendar.go`, `server/service/service.go`, `server/service/extensions/extensions.go` | Noosphere calendar push-callback contract | `TestIntegrationsEnterprise/TestCalendarEvents`, `TestCalendarEventsTransferringHosts`, `TestCalendarCallback`, `TestCalendarEventBodyUpdate` |
+
+### Verification
+
+- `go build ./...`; `go vet ./server/service ./server/calendar`;
+  `go test ./server/service ./server/calendar ./server/cron -count=1`.
+- MySQL/Redis integration: all four `TestCalendar*` enterprise tests passed.
