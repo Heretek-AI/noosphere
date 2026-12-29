@@ -230,48 +230,10 @@ func parseURLEncodedForm(ctx context.Context, r io.Reader) (url.Values, error) {
 	return form, nil
 }
 
-// ----- core-side service-method stubs --------------------------------------
-//
-// All PSSO business logic lives in ee/server/service. The core stubs below
-// return fleet.ErrMissingLicense so unlicensed Fleet deployments respond with
-// a well-formed error instead of 404. The ee implementation overrides these
-// methods on the embedded core Service.
-
-func (svc *Service) PSSONonce(ctx context.Context) (string, error) {
-	// skipauth: Implementation returns only the license error; nothing to authorize.
-	svc.authz.SkipAuthorization(ctx)
-	return "", fleet.ErrMissingLicense
-}
-
-func (svc *Service) PSSORegisterDevice(ctx context.Context, _ fleet.PSSODeviceRegistrationRequest) error {
-	// skipauth: Implementation returns only the license error; nothing to authorize.
-	svc.authz.SkipAuthorization(ctx)
-	return fleet.ErrMissingLicense
-}
-
-func (svc *Service) PSSOToken(ctx context.Context, _ []byte) ([]byte, error) {
-	// skipauth: Implementation returns only the license error; nothing to authorize.
-	svc.authz.SkipAuthorization(ctx)
-	return nil, fleet.ErrMissingLicense
-}
-
-func (svc *Service) PSSOJWKS(ctx context.Context) ([]byte, error) {
-	// skipauth: Implementation returns only the license error; nothing to authorize.
-	svc.authz.SkipAuthorization(ctx)
-	return nil, fleet.ErrMissingLicense
-}
-
-func (svc *Service) PSSOAASA(ctx context.Context) ([]byte, error) {
-	// skipauth: Implementation returns only the license error; nothing to authorize.
-	svc.authz.SkipAuthorization(ctx)
-	return nil, fleet.ErrMissingLicense
-}
-
 // ----- PSSO asset bootstrap -------------------------------------------------
 //
-// The signing key and CA are pure crypto + datastore work, so they live here in
-// core (callable from ModifyAppConfig) rather than in ee/. The ee service only
-// loads them back, using the standard PEM encodings written below.
+// The signing key, CA, and encryption key are pure crypto + datastore work,
+// called from ModifyAppConfig and by the PSSO service methods.
 
 // pssoCAValidYears is the lifetime of the self-signed Platform SSO CA, matching
 // other CAs in fleet and minted once, when the feature is first configured.
