@@ -19,6 +19,7 @@ import (
 	hostctx "github.com/Heretek-AI/noosphere/server/contexts/host"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	apple_mdm "github.com/Heretek-AI/noosphere/server/mdm/apple"
+	platform_http "github.com/Heretek-AI/noosphere/server/platform/http"
 	"github.com/Heretek-AI/noosphere/server/ptr"
 )
 
@@ -1201,7 +1202,61 @@ func migrateMDMDeviceEndpoint(ctx context.Context, request interface{}, svc flee
 }
 
 func (svc *Service) TriggerMigrateMDMDevice(ctx context.Context, host *fleet.Host) error {
-	return fleet.ErrMissingLicense
+	// This is a device-token-authenticated endpoint; the host is resolved by
+	// the device authentication middleware.
+	svc.authz.SkipAuthorization(ctx)
+
+	if host == nil {
+		return &fleet.BadRequestError{Message: "Host is required for MDM migration."}
+	}
+
+	appConfig, err := svc.ds.AppConfig(ctx)
+	if err != nil {
+		return ctxerr.Wrap(ctx, err, "get app config")
+	}
+	migrationCfg := appConfig.MDM.MacOSMigration
+	if !migrationCfg.Enable || migrationCfg.WebhookURL == "" {
+		return &fleet.BadRequestError{Message: "macOS MDM migration is not configured."}
+	}
+
+	mdmInfo, err := svc.ds.GetHostMDM(ctx, host.ID)
+	if err != nil {
+		if fleet.IsNotFound(err) {
+			return &fleet.BadRequestError{Message: "Host is not eligible for MDM migration."}
+		}
+		return ctxerr.Wrap(ctx, err, "get host MDM info")
+	}
+	isConnectedToFleetMDM := mdmInfo != nil && mdmInfo.ConnectedToFleet
+
+	manualEligible, err := fleet.IsEligibleForManualMigration(host, mdmInfo, isConnectedToFleetMDM)
+	if err != nil {
+		return ctxerr.Wrap(ctx, err, "check manual migration eligibility")
+	}
+	if !fleet.IsEligibleForDEPMigration(host, mdmInfo, isConnectedToFleetMDM) && !manualEligible {
+		return &fleet.BadRequestError{Message: "Host is not eligible for MDM migration."}
+	}
+
+	now := svc.clock.Now()
+	// Avoid repeatedly calling the migration webhook when a migration was
+	// recently triggered and critical queries are being refetched.
+	if host.RefetchCriticalQueriesUntil != nil && host.RefetchCriticalQueriesUntil.After(now) {
+		return nil
+	}
+
+	payload := fleet.MigrateMDMDeviceWebhookPayload{Timestamp: now}
+	payload.Host.ID = host.ID
+	payload.Host.UUID = host.UUID
+	payload.Host.HardwareSerial = host.HardwareSerial
+	if err := platform_http.PostJSONWithTimeout(ctx, migrationCfg.WebhookURL, payload, svc.logger); err != nil {
+		return err
+	}
+
+	refetchUntil := now.Add(fleet.RefetchMDMUnenrollCriticalQueryDuration)
+	if err := svc.ds.UpdateHostRefetchCriticalQueriesUntil(ctx, host.ID, &refetchUntil); err != nil {
+		return ctxerr.Wrap(ctx, err, "update host refetch critical queries until")
+	}
+	host.RefetchCriticalQueriesUntil = &refetchUntil
+	return nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////
