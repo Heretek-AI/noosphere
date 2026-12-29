@@ -18,7 +18,6 @@ import (
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
 	hostctx "github.com/Heretek-AI/noosphere/server/contexts/host"
 	"github.com/Heretek-AI/noosphere/server/fleet"
-	apple_mdm "github.com/Heretek-AI/noosphere/server/mdm/apple"
 	platform_http "github.com/Heretek-AI/noosphere/server/platform/http"
 	"github.com/Heretek-AI/noosphere/server/ptr"
 )
@@ -220,18 +219,6 @@ func initiateDeviceSSOEndpoint(ctx context.Context, request any, svc fleet.Servi
 	}, nil
 }
 
-func (svc *Service) InitiateDeviceSSO(ctx context.Context, deviceURL string, nativeCallback bool) (*fleet.DeviceSSOInitiation, error) {
-	svc.authz.SkipAuthorization(ctx)
-	return nil, fleet.ErrMissingLicense
-}
-
-func (svc *Service) DeviceSSONativeCallback(ctx context.Context, sessionID string, samlResponse []byte) string {
-	// skipauth: No authorization check needed due to implementation
-	// returning only license error.
-	svc.authz.SkipAuthorization(ctx)
-	return apple_mdm.FleetDesktopSSOCallbackURL + "?error=error"
-}
-
 /////////////////////////////////////////////////////////////////////////////////
 // POST /device/{token}/sso/exchange
 /////////////////////////////////////////////////////////////////////////////////
@@ -266,17 +253,6 @@ func exchangeDeviceSSOCodeEndpoint(ctx context.Context, request any, svc fleet.S
 		return exchangeDeviceSSOCodeResponse{Err: err}, nil
 	}
 	return exchangeDeviceSSOCodeResponse{sessionID: sessionID, sessionDuration: sessionDuration}, nil
-}
-
-func (svc *Service) ExchangeDeviceSSOCode(ctx context.Context, code string) (string, time.Duration, error) {
-	// skipauth: No authorization check needed due to implementation
-	// returning only license error.
-	svc.authz.SkipAuthorization(ctx)
-	return "", 0, fleet.ErrMissingLicense
-}
-
-func (svc *Service) RequireDeviceSSOSession(ctx context.Context, host *fleet.Host, sessionID string) error {
-	return nil
 }
 
 /////////////////////////////////////////////////////////////////////////////////

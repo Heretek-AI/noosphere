@@ -130,3 +130,45 @@ Branch: `m8/identity` (stacked on `m8/visibility`).
   this environment because MySQL/Redis are not available; unit/HTTP tests use
   mocks and `httptest` fake Admin SDK servers.
 - Verification: `go build ./...`; `go test ./server/scim ./server/googleworkspace ./server/cron ./server/service -count=1` (8334 passed); `bash scripts/ci/license-taint-gate.sh`; `bash scripts/ci/test-license-taint-gate.sh`.
+
+## M8 SSO slice (account-driven enrollment, MDM SSO, device SSO)
+
+Branch: `m8/sso` (stacked on `m8/identity`).
+
+### Sources and specifications
+
+- OASIS SAML 2.0 Core, Bindings, and Web Browser SSO Profile: AuthnRequest
+  generation, relay state, assertion signature/audience/InResponseTo validation,
+  and single-use assertion handling through the existing `server/sso` package.
+- Apple Platform Deployment and MDM protocol public documentation: automatic
+  (DEP) enrollment, Account-Driven User Enrollment (ADUE), one-time enrollment
+  challenges, AccountConfiguration, and SSO during Setup Assistant.
+- Noosphere's public REST API contract and tests for `/mdm/sso`,
+  `/mdm/sso/callback`, `/mdm/apple/account_driven_enroll`, and Fleet Desktop
+  `/device/{token}/sso`; Windows zero-touch setup-experience contract for
+  host-bound IdP sign-in.
+- OAuth/SCIM and Secret/SCEP APIs already used by the existing server code for
+  IdP account upsert, BYOD IdP sessions, and Device SSO session storage.
+
+### Inventory
+
+| Area | Files | Public spec basis | Tests |
+| --- | --- | --- | --- |
+| MDM SSO initiation/callback, IdP account upsert and host binding | `server/service/mdm_sso.go` | SAML 2.0 Web Browser SSO; Noosphere REST API contract; Windows zero-touch setup contract | `server/service/mdm_sso_test.go`; `integration_mdm_sso_test.go`; `integration_mdm_windows_zero_touch_test.go` |
+| Account-driven enrollment SSO URL and profile issuance | `server/service/mdm_sso.go` | Apple Account-Driven User Enrollment / MDM protocol; Noosphere API contract | `integration_mdm_ios_ipados_test.go` (`TestAppleMDMAccountDrivenUserEnrollment`); `integration_mdm_apple_enrollment_test.go` |
+| Device SSO, native callback code exchange, session gate | `server/service/mdm_sso.go` | Noosphere device-authenticated SSO contract; `shared_mdm` BYOD session helpers | `server/service/mdm_sso_test.go`; `integration_mdm_sso_test.go` (`TestDeviceSSO`); `integration_enterprise_desktop_test.go` |
+| DEP profile re-sync on SSO/server URL config changes | `server/service/extensions/extensions.go` | Existing public macOS setup-assistant worker job contract | `TestModifyAppConfigPatches`; `TestModifyAppConfigFleetDesktopSSOActivities`; `integration_mdm_sso_test.go` |
+| Setup-experience EULA upload/download fixes exposed by SSO flow | `server/service/mdm.go` | Existing setup-experience EULA contract (`eulas.token varchar(36)`; public tokenized download) | `TestMDMCreateEULATokenFitsColumn` (unit); `TestSSO` integration |
+
+### Known gaps carried forward
+
+- Platform SSO (PSSO), Google Calendar, software title icons, Munki audit,
+  AI governance/orchestration, and remaining M7 follow-ups are still pending.
+- Personal-host lock/wipe refusal is not enforced by the current service; the
+  existing `TestAppleMDMActionsOnPersonalHost` integration test fails on that
+  unrelated pre-existing gap.
+- Verification: `go build ./...`; `go test ./server/service -count=1`
+  (8259 passed); `go test ./server/scim ./server/googleworkspace ./server/cron
+  -count=1`; SAML/MySQL/Redis integration tests listed in `docs/NOTES.md`;
+  `bash scripts/ci/license-taint-gate.sh`;
+  `bash scripts/ci/test-license-taint-gate.sh`.
