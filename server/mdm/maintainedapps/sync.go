@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"slices"
+	"strings"
 	"time"
 
 	ma "github.com/Heretek-AI/noosphere/pkg/appcatalog"
@@ -32,43 +33,59 @@ type AppsList struct {
 	Apps    []appListing `json:"apps"`
 }
 
-const fmaOutputsBase = "https://maintained-apps.fleetdm.com/manifests"
-const fmaOutputsFallbackBase = "https://raw.githubusercontent.com/fleetdm/fleet/refs/heads/main/pkg/appcatalog/outputs"
-
-// resolveBaseURLs returns the primary and fallback base URLs for FMA manifests,
-// taking into account any dev-mode env var overrides.
+// resolveBaseURLs returns the configured primary and fallback catalog manifest
+// bases. No external host is assumed: when no base is configured, the bundled
+// catalog is used.
 func resolveBaseURLs() (primary, fallback string) {
-	primary = fmaOutputsBase
-	if baseFromEnvVar := dev_mode.Env("FLEET_DEV_MAINTAINED_APPS_BASE_URL"); baseFromEnvVar != "" {
+	if baseFromEnvVar := dev_mode.Env("NOOSPHERE_MAINTAINED_APPS_BASE_URL"); baseFromEnvVar != "" {
+		primary = baseFromEnvVar
+	} else if baseFromEnvVar := dev_mode.Env("FLEET_DEV_MAINTAINED_APPS_BASE_URL"); baseFromEnvVar != "" {
 		primary = baseFromEnvVar
 	}
-
-	fallback = fmaOutputsFallbackBase
-	if fallbackFromEnvVar := dev_mode.Env("FLEET_DEV_MAINTAINED_APPS_FALLBACK_BASE_URL"); fallbackFromEnvVar != "" {
+	if fallbackFromEnvVar := dev_mode.Env("NOOSPHERE_MAINTAINED_APPS_FALLBACK_BASE_URL"); fallbackFromEnvVar != "" {
+		fallback = fallbackFromEnvVar
+	} else if fallbackFromEnvVar := dev_mode.Env("FLEET_DEV_MAINTAINED_APPS_FALLBACK_BASE_URL"); fallbackFromEnvVar != "" {
 		fallback = fallbackFromEnvVar
 	}
-
 	return primary, fallback
 }
 
-// fetchManifestFile fetches a manifest file from the primary FMA CDN, falling back to the
-// fallback CDN if the primary fails.
+// fetchManifestFile fetches a manifest file from the configured primary catalog
+// base, falling back to the configured fallback base. When neither is configured,
+// the catalog bundled with the server is used.
 func fetchManifestFile(ctx context.Context, path string) ([]byte, error) {
 	primaryBase, fallbackBase := resolveBaseURLs()
-
-	body, primaryErr := doFetch(ctx, primaryBase, path)
-	if primaryErr == nil {
+	if primaryBase == "" && fallbackBase == "" {
+		body, err := ma.BundledOutput(strings.TrimPrefix(path, "/"))
+		if err != nil {
+			return nil, ctxerr.Wrapf(ctx, err, "read bundled FMA manifest %q", path)
+		}
 		return body, nil
 	}
 
-	// Primary failed; try fallback.
-	body, fallbackErr := doFetch(ctx, fallbackBase, path)
-	if fallbackErr == nil {
-		return body, nil
+	var primaryErr, fallbackErr error
+	if primaryBase != "" {
+		body, err := doFetch(ctx, primaryBase, path)
+		if err == nil {
+			return body, nil
+		}
+		primaryErr = err
 	}
-
-	return nil, ctxerr.Errorf(ctx, "fetching FMA manifest file %q: primary (%s) failed: %v; fallback (%s) also failed: %v",
-		path, primaryBase, primaryErr, fallbackBase, fallbackErr)
+	if fallbackBase != "" {
+		body, err := doFetch(ctx, fallbackBase, path)
+		if err == nil {
+			return body, nil
+		}
+		fallbackErr = err
+	}
+	if primaryBase != "" && fallbackBase != "" {
+		return nil, ctxerr.Errorf(ctx, "fetching FMA manifest file %q: primary (%s) failed: %v; fallback (%s) also failed: %v",
+			path, primaryBase, primaryErr, fallbackBase, fallbackErr)
+	}
+	if primaryBase != "" {
+		return nil, ctxerr.Errorf(ctx, "fetching FMA manifest file %q: primary (%s) failed: %v", path, primaryBase, primaryErr)
+	}
+	return nil, ctxerr.Errorf(ctx, "fetching FMA manifest file %q: fallback (%s) failed: %v", path, fallbackBase, fallbackErr)
 }
 
 // doFetch performs a single HTTP GET for baseURL+path and returns the response

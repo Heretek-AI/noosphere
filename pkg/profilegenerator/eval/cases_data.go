@@ -809,13 +809,13 @@ var testCases = []Case{
 	{
 		ID:           "csp-admx-chrome-homepage",
 		Platform:     windows,
-		Instructions: "Set the Chrome homepage to https://fleetdm.com.",
+		Instructions: "Set the Chrome homepage to https://heretek-ai.github.io/noosphere-site.",
 		ReadByEye:    "The ADMXInstall <Replace> comes first, and the policy is a <Replace>.",
 		Expect: Expect{
 			MustContain: []string{
 				"ConfigOperations/ADMXInstall/GoogleChrome/Policy/GoogleChromeAdmxFile",
 				"./Device/Vendor/MSFT/Policy/Config/GoogleChrome~Policy~googlechrome~Startup/HomepageLocation<",
-				`<data id="HomepageLocation" value="https://fleetdm.com"/>`,
+				`<data id="HomepageLocation" value="https://heretek-ai.github.io/noosphere-site"/>`,
 				"<enabled/>",
 			},
 			MustContainElement: []Element{{"Format", "chr"}},
@@ -895,7 +895,7 @@ var testCases = []Case{
 	{
 		ID:           "csp-admx-mixed-with-windows-setting",
 		Platform:     windows,
-		Instructions: "Turn off Cortana and set the Chrome homepage to https://fleetdm.com.",
+		Instructions: "Turn off Cortana and set the Chrome homepage to https://heretek-ai.github.io/noosphere-site.",
 		Expect: Expect{
 			MustContain: []string{
 				"Policy/Config/Experience/AllowCortana",

@@ -38,7 +38,7 @@ func AllowHTTP() RelayOption {
 	return func(o *relayOptions) { o.allowHTTP = true }
 }
 
-// relay sends this server's URL as the Origin, which fleetdm.com calls back.
+// relay sends this server's URL as the Origin, which the relay service calls back.
 type relay struct {
 	uri    string
 	uriErr error
@@ -74,13 +74,13 @@ func validateRelayURI(uri string, allowHTTP bool) error {
 	return nil
 }
 
-// Connection is a pending connection on fleetdm.com.
+// Connection is a pending connection on the relay service.
 type Connection struct {
 	FleetServerSecret string `json:"fleetServerSecret"`
 	Nonce             string `json:"nonce"`
 }
 
-// ConnectionState is what fleetdm.com has for a secret.
+// ConnectionState is what the relay service has for a secret.
 type ConnectionState string
 
 const (
@@ -88,7 +88,7 @@ const (
 	ConnectionConnected ConnectionState = "connected"
 )
 
-// RelayErrorCode is an error code fleetdm.com answers the connection routes with.
+// RelayErrorCode is an error code the relay service answers the connection routes with.
 type RelayErrorCode string
 
 const (
@@ -107,7 +107,7 @@ type startConnectionRequest struct {
 
 func (r *relay) StartConnection(ctx context.Context, serverURL, customerID string) (*Connection, error) {
 	var resp Connection
-	// Errors carry only fleetdm.com's answer: the caller names the operation.
+	// Errors carry only the relay service's answer: the caller names the operation.
 	if err := r.send(ctx, relayCall{
 		method: http.MethodPost, path: connectPath, serverURL: serverURL,
 		body: startConnectionRequest{CustomerID: customerID},
@@ -126,7 +126,7 @@ type finishConnectionRequest struct {
 }
 
 // errMissingSecret keeps a call that names a connection from going out without its
-// secret: fleetdm.com would answer it like a connection it doesn't know.
+// secret: the relay service would answer it like a connection it doesn't know.
 var errMissingSecret = errors.New("missing connection secret")
 
 func (r *relay) FinishConnection(ctx context.Context, serverURL, customerID, secret, assertion string) error {
@@ -172,7 +172,7 @@ func (r *relay) ConnectionStatus(ctx context.Context, serverURL, secret string) 
 	return "", fmt.Errorf("unexpected status %q in response", resp.Status)
 }
 
-// RelayErrorCodeOf returns fleetdm.com's error code, or "" when err isn't an answer that
+// RelayErrorCodeOf returns the relay service's error code, or "" when err isn't an answer that
 // carries one.
 func RelayErrorCodeOf(err error) RelayErrorCode {
 	if se, ok := errors.AsType[*RelayStatusError](err); ok {
@@ -181,9 +181,9 @@ func RelayErrorCodeOf(err error) RelayErrorCode {
 	return ""
 }
 
-// RelayRefused reports whether err is one of the codes fleetdm.com refuses a connection
+// RelayRefused reports whether err is one of the codes the relay service refuses a connection
 // with. Any other failure, including a code this server doesn't know, leaves open whether
-// fleetdm.com completed the connection.
+// the relay service completed the connection.
 func RelayRefused(err error) bool {
 	switch RelayErrorCodeOf(err) {
 	case RelayErrorInvalidRequest, RelayErrorInvalidOrigin, RelayErrorUnknownConnection, RelayErrorAlreadyConnected,
@@ -220,7 +220,7 @@ func (r *relay) SignInURL(customerID, hostUUID, token string) (string, error) {
 	return r.uri + signInPath + "?" + q.Encode(), nil
 }
 
-// relayCall is one request to fleetdm.com: serverURL goes out as the Origin, secret,
+// relayCall is one request to the relay service: serverURL goes out as the Origin, secret,
 // unless empty, as the bearer token, and body, unless nil, as JSON.
 type relayCall struct {
 	method, path      string

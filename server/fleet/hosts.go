@@ -11,10 +11,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Masterminds/semver/v3"
 	"github.com/Heretek-AI/noosphere/server"
 	"github.com/Heretek-AI/noosphere/server/mdm/android"
 	"github.com/Heretek-AI/noosphere/server/ptr"
+	"github.com/Masterminds/semver/v3"
 )
 
 type HostStatus string
@@ -68,7 +68,7 @@ const (
 
 	// HostIdentiferNotFound is the error message returned when a search for a host by its
 	// identifier (hostname, UUID, or serial number) does not return any results.
-	HostIdentiferNotFound = "Host doesn't exist. Make sure you provide a valid hostname, UUID, or serial number. Learn more about host identifiers: https://fleetdm.com/learn-more-about/host-identifiers"
+	HostIdentiferNotFound = "Host doesn't exist. Make sure you provide a valid hostname, UUID, or serial number. Learn more about host identifiers: https://heretek-ai.github.io/noosphere-site/learn-more-about/host-identifiers"
 )
 
 func (s HostStatus) IsValid() bool {

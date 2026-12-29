@@ -11,8 +11,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/docker/go-units"
 	platform_errors "github.com/Heretek-AI/noosphere/server/platform/errors"
+	"github.com/docker/go-units"
 	"github.com/google/uuid"
 )
 
@@ -105,7 +105,7 @@ type PayloadTooLargeError struct {
 }
 
 func (e PayloadTooLargeError) Error() string {
-	return fmt.Sprintf("Request exceeds the max size limit of %s. Configure the limit: https://fleetdm.com/docs/configuration/fleet-server-configuration#server-default-max-request-body-size", units.HumanSize(float64(e.MaxRequestSize)))
+	return fmt.Sprintf("Request exceeds the max size limit of %s. Configure the limit: https://heretek-ai.github.io/noosphere-site/docs/configuration/fleet-server-configuration#server-default-max-request-body-size", units.HumanSize(float64(e.MaxRequestSize)))
 }
 
 func (e PayloadTooLargeError) Internal() string {

@@ -207,7 +207,7 @@ func TestConnectStartRefusesBadRequests(t *testing.T) {
 		require.Equal(t, http.StatusBadRequest, relayStatus(t, err), id)
 		require.Equal(t, cag.RelayErrorInvalidRequest, cag.RelayErrorCodeOf(err), id)
 	}
-	// A request without an Origin has its own code, as on fleetdm.com.
+	// A request without an Origin has its own code, as on relay.example.com.
 	status, b := e.do(t, "POST", "/api/v1/google-conditional-access/connect", "", nil, map[string]string{"googleCustomerId": customer})
 	require.Equal(t, http.StatusBadRequest, status)
 	require.JSONEq(t, `{"error":"invalid_origin"}`, string(b))

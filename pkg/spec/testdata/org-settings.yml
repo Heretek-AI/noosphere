@@ -8,7 +8,7 @@ server_settings:
   discard_reports_data: false
   server_url: https://fleet.example.com
 org_info:
-  contact_url: https://fleetdm.com/company/contact
+  contact_url: https://noosphere.example/company/contact
   org_logo_url_dark_mode: ""
   org_logo_url_light_mode: ""
   org_name: $ORG_NAME
@@ -44,7 +44,7 @@ integrations:
       enable_software_vulnerabilities: false
       project_key: JIR
       url: https://fleetdm.atlassian.net
-      username: reed@fleetdm.com
+      username: reed@example.com
   zendesk: []
 mdm:
   end_user_authentication:
@@ -69,7 +69,7 @@ webhook_settings:
     enable_vulnerabilities_webhook: false
     host_batch_size: 0
 fleet_desktop: # Applies to Fleet Premium only
-  transparency_url: https://fleetdm.com/transparency
+  transparency_url: https://noosphere.example/transparency
 host_expiry_settings: # Applies to all teams
   host_expiry_enabled: false
 activity_expiry_settings:

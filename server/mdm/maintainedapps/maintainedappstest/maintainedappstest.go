@@ -1,6 +1,6 @@
 // Package maintainedappstest provides test helpers that drive the maintained
 // apps sync flow against an in-memory HTTP server serving the repo's
-// `ee/maintained-apps/outputs` testdata.
+// `pkg/appcatalog/outputs` testdata.
 //
 // It imports the "testing" package and must therefore only ever be imported
 // from test code; importing it from production code would pull "testing"
@@ -24,14 +24,14 @@ import (
 )
 
 // outputsDir returns the absolute path to the repo's
-// ee/maintained-apps/outputs directory. It walks up from this file's path,
+// pkg/appcatalog/outputs directory. It walks up from this file's path,
 // which is reliable as long as this file lives at
 // server/mdm/maintainedapps/maintainedappstest/maintainedappstest.go.
 func outputsDir() string {
 	_, filename, _, _ := runtime.Caller(0)
 	// Walk up: maintainedappstest -> maintainedapps -> mdm -> server -> repo root.
 	base := filepath.Dir(filepath.Dir(filepath.Dir(filepath.Dir(filepath.Dir(filename)))))
-	return filepath.Join(base, "ee/maintained-apps/outputs")
+	return filepath.Join(base, "pkg/appcatalog/outputs")
 }
 
 // SyncApps ingests the maintained apps from the apps list manifest to fill

@@ -146,11 +146,19 @@ func NewServiceWithClient(
 	return svc, nil
 }
 
-// NewAMAPIClient creates the appropriate AMAPI client based on environment configuration.
+// NewAMAPIClient creates the AMAPI client. Direct Google access is used when
+// service-account credentials are configured; the proxy client remains
+// available for explicit NOOSPHERE_ANDROID_PROXY_ENDPOINT (or legacy
+// FLEET_DEV_ANDROID_PROXY_ENDPOINT) self-hosted proxy endpoints.
 func NewAMAPIClient(ctx context.Context, logger *slog.Logger, licenseKey string) androidmgmt.Client {
 	var client androidmgmt.Client
 	getEnv := dev_mode.Env
-	if getEnv("FLEET_DEV_ANDROID_GOOGLE_CLIENT") == "1" || strings.ToUpper(getEnv("FLEET_DEV_ANDROID_GOOGLE_CLIENT")) == "ON" {
+	if getEnv("NOOSPHERE_ANDROID_GOOGLE_SERVICE_CREDENTIALS") != "" ||
+		getEnv("FLEET_DEV_ANDROID_GOOGLE_SERVICE_CREDENTIALS") != "" ||
+		getEnv("NOOSPHERE_ANDROID_GOOGLE_CLIENT") == "1" ||
+		strings.ToUpper(getEnv("NOOSPHERE_ANDROID_GOOGLE_CLIENT")) == "ON" ||
+		getEnv("FLEET_DEV_ANDROID_GOOGLE_CLIENT") == "1" ||
+		strings.ToUpper(getEnv("FLEET_DEV_ANDROID_GOOGLE_CLIENT")) == "ON" {
 		client = androidmgmt.NewGoogleClient(ctx, logger, getEnv)
 	} else {
 		client = androidmgmt.NewProxyClient(ctx, logger, licenseKey, getEnv)

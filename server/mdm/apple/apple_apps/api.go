@@ -309,12 +309,10 @@ func getBaseURL(bearerTokenSupplied bool, region string) string {
 	if urlFromEnvVar != "" && urlFromEnvVar != "apple" {
 		return urlFromEnvVar
 	}
-	// if a bearer token is supplied and we don't have an explicit further override, use Apple's endpoint directly
-	if urlFromEnvVar == "apple" || bearerTokenSupplied {
-		return fmt.Sprintf(appleHostAndScheme+"/v1/catalog/%s/stoken-authenticated-apps?platform=iphone&additionalPlatforms=ipad,mac,appletv&extend[apps]=latestVersionInfo", region)
-	}
-
-	return fmt.Sprintf("https://fleetdm.com/api/vpp/v1/metadata/%s?platform=iphone&additionalPlatforms=ipad,mac,appletv&extend[apps]=latestVersionInfo", region)
+	// Always use Apple's stoken-authenticated catalog directly. The
+	// bearer token is configured locally (or supplied by tests).
+	_ = bearerTokenSupplied
+	return fmt.Sprintf("%s/v1/catalog/%s/stoken-authenticated-apps?platform=iphone&additionalPlatforms=ipad,mac,appletv&extend[apps]=latestVersionInfo", appleHostAndScheme, region)
 }
 
 type authResp struct {
@@ -336,7 +334,7 @@ func Configure(ctx context.Context, ds DataStore, licenseKey string, token strin
 
 	return Config{
 		authenticator:    getAuthenticator(ctx, ds, licenseKey),
-		baseURLForRegion: func(region string) string { return getBaseURL(false, region) },
+		baseURLForRegion: func(region string) string { return getBaseURL(true, region) },
 	}
 }
 
@@ -353,7 +351,7 @@ func getAuthenticator(ctx context.Context, ds DataStore, licenseKey string) auth
 
 		authUrl := dev_mode.Env("FLEET_DEV_VPP_PROXY_AUTH_URL")
 		if authUrl == "" {
-			authUrl = "https://fleetdm.com/api/vpp/v1/auth"
+			return "", ctxerr.New(ctx, "Apple VPP metadata bearer token is not configured (set mdm.apple_vpp_app_metadata_api_bearer_token)")
 		}
 
 		appConfig, err := ds.AppConfig(ctx)

@@ -95,7 +95,7 @@ func (svc *Service) ConnectGoogleConditionalAccess(ctx context.Context, customer
 }
 
 // applyGoogleConditionalAccessSettings connects the integration with settings and key,
-// calling Google and fleetdm.com only for what differs from the config and storedKey.
+// calling Google and the Google conditional access relay only for what differs from the config and storedKey.
 func (svc *Service) applyGoogleConditionalAccessSettings(
 	ctx context.Context, appConfig *fleet.AppConfig, settings fleet.GoogleConditionalAccessIntegration, key, storedKey []byte,
 ) error {
@@ -116,7 +116,7 @@ func (svc *Service) applyGoogleConditionalAccessSettings(
 	if err := svc.verifyGoogleConditionalAccess(ctx, settings, key, "service_account_key", needsProof); err != nil {
 		return err
 	}
-	// From here fleetdm.com and the stored state change together, so a client that
+	// From here the Google conditional access relay and the stored state change together, so a client that
 	// disconnects must not stop it halfway: a registration whose secret isn't saved can't
 	// be removed.
 	ctx = context.WithoutCancel(ctx)
@@ -332,7 +332,7 @@ func (svc *Service) DeleteGoogleConditionalAccess(ctx context.Context) error {
 	}
 
 	// A client that disconnects must not stop the removal halfway, which would leave
-	// Fleet with a registration fleetdm.com no longer has.
+	// Fleet with a registration the Google conditional access relay no longer has.
 	ctx = context.WithoutCancel(ctx)
 
 	// The setting is cleared last, so a failed DELETE can be retried.
@@ -354,7 +354,7 @@ func (svc *Service) DeleteGoogleConditionalAccess(ctx context.Context) error {
 	return nil
 }
 
-// removeGoogleConditionalAccess drops what fleetdm.com holds for the row's secret first,
+// removeGoogleConditionalAccess drops what the Google conditional access relay holds for the row's secret first,
 // so a failure changes nothing and the customer is free for another server right away,
 // then marks the row deleted. Nothing is unmarked in Google, and the device rows are kept
 // for a re-add for the same customer.
@@ -413,7 +413,7 @@ type googleConditionalAccessPlan struct {
 	retry       bool
 	retryReason string
 	// unanswered is the secret of a retried connection whose finish got no answer:
-	// fleetdm.com is asked whether it completed, and no new connection is started.
+	// the Google conditional access relay is asked whether it completed, and no new connection is started.
 	unanswered string
 }
 
@@ -485,9 +485,9 @@ func (svc *Service) planVerifiedGoogleConditionalAccess(
 
 // planGoogleConditionalAccess compares the desired settings with the config's and the
 // connection state, so a GitOps run that resends the same settings makes no Google or
-// fleetdm.com call. Only an update that carries the Google settings (requested) is
+// the Google conditional access relay call. Only an update that carries the Google settings (requested) is
 // planned, so an unrelated config change never reads the integration or depends on Google
-// or fleetdm.com being reachable. Nil settings mean the integration is off, and nothing is
+// or the Google conditional access relay being reachable. Nil settings mean the integration is off, and nothing is
 // read when it is off before and after the update.
 func (svc *Service) planGoogleConditionalAccess(
 	ctx context.Context, oldSettings, settings *fleet.GoogleConditionalAccessIntegration, requested bool,
@@ -554,11 +554,11 @@ func (svc *Service) verifyGoogleConditionalAccessPlan(ctx context.Context, plan 
 	if plan.retry {
 		if secret := plan.existing.UnconfirmedSecret(); secret != "" {
 			if plan.existing.State == fleet.ConditionalAccessGoogleStatePending {
-				// A finish that got no answer: fleetdm.com is asked once whether it completed,
+				// A finish that got no answer: the Google conditional access relay is asked once whether it completed,
 				// which doesn't depend on Google.
 				plan.unanswered = secret
 			} else {
-				// fleetdm.com refused this connection. Fleet never signs a new proof by itself
+				// the Google conditional access relay refused this connection. Fleet never signs a new proof by itself
 				// for it, so only an admin's connect tries again.
 				plan.action = googleConditionalAccessNoop
 			}
@@ -580,14 +580,14 @@ func (svc *Service) verifyGoogleConditionalAccessPlan(ctx context.Context, plan 
 
 // applyGoogleConditionalAccessPlan does the part of the plan that must come before the
 // app config is saved, so a failure leaves the config unchanged: leaving a changed or
-// removed customer on fleetdm.com, and storing a new key. The removed integration's key
+// removed customer on the Google conditional access relay, and storing a new key. The removed integration's key
 // is deleted by finishGoogleConditionalAccessPlan, so a failed save doesn't need a new
 // key upload to add it back.
 func (svc *Service) applyGoogleConditionalAccessPlan(ctx context.Context, plan *googleConditionalAccessPlan) error {
 	if plan == nil {
 		return nil
 	}
-	// As in the endpoints, a client that disconnects must not stop a change on fleetdm.com
+	// As in the endpoints, a client that disconnects must not stop a change on the Google conditional access relay
 	// before Fleet has recorded it.
 	ctx = ctxdb.RequirePrimary(context.WithoutCancel(ctx), true)
 	switch plan.action {
@@ -687,7 +687,7 @@ func (svc *Service) takeGoogleConditionalAccessKey(gca *fleet.GoogleConditionalA
 	return []byte(key)
 }
 
-// GoogleConditionalAccessClient holds the fleetdm.com relay and the Cloud Identity
+// GoogleConditionalAccessClient holds the the Google conditional access relay relay and the Cloud Identity
 // client factory.
 type GoogleConditionalAccessClient struct {
 	Relay         conditional_access_google.Relay
@@ -741,7 +741,7 @@ func googleConditionalAccessCustomerID(settings *fleet.GoogleConditionalAccessIn
 
 // checkGoogleDelegation's error message is shown to the admin. With needsProof, it also
 // checks that Google issues the read-only token a proof asks for, so a delegation without
-// that scope fails here with a clear message and nothing is sent to fleetdm.com.
+// that scope fails here with a clear message and nothing is sent to the Google conditional access relay.
 func (svc *Service) checkGoogleDelegation(ctx context.Context, settings fleet.GoogleConditionalAccessIntegration, key []byte, needsProof bool) error {
 	creds := conditional_access_google.Credentials{ServiceAccountKey: key, AdminEmail: settings.AdminEmail, CustomerID: settings.CustomerID}
 	if err := svc.checkGoogleDelegationScope(ctx, creds, "Couldn't connect to Google: ", ""); err != nil || !needsProof {
@@ -803,22 +803,22 @@ func (svc *Service) saveGoogleConditionalAccessRow(
 	return nil
 }
 
-// Placeholder copy for fleetdm.com's answers to starting and finishing a connection.
+// Placeholder copy for the Google conditional access relay's answers to starting and finishing a connection.
 var googleConditionalAccessRelayMessages = map[conditional_access_google.RelayErrorCode]string{
-	conditional_access_google.RelayErrorInvalidOrigin: "fleetdm.com didn't accept this Fleet server's URL. The server URL must use HTTPS " +
+	conditional_access_google.RelayErrorInvalidOrigin: "the Google conditional access relay didn't accept this Fleet server's URL. The server URL must use HTTPS " +
 		"and a lowercase public hostname, not an IP address.",
-	conditional_access_google.RelayErrorGoogleUnavailable: "fleetdm.com couldn't reach Google to check this server's proof. Try again.",
+	conditional_access_google.RelayErrorGoogleUnavailable: "the Google conditional access relay couldn't reach Google to check this server's proof. Try again.",
 	conditional_access_google.RelayErrorAlreadyConnected: "This Google customer ID is already connected to another Fleet server. " +
 		"If that server is gone, contact Fleet support.",
 	conditional_access_google.RelayErrorProofRefused: "Google didn't accept this service account for the customer ID. Check the customer ID, " +
 		"and check that the service account's domain-wide delegation includes " + conditional_access_google.DevicesReadOnlyScope + ".",
-	conditional_access_google.RelayErrorProofInvalid:      "fleetdm.com couldn't use this server's proof. Check the server's clock and try again.",
+	conditional_access_google.RelayErrorProofInvalid:      "the Google conditional access relay couldn't use this server's proof. Check the server's clock and try again.",
 	conditional_access_google.RelayErrorUnknownConnection: "The connection attempt expired. Try again.",
 }
 
-// registerGoogleConditionalAccess registers with fleetdm.com unless existing is already
+// registerGoogleConditionalAccess registers with the Google conditional access relay unless existing is already
 // registered, and saves the row. A connection an earlier attempt left unconfirmed is
-// confirmed if fleetdm.com completed it, and dropped otherwise. Each new connection signs
+// confirmed if the Google conditional access relay completed it, and dropped otherwise. Each new connection signs
 // one proof with key. Callers must have run the delegation check and left any previous
 // customer, so existing is always for the customer of settings.
 func (svc *Service) registerGoogleConditionalAccess(
@@ -837,7 +837,7 @@ func (svc *Service) registerGoogleConditionalAccess(
 		}
 		if state == conditional_access_google.ConnectionPending {
 			// This attempt replaces the secret, so its connection must not complete on
-			// fleetdm.com afterwards.
+			// the Google conditional access relay afterwards.
 			if err := svc.deleteGoogleConditionalAccessRegistration(ctx, serverURL, settings.CustomerID, pending); err != nil {
 				return err
 			}
@@ -851,26 +851,26 @@ func (svc *Service) registerGoogleConditionalAccess(
 	if err != nil {
 		return svc.failGoogleConditionalAccessConnection(ctx, "", err)
 	}
-	// The pending state marks the secret as not confirmed by fleetdm.com yet.
+	// The pending state marks the secret as not confirmed by the Google conditional access relay yet.
 	row := &fleet.ConditionalAccessGoogleIntegration{
 		ProxyServerSecret: conn.FleetServerSecret, State: fleet.ConditionalAccessGoogleStatePending,
 	}
 	if err := svc.ds.SaveGoogleConditionalAccessIntegration(ctx, row); err != nil {
 		// Without its saved secret the connection could never be resolved or removed, so
-		// drop it now. Best effort: an unfinished one expires on fleetdm.com by itself.
+		// drop it now. Best effort: an unfinished one expires on the Google conditional access relay by itself.
 		dropErr := relay.Deregister(ctx, serverURL, settings.CustomerID, conn.FleetServerSecret)
 		if dropErr != nil && !fleet.IsNotFound(dropErr) {
-			svc.logger.WarnContext(ctx, "drop pending google conditional access connection on fleetdm.com", "err", dropErr)
+			svc.logger.WarnContext(ctx, "drop pending google conditional access connection on the Google conditional access relay", "err", dropErr)
 		}
 		return ctxerr.Wrap(ctx, err, "save google conditional access integration")
 	}
 
 	proof, err := conditional_access_google.SignDevicesProof(key, settings.AdminEmail, conn.Nonce)
 	if err != nil {
-		reason := "Couldn't sign the proof for fleetdm.com: " + err.Error()
+		reason := "Couldn't sign the proof for the Google conditional access relay: " + err.Error()
 		svc.recordGoogleConditionalAccessConnectionFailure(ctx, conn.FleetServerSecret,
 			fleet.ConditionalAccessGoogleStateRegistrationFailed, reason)
-		return ctxerr.Wrap(ctx, err, "sign proof for fleetdm.com")
+		return ctxerr.Wrap(ctx, err, "sign proof for the Google conditional access relay")
 	}
 	if err := relay.FinishConnection(ctx, serverURL, settings.CustomerID, conn.FleetServerSecret, proof); err != nil {
 		return svc.failGoogleConditionalAccessConnection(ctx, conn.FleetServerSecret, err)
@@ -878,8 +878,8 @@ func (svc *Service) registerGoogleConditionalAccess(
 	return svc.promoteGoogleConditionalAccess(ctx, serverURL, settings.CustomerID, conn.FleetServerSecret)
 }
 
-// resolveGoogleConditionalAccessConnection confirms the unconfirmed secret if fleetdm.com
-// registered it, and returns what fleetdm.com has for it: connected, pending, or "" when
+// resolveGoogleConditionalAccessConnection confirms the unconfirmed secret if the Google conditional access relay
+// registered it, and returns what the Google conditional access relay has for it: connected, pending, or "" when
 // it doesn't know the secret.
 func (svc *Service) resolveGoogleConditionalAccessConnection(
 	ctx context.Context, serverURL, customerID, pending string,
@@ -889,18 +889,18 @@ func (svc *Service) resolveGoogleConditionalAccessConnection(
 	case fleet.IsNotFound(err):
 		return "", nil
 	case err != nil:
-		return "", ctxerr.Wrap(ctx, newFleetdmRelayError("Couldn't check the connection on fleetdm.com", err),
-			"check connection on fleetdm.com")
+		return "", ctxerr.Wrap(ctx, newFleetdmRelayError("Couldn't check the connection on the Google conditional access relay", err),
+			"check connection on the Google conditional access relay")
 	case state != conditional_access_google.ConnectionConnected:
 		return state, nil
 	}
 	return state, svc.promoteGoogleConditionalAccess(ctx, serverURL, customerID, pending)
 }
 
-// settleUnansweredGoogleConditionalAccessConnection asks fleetdm.com whether the finish
+// settleUnansweredGoogleConditionalAccessConnection asks the Google conditional access relay whether the finish
 // that got no answer completed, and reports whether it did. Otherwise the connection is
 // recorded as failed, so later resends don't ask again; it's left as it is while
-// fleetdm.com can't answer.
+// the Google conditional access relay can't answer.
 func (svc *Service) settleUnansweredGoogleConditionalAccessConnection(ctx context.Context, plan *googleConditionalAccessPlan) (bool, error) {
 	state, err := svc.resolveGoogleConditionalAccessConnection(ctx, plan.serverURL, plan.settings.CustomerID, plan.unanswered)
 	switch {
@@ -909,7 +909,7 @@ func (svc *Service) settleUnansweredGoogleConditionalAccessConnection(ctx contex
 	case state == conditional_access_google.ConnectionConnected:
 		return true, nil
 	}
-	// A connection still pending on fleetdm.com is left to expire there: it may be another
+	// A connection still pending on the Google conditional access relay is left to expire there: it may be another
 	// request's, between its start and its finish.
 	if _, err := svc.ds.SetGoogleConditionalAccessIntegrationState(ctx, plan.unanswered,
 		[]fleet.ConditionalAccessGoogleState{fleet.ConditionalAccessGoogleStatePending},
@@ -948,18 +948,18 @@ func (svc *Service) promoteGoogleConditionalAccess(ctx context.Context, serverUR
 
 // failGoogleConditionalAccessConnection records a failed start or finish for the admin and
 // returns it. The row tells a resend of the same settings what to do: a secret in state
-// pending is a finish fleetdm.com may have completed, since it didn't answer or its answer
+// pending is a finish the Google conditional access relay may have completed, since it didn't answer or its answer
 // isn't a refusal, so the resend asks once. A secret in state registration_failed is a
-// connection fleetdm.com refused, left for an admin. Without a secret, the resend starts
+// connection the Google conditional access relay refused, left for an admin. Without a secret, the resend starts
 // a new connection.
 func (svc *Service) failGoogleConditionalAccessConnection(ctx context.Context, unconfirmed string, err error) error {
 	code := conditional_access_google.RelayErrorCodeOf(err)
-	gwErr := newFleetdmRelayError("Couldn't register with fleetdm.com", err)
+	gwErr := newFleetdmRelayError("Couldn't register with the Google conditional access relay", err)
 	if msg, ok := googleConditionalAccessRelayMessages[code]; ok {
 		gwErr = fleet.NewBadGatewayError(msg, nil)
 	}
 	reason := gwErr.Error()
-	failed := ctxerr.Wrap(ctx, gwErr, "connect with fleetdm.com")
+	failed := ctxerr.Wrap(ctx, gwErr, "connect with the Google conditional access relay")
 
 	switch {
 	case unconfirmed == "":
@@ -971,7 +971,7 @@ func (svc *Service) failGoogleConditionalAccessConnection(ctx context.Context, u
 			svc.logger.ErrorContext(ctx, "record google conditional access registration error", "err", saveErr)
 		}
 	case code == conditional_access_google.RelayErrorGoogleUnavailable:
-		// fleetdm.com drops the connection without judging the proof when it can't reach
+		// the Google conditional access relay drops the connection without judging the proof when it can't reach
 		// Google, so its secret goes too, in the update that checks the row still holds it.
 		// A resend may have recorded the connection as failed while its finish was in flight.
 		if _, dropErr := svc.ds.ClearGoogleConditionalAccessIntegrationSecret(ctx, unconfirmed,
@@ -991,7 +991,7 @@ func (svc *Service) failGoogleConditionalAccessConnection(ctx context.Context, u
 
 // recordGoogleConditionalAccessConnectionFailure records why the connection of secret
 // failed. A row that no longer holds that secret in state pending is left alone: another
-// attempt replaced it while fleetdm.com was called.
+// attempt replaced it while the Google conditional access relay was called.
 func (svc *Service) recordGoogleConditionalAccessConnectionFailure(
 	ctx context.Context, secret string, state fleet.ConditionalAccessGoogleState, reason string,
 ) {
@@ -1001,7 +1001,7 @@ func (svc *Service) recordGoogleConditionalAccessConnectionFailure(
 	}
 }
 
-// leaveGoogleConditionalAccessCustomer drops what fleetdm.com holds for customerID's
+// leaveGoogleConditionalAccessCustomer drops what the Google conditional access relay holds for customerID's
 // secret, so a failure changes nothing and keeps the secret for the retry. Google is left
 // as it is, and the customer's device rows are left for the cron: deleting them here takes
 // seconds on large fleets.
@@ -1012,13 +1012,13 @@ func (svc *Service) leaveGoogleConditionalAccessCustomer(ctx context.Context, se
 	if err := svc.deleteGoogleConditionalAccessRegistration(ctx, serverURL, customerID, secret); err != nil {
 		return err
 	}
-	// The secret is no longer valid on fleetdm.com, so the row must not keep it.
+	// The secret is no longer valid on the Google conditional access relay, so the row must not keep it.
 	return svc.saveGoogleConditionalAccessRow(ctx, nil, fleet.ConditionalAccessGoogleStatePending, nil)
 }
 
-// deleteGoogleConditionalAccessRegistration has fleetdm.com delete the registration or
+// deleteGoogleConditionalAccessRegistration has the Google conditional access relay delete the registration or
 // the unfinished connection of secret. Fleet gives up a secret only after this succeeds,
-// even one fleetdm.com refused: a registration left there without its secret keeps every
+// even one the Google conditional access relay refused: a registration left there without its secret keeps every
 // server from connecting the customer.
 func (svc *Service) deleteGoogleConditionalAccessRegistration(ctx context.Context, serverURL, customerID, secret string) error {
 	if customerID == "" {
@@ -1028,16 +1028,16 @@ func (svc *Service) deleteGoogleConditionalAccessRegistration(ctx context.Contex
 	}
 	if err := svc.googleConditionalAccess.Relay.Deregister(ctx, serverURL, customerID, secret); err != nil {
 		if !fleet.IsNotFound(err) {
-			return ctxerr.Wrap(ctx, newFleetdmRelayError("Couldn't delete the registration on fleetdm.com", err),
-				"delete registration on fleetdm.com")
+			return ctxerr.Wrap(ctx, newFleetdmRelayError("Couldn't delete the registration on the Google conditional access relay", err),
+				"delete registration on the Google conditional access relay")
 		}
-		// A missing record on fleetdm.com must not block the removal in Fleet.
-		svc.logger.WarnContext(ctx, "google conditional access registration not found on fleetdm.com, continuing")
+		// A missing record on the Google conditional access relay must not block the removal in Fleet.
+		svc.logger.WarnContext(ctx, "google conditional access registration not found on the Google conditional access relay, continuing")
 	}
 	return nil
 }
 
-// newFleetdmRelayError hides the relay's status behind a 502: a 401 from fleetdm.com
+// newFleetdmRelayError hides the relay's status behind a 502: a 401 from the Google conditional access relay
 // would read as an expired Fleet session.
 func newFleetdmRelayError(message string, err error) *fleet.GatewayError {
 	return fleet.NewBadGatewayError(message, err)

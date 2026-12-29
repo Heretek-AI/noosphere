@@ -8,7 +8,7 @@ const (
 	acmeErrorsURN = "urn:ietf:params:acme:error:"
 	// NOTE: ideally this would be a valid, dereferenceable link to human-readable documentation,
 	// but it's ok if it's not too. See https://datatracker.ietf.org/doc/html/rfc8555/#section-6.7
-	fleetCustomErrorsURI = "https://fleetdm.com/acme/error/"
+	fleetCustomErrorsURI = "https://heretek-ai.github.io/noosphere-site/acme/error/"
 )
 
 // ACMEError represents an error related to the ACME protocol,

@@ -123,7 +123,7 @@ func TestJiraRun(t *testing.T) {
 			[]string{
 				"https://nvd.nist.gov/vuln/detail/CVE-1234-5678",
 				"Affected hosts:",
-				"https://fleetdm.com/hosts/1",
+				"https://noosphere.example/hosts/1",
 				"** /some/path/1",
 				"** /some/path/2",
 				"Published (reported by [NVD|https://nvd.nist.gov/]): 2012-04-23",
@@ -137,7 +137,7 @@ func TestJiraRun(t *testing.T) {
 			`"summary":"Vulnerability CVE-1234-5678 detected on 1 host(s)"`,
 			[]string{
 				"Affected hosts:",
-				"https://fleetdm.com/hosts/1",
+				"https://noosphere.example/hosts/1",
 				"** /some/path/1",
 				"** /some/path/2",
 				"Probability of exploit",
@@ -169,7 +169,7 @@ func TestJiraRun(t *testing.T) {
 			`"summary":"Vulnerability CVE-1234-5678 detected on 1 host(s)"`,
 			[]string{
 				"Affected hosts:",
-				"https://fleetdm.com/hosts/1",
+				"https://noosphere.example/hosts/1",
 				"** /some/path/1",
 				"** /some/path/2",
 			},
@@ -182,7 +182,7 @@ func TestJiraRun(t *testing.T) {
 			`"summary":"Vulnerability CVE-1234-5678 detected on 1 host(s)"`,
 			[]string{
 				"Affected hosts:",
-				"https://fleetdm.com/hosts/1",
+				"https://noosphere.example/hosts/1",
 				"** /some/path/1",
 				"** /some/path/2",
 			},
@@ -195,7 +195,7 @@ func TestJiraRun(t *testing.T) {
 			`"summary":"Vulnerability CVE-1234-5678 detected on 1 host(s)"`,
 			[]string{
 				"Affected hosts:",
-				"https://fleetdm.com/hosts/1",
+				"https://noosphere.example/hosts/1",
 				"** /some/path/1",
 				"** /some/path/2",
 				"Published (reported by [NVD|https://nvd.nist.gov/]): 2012-04-23",
@@ -224,7 +224,7 @@ func TestJiraRun(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.desc, func(t *testing.T) {
 			jira := &Jira{
-				FleetURL:  "https://fleetdm.com",
+				FleetURL:  "https://noosphere.example",
 				Datastore: ds,
 				Log:       slog.New(slog.DiscardHandler),
 				NewClientFunc: func(opts *externalsvc.JiraOptions) (JiraClient, error) {
@@ -378,7 +378,7 @@ func TestJiraRunRecordsCreatedActivity(t *testing.T) {
 	t.Run("failing policy records created activity", func(t *testing.T) {
 		var recorded []fleet.ActivityDetails
 		j := &Jira{
-			FleetURL:  "https://fleetdm.com",
+			FleetURL:  "https://noosphere.example",
 			Datastore: ds,
 			Log:       slog.New(slog.DiscardHandler),
 			NewClientFunc: func(opts *externalsvc.JiraOptions) (JiraClient, error) {

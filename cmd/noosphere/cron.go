@@ -2187,9 +2187,11 @@ func newUsageStatisticsSchedule(ctx context.Context, instanceID string, ds fleet
 		schedule.WithJob(
 			"try_send_statistics",
 			func(ctx context.Context) error {
-				// NOTE(mna): this is not a route from the fleet server (not in server/service/handler.go) so it
-				// will not automatically support the /latest/ versioning. Leaving it as /v1/ for that reason.
-				return trySendStatistics(ctx, ds, fleet.StatisticsFrequency, "https://heretek-ai.github.io/noosphere-site/api/v1/webhooks/receive-usage-analytics", config, logger)
+				endpoint := envcompat.Getenv("NOOSPHERE_ANALYTICS_ENDPOINT")
+				if endpoint == "" {
+					return nil
+				}
+				return trySendStatistics(ctx, ds, fleet.StatisticsFrequency, endpoint, config, logger)
 			},
 		),
 	)

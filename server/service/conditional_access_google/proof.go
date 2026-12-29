@@ -10,7 +10,7 @@ import (
 	"google.golang.org/api/cloudidentity/v1"
 )
 
-// DevicesReadOnlyScope is the only scope a proof asks for, so the token fleetdm.com
+// DevicesReadOnlyScope is the only scope a proof asks for, so the token the relay service
 // redeems can't change devices.
 const DevicesReadOnlyScope = cloudidentity.CloudIdentityDevicesReadonlyScope
 

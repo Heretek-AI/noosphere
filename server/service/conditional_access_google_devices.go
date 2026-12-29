@@ -32,7 +32,7 @@ type activeGoogleConditionalAccess struct {
 }
 
 // activeGoogleConditionalAccess returns nil when the device flows are off: without the
-// setting, before fleetdm.com registered this server, and while the integration is deleted.
+// setting, before the Google conditional access relay registered this server, and while the integration is deleted.
 func (svc *Service) activeGoogleConditionalAccess(ctx context.Context) (*activeGoogleConditionalAccess, error) {
 	if svc.googleConditionalAccess == nil {
 		return nil, nil
@@ -224,7 +224,7 @@ func registerGoogleConditionalAccessDeviceEndpoint(ctx context.Context, request 
 func (svc *Service) RegisterGoogleConditionalAccessDevice(
 	ctx context.Context, secret string, reg fleet.GoogleConditionalAccessRegistration,
 ) (fleet.GoogleConditionalAccessRegisterResult, error) {
-	// skipauth: fleetdm.com authenticates with this server's secret, checked below.
+	// skipauth: the Google conditional access relay authenticates with this server's secret, checked below.
 	svc.authz.SkipAuthorization(ctx)
 
 	ctx = ctxdb.RequirePrimary(ctx, true)
@@ -237,7 +237,7 @@ func (svc *Service) RegisterGoogleConditionalAccessDevice(
 	}
 	result, err := svc.registerGoogleConditionalAccessDevice(ctx, active, reg)
 	if err != nil {
-		// fleetdm.com shows the result page, so the failure is recorded here.
+		// the Google conditional access relay shows the result page, so the failure is recorded here.
 		svc.logger.ErrorContext(ctx, "register google conditional access device", "err", err)
 		ctxerr.Handle(ctx, err)
 		return fleet.GoogleConditionalAccessRegisterError, nil
@@ -293,7 +293,7 @@ func (svc *Service) registerGoogleConditionalAccessDevice(
 	// a DeviceUser, or with more than a sign-in registers, is refused whole.
 	if len(names) > fleet.GoogleConditionalAccessMaxSignInDeviceUsers ||
 		slices.ContainsFunc(names, func(name string) bool { return !fleet.ValidGoogleDeviceUserName(name) }) {
-		svc.logger.WarnContext(ctx, "refused the google device users fleetdm.com sent", "host_id", host.ID, "names", len(names))
+		svc.logger.WarnContext(ctx, "refused the google device users the Google conditional access relay sent", "host_id", host.ID, "names", len(names))
 		return fleet.GoogleConditionalAccessRegisterError, nil
 	}
 
@@ -308,7 +308,7 @@ func (svc *Service) registerGoogleConditionalAccessDevice(
 	}
 
 	// The host is registered from here on, so nothing below changes the result or stops
-	// when fleetdm.com disconnects: a failure is logged, and the cron marks what stays pending.
+	// when the Google conditional access relay disconnects: a failure is logged, and the cron marks what stays pending.
 	ctx = context.WithoutCancel(ctx)
 	logFailure := func(err error) {
 		svc.logger.ErrorContext(ctx, "finish google device registration", "host_id", host.ID, "err", err)
@@ -460,7 +460,7 @@ func markGoogleDeviceUser(
 	return nil
 }
 
-// googleSignInEmail returns the email fleetdm.com sent when it is an address, since an
+// googleSignInEmail returns the email the Google conditional access relay sent when it is an address, since an
 // activity shows it as the account that bound the host. 320 is the longest one can be.
 func googleSignInEmail(email string) string {
 	email = strings.TrimSpace(email)

@@ -79,14 +79,14 @@ type aiProviderGenerationTest struct {
 const aiProviderTestKey = "sk-ant-generation-test" //nolint:gosec // G101: test value, not a real credential
 
 // newAIProviderGenerationTest is a Fleet Free server with Anthropic configured and its key stored, and fakes for
-// fleetdm.com's generator and policy autofill that count any call they get.
+// relay.example.com's generator and policy autofill that count any call they get.
 func newAIProviderGenerationTest(t *testing.T, storedKey string, keyErr error) *aiProviderGenerationTest {
 	tt := &aiProviderGenerationTest{generator: &fakeAIProfileGenerator{}, fleetdmCom: newFakeConfigProfileGenerator(t)}
 
 	tt.policyCalls = &atomic.Int32{}
 	policySrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		tt.policyCalls.Add(1)
-		_, _ = w.Write([]byte(`{"risks": "from fleetdm.com", "whatWillProbablyHappenDuringMaintenance": "from fleetdm.com"}`))
+		_, _ = w.Write([]byte(`{"risks": "from relay.example.com", "whatWillProbablyHappenDuringMaintenance": "from relay.example.com"}`))
 	}))
 	t.Cleanup(policySrv.Close)
 	policyURL := getHumanInterpretationFromOsquerySqlUrl
@@ -107,7 +107,7 @@ func newAIProviderGenerationTest(t *testing.T, storedKey string, keyErr error) *
 		return cfg, nil
 	}
 	ds.GetAllMDMConfigAssetsByNameFunc = func(ctx context.Context, names []fleet.MDMAssetName, _ sqlx.QueryerContext) (map[fleet.MDMAssetName]fleet.MDMConfigAsset, error) {
-		require.Equal(t, []fleet.MDMAssetName{fleet.MDMAssetAIProviderAPIKey}, names, "only the AI provider's key is read, never fleetdm.com's secret")
+		require.Equal(t, []fleet.MDMAssetName{fleet.MDMAssetAIProviderAPIKey}, names, "only the AI provider's key is read, never relay.example.com's secret")
 		if keyErr != nil {
 			return nil, keyErr
 		}
@@ -140,9 +140,9 @@ func newAIProviderGenerationTest(t *testing.T, storedKey string, keyErr error) *
 
 func (tt *aiProviderGenerationTest) requireFleetdmComNotCalled(t *testing.T) {
 	t.Helper()
-	assert.Zero(t, tt.fleetdmCom.calls.Load(), "fleetdm.com's generator was called")
-	assert.Zero(t, tt.fleetdmCom.registrations.Load(), "Fleet registered with fleetdm.com")
-	assert.Zero(t, tt.policyCalls.Load(), "fleetdm.com's policy autofill was called")
+	assert.Zero(t, tt.fleetdmCom.calls.Load(), "relay.example.com's generator was called")
+	assert.Zero(t, tt.fleetdmCom.registrations.Load(), "Fleet registered with relay.example.com")
+	assert.Zero(t, tt.policyCalls.Load(), "relay.example.com's policy autofill was called")
 }
 
 const passcodeDeclaration = `{"Type": "com.apple.configuration.passcode.settings", "Identifier": "com.example.passcode", "Payload": {"RequirePasscode": true}}` //nolint:gosec // G101: a test profile, not a credential
@@ -185,7 +185,7 @@ func TestAutofillWithAIProvider(t *testing.T) {
 		assert.InDelta(t, getHumanInterpretationFromOsquerySqlTimeout.Seconds(), tt.generator.deadlineInBudget.Seconds(), 1)
 		tt.requireFleetdmComNotCalled(t)
 
-		// Cut to what the policies table holds, as with fleetdm.com.
+		// Cut to what the policies table holds, as with relay.example.com.
 		tt.generator.risks, tt.generator.fix = stringOfLength(1<<16), stringOfLength(1<<16)
 		risks, fix, err = tt.svc.AutofillPolicySql(tt.ctx, "SELECT 1;")
 		require.NoError(t, err)

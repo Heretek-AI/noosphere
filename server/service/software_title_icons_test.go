@@ -419,7 +419,7 @@ func TestDeleteSoftwareTitleIcon(t *testing.T) {
 						AdamID:              ptr.String("1"),
 						VPPAppTeamID:        ptr.Uint(1),
 						VPPTokenID:          new(uint(7)),
-						VPPIconUrl:          ptr.String("fleetdm.com/icon.png"),
+						VPPIconUrl:          ptr.String("example.com/icon.png"),
 						SoftwareTitle:       "foo",
 						Filename:            nil,
 						TeamName:            ptr.String("team1"),
@@ -455,7 +455,7 @@ func TestDeleteSoftwareTitleIcon(t *testing.T) {
 					TeamID:           ptr.Uint(1),
 					Platform:         fleet.MacOSPlatform,
 					SelfService:      false,
-					SoftwareIconURL:  ptr.String("fleetdm.com/icon.png"), // note this is supposed to be the vpp_apps.icon_url
+					SoftwareIconURL:  ptr.String("example.com/icon.png"), // note this is supposed to be the vpp_apps.icon_url
 					LabelsIncludeAny: nil,
 					LabelsExcludeAny: nil,
 					LabelsIncludeAll: nil,

@@ -669,7 +669,7 @@ func TestSimulatedFailures(t *testing.T) {
 	require.NotEmpty(t, gErr.Error.Status)
 	require.Empty(t, e.mock.State().Calls)
 
-	// The relay fails with plain text and no error code, as fleetdm.com does when it
+	// The relay fails with plain text and no error code, as relay.example.com does when it
 	// didn't get to answer.
 	_, err = e.relay.StartConnection(ctx, "https://fleet.example.com", customer)
 	se, ok := errors.AsType[*cag.RelayStatusError](err)

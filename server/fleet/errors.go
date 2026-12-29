@@ -24,10 +24,10 @@ var (
 	// because the private key changed.
 	ErrMDMConfigAssetUndecryptable = errors.New("mdm config asset can't be decrypted")
 
-	MDMNotConfiguredMessage                      = "MDM features aren't turned on in Fleet. For more information about setting up MDM, please visit https://fleetdm.com/docs/using-fleet"
-	WindowsMDMNotConfiguredMessage               = "Windows MDM isn't turned on. For more information about setting up MDM, please visit https://fleetdm.com/learn-more-about/windows-mdm"
-	AndroidMDMNotConfiguredMessage               = "Android MDM isn't turned on. For more information about setting up MDM, please visit https://fleetdm.com/learn-more-about/how-to-connect-android-enterprise"
-	AppleMDMNotConfiguredMessage                 = "macOS MDM isn't turned on. Visit https://fleetdm.com/docs/using-fleet to learn how to turn on MDM."
+	MDMNotConfiguredMessage                      = "MDM features aren't turned on in Fleet. For more information about setting up MDM, please visit https://heretek-ai.github.io/noosphere-site/docs/using-fleet"
+	WindowsMDMNotConfiguredMessage               = "Windows MDM isn't turned on. For more information about setting up MDM, please visit https://heretek-ai.github.io/noosphere-site/learn-more-about/windows-mdm"
+	AndroidMDMNotConfiguredMessage               = "Android MDM isn't turned on. For more information about setting up MDM, please visit https://heretek-ai.github.io/noosphere-site/learn-more-about/how-to-connect-android-enterprise"
+	AppleMDMNotConfiguredMessage                 = "macOS MDM isn't turned on. Visit https://heretek-ai.github.io/noosphere-site/docs/using-fleet to learn how to turn on MDM."
 	AppleOSVersionUnsupportedMessage             = "The minimum version isn't supported by Apple."
 	AppleOSVersionDeadlineInvalidMessage         = "The deadline isn't a valid date."
 	CantDeleteHostUnverifiedABMMessage           = "Couldn't delete host. Fleet couldn't reach Apple Business to check whether this host is still assigned. Please try again."
@@ -81,7 +81,7 @@ var (
 	DDMCustomActivationPremiumCauseMsg           = "Custom activations for declaration (DDM) profiles"
 )
 
-const Fleet5MigrationGuide = "https://fleetdm.com/learn-more-about/fleet-5-upgrade"
+const Fleet5MigrationGuide = "https://heretek-ai.github.io/noosphere-site/learn-more-about/fleet-5-upgrade"
 
 // ErrWithStatusCode is an interface for errors that should set a specific HTTP
 // status code.
@@ -208,7 +208,7 @@ func NewParamRequiredDeprecationError(param string) *ParamRequiredDeprecationErr
 }
 
 func (e *ParamRequiredDeprecationError) Error() string {
-	return fmt.Sprintf(`The %q parameter is now required. Learn more: https://fleetdm.com/learn-more-about/fleet-5-upgrade`, e.Param)
+	return fmt.Sprintf(`The %q parameter is now required. Learn more: https://heretek-ai.github.io/noosphere-site/learn-more-about/fleet-5-upgrade`, e.Param)
 }
 
 // Messages returned to GitOps users for actions the role lost in Fleet 5.
@@ -631,9 +631,9 @@ func IsOrbitIDPAuthRequired(err error) bool {
 // Messages that may be surfaced by the server or the fleetctl client.
 const (
 	// Hosts, general
-	HostNotFoundErrMsg           = "Host doesn't exist. Make sure you provide a valid host ID, hostname, UUID, or serial number. Learn more about host identifiers: https://fleetdm.com/learn-more-about/host-identifiers"
-	NoHostsTargetedErrMsg        = "No hosts targeted. Make sure you provide a valid hostname, UUID, or serial number. Learn more about host identifiers: https://fleetdm.com/learn-more-about/host-identifiers"
-	TargetedHostsDontExistErrMsg = "One or more targeted hosts don't exist. Make sure you provide a valid host ID, hostname, UUID, or serial number. Learn more about host identifiers: https://fleetdm.com/learn-more-about/host-identifiers"
+	HostNotFoundErrMsg           = "Host doesn't exist. Make sure you provide a valid host ID, hostname, UUID, or serial number. Learn more about host identifiers: https://heretek-ai.github.io/noosphere-site/learn-more-about/host-identifiers"
+	NoHostsTargetedErrMsg        = "No hosts targeted. Make sure you provide a valid hostname, UUID, or serial number. Learn more about host identifiers: https://heretek-ai.github.io/noosphere-site/learn-more-about/host-identifiers"
+	TargetedHostsDontExistErrMsg = "One or more targeted hosts don't exist. Make sure you provide a valid host ID, hostname, UUID, or serial number. Learn more about host identifiers: https://heretek-ai.github.io/noosphere-site/learn-more-about/host-identifiers"
 
 	// Scripts
 	RunScriptInvalidTypeErrMsg      = "File type not supported. Only .sh (Shell), .py (Python), and .ps1 (PowerShell) file types are allowed."
@@ -662,7 +662,7 @@ const (
 	InvalidServerURLMsg = `Fleet server URL must use “https” or “http”.`
 
 	// macOS setup experience
-	BootstrapPkgNotDistributionErrMsg = "Couldn’t add. Bootstrap package must be a distribution package. Learn more at: https://fleetdm.com/learn-more-about/macos-distribution-packages"
+	BootstrapPkgNotDistributionErrMsg = "Couldn’t add. Bootstrap package must be a distribution package. Learn more at: https://heretek-ai.github.io/noosphere-site/learn-more-about/macos-distribution-packages"
 
 	// NDES/SCEP validation
 	MultipleSCEPPayloadsErrMsg          = "Add only one SCEP payload."
@@ -671,7 +671,7 @@ const (
 	// Invalid list options combinations
 	FilterTitlesByPlatformNeedsTeamIdErrMsg = "The 'platform' and 'fleet_id' parameters must be used together to filter the software available for install."
 
-	softwareTypeFilterDocsURL                   = "https://fleetdm.com/docs/rest-api/rest-api#list-software"
+	softwareTypeFilterDocsURL                   = "https://heretek-ai.github.io/noosphere-site/docs/rest-api/rest-api#list-software"
 	InvalidSoftwareSourceErrMsg                 = "Invalid source: %q isn't a valid source. See the options: " + softwareTypeFilterDocsURL
 	InvalidSoftwareExtensionForErrMsg           = "Invalid extension_for: %q isn't a valid browser or IDE. See the options: " + softwareTypeFilterDocsURL
 	SoftwareExtensionForRequiresSourceErrMsg    = "extension_for requires source. Specify a browser or IDE extension source, like source=chrome_extensions&extension_for=brave."

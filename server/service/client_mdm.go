@@ -17,11 +17,11 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/beevik/etree"
 	"github.com/Heretek-AI/noosphere/pkg/file"
 	"github.com/Heretek-AI/noosphere/pkg/fleethttp"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	platform_http "github.com/Heretek-AI/noosphere/server/platform/http"
+	"github.com/beevik/etree"
 	"github.com/google/uuid"
 	"howett.net/plist"
 )
@@ -303,7 +303,7 @@ func downloadRemoteMacosBootstrapPackage(pkgURL string) (*fleet.MDMAppleBootstra
 		case errors.Is(err, file.ErrInvalidType):
 			return nil, errors.New("Couldn’t edit macos_bootstrap_package. The file must be a package (.pkg).")
 		case errors.Is(err, file.ErrNotSigned):
-			return nil, errors.New("Couldn’t edit macos_bootstrap_package. The macos_bootstrap_package must be signed. Learn how to sign the package in the Fleet documentation: https://fleetdm.com/learn-more-about/setup-experience/bootstrap-package")
+			return nil, errors.New("Couldn’t edit macos_bootstrap_package. The macos_bootstrap_package must be signed. Learn how to sign the package in the Fleet documentation: https://heretek-ai.github.io/noosphere-site/learn-more-about/setup-experience/bootstrap-package")
 		default:
 			return nil, fmt.Errorf("checking package signature: %w", err)
 		}

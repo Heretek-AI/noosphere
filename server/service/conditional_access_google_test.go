@@ -18,12 +18,12 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// disconnectingGoogleCARelay cancels the request as fleetdm.com answers, as a client
+// disconnectingGoogleCARelay cancels the request as the Google conditional access relay answers, as a client
 // that disconnects mid-request does. Like the HTTP relay, it fails on a canceled context.
 type disconnectingGoogleCARelay struct {
 	*mockedGoogleConditionalAccessClient
 	disconnect context.CancelFunc
-	// duringFinish runs while fleetdm.com handles a finish.
+	// duringFinish runs while the Google conditional access relay handles a finish.
 	duringFinish func()
 }
 
@@ -54,7 +54,7 @@ func (r *disconnectingGoogleCARelay) Deregister(ctx context.Context, serverURL, 
 	return r.mockedGoogleConditionalAccessClient.Deregister(ctx, serverURL, customerID, secret)
 }
 
-// googleCADisconnectTest is a service whose client disconnects as fleetdm.com answers
+// googleCADisconnectTest is a service whose client disconnects as the Google conditional access relay answers
 // and whose datastore, like MySQL, fails writes on a canceled context.
 type googleCADisconnectTest struct {
 	svc   fleet.Service
@@ -335,13 +335,13 @@ func TestGoogleConditionalAccessConnect(t *testing.T) {
 		g.newRequest(t)
 		return g
 	}
-	// failedConnect leaves a connection whose finish fleetdm.com refused.
+	// failedConnect leaves a connection whose finish the Google conditional access relay refused.
 	failedConnect := func(t *testing.T) *googleCADisconnectTest {
 		return connectFailing(t, &conditional_access_google.RelayStatusError{
 			Code: http.StatusForbidden, ErrorCode: conditional_access_google.RelayErrorProofRefused,
 		})
 	}
-	// unansweredConnect leaves a connection whose finish got no answer from fleetdm.com.
+	// unansweredConnect leaves a connection whose finish got no answer from the Google conditional access relay.
 	unansweredConnect := func(t *testing.T) *googleCADisconnectTest {
 		return connectFailing(t, errors.New("send request: context deadline exceeded"))
 	}
@@ -357,7 +357,7 @@ func TestGoogleConditionalAccessConnect(t *testing.T) {
 	}
 	relayDown := &conditional_access_google.RelayStatusError{Code: http.StatusServiceUnavailable}
 
-	t.Run("a failed finish is recorded by what fleetdm.com answered", func(t *testing.T) {
+	t.Run("a failed finish is recorded by what the Google conditional access relay answered", func(t *testing.T) {
 		coded := func(status int, code conditional_access_google.RelayErrorCode) error {
 			return &conditional_access_google.RelayStatusError{Code: status, ErrorCode: code}
 		}
@@ -386,16 +386,16 @@ func TestGoogleConditionalAccessConnect(t *testing.T) {
 			{
 				finishErr: coded(http.StatusBadRequest, conditional_access_google.RelayErrorProofInvalid),
 				state:     failed, secret: firstSecret,
-				message: "fleetdm.com couldn't use this server's proof. Check the server's clock and try again.",
+				message: "the Google conditional access relay couldn't use this server's proof. Check the server's clock and try again.",
 			},
 			{
 				finishErr: coded(http.StatusNotFound, conditional_access_google.RelayErrorUnknownConnection),
 				state:     failed, secret: firstSecret, message: "The connection attempt expired. Try again.",
 			},
-			// fleetdm.com dropped the connection, so its secret isn't kept.
+			// the Google conditional access relay dropped the connection, so its secret isn't kept.
 			{
 				finishErr: coded(http.StatusBadGateway, conditional_access_google.RelayErrorGoogleUnavailable),
-				state:     failed, message: "fleetdm.com couldn't reach Google to check this server's proof. Try again.",
+				state:     failed, message: "the Google conditional access relay couldn't reach Google to check this server's proof. Try again.",
 			},
 		} {
 			g := newGoogleCADisconnectTest(t, "")
@@ -404,7 +404,7 @@ func TestGoogleConditionalAccessConnect(t *testing.T) {
 			var gwErr *fleet.GatewayError
 			require.ErrorAs(t, err, &gwErr, tc.finishErr)
 			if tc.message == "" {
-				require.Contains(t, gwErr.Error(), "Couldn't register with fleetdm.com", tc.finishErr)
+				require.Contains(t, gwErr.Error(), "Couldn't register with the Google conditional access relay", tc.finishErr)
 			} else {
 				require.Equal(t, tc.message, gwErr.Error(), tc.finishErr)
 			}
@@ -413,13 +413,13 @@ func TestGoogleConditionalAccessConnect(t *testing.T) {
 			}, g.row, tc.finishErr)
 			require.Equal(t, "C02cajzvg", g.settings.CustomerID, tc.finishErr)
 			require.Empty(t, g.activities, tc.finishErr)
-			// The read-only check ran before fleetdm.com was called.
+			// The read-only check ran before the Google conditional access relay was called.
 			_, _, readOnlyChecks := g.relay.connectCalls()
 			require.Equal(t, []string{"admin@example.com/C02cajzvg"}, readOnlyChecks, tc.finishErr)
 		}
 	})
 
-	t.Run("the next connect promotes a connection fleetdm.com completed, without a new proof", func(t *testing.T) {
+	t.Run("the next connect promotes a connection the Google conditional access relay completed, without a new proof", func(t *testing.T) {
 		g := failedConnect(t)
 		g.relay.connectionStatus = conditional_access_google.ConnectionConnected
 
@@ -436,7 +436,7 @@ func TestGoogleConditionalAccessConnect(t *testing.T) {
 		require.Equal(t, added, g.activities)
 	})
 
-	t.Run("the next connect drops a connection fleetdm.com didn't complete and starts again", func(t *testing.T) {
+	t.Run("the next connect drops a connection the Google conditional access relay didn't complete and starts again", func(t *testing.T) {
 		for _, status := range []conditional_access_google.ConnectionState{conditional_access_google.ConnectionPending, ""} {
 			g := failedConnect(t)
 			g.relay.connectionStatus = status
@@ -449,7 +449,7 @@ func TestGoogleConditionalAccessConnect(t *testing.T) {
 			if status == conditional_access_google.ConnectionPending {
 				require.Equal(t, []string{firstSecret}, g.relay.deregisterSecrets())
 			} else {
-				// fleetdm.com has nothing for the secret, so there is nothing to drop.
+				// the Google conditional access relay has nothing for the secret, so there is nothing to drop.
 				require.Empty(t, g.relay.deregisterSecrets())
 			}
 			finishes, _, _ := g.relay.connectCalls()
@@ -458,7 +458,7 @@ func TestGoogleConditionalAccessConnect(t *testing.T) {
 		}
 	})
 
-	t.Run("the next connect keeps the unconfirmed secret while fleetdm.com can't settle it", func(t *testing.T) {
+	t.Run("the next connect keeps the unconfirmed secret while the Google conditional access relay can't settle it", func(t *testing.T) {
 		for name, tc := range map[string]struct {
 			outage  func(g *googleCADisconnectTest)
 			deletes int
@@ -487,7 +487,7 @@ func TestGoogleConditionalAccessConnect(t *testing.T) {
 		}
 	})
 
-	t.Run("a resend promotes a finish without an answer that fleetdm.com completed", func(t *testing.T) {
+	t.Run("a resend promotes a finish without an answer that the Google conditional access relay completed", func(t *testing.T) {
 		g := unansweredConnect(t)
 		checks, _, _, _ := g.relay.calls()
 		g.relay.connectionStatus = conditional_access_google.ConnectionConnected
@@ -504,7 +504,7 @@ func TestGoogleConditionalAccessConnect(t *testing.T) {
 		require.Equal(t, added, g.activities)
 	})
 
-	t.Run("a resend asks once about a finish without an answer that fleetdm.com didn't complete", func(t *testing.T) {
+	t.Run("a resend asks once about a finish without an answer that the Google conditional access relay didn't complete", func(t *testing.T) {
 		for _, status := range []conditional_access_google.ConnectionState{conditional_access_google.ConnectionPending, ""} {
 			g := unansweredConnect(t)
 			message := g.row.ErrorMessage
@@ -531,7 +531,7 @@ func TestGoogleConditionalAccessConnect(t *testing.T) {
 		}
 	})
 
-	t.Run("a resend asks again while fleetdm.com can't answer the status", func(t *testing.T) {
+	t.Run("a resend asks again while the Google conditional access relay can't answer the status", func(t *testing.T) {
 		g := unansweredConnect(t)
 		g.relay.statusErr = relayDown
 		before := *g.row
@@ -544,7 +544,7 @@ func TestGoogleConditionalAccessConnect(t *testing.T) {
 		require.Empty(t, g.relay.deregisterSecrets())
 	})
 
-	t.Run("a resend after a refusal calls neither Google nor fleetdm.com", func(t *testing.T) {
+	t.Run("a resend after a refusal calls neither Google nor the Google conditional access relay", func(t *testing.T) {
 		g := failedConnect(t)
 		checks, _, _, _ := g.relay.calls()
 		before := *g.row
@@ -578,13 +578,13 @@ func TestGoogleConditionalAccessConnect(t *testing.T) {
 		require.Equal(t, added, g.activities)
 	})
 
-	t.Run("removing the integration needs fleetdm.com to drop the secret a failed connect left", func(t *testing.T) {
+	t.Run("removing the integration needs the Google conditional access relay to drop the secret a failed connect left", func(t *testing.T) {
 		for name, leftover := range leftovers {
 			g := leftover(t)
 			g.relay.deregisterErr = relayDown
 			before := *g.row
 
-			// fleetdm.com may hold a registration for it, and without its secret nobody could
+			// the Google conditional access relay may hold a registration for it, and without its secret nobody could
 			// remove it.
 			err := g.svc.DeleteGoogleConditionalAccess(g.ctx)
 			var gwErr *fleet.GatewayError
@@ -603,7 +603,7 @@ func TestGoogleConditionalAccessConnect(t *testing.T) {
 		}
 	})
 
-	t.Run("a customer change needs fleetdm.com to drop the secret a failed connect left", func(t *testing.T) {
+	t.Run("a customer change needs the Google conditional access relay to drop the secret a failed connect left", func(t *testing.T) {
 		changes := map[string]func(g *googleCADisconnectTest) error{
 			"endpoint": func(g *googleCADisconnectTest) error {
 				return g.svc.UpdateGoogleConditionalAccess(g.ctx, new("C03other"), nil, nil)
@@ -656,7 +656,7 @@ func TestGoogleConditionalAccessConnect(t *testing.T) {
 		}
 	})
 
-	t.Run("a missing read-only scope fails before fleetdm.com is called", func(t *testing.T) {
+	t.Run("a missing read-only scope fails before the Google conditional access relay is called", func(t *testing.T) {
 		g := newGoogleCADisconnectTest(t, "")
 		// Google's answer for a scope that isn't in the delegation, a sentence with its period.
 		g.relay.readOnlyCheckErr = errors.New("unauthorized_client: Client is unauthorized to retrieve access tokens using this " +
@@ -744,7 +744,7 @@ func TestGoogleConditionalAccessConnect(t *testing.T) {
 		}
 	})
 
-	t.Run("a connection fleetdm.com dropped gives up its secret, and only its own", func(t *testing.T) {
+	t.Run("a connection the Google conditional access relay dropped gives up its secret, and only its own", func(t *testing.T) {
 		connect := func(t *testing.T, g *googleCADisconnectTest) string {
 			g.relay.finishErr = &conditional_access_google.RelayStatusError{
 				Code: http.StatusBadGateway, ErrorCode: conditional_access_google.RelayErrorGoogleUnavailable,
@@ -757,7 +757,7 @@ func TestGoogleConditionalAccessConnect(t *testing.T) {
 
 		t.Run("after a resend recorded it as failed", func(t *testing.T) {
 			g := newGoogleCADisconnectTest(t, "")
-			// The resend asked fleetdm.com about the connection while its finish was in flight.
+			// The resend asked the Google conditional access relay about the connection while its finish was in flight.
 			g.relay.duringFinish = func() { g.row.State = fleet.ConditionalAccessGoogleStateRegistrationFailed }
 			reason := connect(t, g)
 			require.Equal(t, &fleet.ConditionalAccessGoogleIntegration{
@@ -787,12 +787,12 @@ func TestGoogleConditionalAccessConnect(t *testing.T) {
 		require.Equal(t, firstSecret, g.row.ProxyServerSecret)
 		require.Equal(t, fleet.ConditionalAccessGoogleStateRegistrationFailed, g.row.State)
 		require.NotNil(t, g.row.ErrorMessage)
-		require.Contains(t, *g.row.ErrorMessage, "Couldn't sign the proof for fleetdm.com")
+		require.Contains(t, *g.row.ErrorMessage, "Couldn't sign the proof for the Google conditional access relay")
 		finishes, _, _ := g.relay.connectCalls()
 		require.Empty(t, finishes)
 	})
 
-	t.Run("a server URL fleetdm.com doesn't accept is reported as the server URL's problem", func(t *testing.T) {
+	t.Run("a server URL the Google conditional access relay doesn't accept is reported as the server URL's problem", func(t *testing.T) {
 		g := newGoogleCADisconnectTest(t, "")
 		g.relay.registerErr = &conditional_access_google.RelayStatusError{
 			Code: http.StatusBadRequest, ErrorCode: conditional_access_google.RelayErrorInvalidOrigin,
@@ -1031,7 +1031,7 @@ func TestModifyAppConfigGoogleConditionalAccessRemoval(t *testing.T) {
 		require.False(t, g.ds.SaveAppConfigFuncInvoked)
 	})
 
-	t.Run("a missing registration on fleetdm.com doesn't block it", func(t *testing.T) {
+	t.Run("a missing registration on the Google conditional access relay doesn't block it", func(t *testing.T) {
 		g := newGoogleCAAppConfigTest(t)
 		g.relay.deregisterErr = &notFoundError{}
 

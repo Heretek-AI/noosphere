@@ -22,9 +22,10 @@ import (
 	"google.golang.org/api/option"
 )
 
-const defaultProxyEndpoint = "https://fleetdm.com/api/android/"
+const defaultProxyEndpoint = "https://androidmanagement.googleapis.com/"
 
-// ProxyClient connects to Google's Android Management API via a proxy, which is hosted at fleetdm.com by default.
+// ProxyClient connects to an Android Management API endpoint. When no
+// self-hosted or Google endpoint is configured it uses Google's API host.
 type ProxyClient struct {
 	logger        *slog.Logger
 	mgmt          *androidmanagement.Service
@@ -40,7 +41,10 @@ type ProxyClient struct {
 var _ Client = &ProxyClient{}
 
 func NewProxyClient(ctx context.Context, logger *slog.Logger, licenseKey string, getenv dev_mode.GetEnv) Client {
-	proxyEndpoint := getenv("FLEET_DEV_ANDROID_PROXY_ENDPOINT")
+	proxyEndpoint := getenv("NOOSPHERE_ANDROID_PROXY_ENDPOINT")
+	if proxyEndpoint == "" {
+		proxyEndpoint = getenv("FLEET_DEV_ANDROID_PROXY_ENDPOINT")
+	}
 	if proxyEndpoint == "" {
 		proxyEndpoint = defaultProxyEndpoint
 	}
@@ -96,7 +100,7 @@ type rejectedSecretError struct {
 }
 
 func (e rejectedSecretError) Error() string {
-	return "fleetdm.com Android proxy rejected this Fleet server's secret (missing or mismatched): " + e.err.Error()
+	return "Android management endpoint rejected this server's secret (missing or mismatched): " + e.err.Error()
 }
 
 func (e rejectedSecretError) Unwrap() []error { return []error{e.err} }
@@ -117,7 +121,7 @@ func (p *ProxyClient) SignupURLsCreate(ctx context.Context, serverURL, callbackU
 	switch {
 	case isErrorCode(err, http.StatusConflict):
 		// The frontend looks for the text in this error. Please update the frontend code if modifying this error.
-		return nil, android.NewConflictError(fmt.Errorf("android enterprise already exists. For help, please contact Fleet support https://fleetdm.com/support: %w", err))
+		return nil, android.NewConflictError(fmt.Errorf("android enterprise already exists: %w", err))
 	case err != nil:
 		return nil, fmt.Errorf("creating signup url: %w", err)
 	}

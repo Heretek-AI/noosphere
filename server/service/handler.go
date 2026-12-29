@@ -1126,7 +1126,7 @@ func attachFleetAPIRoutes(r *endpointer.Router, svc fleet.Service, config config
 
 	ne.HEAD("/api/fleet/orbit/ping", orbitPingEndpoint, fleet.OrbitPingRequest{})
 
-	// Called by fleetdm.com with this server's secret after an end user signs in to Google.
+	// Called by the relay service with this server's secret after an end user signs in to Google.
 	ne.WithCustomMiddleware(limiter.Limit("google_conditional_access_register",
 		throttled.RateQuota{MaxRate: throttled.PerMin(600), MaxBurst: 100})).
 		POST("/api/_version_/fleet/google_conditional_access/register", registerGoogleConditionalAccessDeviceEndpoint, registerGoogleConditionalAccessDeviceRequest{})

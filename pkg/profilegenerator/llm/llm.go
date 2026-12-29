@@ -14,6 +14,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"os"
 	"slices"
 	"strings"
 	"time"
@@ -27,8 +28,9 @@ import (
 type Provider string
 
 const (
-	ProviderAnthropic Provider = "anthropic"
-	ProviderOpenAI    Provider = "openai"
+	ProviderAnthropic        Provider = "anthropic"
+	ProviderOpenAI           Provider = "openai"
+	ProviderOpenAICompatible Provider = "openai-compatible"
 )
 
 // Effort levels a request can ask for. A model that doesn't support effort, or the level asked for, answers without
@@ -96,15 +98,40 @@ type Client interface {
 	CheckSettings(ctx context.Context, models ...string) (map[string]Category, error)
 }
 
-// New returns a client for the provider. The provider's host is fixed: no setting or environment variable changes
-// it, though proxy environment variables still apply. Each client has its own connections, so reuse one for the
-// requests of an operation rather than making one per request.
+// New returns a client for the provider. The hosted providers' hosts are
+// fixed; the openai-compatible provider reads its base URL from
+// NOOSPHERE_AI_BASE_URL. Each client has its own connections, so reuse one for
+// the requests of an operation rather than making one per request.
 func New(provider Provider, apiKey string) (Client, error) {
+	if provider == ProviderOpenAICompatible {
+		baseURL := os.Getenv("NOOSPHERE_AI_BASE_URL")
+		if baseURL == "" {
+			return nil, fmt.Errorf("NOOSPHERE_AI_BASE_URL is required for the openai-compatible provider")
+		}
+		return NewWithBaseURL(provider, apiKey, baseURL)
+	}
+	return NewWithBaseURL(provider, apiKey, "")
+}
+
+// NewWithBaseURL returns a client for provider, using baseURL for the
+// openai-compatible provider or when explicitly supplied.
+func NewWithBaseURL(provider Provider, apiKey, baseURL string) (Client, error) {
 	switch provider {
 	case ProviderAnthropic:
-		return &anthropicClient{apiKey: apiKey, baseURL: anthropicBaseURL, httpClient: newHTTPClient()}, nil
+		if baseURL == "" {
+			baseURL = anthropicBaseURL
+		}
+		return &anthropicClient{apiKey: apiKey, baseURL: baseURL, httpClient: newHTTPClient()}, nil
 	case ProviderOpenAI:
-		return &openAIClient{apiKey: apiKey, baseURL: openAIBaseURL, httpClient: newHTTPClient()}, nil
+		if baseURL == "" {
+			baseURL = openAIBaseURL
+		}
+		return &openAIClient{apiKey: apiKey, baseURL: baseURL, httpClient: newHTTPClient()}, nil
+	case ProviderOpenAICompatible:
+		if baseURL == "" {
+			return nil, fmt.Errorf("base URL is required for the openai-compatible provider")
+		}
+		return &openAICompatibleClient{apiKey: apiKey, baseURL: strings.TrimRight(baseURL, "/"), httpClient: newHTTPClient()}, nil
 	default:
 		return nil, fmt.Errorf("unknown AI provider %q", provider)
 	}

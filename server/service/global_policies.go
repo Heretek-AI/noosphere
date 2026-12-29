@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"slices"
 	"strings"
 	"time"
@@ -466,7 +467,7 @@ func autofillPoliciesEndpoint(ctx context.Context, request interface{}, svc flee
 
 // Exposing external URL and timeout for testing purposes
 var (
-	getHumanInterpretationFromOsquerySqlUrl     = "https://fleetdm.com/api/v1/get-human-interpretation-from-osquery-sql"
+	getHumanInterpretationFromOsquerySqlUrl     = os.Getenv("NOOSPHERE_POLICY_AUTOFILL_URL")
 	getHumanInterpretationFromOsquerySqlTimeout = 30 * time.Second
 )
 
@@ -537,8 +538,11 @@ func (svc *Service) AutofillPolicySql(ctx context.Context, sql string) (descript
 	if sql == "" {
 		return "", "", ctxerr.Wrap(ctx, &fleet.BadRequestError{Message: "'sql' cannot be empty"})
 	}
-	if appConfig.AIProvider.Configured() {
-		return svc.interpretPolicyWithAIProvider(ctx, appConfig.AIProvider, sql)
+	if aiProvider := effectiveAIProvider(appConfig.AIProvider); aiProvider.Configured() {
+		return svc.interpretPolicyWithAIProvider(ctx, aiProvider, sql)
+	}
+	if getHumanInterpretationFromOsquerySqlUrl == "" {
+		return "", "", ctxerr.Wrap(ctx, &fleet.BadRequestError{Message: "AI features are not configured: configure ai_provider or NOOSPHERE_AI_BASE_URL"})
 	}
 
 	// Using a timeout smaller than the Fleet server's WriteTimeout
@@ -606,8 +610,8 @@ func truncatePolicyAutofill(text string) string {
 	return text
 }
 
-// interpretPolicyWithAIProvider autofills a policy with the customer's AI provider.  A timeout or an answer Fleet
-// can't use fails as policy autofill with fleetdm.com does.
+// interpretPolicyWithAIProvider autofills a policy with the configured AI provider. A timeout or an answer
+// the provider can't use fails as policy autofill.
 func (svc *Service) interpretPolicyWithAIProvider(ctx context.Context, settings fleet.AIProviderSettings, sql string) (string, string, error) {
 	callCtx, cancel := context.WithTimeout(ctx, getHumanInterpretationFromOsquerySqlTimeout)
 	defer cancel()

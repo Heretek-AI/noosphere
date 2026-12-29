@@ -1,5 +1,5 @@
 // Package conditional_access_google holds the Google conditional access clients: the
-// fleetdm.com relay and the Cloud Identity API.
+// the relay service relay and the Cloud Identity API.
 package conditional_access_google
 
 import (
@@ -8,21 +8,21 @@ import (
 	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
-// Relay registers this server with the relay on fleetdm.com. Customer IDs include the
-// leading "C". serverURL is this server's current URL, which fleetdm.com calls back.
+// Relay registers this server with the relay on the relay service. Customer IDs include the
+// leading "C". serverURL is this server's current URL, which the relay service calls back.
 type Relay interface {
 	// StartConnection creates a pending connection for the customer and returns its
 	// secret and the nonce the proof must carry.
 	StartConnection(ctx context.Context, serverURL, customerID string) (*Connection, error)
 	// FinishConnection presents the signed proof for the pending connection of secret.
-	// fleetdm.com accepts one attempt per pending connection.
+	// the relay service accepts one attempt per pending connection.
 	FinishConnection(ctx context.Context, serverURL, customerID, secret, assertion string) error
-	// ConnectionStatus returns a fleet.IsNotFound error when fleetdm.com has neither a
+	// ConnectionStatus returns a fleet.IsNotFound error when the relay service has neither a
 	// pending connection nor a registration with secret.
 	ConnectionStatus(ctx context.Context, serverURL, secret string) (ConnectionState, error)
 	// Deregister returns a fleet.IsNotFound error when there's no matching registration.
 	Deregister(ctx context.Context, serverURL, customerID, secret string) error
-	// SignInURL is fleetdm.com's sign-in page for an iOS or iPadOS host, which carries
+	// SignInURL is the relay service's sign-in page for an iOS or iPadOS host, which carries
 	// the host's single-use registration token back to this server.
 	SignInURL(customerID, hostUUID, token string) (string, error)
 }

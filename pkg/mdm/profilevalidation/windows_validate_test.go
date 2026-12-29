@@ -22,7 +22,7 @@ func TestDecodeWindowsProfile(t *testing.T) {
 	<Item>
 		<Meta><Format>chr</Format></Meta>
 		<Target><LocURI>./Device/Vendor/MSFT/Policy/Config/Chrome~Policy~googlechrome/HomepageLocation</LocURI></Target>
-		<Data><![CDATA[<enabled/><data id="HomepageLocation" value="https://fleetdm.com"/>]]></Data>
+		<Data><![CDATA[<enabled/><data id="HomepageLocation" value="https://noosphere.example"/>]]></Data>
 	</Item>
 </Add>
 <Atomic>
@@ -48,7 +48,7 @@ func TestDecodeWindowsProfile(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, []windowsItem{
 		{LocURI: "./Device/Vendor/MSFT/Policy/Config/DeviceLock/MinDevicePasswordLength", MetaFormat: "int", Data: new("8")},
-		{LocURI: "./Device/Vendor/MSFT/Policy/Config/Chrome~Policy~googlechrome/HomepageLocation", MetaFormat: "chr", Data: new(`<enabled/><data id="HomepageLocation" value="https://fleetdm.com"/>`)},
+		{LocURI: "./Device/Vendor/MSFT/Policy/Config/Chrome~Policy~googlechrome/HomepageLocation", MetaFormat: "chr", Data: new(`<enabled/><data id="HomepageLocation" value="https://noosphere.example"/>`)},
 		{LocURI: "./User/Vendor/MSFT/ClientCertificateInstall/SCEP/$FLEET_VAR_SCEP_WINDOWS_CERTIFICATE_ID/Install/Enroll"},
 		{LocURI: "./Vendor/MSFT/Firewall/MdmStore/PublicProfile/EnableFirewall", Data: new("")},
 		// The text leaves child elements out, so their raw markup is kept too.
@@ -308,7 +308,7 @@ func TestValidateWindowsProfile(t *testing.T) {
 			profile: syncMLItem("./Device/Vendor/MSFT/Policy/ConfigOperations/ADMXInstall/GoogleChrome/Policy/GoogleChromeAdmx", "chr",
 				`<![CDATA[<policyDefinitions revision="1.0" schemaVersion="1.0"></policyDefinitions>]]>`) +
 				syncMLItem("./Device/Vendor/MSFT/Policy/Config/GoogleChrome~Policy~googlechrome~Startup/HomepageLocation", "chr",
-					`<![CDATA[<enabled/><data id="HomepageLocation" value="https://fleetdm.com"/>]]>`),
+					`<![CDATA[<enabled/><data id="HomepageLocation" value="https://noosphere.example"/>]]>`),
 		},
 		{name: "variable in chr", profile: syncMLItem(emailSync, "chr", "$FLEET_VAR_HOST_END_USER_IDP_USERNAME")},
 		{

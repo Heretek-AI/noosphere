@@ -2479,11 +2479,25 @@ func orbitDownloadSoftwareInstallerEndpoint(ctx context.Context, request interfa
 }
 
 func (svc *Service) OrbitDownloadSoftwareInstaller(ctx context.Context, installerID uint) (*fleet.DownloadSoftwareInstallerPayload, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
+	// Host authentication is done by the middleware; the host may only download
+	// an installer it has an active install request for.
 	svc.authz.SkipAuthorization(ctx)
-
-	return nil, fleet.ErrMissingLicense
+	host, ok := hostctx.FromContext(ctx)
+	if !ok {
+		return nil, fleet.NewAuthRequiredError("internal error: missing host from request context")
+	}
+	allowed, err := svc.ds.ValidateOrbitSoftwareInstallerAccess(ctx, host.ID, installerID)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "validate software installer access")
+	}
+	if !allowed {
+		return nil, fleet.NewUserMessageError(errors.New("Host doesn't have a pending install request for this software."), http.StatusForbidden)
+	}
+	installer, err := svc.ds.GetSoftwareInstallerMetadataByID(ctx, installerID)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "get software installer")
+	}
+	return svc.downloadInstallerPayload(ctx, installer)
 }
 
 /////////////////////////////////////////////////////////////////////////////////

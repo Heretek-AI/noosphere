@@ -27,9 +27,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/docker/go-units"
 	"github.com/Heretek-AI/noosphere/server/bindata"
 	platform_http "github.com/Heretek-AI/noosphere/server/platform/http"
+	"github.com/docker/go-units"
 
 	"github.com/Heretek-AI/noosphere/pkg/file"
 	"github.com/Heretek-AI/noosphere/pkg/mdm/mdmtest"
@@ -2656,7 +2656,7 @@ func (s *integrationMDMTestSuite) TestRemovedSetupExperienceNames() {
 	t := s.T()
 
 	removedMsg := func(name string) string {
-		return `The "` + name + `" parameter is not available anymore. What to use instead: https://fleetdm.com/learn-more-about/fleet-5-upgrade`
+		return `The "` + name + `" parameter is not available anymore. What to use instead: https://heretek-ai.github.io/noosphere-site/learn-more-about/fleet-5-upgrade`
 	}
 
 	const setupPath = "/api/latest/fleet/setup_experience"

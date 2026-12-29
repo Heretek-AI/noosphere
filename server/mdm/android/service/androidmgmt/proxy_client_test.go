@@ -57,7 +57,7 @@ func TestProxyClientEnterprisesCreateStatusError(t *testing.T) {
 }
 
 func TestProxyClientAppCallsExplainRejectedSecret(t *testing.T) {
-	const wantRejectionMsg = "fleetdm.com Android proxy rejected this Fleet server's secret"
+	const wantRejectionMsg = "Android management endpoint rejected this server's secret"
 
 	calls := []struct {
 		name string

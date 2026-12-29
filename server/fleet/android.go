@@ -48,7 +48,7 @@ type MDMAndroidConfigProfile struct {
 // AndroidForbiddenJSONKeys are keys that may not be included in user-provided Android configuration profiles and
 // associated error messages when they are included
 var AndroidForbiddenJSONKeys = map[string]string{
-	"statusReportingSettings":       `Android configuration profile can't include "statusReportingSettings" setting. To get host vitals, use Get host endpoint: https://fleetdm.com/docs/rest-api/rest-api#get-host`,
+	"statusReportingSettings":       `Android configuration profile can't include "statusReportingSettings" setting. To get host vitals, use Get host endpoint: https://heretek-ai.github.io/noosphere-site/docs/rest-api/rest-api#get-host`,
 	"applications":                  androidSoftwareKeyErrPremium("applications"),
 	"appFunctions":                  androidSoftwareKeyErrPremium("appFunctions"),
 	"playStoreMode":                 androidSoftwareKeyErrPremium("playStoreMode"),
@@ -64,7 +64,7 @@ var AndroidForbiddenJSONKeys = map[string]string{
 }
 
 func androidSoftwareKeyErrPremium(key string) string {
-	return fmt.Sprintf(`Android configuration profile can't include %q setting. To manage Android software, add Play Store apps in Fleet. Learn more: https://fleetdm.com/learn-more-about/android-software`, key)
+	return fmt.Sprintf(`Android configuration profile can't include %q setting. To manage Android software, add Play Store apps in Fleet. Learn more: https://heretek-ai.github.io/noosphere-site/learn-more-about/android-software`, key)
 }
 
 func (m *MDMAndroidConfigProfile) ValidateUserProvided() error {

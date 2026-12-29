@@ -53,7 +53,7 @@ func testConditionalAccessGoogleIntegration(t *testing.T, ds *Datastore) {
 	require.True(t, fleet.IsNotFound(err))
 
 	pending := &fleet.ConditionalAccessGoogleIntegration{
-		State: fleet.ConditionalAccessGoogleStateRegistrationFailed, ErrorMessage: new("fleetdm.com unavailable"),
+		State: fleet.ConditionalAccessGoogleStateRegistrationFailed, ErrorMessage: new("relay.example.com unavailable"),
 	}
 	require.NoError(t, ds.SaveGoogleConditionalAccessIntegration(ctx, pending))
 	got, err := ds.GetGoogleConditionalAccessIntegration(ctx)

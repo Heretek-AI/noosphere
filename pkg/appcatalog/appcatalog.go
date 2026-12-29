@@ -4,13 +4,32 @@ package appcatalog
 
 import (
 	"context"
+	"embed"
+	"io/fs"
 	"log/slog"
+	"path"
 	"strings"
 )
 
 // OutputPath is the repository-relative directory where generated catalog
 // manifests and the app list (apps.json) are written.
 const OutputPath = "pkg/appcatalog/outputs"
+
+//go:embed outputs
+var bundledOutputs embed.FS
+
+// BundledOutput returns a manifest or the apps list bundled with the server so
+// a fresh installation has a catalog without contacting an external host. The
+// path is relative to OutputPath, for example "apps.json" or
+// "slack/darwin.json".
+func BundledOutput(rel string) ([]byte, error) {
+	clean := path.Clean("/" + rel)
+	clean = strings.TrimPrefix(clean, "/")
+	if clean == "" || !fs.ValidPath(clean) {
+		return nil, fs.ErrNotExist
+	}
+	return bundledOutputs.ReadFile(path.Join("outputs", clean))
+}
 
 // Ingester generates manifests for the app inputs in inputDir. When slug is
 // non-empty, only inputs matching that slug are ingested.

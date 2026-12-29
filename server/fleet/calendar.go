@@ -14,7 +14,7 @@ const (
 	CalendarBodyStaticHeader   = "reserved this time to make some changes to your work computer"
 	CalendarEventConflictText  = "because there was no remaining availability "
 	CalendarDefaultDescription = "needs to make sure your device meets the organization's requirements."
-	CalendarDefaultResolution  = (`• Click the <a href="https://fleetdm.com/better" rel="noreferrer" target="_blank" >Fleet</a> icon in your computer&apos;s menu and<br />&nbsp;&nbsp;&nbsp;select <b>My device</b>
+	CalendarDefaultResolution  = (`• Click the <a href="https://heretek-ai.github.io/noosphere-site/better" rel="noreferrer" target="_blank" >Fleet</a> icon in your computer&apos;s menu and<br />&nbsp;&nbsp;&nbsp;select <b>My device</b>
 • Navigate to the <b>Policies</b> tab
 • Follow instructions to resolve any policies marked "Fail"
 • Click <b>Refetch</b>`)

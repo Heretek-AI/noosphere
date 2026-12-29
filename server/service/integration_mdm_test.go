@@ -32,14 +32,14 @@ import (
 
 	"github.com/WatchBeam/clock"
 
-	"github.com/MicahParks/jwkset"
-	"github.com/davecgh/go-spew/spew"
 	"github.com/Heretek-AI/noosphere/server/dev_mode"
 	"github.com/Heretek-AI/noosphere/server/mdm/acme/testhelpers"
 	"github.com/Heretek-AI/noosphere/server/mdm/android"
 	android_mock "github.com/Heretek-AI/noosphere/server/mdm/android/mock"
 	android_service "github.com/Heretek-AI/noosphere/server/mdm/android/service"
 	"github.com/Heretek-AI/noosphere/server/pubsub"
+	"github.com/MicahParks/jwkset"
+	"github.com/davecgh/go-spew/spew"
 
 	"github.com/Heretek-AI/noosphere/pkg/fleetdbase"
 	shared_mdm "github.com/Heretek-AI/noosphere/pkg/mdm"
@@ -858,15 +858,15 @@ func (s *integrationMDMTestSuite) SetupSuite() {
 	}))
 	dev_mode.SetOverride("FLEET_DEV_GDMF_URL", s.appleGDMFSrv.URL, s.T())
 
-	s.T().Setenv("TEST_FLEETDM_API_URL", fleetdmSrv.URL)
+	s.T().Setenv("NOOSPHERE_APNS_CSR_SIGNING_URL", fleetdmSrv.URL)
 	s.T().Setenv("FLEET_DEV_STOKEN_AUTHENTICATED_APPS_URL", s.appleVPPProxySrv.URL)
 
 	s.mockedDownloadFleetdmMeta = fleetdbase.Metadata{
-		MSIURL:           fmt.Sprintf("https://download-testing.fleetdm.com/archive/stable/%s/fleetd-base.msi", uuid.NewString()),
+		MSIURL:           fmt.Sprintf("https://downloads.example.test/archive/stable/%s/fleetd-base.msi", uuid.NewString()),
 		MSISha256:        uuid.NewString(),
-		PKGURL:           fmt.Sprintf("https://download-testing.fleetdm.com/archive/stable/%s/fleetd-base.pkg", uuid.NewString()),
+		PKGURL:           fmt.Sprintf("https://downloads.example.test/archive/stable/%s/fleetd-base.pkg", uuid.NewString()),
 		PKGSha256:        uuid.NewString(),
-		ManifestPlistURL: fmt.Sprintf("https://download-testing.fleetdm.com/archive/stable/%s/fleetd-base-manifest.plist", uuid.NewString()),
+		ManifestPlistURL: fmt.Sprintf("https://downloads.example.test/archive/stable/%s/fleetd-base-manifest.plist", uuid.NewString()),
 		Version:          "2024-06-25_03-01-17",
 	}
 	downloadFleetdmSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

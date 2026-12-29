@@ -1,0 +1,125 @@
+{
+  "version": 2,
+  "apps": [
+    {
+      "name": "1Password",
+      "slug": "1password/darwin",
+      "platform": "darwin",
+      "unique_identifier": "com.1password.1password"
+    },
+    {
+      "name": "Adobe Acrobat Reader",
+      "slug": "adobe-acrobat-reader/darwin",
+      "platform": "darwin",
+      "unique_identifier": "com.adobe.Reader"
+    },
+    {
+      "name": "Box Drive",
+      "slug": "box-drive/darwin",
+      "platform": "darwin",
+      "unique_identifier": "com.box.desktop"
+    },
+    {
+      "name": "Brave",
+      "slug": "brave-browser/darwin",
+      "platform": "darwin",
+      "unique_identifier": "com.brave.Browser"
+    },
+    {
+      "name": "Cloudflare WARP",
+      "slug": "cloudflare-warp/darwin",
+      "platform": "darwin",
+      "unique_identifier": "com.cloudflare.1dot1dot1dot1.macos"
+    },
+    {
+      "name": "Docker Desktop",
+      "slug": "docker/darwin",
+      "platform": "darwin",
+      "unique_identifier": "com.docker.docker"
+    },
+    {
+      "name": "Figma",
+      "slug": "figma/darwin",
+      "platform": "darwin",
+      "unique_identifier": "com.figma.Desktop"
+    },
+    {
+      "name": "Mozilla Firefox",
+      "slug": "firefox/darwin",
+      "platform": "darwin",
+      "unique_identifier": "org.mozilla.firefox"
+    },
+    {
+      "name": "Google Chrome",
+      "slug": "google-chrome/darwin",
+      "platform": "darwin",
+      "unique_identifier": "com.google.Chrome"
+    },
+    {
+      "name": "Microsoft Edge",
+      "slug": "microsoft-edge/darwin",
+      "platform": "darwin",
+      "unique_identifier": "com.microsoft.edgemac"
+    },
+    {
+      "name": "Microsoft Excel",
+      "slug": "microsoft-excel/darwin",
+      "platform": "darwin",
+      "unique_identifier": "com.microsoft.Excel"
+    },
+    {
+      "name": "Microsoft Teams",
+      "slug": "microsoft-teams/darwin",
+      "platform": "darwin",
+      "unique_identifier": "com.microsoft.teams2"
+    },
+    {
+      "name": "Microsoft Word",
+      "slug": "microsoft-word/darwin",
+      "platform": "darwin",
+      "unique_identifier": "com.microsoft.Word"
+    },
+    {
+      "name": "Notion",
+      "slug": "notion/darwin",
+      "platform": "darwin",
+      "unique_identifier": "notion.id"
+    },
+    {
+      "name": "Postman",
+      "slug": "postman/darwin",
+      "platform": "darwin",
+      "unique_identifier": "com.postmanlabs.mac"
+    },
+    {
+      "name": "Slack",
+      "slug": "slack/darwin",
+      "platform": "darwin",
+      "unique_identifier": "com.tinyspeck.slackmacgap"
+    },
+    {
+      "name": "TeamViewer",
+      "slug": "teamviewer/darwin",
+      "platform": "darwin",
+      "unique_identifier": "com.teamviewer.TeamViewer"
+    },
+    {
+      "name": "Microsoft Visual Studio Code",
+      "slug": "visual-studio-code/darwin",
+      "platform": "darwin",
+      "unique_identifier": "com.microsoft.VSCode"
+    },
+    {
+      "name": "WhatsApp",
+      "slug": "whatsapp/darwin",
+      "platform": "darwin",
+      "unique_identifier": "net.whatsapp.WhatsApp"
+    },
+    {
+      "name": "Zoom for IT Admins",
+      "slug": "zoom-for-it-admins/darwin",
+      "platform": "darwin",
+      "unique_identifier": "us.zoom.xos"
+    }
+  ]
+}

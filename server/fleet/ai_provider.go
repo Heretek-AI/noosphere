@@ -7,8 +7,9 @@ import (
 
 // The AI providers a customer can use for Fleet's generative AI features in place of Fleet's own.
 const (
-	AIProviderAnthropic = "anthropic"
-	AIProviderOpenAI    = "openai"
+	AIProviderAnthropic        = "anthropic"
+	AIProviderOpenAI           = "openai"
+	AIProviderOpenAICompatible = "openai-compatible"
 	// AIProviderFleet is how activities and usage statistics name Fleet's own AI, which is configured as an empty
 	// provider.
 	AIProviderFleet = "fleet"

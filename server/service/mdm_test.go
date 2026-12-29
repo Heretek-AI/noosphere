@@ -4743,7 +4743,7 @@ func TestNewMDMProfilePremiumOnlyAndroid(t *testing.T) {
 			false,
 			0,
 			`{"playStoreMode": "BLACKLIST"}`,
-			`Couldn't add. Android configuration profile can't include "playStoreMode" setting. To manage Android software, add Play Store apps in Fleet. Learn more: https://fleetdm.com/learn-more-about/android-software`,
+			`Couldn't add. Android configuration profile can't include "playStoreMode" setting. To manage Android software, add Play Store apps in Fleet. Learn more: https://heretek-ai.github.io/noosphere-site/learn-more-about/android-software`,
 		},
 		{
 			"android software setting with premium license",
@@ -4751,7 +4751,7 @@ func TestNewMDMProfilePremiumOnlyAndroid(t *testing.T) {
 			true,
 			0,
 			`{"playStoreMode": "BLACKLIST"}`,
-			`Couldn't add. Android configuration profile can't include "playStoreMode" setting. To manage Android software, add Play Store apps in Fleet. Learn more: https://fleetdm.com/learn-more-about/android-software`,
+			`Couldn't add. Android configuration profile can't include "playStoreMode" setting. To manage Android software, add Play Store apps in Fleet. Learn more: https://heretek-ai.github.io/noosphere-site/learn-more-about/android-software`,
 		},
 		{
 			"android profile with team and free license",

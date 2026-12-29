@@ -26,7 +26,7 @@ import (
 func TestNoUnexpectedSharedDarwinIdentifiers(t *testing.T) {
 	_, filename, _, _ := runtime.Caller(0)
 	base := filepath.Dir(filepath.Dir(filepath.Dir(filepath.Dir(filename))))
-	b, err := os.ReadFile(filepath.Join(base, "ee/maintained-apps/outputs/apps.json"))
+	b, err := os.ReadFile(filepath.Join(base, "pkg/appcatalog/outputs/apps.json"))
 	require.NoError(t, err)
 
 	var appsList AppsList

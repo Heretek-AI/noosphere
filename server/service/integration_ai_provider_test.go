@@ -248,6 +248,6 @@ func (s *integrationTestSuite) TestAIProviderGeneration() {
 	assert.Equal(t, fleet.AutofillPolicyErrorMessage, resp["message"])
 	assert.Equal(t, []any{map[string]any{"name": "ai_provider", "reason": fleet.AIProviderNoCreditsReason}}, resp["errors"])
 
-	assert.Zero(t, fleetdmCom.calls.Load(), "nothing reaches fleetdm.com")
+	assert.Zero(t, fleetdmCom.calls.Load(), "nothing reaches relay.example.com")
 	assert.Zero(t, fleetdmCom.registrations.Load())
 }

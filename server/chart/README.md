@@ -608,7 +608,7 @@ dogfood. Use this when you want a chart backed by real fleet data rather than
 synthetic noise.
 
 ```bash
-go run ./tools/charts-collect --fleet-url https://dogfood.fleetdm.com --fleet-token <token>
+go run ./tools/charts-collect --fleet-url https://dogfood.heretek-ai.github.io/noosphere-site --fleet-token <token>
 ```
 
 Targets are also configurable via `FLEET_URL` / `FLEET_TOKEN` / `MYSQL_DSN`, and

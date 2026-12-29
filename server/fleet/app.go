@@ -1694,7 +1694,7 @@ type OrgInfo struct {
 	OrgLogoURLDarkMode  string `json:"org_logo_url_dark_mode" removedkey:"org_logo_url" renamescope:"org_info"`
 	OrgLogoURLLightMode string `json:"org_logo_url_light_mode" removedkey:"org_logo_url_light_background" renamescope:"org_info"`
 	// ContactURL is the URL displayed for users to contact support. By default,
-	// https://fleetdm.com/company/contact is used.
+	// https://heretek-ai.github.io/noosphere-site/company/contact is used.
 	ContactURL string `json:"contact_url"`
 }
 
@@ -1740,7 +1740,7 @@ func IsFleetHostedLogoURL(rawURL string) bool {
 	return u.Path == orgLogoServingPathPrefix
 }
 
-const DefaultOrgInfoContactURL = "https://fleetdm.com/company/contact"
+const DefaultOrgInfoContactURL = "https://heretek-ai.github.io/noosphere-site/company/contact"
 
 // ServerSettings contains general settings about the Fleet application.
 type ServerSettings struct {
@@ -2029,10 +2029,10 @@ type FleetDesktopSettings struct {
 }
 
 // DefaultTransparencyURL is the default URL used for the “About Fleet” link in the Fleet Desktop menu.
-const DefaultTransparencyURL = "https://fleetdm.com/transparency"
+const DefaultTransparencyURL = "https://heretek-ai.github.io/noosphere-site/transparency"
 
 // SecureframeTransparencyURL is the URL used for the "About Fleet" link in Fleet Desktop when the Secureframe partnership config value is enabled
-const SecureframeTransparencyURL = "https://fleetdm.com/better?utm_content=secureframe"
+const SecureframeTransparencyURL = "https://heretek-ai.github.io/noosphere-site/better?utm_content=secureframe"
 
 type OrderDirection int
 

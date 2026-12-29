@@ -1319,11 +1319,11 @@ type Service interface {
 	// cannot be resolved to either Apple DDM or Android format
 	NewMDMInvalidJSONConfigProfile(ctx context.Context, teamID uint, err error) error
 
-	// AutofillConfigProfileNameDescription asks fleetdm.com for a name and
+	// AutofillConfigProfileNameDescription asks the AI provider for a name and
 	// description for a profile described in natural language.
 	AutofillConfigProfileNameDescription(ctx context.Context, instructions, platform string) (name, description string, err error)
 
-	// AutofillConfigProfileContent asks fleetdm.com to generate a profile and
+	// AutofillConfigProfileContent asks the AI provider to generate a profile and
 	// runs the checks Fleet runs when the profile is added to teamID, without
 	// saving it.
 	AutofillConfigProfileContent(ctx context.Context, instructions, platform string, teamID uint) (*AutofilledConfigProfile, error)
@@ -1654,7 +1654,7 @@ type Service interface {
 	ConditionalAccessMicrosoftDelete(ctx context.Context) error
 
 	// ConnectGoogleConditionalAccess verifies the key with Google, registers with
-	// fleetdm.com, and turns the integration on.
+	// the relay service, and turns the integration on.
 	ConnectGoogleConditionalAccess(ctx context.Context, customerID, adminEmail string, serviceAccountKey json.RawMessage) error
 	// GetGoogleConditionalAccess returns the settings from the app config (nil when not
 	// configured) and the connection status. Both are nil on Fleet Free.
@@ -1662,7 +1662,7 @@ type Service interface {
 	// UpdateGoogleConditionalAccess edits the configured integration. A nil customerID or
 	// adminEmail and an empty serviceAccountKey keep the stored value.
 	UpdateGoogleConditionalAccess(ctx context.Context, customerID, adminEmail *string, serviceAccountKey json.RawMessage) error
-	// DeleteGoogleConditionalAccess drops the fleetdm.com registration, turns the
+	// DeleteGoogleConditionalAccess drops the the relay service registration, turns the
 	// integration off and deletes the key. Nothing is unmarked in Google, and the device
 	// rows are kept for a re-add for the same customer.
 	DeleteGoogleConditionalAccess(ctx context.Context) error
@@ -1673,8 +1673,8 @@ type Service interface {
 	// the authenticated host should ask the status route for a sign-in. It only reads,
 	// so it counts no attempt.
 	GoogleConditionalAccessSignInRequired(ctx context.Context, host *Host) (bool, error)
-	// RegisterGoogleConditionalAccessDevice stores and marks the DeviceUsers fleetdm.com
-	// looked up for an iOS or iPadOS host. secret is the bearer token fleetdm.com sent.
+	// RegisterGoogleConditionalAccessDevice stores and marks the DeviceUsers the relay service
+	// looked up for an iOS or iPadOS host. secret is the bearer token the relay service sent.
 	RegisterGoogleConditionalAccessDevice(ctx context.Context, secret string, reg GoogleConditionalAccessRegistration) (GoogleConditionalAccessRegisterResult, error)
 
 	// /////////////////////////////////////////////////////////////////////////////

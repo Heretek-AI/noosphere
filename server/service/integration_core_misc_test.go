@@ -617,7 +617,7 @@ func (s *integrationTestSuite) TestMDMNotConfiguredEndpoints() {
 	fleetdmSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write([]byte(`{"csr": "Y3Ny"}`))
 	}))
-	t.Setenv("TEST_FLEETDM_API_URL", fleetdmSrv.URL)
+	t.Setenv("NOOSPHERE_APNS_CSR_SIGNING_URL", fleetdmSrv.URL)
 	t.Cleanup(fleetdmSrv.Close)
 
 	s.Do("GET", "/api/latest/fleet/mdm/apple/request_csr", nil, http.StatusOK)

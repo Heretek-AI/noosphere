@@ -597,7 +597,7 @@ func (svc *Service) validateAIProvider(ctx context.Context, invalid *fleet.Inval
 	var storedKey string
 	if inRequest && merged.Configured() {
 		switch merged.Provider {
-		case fleet.AIProviderAnthropic, fleet.AIProviderOpenAI:
+		case fleet.AIProviderAnthropic, fleet.AIProviderOpenAI, fleet.AIProviderOpenAICompatible:
 			if merged.LowModel == "" {
 				invalid.Append("ai_provider.low_model", aiProviderReasonModelRequired)
 			}
@@ -613,7 +613,7 @@ func (svc *Service) validateAIProvider(ctx context.Context, invalid *fleet.Inval
 				}
 			}
 			// GitOps sends the key on every run, so a GitOps run never keeps the stored one.
-			if !newKeyProvided && (overwrite || storedKey == "") {
+			if merged.Provider != fleet.AIProviderOpenAICompatible && !newKeyProvided && (overwrite || storedKey == "") {
 				invalid.Append("ai_provider.api_key", aiProviderReasonKeyRequired)
 			}
 		default:
@@ -1185,7 +1185,7 @@ func (svc *Service) ModifyAppConfig(ctx context.Context, p []byte, applyOpts fle
 		// this "warning" is returned only in dry-run mode, and if no other errors
 		// were encountered.
 		legacyUsedWarning = &fleet.BadRequestError{
-			Message: fmt.Sprintf("warning: deprecated settings were used in the configuration: %v; consider updating to the new settings: https://fleetdm.com/docs/using-fleet/configuration-files#settings",
+			Message: fmt.Sprintf("warning: deprecated settings were used in the configuration: %v; consider updating to the new settings: https://heretek-ai.github.io/noosphere-site/docs/using-fleet/configuration-files#settings",
 				legacyKeys),
 		}
 	}
@@ -2259,7 +2259,7 @@ func validateSMTPPasswordForNewDestination(incoming *fleet.SMTPSettings, old fle
 }
 
 func validateFleetDesktopSettings(newAppConfig fleet.AppConfig, lic *fleet.LicenseInfo) *fleet.InvalidArgumentError {
-	// default transparency URL is https://fleetdm.com/transparency so you are allowed to apply as long as it's not changing
+	// default transparency URL is https://heretek-ai.github.io/noosphere-site/transparency so you are allowed to apply as long as it's not changing
 	transparencyURLModified := newAppConfig.FleetDesktop.TransparencyURL != "" && newAppConfig.FleetDesktop.TransparencyURL != fleet.DefaultTransparencyURL
 	alternativeBrowserHostModified := newAppConfig.FleetDesktop.AlternativeBrowserHost != ""
 

@@ -41,7 +41,7 @@ var testConfig = config.FleetConfig{
 func TestDebugHandlerAuthenticationTokenMissing(t *testing.T) {
 	handler := MakeDebugHandler(&mockService{}, testConfig, nil, nil, nil, nil)
 
-	req := httptest.NewRequest(http.MethodGet, "https://fleetdm.com/debug/pprof/profile", nil)
+	req := httptest.NewRequest(http.MethodGet, "https://noosphere.example/debug/pprof/profile", nil)
 	res := httptest.NewRecorder()
 
 	handler.ServeHTTP(res, req)
@@ -58,7 +58,7 @@ func TestDebugHandlerAuthenticationSessionInvalid(t *testing.T) {
 
 	handler := MakeDebugHandler(svc, testConfig, nil, nil, nil, nil)
 
-	req := httptest.NewRequest(http.MethodGet, "https://fleetdm.com/debug/pprof/profile", nil)
+	req := httptest.NewRequest(http.MethodGet, "https://noosphere.example/debug/pprof/profile", nil)
 	req.Header.Add("Authorization", "BEARER fake_session_key")
 	res := httptest.NewRecorder()
 
@@ -88,7 +88,7 @@ func TestDebugHandlerAuthenticationFailsDueToRole(t *testing.T) {
 
 			handler := MakeDebugHandler(svc, testConfig, nil, nil, nil, nil)
 
-			req := httptest.NewRequest(http.MethodGet, "https://fleetdm.com/debug/pprof/cmdline", nil)
+			req := httptest.NewRequest(http.MethodGet, "https://noosphere.example/debug/pprof/cmdline", nil)
 			req.Header.Add("Authorization", "BEARER fake_session_key")
 			res := httptest.NewRecorder()
 
@@ -119,7 +119,7 @@ func TestDebugHandlerAuthenticationFailsForRestrictedAPIOnlyUser(t *testing.T) {
 
 	handler := MakeDebugHandler(svc, testConfig, nil, nil, nil, nil)
 
-	req := httptest.NewRequest(http.MethodGet, "https://fleetdm.com/debug/pprof/cmdline", nil)
+	req := httptest.NewRequest(http.MethodGet, "https://noosphere.example/debug/pprof/cmdline", nil)
 	req.Header.Add("Authorization", "BEARER fake_session_key")
 	res := httptest.NewRecorder()
 
@@ -150,7 +150,7 @@ func TestDebugHandlerAuthenticationSucceeds(t *testing.T) {
 
 			handler := MakeDebugHandler(svc, testConfig, nil, nil, nil, nil)
 
-			req := httptest.NewRequest(http.MethodGet, "https://fleetdm.com/debug/pprof/cmdline", nil)
+			req := httptest.NewRequest(http.MethodGet, "https://noosphere.example/debug/pprof/cmdline", nil)
 			req.Header.Add("Authorization", "BEARER fake_session_key")
 			res := httptest.NewRecorder()
 

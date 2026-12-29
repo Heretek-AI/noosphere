@@ -91,7 +91,7 @@ func TestZendeskRunRecordsCreatedActivity(t *testing.T) {
 	t.Run("failing policy records created activity", func(t *testing.T) {
 		var recorded []fleet.ActivityDetails
 		z := &Zendesk{
-			FleetURL:  "https://fleetdm.com",
+			FleetURL:  "https://noosphere.example",
 			Datastore: ds,
 			Log:       slog.New(slog.DiscardHandler),
 			NewClientFunc: func(opts *externalsvc.ZendeskOptions) (ZendeskClient, error) {
@@ -301,7 +301,7 @@ func TestZendeskRun(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.desc, func(t *testing.T) {
 			zendesk := &Zendesk{
-				FleetURL:  "https://fleetdm.com",
+				FleetURL:  "https://noosphere.example",
 				Datastore: ds,
 				Log:       slog.New(slog.DiscardHandler),
 				NewClientFunc: func(opts *externalsvc.ZendeskOptions) (ZendeskClient, error) {

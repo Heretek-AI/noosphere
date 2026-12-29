@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/aws/aws-sdk-go-v2/service/ses"
 	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/aws/aws-sdk-go-v2/service/ses"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -26,9 +26,9 @@ func Test_getFromSES(t *testing.T) {
 		{
 			name: "should return properly formatted SMTP from for use in SES",
 			args: args{e: fleet.Email{
-				ServerURL: "https://foobar.fleetdm.com",
+				ServerURL: "https://mail.example.com",
 			}},
-			want:    "From: do-not-reply@foobar.fleetdm.com\r\n",
+			want:    "From: do-not-reply@mail.example.com\r\n",
 			wantErr: assert.NoError,
 		},
 		{
@@ -78,8 +78,8 @@ func (m *mockSESSender) SendRawEmail(ctx context.Context, input *ses.SendRawEmai
 func Test_sesSender_SendEmail(t *testing.T) {
 	baseEmail := fleet.Email{
 		Subject:   "Hello from Fleet!",
-		To:        []string{"foouser@fleetdm.com"},
-		ServerURL: "https://foobar.fleetdm.com",
+		To:        []string{"foouser@example.com"},
+		ServerURL: "https://mail.example.com",
 		Mailer: &SMTPTestMailer{
 			BaseURL: "https://localhost:8080",
 		},
@@ -111,7 +111,7 @@ func Test_sesSender_SendEmail(t *testing.T) {
 		err := s.SendEmail(context.Background(), baseEmail)
 		require.NoError(t, err)
 		require.NotNil(t, client.input)
-		assert.Contains(t, string(client.input.RawMessage.Data), "From: do-not-reply@foobar.fleetdm.com\r\n")
+		assert.Contains(t, string(client.input.RawMessage.Data), "From: do-not-reply@mail.example.com\r\n")
 	})
 
 	t.Run("should error when server url is invalid and sender domain is not configured", func(t *testing.T) {

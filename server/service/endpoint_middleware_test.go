@@ -462,7 +462,7 @@ func TestLogJSONMasksSensitiveValues(t *testing.T) {
 		{
 			name: "google conditional access sign-in URL",
 			value: getDeviceGoogleConditionalAccessResponse{GoogleConditionalAccessDeviceStatus: &fleet.GoogleConditionalAccessDeviceStatus{
-				SignInURL: "https://fleetdm.com/sign-in?registration=registration-token-value",
+				SignInURL: "https://relay.example.com/sign-in?registration=registration-token-value",
 			}},
 			masked: []string{"registration-token-value"},
 		},

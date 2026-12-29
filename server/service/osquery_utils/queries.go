@@ -46,7 +46,7 @@ var invalidHardwareSerialRegexp = regexp.MustCompile("(?i)(?:default|serial|stri
 
 type DetailQuery struct {
 	// Description is an optional description of the query to be displayed in the
-	// Host Vitals documentation https://fleetdm.com/docs/using-fleet/understanding-host-vitals
+	// Host Vitals documentation https://heretek-ai.github.io/noosphere-site/docs/using-fleet/understanding-host-vitals
 	Description string
 	// Query is the SQL query string.
 	Query string
@@ -1632,7 +1632,7 @@ var softwarePythonPackages = DetailQuery{
 // In osquery versions >= 5.16.0 the python_packages table was modified to allow for a
 // cross join on users so that user directories could be searched for python packages
 var softwarePythonPackagesWithUsersDir = DetailQuery{
-	Description: "As of osquery version 5.16.0, the python_packages table searches user directories with support from a cross join on users. See https://fleetdm.com/guides/osquery-consider-joining-against-the-users-table.",
+	Description: "As of osquery version 5.16.0, the python_packages table searches user directories with support from a cross join on users. See https://heretek-ai.github.io/noosphere-site/guides/osquery-consider-joining-against-the-users-table.",
 	Query: withCachedUsers(`WITH cached_users AS (%s)
 		SELECT
 		  name AS name,

@@ -299,8 +299,23 @@ func TestResolveBaseURLsDefaults(t *testing.T) {
 	dev_mode.SetOverride("FLEET_DEV_MAINTAINED_APPS_BASE_URL", "", t)
 	dev_mode.SetOverride("FLEET_DEV_MAINTAINED_APPS_FALLBACK_BASE_URL", "", t)
 	primary, fallback := resolveBaseURLs()
-	assert.Equal(t, fmaOutputsBase, primary)
-	assert.Equal(t, fmaOutputsFallbackBase, fallback)
+	assert.Empty(t, primary)
+	assert.Empty(t, fallback)
+}
+
+func TestFetchAppsListUsesBundledCatalogWithoutExternalHost(t *testing.T) {
+	apps, err := FetchAppsList(t.Context())
+	require.NoError(t, err)
+	require.NotEmpty(t, apps.Apps)
+}
+
+func TestHydrateUsesBundledManifestWithoutExternalHost(t *testing.T) {
+	app := &fleet.MaintainedApp{ID: 2, Name: "Slack", Slug: "slack/darwin"}
+	hydrated, err := Hydrate(t.Context(), app, "", nil, nil)
+	require.NoError(t, err)
+	require.NotEmpty(t, hydrated.InstallerURL)
+	require.NotEmpty(t, hydrated.InstallScript)
+	require.NotEmpty(t, hydrated.UninstallScript)
 }
 
 func TestResolveBaseURLsWithOverrides(t *testing.T) {

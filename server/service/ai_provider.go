@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"os"
+	"strings"
 	"time"
 
 	"github.com/Heretek-AI/noosphere/pkg/profilegenerator/llm"
@@ -64,12 +66,46 @@ func (svc *Service) aiProviderClient(provider llm.Provider, apiKey string) (llm.
 
 // aiProfileGenerator is the generator for the customer's AI provider.  A key that's missing, or can't be decrypted
 // after a private key change, fails as an invalid key.
+func envAIProviderSettings() fleet.AIProviderSettings {
+	baseURL := strings.TrimSpace(os.Getenv("NOOSPHERE_AI_BASE_URL"))
+	if baseURL == "" {
+		return fleet.AIProviderSettings{}
+	}
+	apiKey := os.Getenv("NOOSPHERE_AI_API_KEY")
+	model := os.Getenv("NOOSPHERE_AI_MODEL")
+	low, high := os.Getenv("NOOSPHERE_AI_LOW_MODEL"), os.Getenv("NOOSPHERE_AI_HIGH_MODEL")
+	if low == "" {
+		low = model
+	}
+	if high == "" {
+		high = model
+	}
+	return fleet.AIProviderSettings{
+		Provider:  fleet.AIProviderOpenAICompatible,
+		APIKey:    apiKey,
+		LowModel:  low,
+		HighModel: high,
+	}
+}
+
+func effectiveAIProvider(configured fleet.AIProviderSettings) fleet.AIProviderSettings {
+	if configured.Configured() {
+		return configured
+	}
+	return envAIProviderSettings()
+}
+
 func (svc *Service) aiProfileGenerator(ctx context.Context, settings fleet.AIProviderSettings, errMessage string) (fleet.AIProfileGenerator, error) {
 	key, err := svc.aiProviderAPIKey(ctx)
 	if err != nil {
 		return nil, err
 	}
 	if key == "" {
+		key = os.Getenv("NOOSPHERE_AI_API_KEY")
+	}
+	// Local OpenAI-compatible gateways (Ollama, strixd, vLLM, ...) often
+	// accept unauthenticated requests. The hosted providers require a key.
+	if key == "" && !(settings.Provider == fleet.AIProviderOpenAICompatible && os.Getenv("NOOSPHERE_AI_BASE_URL") != "") {
 		return nil, aiProviderFailure(ctx, errMessage, fleet.AIProviderInvalidKeyReason, errors.New("no usable AI provider API key is stored"))
 	}
 	if svc.newAIProfileGenerator == nil {
@@ -99,8 +135,8 @@ func (svc *Service) generateConfigProfileWithAIProvider(ctx, callCtx context.Con
 	return generated, nil
 }
 
-// nameAndDescribeConfigProfileWithAIProvider names and describes a profile with the customer's AI provider.  A decline
-// is reported as fleetdm.com's is, as the AI service being unavailable.
+// nameAndDescribeConfigProfileWithAIProvider names and describes a profile with the customer's AI provider. A decline
+// is reported as a decline from the AI provider, and an outage as the AI service being unavailable.
 func (svc *Service) nameAndDescribeConfigProfileWithAIProvider(ctx, callCtx context.Context, settings fleet.AIProviderSettings, instructions, platform string) (string, string, error) {
 	const message = fleet.AutofillConfigProfileNameDescriptionErrorMessage
 	generator, err := svc.aiProfileGenerator(callCtx, settings, message)

@@ -9,10 +9,10 @@ import (
 	"path/filepath"
 	"text/template"
 
-	"github.com/Masterminds/semver"
 	"github.com/Heretek-AI/noosphere/orbit/pkg/constant"
 	"github.com/Heretek-AI/noosphere/orbit/pkg/update"
 	"github.com/Heretek-AI/noosphere/pkg/secure"
+	"github.com/Masterminds/semver"
 	"github.com/goreleaser/nfpm/v2"
 	"github.com/goreleaser/nfpm/v2/arch"
 	"github.com/goreleaser/nfpm/v2/files"
@@ -259,7 +259,7 @@ func buildNFPM(opt Options, pkger nfpm.Packager, ext string) (string, error) {
 		Maintainer:  "Fleet Device Management",
 		Vendor:      "Fleet Device Management",
 		License:     "https://github.com/fleetdm/fleet/blob/main/LICENSE",
-		Homepage:    "https://fleetdm.com",
+		Homepage:    "https://heretek-ai.github.io/noosphere-site",
 		Overridables: nfpm.Overridables{
 			Contents: contents,
 			Scripts: nfpm.Scripts{

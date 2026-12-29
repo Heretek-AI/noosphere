@@ -24,7 +24,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// fakeConfigProfileGenerator stands in for fleetdm.com, answering registration with the status and body set for
+// fakeConfigProfileGenerator stands in for relay.example.com, answering registration with the status and body set for
 // it, and each generation route with the status and body set on it.
 type fakeConfigProfileGenerator struct {
 	srv *httptest.Server
@@ -115,7 +115,7 @@ func (f *fakeConfigProfileGenerator) setDelay(t *testing.T, delay time.Duration)
 }
 
 // newAutofillTestService returns a service with an unexpired license of the given tier and a license key.  On
-// Fleet Free it has already registered with fleetdm.com, so requests go straight to the generator.
+// Fleet Free it has already registered with relay.example.com, so requests go straight to the generator.
 func newAutofillTestService(t *testing.T, tier string, mutateConfig func(*fleet.AppConfig)) (fleet.Service, context.Context, *mock.Store) {
 	licenseKey := "test-license-key"
 	if tier == fleet.TierFree {
@@ -164,7 +164,7 @@ func TestAutofillConfigProfileBaseURL(t *testing.T) {
 
 	// Without dev mode the variable is ignored, so a stray value can't redirect a production server.
 	t.Setenv(autofillConfigProfileBaseURLEnvVar, "http://localhost:2024")
-	assert.Equal(t, "https://fleetdm.com", autofillConfigProfileBaseURL())
+	assert.Empty(t, autofillConfigProfileBaseURL())
 
 	dev_mode.SetOverride(autofillConfigProfileBaseURLEnvVar, "http://localhost:2024/", t)
 	assert.Equal(t, "http://localhost:2024", autofillConfigProfileBaseURL())
@@ -228,7 +228,7 @@ func TestAutofillConfigProfileRequestValidation(t *testing.T) {
 			_, _, err = svc.AutofillConfigProfileNameDescription(ctx, c.instructions, c.platform)
 			c.check(t, err)
 
-			assert.Equal(t, before, gen.calls.Load(), "fleetdm.com must not be called")
+			assert.Equal(t, before, gen.calls.Load(), "relay.example.com must not be called")
 		})
 	}
 
@@ -240,7 +240,7 @@ func TestAutofillConfigProfileRequestValidation(t *testing.T) {
 	})
 }
 
-// requireAutofillAuthz checks only the authorization outcome: an allowed request reaches fleetdm.com, which this
+// requireAutofillAuthz checks only the authorization outcome: an allowed request reaches relay.example.com, which this
 // test's fake answers with an error.
 func requireAutofillAuthz(t *testing.T, allowed bool, err error) {
 	t.Helper()
@@ -264,7 +264,7 @@ func requireBadRequest(t *testing.T, err error, contains string) {
 
 func TestAutofillConfigProfileAuthorization(t *testing.T) {
 	gen := newFakeConfigProfileGenerator(t)
-	// Every authorized request gets as far as fleetdm.com and fails there, so the checks don't need datastore mocks.
+	// Every authorized request gets as far as relay.example.com and fails there, so the checks don't need datastore mocks.
 	gen.respond(http.StatusInternalServerError, `{}`)
 
 	svc, ctx, _ := newAutofillTestService(t, fleet.TierPremium, nil)
@@ -342,7 +342,7 @@ func TestAutofillConfigProfileUpstreamFailures(t *testing.T) {
 	t.Run("unreachable", func(t *testing.T) {
 		closed := httptest.NewServer(http.NotFoundHandler())
 		closed.Close()
-		// Restored rather than cleared: clearing would send the remaining subtests to the real fleetdm.com.
+		// Restored rather than cleared: clearing would send the remaining subtests to the real relay.example.com.
 		dev_mode.SetOverride(autofillConfigProfileBaseURLEnvVar, closed.URL)
 		t.Cleanup(func() { dev_mode.SetOverride(autofillConfigProfileBaseURLEnvVar, gen.srv.URL) })
 		_, err := svc.AutofillConfigProfileContent(ctx, "Turn off AirDrop", "apple", 0)
@@ -574,7 +574,7 @@ func TestAutofillConfigProfileCredentials(t *testing.T) {
 		svc, ctx, _, _ := newUnregisteredService(t, &fleet.LicenseInfo{Tier: fleet.TierFree}, "")
 		gen.respond(http.StatusOK, nameAndDescription)
 		const requests = 5
-		// fleetdm.com answers the registration only once every request has found no secret, and the registration
+		// relay.example.com answers the registration only once every request has found no secret, and the registration
 		// has checked again, so they all overlap the first registration.
 		lookups = make(chan struct{}, 2*requests)
 		gate := make(chan struct{})
@@ -636,7 +636,7 @@ func TestAutofillConfigProfileCredentials(t *testing.T) {
 		}()
 		require.Eventually(t, func() bool { return gen.registrations.Load() == 1 }, 2*time.Second, 10*time.Millisecond)
 
-		// The second shares it, and is canceled while fleetdm.com hasn't answered.
+		// The second shares it, and is canceled while relay.example.com hasn't answered.
 		reqCtx, cancel := context.WithCancel(ctx)
 		time.AfterFunc(50*time.Millisecond, cancel)
 		started := time.Now()
@@ -696,7 +696,7 @@ func TestAutofillConfigProfileCredentials(t *testing.T) {
 		})
 	}
 
-	t.Run("fleetdm.com's limit is a 429 with Retry-After on both endpoints", func(t *testing.T) {
+	t.Run("relay.example.com's limit is a 429 with Retry-After on both endpoints", func(t *testing.T) {
 		svc, ctx, _ := newAutofillTestService(t, fleet.TierFree, nil)
 		resetsAt := time.Now().Add(48 * time.Hour).UTC().Truncate(time.Second)
 		gen.respond(http.StatusTooManyRequests, `{"error": "generationLimitReached", "resetsAt": "`+resetsAt.Format(time.RFC3339)+`", "limit": 15}`)
@@ -716,7 +716,7 @@ func TestAutofillConfigProfileCredentials(t *testing.T) {
 		assert.Equal(t, fleet.AutofillConfigProfileNameDescriptionErrorMessage, limitErr.Message)
 		assert.Equal(t, 15, limitErr.Limit)
 
-		// A 429 that isn't the limit, such as a rate limit in front of fleetdm.com, is an outage like any other.
+		// A 429 that isn't the limit, such as a rate limit in front of relay.example.com, is an outage like any other.
 		gen.respond(http.StatusTooManyRequests, `Too Many Requests`)
 		_, err = svc.AutofillConfigProfileContent(ctx, "Turn off AirDrop", "apple", 0)
 		requireAutofillError(t, err, "base", "The AI service is unavailable.", false)

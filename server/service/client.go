@@ -396,7 +396,7 @@ func getProfilesContents(baseDir string, macProfiles, windowsProfiles, androidPr
 				// Parse and check for signed mobile configs before expanding.
 				mc := mobileconfig.Mobileconfig(fileContents)
 				if mc.IsSignedProfile() {
-					return nil, fmt.Errorf("%s: %s", prefixErrMsg, "Configuration profiles can't be signed. Fleet will sign the profile for you. Learn more: https://fleetdm.com/learn-more-about/unsigning-configuration-profiles")
+					return nil, fmt.Errorf("%s: %s", prefixErrMsg, "Configuration profiles can't be signed. Fleet will sign the profile for you. Learn more: https://heretek-ai.github.io/noosphere-site/learn-more-about/unsigning-configuration-profiles")
 				}
 			}
 
@@ -577,10 +577,10 @@ type errConflictingSoftwareSetupExperienceDeclarations struct {
 }
 
 func (e errConflictingSoftwareSetupExperienceDeclarations) Error() string {
-	return fmt.Sprintf("Couldn't edit software (%s). Setup experience may only be specified directly on software or within setup_experience, but not both. See https://fleetdm.com/learn-more-about/yaml-software-setup-experience.", e.URL)
+	return fmt.Sprintf("Couldn't edit software (%s). Setup experience may only be specified directly on software or within setup_experience, but not both. See https://heretek-ai.github.io/noosphere-site/learn-more-about/yaml-software-setup-experience.", e.URL)
 }
 
-var errConflictingVPPSetupExperienceDeclarations = errors.New("Couldn't edit app store apps. Setup experience may only be specified directly on software or within setup_experience, but not both. See https://fleetdm.com/learn-more-about/yaml-software-setup-experience.")
+var errConflictingVPPSetupExperienceDeclarations = errors.New("Couldn't edit app store apps. Setup experience may only be specified directly on software or within setup_experience, but not both. See https://heretek-ai.github.io/noosphere-site/learn-more-about/yaml-software-setup-experience.")
 
 // TODO: as confirmed by Noah and Marko on Slack:
 //
@@ -1283,7 +1283,7 @@ func (c *Client) ApplyGroup(
 										tmName, err)
 								}
 								return nil, nil, nil, nil, fmt.Errorf("Couldn't edit apple_setup_assistant. Response from Apple: %s. Learn more at %s",
-									strings.Trim(parts[1], " "), "https://fleetdm.com/learn-more-about/dep-profile")
+									strings.Trim(parts[1], " "), "https://heretek-ai.github.io/noosphere-site/learn-more-about/dep-profile")
 							}
 							return nil, nil, nil, nil, fmt.Errorf("uploading macOS setup assistant for fleet %q: %w", tmName, err)
 						}

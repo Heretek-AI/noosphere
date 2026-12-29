@@ -345,7 +345,7 @@ func (s *integrationMDMTestSuite) TestListMDMCommands() {
 	t := s.T()
 
 	// host_identifier is required, also when other filters are set.
-	const hostRequiredMsg = `The "host_identifier" parameter is now required. Learn more: https://fleetdm.com/learn-more-about/fleet-5-upgrade`
+	const hostRequiredMsg = `The "host_identifier" parameter is now required. Learn more: https://heretek-ai.github.io/noosphere-site/learn-more-about/fleet-5-upgrade`
 	for _, query := range []string{
 		"",
 		"?host_identifier=",
