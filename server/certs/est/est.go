@@ -101,7 +101,7 @@ func (s *Service) GetCertificate(ctx context.Context, estProxyCA fleet.ESTProxyC
 		return nil, err
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return nil, fmt.Errorf("EST CA returned status %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
+		return nil, fmt.Errorf("unexpected EST CA status code: %d", resp.StatusCode)
 	}
 	return &fleet.ESTCertificate{Certificate: body}, nil
 }

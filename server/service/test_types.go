@@ -96,6 +96,7 @@ type TestServerOpts struct {
 	WithDEPWebview                  bool
 	FeatureRoutes                   []endpointer.HandlerRoutesFunc
 	SCEPConfigService               fleet.SCEPConfigService
+	SCEPEnrollmentClient            fleet.SCEPEnrollmentClient
 	DigiCertService                 fleet.DigiCertService
 	GoogleCASService                fleet.GoogleCASService
 	EnableSCIM                      bool
