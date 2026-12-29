@@ -97,6 +97,13 @@ func NewService(svc fleet.Service, args ...any) (fleet.Service, error) {
 				setter.SetPSSONonceStore(store)
 			}
 		}
+		if lock, ok := arg.(fleet.Lock); ok && lock != nil {
+			if setter, ok := svc.(interface {
+				SetDistributedLock(fleet.Lock)
+			}); ok {
+				setter.SetDistributedLock(lock)
+			}
+		}
 	}
 
 	applyHostNameTemplateChange := func(ctx context.Context, teamID *uint, teamName *string, nameTemplate string) error {
