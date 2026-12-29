@@ -39,7 +39,7 @@ func TestListVulnerabilities(t *testing.T) {
 		// invalid order key
 		opts := fleet.VulnListOptions{ListOptions: fleet.ListOptions{
 			OrderKey: "invalid",
-		}, ValidSortColumns: freeValidVulnSortColumns}
+		}, ValidSortColumns: validVulnSortColumns}
 
 		_, _, err := svc.ListVulnerabilities(ctx, opts)
 		require.Error(t, err)

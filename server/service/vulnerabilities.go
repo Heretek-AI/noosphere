@@ -11,10 +11,16 @@ import (
 	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
-var freeValidVulnSortColumns = []string{
+var validVulnSortColumns = []string{
 	"cve",
+	"cvss_score",
+	"epss_probability",
+	"cisa_known_exploit",
+	"cve_published",
 	"hosts_count",
+	"host_count",
 	"host_count_updated_at",
+	"hosts_count_updated_at",
 	"created_at",
 }
 
@@ -86,16 +92,17 @@ func (svc *Service) ListVulnerabilities(ctx context.Context, opt fleet.VulnListO
 	}
 
 	if len(opt.ValidSortColumns) == 0 {
-		opt.ValidSortColumns = freeValidVulnSortColumns
+		opt.ValidSortColumns = validVulnSortColumns
 	}
 
 	if !opt.HasValidSortColumn() {
 		return nil, nil, badRequest("invalid order key")
 	}
 
-	if opt.KnownExploit && !opt.IsEE {
-		return nil, nil, fleet.ErrMissingLicense
-	}
+	// The datastore uses IsEE to project the cve_meta fields (CVSS, EPSS, CISA
+	// KEV, published date and description), which are now available to all
+	// deployments.
+	opt.IsEE = true
 
 	vulns, meta, err := svc.ds.ListVulnerabilities(ctx, opt)
 	if err != nil {
@@ -112,6 +119,7 @@ func (svc *Service) CountVulnerabilities(ctx context.Context, opts fleet.VulnLis
 		return 0, err
 	}
 
+	opts.IsEE = true
 	return svc.ds.CountVulnerabilities(ctx, opts)
 }
 
@@ -144,7 +152,7 @@ func (r getVulnerabilityResponse) Status() int {
 func getVulnerabilityEndpoint(ctx context.Context, req interface{}, svc fleet.Service) (fleet.Errorer, error) {
 	request := req.(*getVulnerabilityRequest)
 
-	vuln, known, err := svc.Vulnerability(ctx, request.CVE, request.TeamID, false)
+	vuln, known, err := svc.Vulnerability(ctx, request.CVE, request.TeamID, true)
 	if err != nil {
 		return getVulnerabilityResponse{Err: err}, nil
 	}

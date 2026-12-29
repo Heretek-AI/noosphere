@@ -585,3 +585,11 @@ endpoint-control and certificate paths from public specifications; provenance is
   `docs/CLEAN_ROOM_LOG.md`.
 - Added unit coverage in `server/service/certificate_authorities_test.go` and
   `server/service/m7_wave_c_test.go`; integration tests requiring MySQL/Redis were not run.
+
+
+## M8 Wave C Part 2 progress (clean-room rebuild)
+
+- **F10 Maintenance windows:** patch deadline settings service endpoints implemented; Google Calendar client and webhook remain.
+- **F11/F12 CVSS and CISA KEVs:** `KnownExploit` license gate removed; CVSS/EPSS/CISA KEV metadata projected for all deployments and CVSS sort keys enabled; updated unlocked integration expectations.
+- **F31 AI sessions:** host AI sessions list/get/events service methods implemented with authorization, validation, pagination and event ownership checks.
+- Remaining M8 work: SCIM/Google Workspace/SSO/PSSO, calendar sync, software title icons, Munki audit, AI governance/orchestration, and remaining M7 follow-ups.

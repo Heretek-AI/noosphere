@@ -2,7 +2,9 @@ package service
 
 import (
 	"context"
+	"slices"
 
+	"github.com/Heretek-AI/noosphere/server/authz"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 )
 
@@ -30,12 +32,20 @@ func getPatchDeadlineSettingsEndpoint(ctx context.Context, request any, svc flee
 	return patchDeadlineSettingsResponse{PatchDeadlineSettings: settings}, nil
 }
 
-func (svc *Service) GetPatchDeadlineSettings(ctx context.Context, _ *uint) (*fleet.PatchDeadlineSettings, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return nil, fleet.ErrMissingLicense
+func (svc *Service) GetPatchDeadlineSettings(ctx context.Context, fleetID *uint) (*fleet.PatchDeadlineSettings, error) {
+	if fleetID == nil {
+		return nil, fleet.NewInvalidArgumentError("fleet_id", "fleet_id is required.")
+	}
+	teamID := *fleetID
+	if err := svc.authz.Authorize(ctx, &fleet.PatchDeadlineSettings{TeamID: teamID}, fleet.ActionRead); err != nil {
+		return nil, err
+	}
+	if teamID > 0 {
+		if _, err := svc.ds.TeamLite(ctx, teamID); err != nil {
+			return nil, err
+		}
+	}
+	return svc.ds.GetPatchDeadlineSettings(ctx, teamID)
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -57,10 +67,55 @@ func updatePatchDeadlineSettingsEndpoint(ctx context.Context, request any, svc f
 	return patchDeadlineSettingsResponse{PatchDeadlineSettings: settings}, nil
 }
 
-func (svc *Service) UpdatePatchDeadlineSettings(ctx context.Context, _ *uint, _, _ any) (*fleet.PatchDeadlineSettings, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
+func (svc *Service) UpdatePatchDeadlineSettings(ctx context.Context, fleetID *uint, days, tm any) (*fleet.PatchDeadlineSettings, error) {
+	if fleetID == nil {
+		return nil, fleet.NewInvalidArgumentError("fleet_id", "fleet_id is required.")
+	}
+	teamID := *fleetID
+	if err := svc.authz.Authorize(ctx, &fleet.PatchDeadlineSettings{TeamID: teamID}, fleet.ActionWrite); err != nil {
+		return nil, err
+	}
 
-	return nil, fleet.ErrMissingLicense
+	normalizedDays, normalizedTime, err := fleet.ValidatePatchDeadlineSettings(days, tm)
+	if err != nil {
+		return nil, err
+	}
+
+	var teamName string
+	if teamID > 0 {
+		team, err := svc.ds.TeamLite(ctx, teamID)
+		if err != nil {
+			return nil, err
+		}
+		teamName = team.Name
+	}
+
+	current, err := svc.ds.GetPatchDeadlineSettings(ctx, teamID)
+	if err != nil {
+		return nil, err
+	}
+	if current != nil && slices.Equal(current.Days, normalizedDays) && current.Time == normalizedTime {
+		return current, nil
+	}
+
+	settings := &fleet.PatchDeadlineSettings{TeamID: teamID, Days: normalizedDays, Time: normalizedTime}
+	if err := svc.ds.SetPatchDeadlineSettings(ctx, *settings); err != nil {
+		return nil, err
+	}
+
+	var activityTeamID *uint
+	var activityTeamName *string
+	if teamID > 0 {
+		activityTeamID = &teamID
+		activityTeamName = &teamName
+	}
+	if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), fleet.ActivityTypeEditedPatchDeadlineSettings{
+		TeamID:   activityTeamID,
+		TeamName: activityTeamName,
+		Days:     normalizedDays,
+		Time:     normalizedTime,
+	}); err != nil {
+		return nil, err
+	}
+	return settings, nil
 }
