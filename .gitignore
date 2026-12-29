@@ -156,3 +156,6 @@ tools/dibble/dibble
 
 # osv-processor binary built from cmd/osv-processor
 /osv-processor
+
+# Local Claude Code overrides (never synced by fleet-sync)
+.claude/settings.local.json
