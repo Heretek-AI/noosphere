@@ -393,3 +393,25 @@ Branch: `m7/team-specs` (stacked on `m7/team-patch`).
 - `go test ./server/service -run 'TestTeam|TestApplyTeamSpecs' -count=1`.
 - `go build ./...`.
 - MySQL/Redis integration: `TestIntegrationsEnterprise/TestTeamSpecs`, `TestTeamSpecsMacOSDiskEncryptionWithoutAppleMDM`, `TestTeamSpecsPermissions`, `TestTeamSpecsPermissionsFilenameMovedInBatch`, `TestTeamHostNameTemplate`, `TestFleetNameRules`, `TestApplyTeamsSoftwareConfig`, `TestTeamConfigHistoricalDataGitOps`, `TestTeamSpecCreateFailingPoliciesWebhook`, `TestTeamSpecsBodySizeLimit`; `TestIntegrationsMDM/TestMDMEnabledAndConfigured`, `TestCustomConfigurationWebURL`, `TestHostNameTemplateSecretScope`, `TestRemovedMDMConfigKeys`, `TestRemovedAppleSettingsKeys`, `TestConfigAndFleetSettingsLeaveOutFormerlySavedKeys`, `TestRemovedSetupExperienceNames`, `TestMDMDiskEncryptionSettingBackwardsCompat`, `TestDiskEncryptionSharedSetting`, `TestBitLockerPINRequiresWindowsDiskEncryption`, `TestBitLockerPINAliasConflict`, `TestTeamsMDMAppleDiskEncryption`, `TestSpecTeamsOSUpdatesDeployToHosts`, `TestTeamsMDMRecoveryLockPassword`, disk profile conflict tests.
+
+## M7 SCEP proxy slice
+
+Branch: `m7/scep-proxy` (stacked on `m7/team-specs`).
+
+### Sources and specifications
+
+- Public SCEP protocol (RFC 8894) operations `GetCACaps`, `GetCACert`, `PKIOperation`, `GetNextCACert`.
+- Noosphere public contracts for SCEP proxy identifiers (Apple, Windows, Android), profile status gating, NDES/Smallstep/custom SCEP challenge handling, and upstream error sanitization documented in `server/mdm/scep/SCEP.md` and exercised by integration tests.
+
+### Inventory
+
+| Area | Files | Public spec basis | Tests |
+| --- | --- | --- | --- |
+| SCEP proxy operations and identifier/profile/challenge validation | `server/certs/scep/scep.go` | RFC 8894; Noosphere SCEP proxy and challenge contracts | `TestSCEPProxy`, `TestSCEPProxyWithMicrosoftSuffix`, `TestSmallstepSCEPProxy`, `TestSmallstepSCEPProxyWithMicrosoftSuffix` |
+| Custom SCEP and challenge expiry/requeue flows | `server/certs/scep/scep.go` | Noosphere one-time challenge and certificate profile retry contracts | `TestCustomSCEPIntegration`, `TestSCEPChallengeExpirationRetriesSmallStep`, `TestSCEPChallengeExpirationRetriesNDES`, `TestCertificateTemplateResend` |
+| Windows SCEP proxy path | `server/certs/scep/scep.go` | RFC 8894; Noosphere Windows profile contracts | `TestWindowsDeviceSCEPProfile`, `TestWindowsUserSCEPProfile`, `TestWindowsHardcodedSCEPProfile` |
+
+### Verification
+
+- `go build ./server/certs/scep ./server/service`.
+- MySQL/Redis integration tests listed above passed.
