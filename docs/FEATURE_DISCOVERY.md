@@ -602,3 +602,5 @@ endpoint-control and certificate paths from public specifications; provenance is
 - Remaining follow-ups: full team PATCH/spec settings, SCEP proxy, CSR issuance, and full integration sweep.
 
 - **M7 team PATCH (`m7/team-patch`):** full `ModifyTeam` payload handling (names, secrets/masking, host expiry, features, webhooks, integrations, disk encryption, Apple/Windows OS updates, recovery lock, setup experience, host name templates), plus team CRUD/member/agent-options/secret endpoint contract fixes. Remaining follow-up: `m7/team-specs` (`ApplyTeamSpecs`).
+
+- **M7 team specs (`m7/team-specs`):** full `ApplyTeamSpecs` implementation (filename matching/rename/adoption, authorization and dry-run, duplicate-name rules, agent options, features, host expiry, secrets, software, webhooks/integrations, full MDM payload and side effects) plus setup-assistant EUA guard/DEP sync. Remaining follow-up: `m7/scep-proxy`, `m7/csr-issuance`, integration sweep.

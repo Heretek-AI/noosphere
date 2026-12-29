@@ -359,6 +359,8 @@ func (svc *Service) applyTeamDiskEncryptionPayload(
 	m *fleet.TeamPayloadMDM,
 	appCfg *fleet.AppConfig,
 	invalid *fleet.InvalidArgumentError,
+	specMode bool,
+	checkProfiles bool,
 ) (teamDiskEncryptionChanges, error) {
 	in := teamDiskEncryptionInputFromPayload(m)
 	var res teamDiskEncryptionChanges
@@ -380,6 +382,7 @@ func (svc *Service) applyTeamDiskEncryptionPayload(
 		idx int
 		val bool
 	}
+	var rawProvided []platformChange
 	var changes []platformChange
 	for _, c := range []struct {
 		idx int
@@ -390,7 +393,11 @@ func (svc *Service) applyTeamDiskEncryptionPayload(
 		{2, in.winEnable},
 		{3, in.linuxEscrow},
 	} {
-		if c.v != nil && *c.v != old[c.idx] {
+		if c.v == nil {
+			continue
+		}
+		rawProvided = append(rawProvided, platformChange{idx: c.idx, val: *c.v})
+		if *c.v != old[c.idx] {
 			changes = append(changes, platformChange{idx: c.idx, val: *c.v})
 		}
 	}
@@ -400,28 +407,25 @@ func (svc *Service) applyTeamDiskEncryptionPayload(
 	if in.flat != nil {
 		flatVal := *in.flat
 		oldFlat := oldCfg.AllEnabled()
-		if flatVal != oldFlat && len(changes) > 0 {
+		if flatVal != oldFlat {
 			for _, c := range changes {
 				if c.val != flatVal {
 					invalid.Append("mdm.enable_disk_encryption", "conflicts with per-platform disk encryption settings")
 					return res, nil
 				}
 			}
-		}
-		applyFlat := true
-		if flatVal == oldFlat && len(changes) > 0 {
-			applyFlat = false
-		}
-		if applyFlat {
 			target = [4]bool{flatVal, flatVal, flatVal, flatVal}
 			flatApplied = true
-		} else {
-			for _, c := range changes {
+		} else if len(rawProvided) > 0 {
+			for _, c := range rawProvided {
 				target[c.idx] = c.val
 			}
+		} else {
+			target = [4]bool{flatVal, flatVal, flatVal, flatVal}
+			flatApplied = true
 		}
 	} else {
-		for _, c := range changes {
+		for _, c := range rawProvided {
 			target[c.idx] = c.val
 		}
 	}
@@ -430,10 +434,12 @@ func (svc *Service) applyTeamDiskEncryptionPayload(
 	winChanged := target[2] != old[2]
 	linuxChanged := target[3] != old[3]
 
-	mdmEnabled := appCfg.MDM.EnabledAndConfigured || appCfg.MDM.WindowsEnabledAndConfigured
-	if !mdmEnabled && (macChanged || winChanged || (flatApplied && linuxChanged)) {
-		invalid.Append("mdm.enable_disk_encryption", teamMDMNotConfiguredDiskEncryptionMessage)
-		return res, nil
+	if !specMode {
+		mdmEnabled := appCfg.MDM.EnabledAndConfigured || appCfg.MDM.WindowsEnabledAndConfigured
+		if !mdmEnabled && (macChanged || winChanged || (flatApplied && linuxChanged)) {
+			invalid.Append("mdm.enable_disk_encryption", teamMDMNotConfiguredDiskEncryptionMessage)
+			return res, nil
+		}
 	}
 
 	mdm.MacOSSettings.EnableDiskEncryption = optjson.SetBool(target[0])
@@ -472,7 +478,7 @@ func (svc *Service) applyTeamDiskEncryptionPayload(
 		windowsChanged: oldCfg.WindowsEnabled != newCfg.WindowsEnabled || oldCfg.BitLockerPINRequired != newCfg.BitLockerPINRequired,
 		linuxChanged:   oldCfg.LinuxEscrowEnabled != newCfg.LinuxEscrowEnabled,
 	}
-	if res.macOSChanged || res.windowsChanged || res.linuxChanged {
+	if checkProfiles && (res.macOSChanged || res.windowsChanged || res.linuxChanged) {
 		if field, msg, err := fleet.DiskEncryptionSettingsConflict(ctx, svc.ds, teamID, oldCfg, newCfg); err != nil {
 			return res, ctxerr.Wrap(ctx, err, "check custom disk encryption profiles")
 		} else if msg != "" {
@@ -543,6 +549,9 @@ func (svc *Service) applyTeamMDMPayload(
 	m *fleet.TeamPayloadMDM,
 	appCfg *fleet.AppConfig,
 	invalid *fleet.InvalidArgumentError,
+	specMode bool,
+	checkProfiles bool,
+	specHasBootstrapPackage bool,
 ) (teamMDMUpdateEffects, error) {
 	var effects teamMDMUpdateEffects
 	if m == nil {
@@ -552,7 +561,7 @@ func (svc *Service) applyTeamMDMPayload(
 	windowsEnabled := appCfg.MDM.WindowsEnabledAndConfigured
 
 	if teamPayloadHasDiskEncryptionInput(m) {
-		disk, err := svc.applyTeamDiskEncryptionPayload(ctx, teamID, mdm, m, appCfg, invalid)
+		disk, err := svc.applyTeamDiskEncryptionPayload(ctx, teamID, mdm, m, appCfg, invalid, specMode, checkProfiles)
 		if err != nil {
 			return effects, err
 		}
@@ -686,8 +695,8 @@ func (svc *Service) applyTeamMDMPayload(
 		needsBootstrapCheck := (p.ManualAgentInstall.Valid && p.ManualAgentInstall.Value) ||
 			(newSetup.MacOSEnableBootstrapPackageDuringManualEnrollment && !oldSetup.MacOSEnableBootstrapPackageDuringManualEnrollment) ||
 			(newSetup.MacOSEnableBootstrapPackageDuringMigration && !oldSetup.MacOSEnableBootstrapPackageDuringMigration)
-		hasBootstrapPackage := false
-		if needsBootstrapCheck {
+		hasBootstrapPackage := specHasBootstrapPackage
+		if !hasBootstrapPackage && needsBootstrapCheck && teamID != 0 {
 			if _, err := svc.ds.GetMDMAppleBootstrapPackageMeta(ctx, teamID); err == nil {
 				hasBootstrapPackage = true
 			} else if !fleet.IsNotFound(err) {
@@ -725,9 +734,19 @@ func (svc *Service) applyTeamMDMPayload(
 				invalid.Append("setup_experience", err.Error())
 			}
 		}
-		if newSetup.EnableEndUserAuthentication && !oldSetup.EnableEndUserAuthentication && appCfg.MDM.EndUserAuthentication.IsEmpty() {
-			invalid.Append("setup_experience.enable_end_user_authentication",
-				`Couldn't enable setup_experience.enable_end_user_authentication because no IdP is configured for MDM features.`)
+		if newSetup.EnableEndUserAuthentication && !oldSetup.EnableEndUserAuthentication {
+			if appCfg.MDM.EndUserAuthentication.IsEmpty() {
+				invalid.Append("setup_experience.enable_end_user_authentication",
+					`Couldn't enable setup_experience.enable_end_user_authentication because no IdP is configured for MDM features.`)
+			} else if teamID != 0 {
+				hasCustomURL, err := svc.HasCustomSetupAssistantConfigurationWebURL(ctx, &teamID)
+				if err != nil {
+					return effects, ctxerr.Wrap(ctx, err, "checking setup assistant configuration web url")
+				}
+				if hasCustomURL {
+					invalid.Append("end_user_authentication", fleet.EndUserAuthDEPWebURLConfiguredErrMsg)
+				}
+			}
 		}
 		if newSetup.LockEndUserInfo.Valid && newSetup.LockEndUserInfo.Value && !newSetup.EnableEndUserAuthentication {
 			invalid.Append("setup_experience.lock_end_user_info",
@@ -755,7 +774,8 @@ func (svc *Service) applyTeamMDMPayload(
 	if m.HostNameTemplate.Set && m.HostNameTemplate.Valid {
 		tmpl := m.HostNameTemplate.Value
 		if tmpl != "" {
-			validated, err := fleet.ValidateHostNameTemplateWithSecrets(ctx, svc.ds, tmpl, svc.authz.CanWriteSecretVariables(ctx))
+			canReferenceSecrets := svc.authz.CanWriteSecretVariables(ctx) || strings.TrimSpace(tmpl) == mdm.HostNameTemplate
+			validated, err := fleet.ValidateHostNameTemplateWithSecrets(ctx, svc.ds, tmpl, canReferenceSecrets)
 			if err != nil {
 				if !appendInvalidArgument(invalid, err) {
 					return effects, ctxerr.Wrap(ctx, err, "validate host name template")
@@ -914,6 +934,11 @@ func (svc *Service) applyTeamMDMEffects(
 	}
 
 	if effects.euaChanged {
+		if svc.EnterpriseOverrides != nil && svc.EnterpriseOverrides.MDMAppleSyncDEPProfiles != nil {
+			if err := svc.EnterpriseOverrides.MDMAppleSyncDEPProfiles(ctx); err != nil {
+				return ctxerr.Wrap(ctx, err, "sync DEP profiles after team end user authentication change")
+			}
+		}
 		idCopy, nameCopy := teamID, teamName
 		var act fleet.ActivityDetails
 		if effects.euaEnabled {
@@ -955,4 +980,170 @@ func copyAgentOptions(raw *json.RawMessage) *json.RawMessage {
 	cp := make(json.RawMessage, len(*raw))
 	copy(cp, *raw)
 	return &cp
+}
+
+func appleOSUpdatesSpecProvided(u fleet.AppleOSUpdateSettings) bool {
+	return u.UpdateNewHosts.Set || u.MinimumVersion.Set || u.Deadline.Set || u.DeadlineDays.Set
+}
+
+func windowsUpdatesSpecProvided(w fleet.WindowsUpdates) bool {
+	return w.DeadlineDays.Set || w.GracePeriodDays.Set
+}
+
+func teamSpecSetupRelevant(spec *fleet.TeamSpec) bool {
+	s := spec.MDM.MacOSSetup
+	if spec.MDMSetupExperienceSet || s.EnableEndUserAuthentication || s.BootstrapPackage.Set {
+		return true
+	}
+	if s.LockEndUserInfo.Set || s.EnableReleaseDeviceManually.Set || s.ManualAgentInstall.Set ||
+		s.EnableManagedLocalAccount.Set || s.EnableManagedLocalAccountWindows.Set ||
+		s.EndUserLocalAccountType.Set || s.Software.Set {
+		return true
+	}
+	return s.RequireAllSoftware || s.RequireAllSoftwareWindows ||
+		s.MacOSEnableBootstrapPackageDuringManualEnrollment || s.MacOSEnableBootstrapPackageDuringMigration
+}
+
+func teamSpecMDMPayload(spec *fleet.TeamSpec) (*fleet.TeamPayloadMDM, bool, bool, error) {
+	m := &spec.MDM
+	payload := &fleet.TeamPayloadMDM{
+		EnableDiskEncryption:       m.EnableDiskEncryption,
+		EnableRecoveryLockPassword: m.EnableRecoveryLockPassword,
+		RequireBitLockerPIN:        m.RequireBitLockerPIN,
+		HostNameTemplate:           m.HostNameTemplate,
+	}
+	if appleOSUpdatesSpecProvided(m.MacOSUpdates) {
+		v := m.MacOSUpdates
+		payload.MacOSUpdates = &v
+	}
+	if appleOSUpdatesSpecProvided(m.IOSUpdates) {
+		v := m.IOSUpdates
+		payload.IOSUpdates = &v
+	}
+	if appleOSUpdatesSpecProvided(m.IPadOSUpdates) {
+		v := m.IPadOSUpdates
+		payload.IPadOSUpdates = &v
+	}
+	if appleOSUpdatesSpecProvided(m.TvOSUpdates) {
+		v := m.TvOSUpdates
+		payload.TvOSUpdates = &v
+	}
+	if windowsUpdatesSpecProvided(m.WindowsUpdates) {
+		v := m.WindowsUpdates
+		payload.WindowsUpdates = &v
+	}
+	if m.MacOSSettings != nil {
+		var ms fleet.MacOSSettings
+		set, err := ms.FromMap(m.MacOSSettings)
+		if err != nil {
+			return nil, false, false, err
+		}
+		if len(set) > 0 {
+			pmac := &fleet.TeamPayloadMacOSSettings{}
+			if set["enable_disk_encryption"] {
+				pmac.EnableDiskEncryption = ms.EnableDiskEncryption
+			}
+			if set["enable_escrow_disk_encryption_key"] {
+				pmac.EnableEscrowDiskEncryptionKey = ms.EnableEscrowDiskEncryptionKey
+			}
+			payload.MacOSSettings = pmac
+		}
+	}
+	if m.WindowsSettings.EnableDiskEncryption.Valid || m.WindowsSettings.RequireBitLockerPIN.Valid {
+		payload.WindowsSettings = &fleet.TeamPayloadWindowsSettings{
+			EnableDiskEncryption: m.WindowsSettings.EnableDiskEncryption,
+			RequireBitLockerPIN:  m.WindowsSettings.RequireBitLockerPIN,
+		}
+	}
+	if m.LinuxSettings.EnableEscrowDiskEncryptionKey.Valid {
+		payload.LinuxSettings = &fleet.TeamPayloadLinuxSettings{
+			EnableEscrowDiskEncryptionKey: m.LinuxSettings.EnableEscrowDiskEncryptionKey,
+		}
+	}
+	if teamSpecSetupRelevant(spec) {
+		setup := &fleet.TeamPayloadMacOSSetup{MacOSSetup: m.MacOSSetup.MacOSSetup}
+		if spec.EnableEndUserAuthenticationSet || m.MacOSSetup.EnableEndUserAuthentication {
+			setup.EnableEndUserAuthentication = optjson.SetBool(m.MacOSSetup.EnableEndUserAuthentication)
+		}
+		payload.MacOSSetup = setup
+	}
+	specHasBootstrap := m.MacOSSetup.BootstrapPackage.Valid && m.MacOSSetup.BootstrapPackage.Value != ""
+	relevant := payload.EnableDiskEncryption.Valid || payload.EnableRecoveryLockPassword.Valid ||
+		payload.RequireBitLockerPIN.Valid || payload.MacOSUpdates != nil || payload.IOSUpdates != nil ||
+		payload.IPadOSUpdates != nil || payload.TvOSUpdates != nil || payload.WindowsUpdates != nil ||
+		payload.MacOSSettings != nil || payload.WindowsSettings != nil || payload.LinuxSettings != nil ||
+		payload.MacOSSetup != nil || payload.HostNameTemplate.Set || specHasBootstrap
+	return payload, specHasBootstrap, relevant, nil
+}
+
+func (svc *Service) applyTeamSpecMDMPayload(
+	ctx context.Context,
+	team *fleet.Team,
+	isNew bool,
+	payload *fleet.TeamPayloadMDM,
+	specHasBootstrap bool,
+	appCfg *fleet.AppConfig,
+	invalid *fleet.InvalidArgumentError,
+) (teamMDMUpdateEffects, error) {
+	if specHasBootstrap && !appCfg.MDM.EnabledAndConfigured {
+		invalid.Append("setup_experience.macos_bootstrap_package", setupExperienceNeedsMDMMessage)
+		return teamMDMUpdateEffects{}, nil
+	}
+	return svc.applyTeamMDMPayload(ctx, team.ID, &team.Config.MDM, payload, appCfg, invalid, true, !isNew, specHasBootstrap)
+}
+
+func applyTeamSpecFeatures(team *fleet.Team, raw *json.RawMessage, appCfg *fleet.AppConfig, isNew bool) (oldHD fleet.HistoricalDataSettings, changed bool, err error) {
+	if raw == nil {
+		if isNew {
+			team.Config.Features = *appCfg.Features.Copy()
+		}
+		return team.Config.Features.HistoricalData, false, nil
+	}
+	oldHD = team.Config.Features.HistoricalData
+	features := fleet.Features{}
+	features.ApplyDefaultsForNewInstalls()
+	if err := json.Unmarshal(*raw, &features); err != nil {
+		return oldHD, false, err
+	}
+	team.Config.Features = features
+	return oldHD, oldHD != features.HistoricalData, nil
+}
+
+func applyTeamSpecSoftware(team *fleet.Team, spec *fleet.SoftwareSpec) {
+	if spec == nil {
+		return
+	}
+	if team.Config.Software == nil {
+		team.Config.Software = &fleet.SoftwareSpec{}
+	}
+	if spec.Packages.Set {
+		team.Config.Software.Packages = spec.Packages
+	}
+	if spec.FleetMaintainedApps.Set {
+		team.Config.Software.FleetMaintainedApps = spec.FleetMaintainedApps
+	}
+	if spec.AppStoreApps.Set {
+		team.Config.Software.AppStoreApps = spec.AppStoreApps
+	}
+}
+
+func applyTeamSpecIntegrations(team *fleet.Team, spec *fleet.TeamSpecIntegrations) bool {
+	changed := false
+	if spec.GoogleCalendar != nil {
+		cp := *spec.GoogleCalendar
+		team.Config.Integrations.GoogleCalendar = &cp
+	}
+	if spec.ConditionalAccessEnabled != nil {
+		team.Config.Integrations.ConditionalAccessEnabled = optjson.SetBool(*spec.ConditionalAccessEnabled)
+		changed = true
+	}
+	return changed
+}
+
+func teamSpecWebhooksOrIntegrationsProvided(spec *fleet.TeamSpec) bool {
+	ws := spec.WebhookSettings
+	if ws.HostStatusWebhook != nil || ws.FailingPoliciesWebhook != nil || ws.HostActivitiesWebhook != nil {
+		return true
+	}
+	return spec.Integrations.GoogleCalendar != nil || spec.Integrations.ConditionalAccessEnabled != nil
 }

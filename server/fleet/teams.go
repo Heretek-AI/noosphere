@@ -1052,6 +1052,12 @@ type TeamSpec struct {
 	WebhookSettings    TeamSpecWebhookSettings `json:"webhook_settings"`
 	Integrations       TeamSpecIntegrations    `json:"integrations"`
 	Software           *SoftwareSpec           `json:"software,omitempty"`
+
+	// Presence flags populated by the team-spec HTTP decoder. They let the
+	// service distinguish omitted setup_experience keys from explicit zero
+	// values without changing the public JSON shape.
+	MDMSetupExperienceSet          bool `json:"-"`
+	EnableEndUserAuthenticationSet bool `json:"-"`
 }
 
 type TeamSpecWebhookSettings struct {

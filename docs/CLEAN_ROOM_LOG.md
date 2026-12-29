@@ -368,3 +368,28 @@ Branch: `m7/team-patch` (stacked on `m7/mdm-overrides`).
 
 - `go test ./server/service -run 'TestTeam|TestApplyTeamSpecs' -count=1`.
 - MySQL/Redis integration: `TestIntegrationsEnterprise/TestTeamEndpoints`, `TestModifyTeamEnrollSecrets`, `TestModifyTeamHistoricalData`, `TestModifyTeamEnableSoftwareInventory`, `TestTeamSecretsAreObfuscated`, `TestExternalIntegrationsTeamConfig`, `TestNoTeamWebhookConfig`, `TestTeamConfigIgnoresStoredDetailQueryOverrides`, `TestWindowsUpdatesTeamConfig`, `TestAppleOSUpdatesTeamConfig`, `TestAvailableTeams`, `TestConditionalAccessPolicies`, `TestConditionalAccessBypass`, `TestIntegrationsMDM/TestTeamPatchPerPlatformDiskEncryption`, `TestIntegrationsMDM/TestManualAgentInstallChecksUploadedBootstrapPackage`.
+
+## M7 team specs slice (full ApplyTeamSpecs)
+
+Branch: `m7/team-specs` (stacked on `m7/team-patch`).
+
+### Sources and specifications
+
+- Noosphere public `/spec/fleets` contract: filename-first fleet matching, rename/adoption rules, duplicate name-key errors, authorization fallback for preview/create, dry-run behavior, and applied-spec activities.
+- Noosphere public team settings model: agent options, features and historical data, enroll secrets, host expiry, software config, webhooks, integrations, and MDM settings (disk encryption, OS updates, recovery lock, setup experience, host name templates).
+
+### Inventory
+
+| Area | Files | Public spec basis | Tests |
+| --- | --- | --- | --- |
+| Full `ApplyTeamSpecs` flow and authorization | `server/service/teams.go`, `server/service/team_config.go` | Noosphere `/spec/fleets` matching, rename, duplicate and dry-run contracts | `TestTeamSpecs`, `TestTeamSpecsPermissions`, `TestTeamSpecsPermissionsFilenameMovedInBatch`, `TestFleetNameRules` |
+| Team-spec MDM payload and side effects | `server/service/team_config.go` | Noosphere disk-encryption, OS-update, recovery-lock, setup-experience and host-name-template contracts | `TestMDMDiskEncryptionSettingBackwardsCompat`, `TestTeamPatchPerPlatformDiskEncryption`, `TestTeamsMDMAppleDiskEncryption`, `TestSpecTeamsOSUpdatesDeployToHosts`, `TestTeamsMDMRecoveryLockPassword`, `TestTeamHostNameTemplate` |
+| Setup assistant and EUA interaction | `server/service/apple_mdm.go`, `server/service/team_config.go` | Noosphere setup-experience end-user authentication and DEP profile contracts | `TestCustomConfigurationWebURL`, `TestHostNameTemplateSecretScope` |
+| Software and webhook/integration spec merge | `server/service/team_config.go`, `server/service/teams.go` | Noosphere team software, webhook and integration contracts | `TestApplyTeamsSoftwareConfig`, `TestTeamSpecCreateFailingPoliciesWebhook` |
+| Spec presence flags for omitted setup keys | `server/fleet/teams.go`, `server/service/teams.go` | Noosphere partial-spec merge contract | `TestTeamSpecs`, `TestCustomConfigurationWebURL` |
+
+### Verification
+
+- `go test ./server/service -run 'TestTeam|TestApplyTeamSpecs' -count=1`.
+- `go build ./...`.
+- MySQL/Redis integration: `TestIntegrationsEnterprise/TestTeamSpecs`, `TestTeamSpecsMacOSDiskEncryptionWithoutAppleMDM`, `TestTeamSpecsPermissions`, `TestTeamSpecsPermissionsFilenameMovedInBatch`, `TestTeamHostNameTemplate`, `TestFleetNameRules`, `TestApplyTeamsSoftwareConfig`, `TestTeamConfigHistoricalDataGitOps`, `TestTeamSpecCreateFailingPoliciesWebhook`, `TestTeamSpecsBodySizeLimit`; `TestIntegrationsMDM/TestMDMEnabledAndConfigured`, `TestCustomConfigurationWebURL`, `TestHostNameTemplateSecretScope`, `TestRemovedMDMConfigKeys`, `TestRemovedAppleSettingsKeys`, `TestConfigAndFleetSettingsLeaveOutFormerlySavedKeys`, `TestRemovedSetupExperienceNames`, `TestMDMDiskEncryptionSettingBackwardsCompat`, `TestDiskEncryptionSharedSetting`, `TestBitLockerPINRequiresWindowsDiskEncryption`, `TestBitLockerPINAliasConflict`, `TestTeamsMDMAppleDiskEncryption`, `TestSpecTeamsOSUpdatesDeployToHosts`, `TestTeamsMDMRecoveryLockPassword`, disk profile conflict tests.
