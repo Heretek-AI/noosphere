@@ -344,3 +344,27 @@ Branch: `m7/mdm-overrides` (stacked on `m8/audit-closeout`).
 - `go test ./server/service/extensions -count=1`.
 - MySQL/Redis integration: `TestIntegrationsEnterprise/TestMDMAppleOSUpdates`
   and `TestIntegrationsEnterprise/TestMDMWindowsUpdates` passed.
+
+## M7 team PATCH slice (full ModifyTeam payload handling)
+
+Branch: `m7/team-patch` (stacked on `m7/mdm-overrides`).
+
+### Sources and specifications
+
+- Noosphere public team API contracts: `PATCH`/`POST`/`DELETE /fleets`, enroll secrets, agent options, team users, and `GET /fleets` masking behavior.
+- Noosphere public MDM team contracts: disk-encryption flat/per-platform settings and BitLocker PIN validation, Apple/Windows OS update enforcement, recovery-lock password toggles, setup-experience validation, and host name templates.
+- Noosphere public webhook/integration contracts: failing-policies/host-status/host-activities webhooks, Jira/Zendesk matching and exclusivity, Google Calendar, and conditional access.
+
+### Inventory
+
+| Area | Files | Public spec basis | Tests |
+| --- | --- | --- | --- |
+| Shared team config validation/merge and MDM effects | `server/service/team_config.go` | Noosphere team payload, disk-encryption, OS-update, webhook and integration contracts | `TestTeamEndpoints`, `TestTeamPatchPerPlatformDiskEncryption`, `TestAppleOSUpdatesTeamConfig`, `TestWindowsUpdatesTeamConfig`, `TestExternalIntegrationsTeamConfig`, `TestNoTeamWebhookConfig` |
+| Team CRUD, secrets, agent options, membership and masking | `server/service/teams.go` | Noosphere team API and authz contracts | `TestTeamAuth`, `TestTeamEndpoints`, `TestModifyTeamEnrollSecrets`, `TestTeamSecretsAreObfuscated`, `TestAvailableTeams` |
+| Historical-data PATCH merge and activities | `server/service/team_config.go`, `server/service/teams.go` | Noosphere historical-data activity contract | `TestModifyTeamHistoricalData`, `TestModifyTeamEnableSoftwareInventory` |
+| Setup-experience validation and host name templates | `server/service/team_config.go` | Noosphere host name template and setup-experience contracts | `TestTeamHostNameTemplate` (PATCH portion), `TestManualAgentInstallChecksUploadedBootstrapPackage` |
+
+### Verification
+
+- `go test ./server/service -run 'TestTeam|TestApplyTeamSpecs' -count=1`.
+- MySQL/Redis integration: `TestIntegrationsEnterprise/TestTeamEndpoints`, `TestModifyTeamEnrollSecrets`, `TestModifyTeamHistoricalData`, `TestModifyTeamEnableSoftwareInventory`, `TestTeamSecretsAreObfuscated`, `TestExternalIntegrationsTeamConfig`, `TestNoTeamWebhookConfig`, `TestTeamConfigIgnoresStoredDetailQueryOverrides`, `TestWindowsUpdatesTeamConfig`, `TestAppleOSUpdatesTeamConfig`, `TestAvailableTeams`, `TestConditionalAccessPolicies`, `TestConditionalAccessBypass`, `TestIntegrationsMDM/TestTeamPatchPerPlatformDiskEncryption`, `TestIntegrationsMDM/TestManualAgentInstallChecksUploadedBootstrapPackage`.
