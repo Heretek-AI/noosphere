@@ -243,7 +243,9 @@ func (svc *Service) MDMCreateEULA(ctx context.Context, platform fleet.MDMEULAPla
 		return nil
 	}
 	digest := sha256.Sum256(content)
-	token, err := server.GenerateRandomText(43)
+	// The eulas.token column is varchar(36). 27 random bytes URL-safe base64
+	// encode to exactly 36 characters with no padding.
+	token, err := server.GenerateRandomURLSafeText(27)
 	if err != nil {
 		return ctxerr.Wrap(ctx, err, "generate eula token")
 	}
@@ -296,6 +298,10 @@ func getMDMEULAEndpoint(ctx context.Context, request interface{}, svc fleet.Serv
 }
 
 func (svc *Service) MDMGetEULABytes(ctx context.Context, token string) (*fleet.MDMEULA, error) {
+	// skipauth: The EULA is publicly readable by anyone holding the unguessable
+	// token, as the setup experience links to it without user authentication.
+	svc.authz.SkipAuthorization(ctx)
+
 	platform, err := svc.ds.MDMGetEULAPlatform(ctx, token)
 	if err != nil {
 		return nil, ctxerr.Wrap(ctx, err, "get eula platform")

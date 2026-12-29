@@ -364,6 +364,10 @@ func TestModifyAppConfigPatches(t *testing.T) {
 	ds.ListABMTokensFunc = func(ctx context.Context) ([]*fleet.ABMToken, error) {
 		return []*fleet.ABMToken{}, nil
 	}
+	// Changing server_url triggers the DEP profile re-sync job.
+	ds.NewJobFunc = func(ctx context.Context, job *fleet.Job) (*fleet.Job, error) {
+		return job, nil
+	}
 
 	configJSON := []byte(`{"org_info": { "org_name": "Acme", "org_logo_url_dark_mode": "somelogo.jpg" }}`)
 
@@ -380,6 +384,7 @@ func TestModifyAppConfigPatches(t *testing.T) {
 
 	assert.Equal(t, "Acme", storedConfig.OrgInfo.OrgName)
 	assert.Equal(t, "http://someurl", storedConfig.ServerSettings.ServerURL)
+	assert.True(t, ds.NewJobFuncInvoked)
 }
 
 func TestService_EmailConfig(t *testing.T) {

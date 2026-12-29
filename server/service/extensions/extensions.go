@@ -24,6 +24,7 @@ import (
 	fleetmdm "github.com/Heretek-AI/noosphere/server/mdm"
 	"github.com/Heretek-AI/noosphere/server/mdm/apple/mobileconfig"
 	"github.com/Heretek-AI/noosphere/server/microsoft/msgraph"
+	"github.com/Heretek-AI/noosphere/server/worker"
 	"github.com/google/uuid"
 )
 
@@ -222,7 +223,14 @@ func NewService(svc fleet.Service, args ...any) (fleet.Service, error) {
 		DeleteMDMAppleSetupAssistant: func(ctx context.Context, teamID *uint) error {
 			return svc.DeleteMDMAppleSetupAssistant(ctx, teamID)
 		},
-		MDMAppleSyncDEPProfiles: func(_ context.Context) error { return nil },
+		MDMAppleSyncDEPProfiles: func(ctx context.Context) error {
+			job, err := worker.NewMacosSetupAssistantJob(worker.MacosSetupAssistantUpdateAllProfiles, nil)
+			if err != nil {
+				return err
+			}
+			_, err = ds.NewJob(ctx, job)
+			return err
+		},
 		DeleteMDMAppleBootstrapPackage: func(ctx context.Context, teamID *uint, dryRun bool) error {
 			return svc.DeleteMDMAppleBootstrapPackage(ctx, teamID, dryRun)
 		},

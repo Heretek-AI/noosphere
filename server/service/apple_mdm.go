@@ -2385,22 +2385,6 @@ func (svc *Service) SkipAuth(ctx context.Context) {
 	svc.authz.SkipAuthorization(ctx)
 }
 
-func (svc *Service) GetMDMAccountDrivenEnrollmentSSOURL(ctx context.Context, enrollmentToken string) (string, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return "", fleet.ErrMissingLicense
-}
-
-func (svc *Service) GetMDMAppleAccountEnrollmentProfile(ctx context.Context, enrollRef string) (profile []byte, err error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return nil, fleet.ErrMissingLicense
-}
-
 func (svc *Service) ReconcileMDMAppleEnrollRef(ctx context.Context, enrollRef string, machineInfo *fleet.MDMAppleMachineInfo) (string, error) {
 	if machineInfo == nil {
 		// TODO: what to do here? We can't reconcile the enroll ref without machine info
@@ -4055,14 +4039,6 @@ func parseMDMSSODeviceInfo(ctx context.Context, di string) (*fleet.MDMAppleMachi
 	return parsed, nil
 }
 
-func (svc *Service) InitiateMDMSSO(ctx context.Context, initiator, customOriginalURL string, hostUUID, signInToken string, deviceInfo *fleet.MDMAppleMachineInfo) (sessionID string, sessionDurationSeconds int, idpURL string, err error) {
-	// skipauth: No authorization check needed due to implementation
-	// returning only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return "", 0, "", fleet.ErrMissingLicense
-}
-
 ////////////////////////////////////////////////////////////////////////////////
 // POST /mdm/sso/callback
 ////////////////////////////////////////////////////////////////////////////////
@@ -4170,14 +4146,6 @@ func callbackMDMSSOEndpoint(ctx context.Context, request interface{}, svc fleet.
 		deviceSSOSessionID:       deviceSSOSessionID,
 		deviceSSOSessionDuration: deviceSSOSessionDuration,
 	}, nil
-}
-
-func (svc *Service) MDMSSOCallback(ctx context.Context, sessionID string, samlResponse []byte) (redirectURL, byodCookieValue, deviceSSOSessionID string, deviceSSOSessionDurationSeconds int) {
-	// skipauth: No authorization check needed due to implementation
-	// returning only license error.
-	svc.authz.SkipAuthorization(ctx)
-
-	return apple_mdm.FleetUISSOCallbackPath + "?error=true", "", "", 0
 }
 
 ////////////////////////////////////////////////////////////////////////////////
