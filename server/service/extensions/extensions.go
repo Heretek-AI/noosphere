@@ -68,6 +68,13 @@ func NewService(svc fleet.Service, args ...any) (fleet.Service, error) {
 				setter.SetStagedUploadStore(store)
 			}
 		}
+		if store, ok := arg.(fleet.SoftwareTitleIconStore); ok && store != nil {
+			if setter, ok := svc.(interface {
+				SetSoftwareTitleIconStore(fleet.SoftwareTitleIconStore)
+			}); ok {
+				setter.SetSoftwareTitleIconStore(store)
+			}
+		}
 		if s, ok := arg.(fleet.EJBCAService); ok && s != nil {
 			if setter, ok := svc.(interface{ SetEJBCAService(fleet.EJBCAService) }); ok {
 				setter.SetEJBCAService(s)

@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"strconv"
 
+	"github.com/Heretek-AI/noosphere/pkg/file"
 	"github.com/Heretek-AI/noosphere/server/authz"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
 	"github.com/Heretek-AI/noosphere/server/fleet"
@@ -89,11 +90,43 @@ func getSoftwareTitleIconsEndpoint(ctx context.Context, request interface{}, svc
 }
 
 func (svc *Service) GetSoftwareTitleIcon(ctx context.Context, teamID uint, titleID uint) ([]byte, int64, string, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
+	if err := svc.authz.Authorize(ctx, &fleet.SoftwareTitleIcon{
+		TeamID:          teamID,
+		SoftwareTitleID: titleID,
+	}, fleet.ActionRead); err != nil {
+		return nil, 0, "", err
+	}
+	return svc.getSoftwareTitleIcon(ctx, teamID, titleID)
+}
 
-	return nil, 0, "", fleet.ErrMissingLicense
+func (svc *Service) getSoftwareTitleIcon(ctx context.Context, teamID uint, titleID uint) ([]byte, int64, string, error) {
+	icon, err := svc.ds.GetSoftwareTitleIcon(ctx, teamID, titleID)
+	if err == nil {
+		if svc.softwareTitleIconStore == nil {
+			return nil, 0, "", ctxerr.New(ctx, "software title icon store is not configured")
+		}
+		rc, size, err := svc.softwareTitleIconStore.Get(ctx, icon.StorageID)
+		if err != nil {
+			return nil, 0, "", ctxerr.Wrap(ctx, err, "get software title icon bytes")
+		}
+		defer rc.Close()
+		data, err := io.ReadAll(rc)
+		if err != nil {
+			return nil, 0, "", ctxerr.Wrap(ctx, err, "read software title icon bytes")
+		}
+		return data, size, icon.Filename, nil
+	}
+	if !fleet.IsNotFound(err) {
+		return nil, 0, "", ctxerr.Wrap(ctx, err, "get software title icon")
+	}
+	vppApp, vppErr := svc.ds.GetVPPAppMetadataByTeamAndTitleID(ctx, &teamID, titleID)
+	if vppErr == nil && vppApp != nil && vppApp.IconURL != nil && *vppApp.IconURL != "" {
+		return nil, 0, "", &fleet.VPPIconAvailable{IconURL: *vppApp.IconURL}
+	}
+	if vppErr != nil && !fleet.IsNotFound(vppErr) {
+		return nil, 0, "", ctxerr.Wrap(ctx, vppErr, "get VPP app metadata for icon fallback")
+	}
+	return nil, 0, "", err
 }
 
 type putSoftwareTitleIconRequest struct {
@@ -228,11 +261,171 @@ func putSoftwareTitleIconEndpoint(ctx context.Context, request interface{}, svc 
 }
 
 func (svc *Service) UploadSoftwareTitleIcon(ctx context.Context, payload *fleet.UploadSoftwareTitleIconPayload) (fleet.SoftwareTitleIcon, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
-	svc.authz.SkipAuthorization(ctx)
+	if payload == nil {
+		return fleet.SoftwareTitleIcon{}, &fleet.BadRequestError{Message: "software title icon payload is required"}
+	}
+	if err := svc.authz.Authorize(ctx, &fleet.SoftwareTitleIcon{
+		TeamID:          payload.TeamID,
+		SoftwareTitleID: payload.TitleID,
+	}, fleet.ActionWrite); err != nil {
+		return fleet.SoftwareTitleIcon{}, err
+	}
+	if svc.softwareTitleIconStore == nil {
+		return fleet.SoftwareTitleIcon{}, ctxerr.New(ctx, "software title icon store is not configured")
+	}
 
-	return fleet.SoftwareTitleIcon{}, fleet.ErrMissingLicense
+	// The title must correspond to an installed software package, App Store app,
+	// or in-house app before a custom icon can be attached.
+	titleFound := false
+	if _, err := svc.ds.GetSoftwareInstallerMetadataByTeamAndTitleID(ctx, &payload.TeamID, payload.TitleID, false); err == nil {
+		titleFound = true
+	} else if !fleet.IsNotFound(err) {
+		return fleet.SoftwareTitleIcon{}, ctxerr.Wrap(ctx, err, "get software installer metadata for icon upload")
+	}
+	if !titleFound {
+		if _, err := svc.ds.GetVPPAppMetadataByTeamAndTitleID(ctx, &payload.TeamID, payload.TitleID); err == nil {
+			titleFound = true
+		} else if !fleet.IsNotFound(err) {
+			return fleet.SoftwareTitleIcon{}, ctxerr.Wrap(ctx, err, "get VPP app metadata for icon upload")
+		}
+	}
+	if !titleFound {
+		if _, err := svc.ds.GetInHouseAppMetadataByTeamAndTitleID(ctx, &payload.TeamID, payload.TitleID); err == nil {
+			titleFound = true
+		} else if !fleet.IsNotFound(err) {
+			return fleet.SoftwareTitleIcon{}, ctxerr.Wrap(ctx, err, "get in-house app metadata for icon upload")
+		}
+	}
+	if !titleFound {
+		return fleet.SoftwareTitleIcon{}, &fleet.BadRequestError{
+			Message: "Software title has no software installer, VPP app, or in-house app",
+		}
+	}
+
+	if payload.IconFile != nil {
+		if err := ValidateIcon(payload.IconFile); err != nil {
+			return fleet.SoftwareTitleIcon{}, err
+		}
+		sha, err := file.SHA256FromTempFileReader(payload.IconFile)
+		if err != nil {
+			return fleet.SoftwareTitleIcon{}, ctxerr.Wrap(ctx, err, "hash software title icon")
+		}
+		payload.StorageID = sha
+	} else {
+		if payload.StorageID == "" || payload.Filename == "" {
+			return fleet.SoftwareTitleIcon{}, &fleet.BadRequestError{
+				Message: "either icon multipart field or hashSHA256 and filename are required",
+			}
+		}
+		exists, err := svc.softwareTitleIconStore.Exists(ctx, payload.StorageID)
+		if err != nil {
+			return fleet.SoftwareTitleIcon{}, ctxerr.Wrap(ctx, err, "check software title icon exists")
+		}
+		if !exists {
+			return fleet.SoftwareTitleIcon{}, &fleet.BadRequestError{Message: "software title icon does not exist"}
+		}
+		teamIDs, err := svc.ds.GetTeamIdsForIconStorageId(ctx, payload.StorageID)
+		if err != nil {
+			return fleet.SoftwareTitleIcon{}, ctxerr.Wrap(ctx, err, "check software title icon team access")
+		}
+		allowed := len(teamIDs) == 0
+		for _, id := range teamIDs {
+			if id == payload.TeamID {
+				allowed = true
+				break
+			}
+		}
+		if !allowed {
+			return fleet.SoftwareTitleIcon{}, &fleet.BadRequestError{Message: "software title icon is not available to this fleet"}
+		}
+	}
+
+	existing, err := svc.ds.GetSoftwareTitleIcon(ctx, payload.TeamID, payload.TitleID)
+	if err != nil && !fleet.IsNotFound(err) {
+		return fleet.SoftwareTitleIcon{}, ctxerr.Wrap(ctx, err, "get existing software title icon")
+	}
+	if err == nil && existing != nil && existing.StorageID == payload.StorageID && existing.Filename == payload.Filename {
+		return *existing, nil
+	}
+
+	if payload.IconFile != nil {
+		if err := svc.softwareTitleIconStore.Put(ctx, payload.StorageID, payload.IconFile); err != nil {
+			return fleet.SoftwareTitleIcon{}, ctxerr.Wrap(ctx, err, "store software title icon")
+		}
+	}
+
+	icon, err := svc.ds.CreateOrUpdateSoftwareTitleIcon(ctx, payload)
+	if err != nil {
+		return fleet.SoftwareTitleIcon{}, ctxerr.Wrap(ctx, err, "create or update software title icon")
+	}
+	details, err := svc.ds.ActivityDetailsForSoftwareTitleIcon(ctx, payload.TeamID, payload.TitleID)
+	if err != nil {
+		return fleet.SoftwareTitleIcon{}, ctxerr.Wrap(ctx, err, "get software title icon activity details")
+	}
+	iconURL := icon.IconUrl()
+	activity, err := svc.newSoftwareTitleIconUploadActivity(ctx, details, iconURL)
+	if err != nil {
+		return fleet.SoftwareTitleIcon{}, err
+	}
+	if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), activity); err != nil {
+		return fleet.SoftwareTitleIcon{}, ctxerr.Wrap(ctx, err, "create activity for software title icon upload")
+	}
+	return *icon, nil
+}
+
+func (svc *Service) newSoftwareTitleIconUploadActivity(ctx context.Context, details fleet.DetailsForSoftwareIconActivity, iconURL string) (fleet.ActivityDetails, error) {
+	activityTeamID := details.TeamID
+	if details.AdamID != nil {
+		var vppToken *fleet.ActivityVPPToken
+		if details.VPPTokenID != nil {
+			tok, err := svc.ds.GetVPPToken(ctx, *details.VPPTokenID)
+			if err != nil {
+				return nil, ctxerr.Wrap(ctx, err, "get VPP token for software title icon activity")
+			}
+			vppToken = &fleet.ActivityVPPToken{
+				ID:          tok.ID,
+				Location:    tok.Location,
+				CountryCode: tok.CountryCode,
+			}
+		}
+		versionName := details.VersionName
+		if versionName == "" {
+			versionName = fleet.DefaultAppStoreAppVersionName
+		}
+		var platform fleet.InstallableDevicePlatform
+		if details.Platform != nil {
+			platform = *details.Platform
+		}
+		return fleet.ActivityEditedAppStoreApp{
+			VPPToken:            vppToken,
+			SoftwareTitle:       details.SoftwareTitle,
+			SoftwareTitleID:     details.SoftwareTitleID,
+			AppStoreID:          *details.AdamID,
+			TeamName:            details.TeamName,
+			TeamID:              &activityTeamID,
+			Platform:            platform,
+			SelfService:         details.SelfService,
+			SoftwareIconURL:     &iconURL,
+			LabelsIncludeAny:    details.LabelsIncludeAny,
+			LabelsExcludeAny:    details.LabelsExcludeAny,
+			LabelsIncludeAll:    details.LabelsIncludeAll,
+			SoftwareDisplayName: details.SoftwareDisplayName,
+			VersionName:         versionName,
+		}, nil
+	}
+	return fleet.ActivityTypeEditedSoftware{
+		SoftwareTitle:       details.SoftwareTitle,
+		SoftwarePackage:     details.Filename,
+		TeamName:            details.TeamName,
+		TeamID:              &activityTeamID,
+		SelfService:         details.SelfService,
+		SoftwareIconURL:     &iconURL,
+		LabelsIncludeAny:    details.LabelsIncludeAny,
+		LabelsExcludeAny:    details.LabelsExcludeAny,
+		LabelsIncludeAll:    details.LabelsIncludeAll,
+		SoftwareTitleID:     details.SoftwareTitleID,
+		SoftwareDisplayName: details.SoftwareDisplayName,
+	}, nil
 }
 
 func ValidateIcon(file io.ReadSeeker) error {

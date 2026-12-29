@@ -936,11 +936,11 @@ func getDeviceSoftwareIconEndpoint(ctx context.Context, request interface{}, svc
 }
 
 func (svc *Service) GetDeviceSoftwareIconsTitleIcon(ctx context.Context, teamID uint, titleID uint) ([]byte, int64, string, error) {
-	// skipauth: No authorization check needed due to implementation returning
-	// only license error.
+	// skipauth: Device endpoints authenticate with the device token and derive
+	// the team from the authenticated host context.
 	svc.authz.SkipAuthorization(ctx)
 
-	return nil, 0, "", fleet.ErrMissingLicense
+	return svc.getSoftwareTitleIcon(ctx, teamID, titleID)
 }
 
 ////////////////////////////////////////////////////////////////////////////////
