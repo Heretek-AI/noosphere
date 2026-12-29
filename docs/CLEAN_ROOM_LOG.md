@@ -200,3 +200,35 @@ Branch: `m8/cleanup` (stacked on `m8/sso`).
 - `go test ./server/service -run '^(TestLockUnlockWipeHostAuth|TestWipeHostFreeTierAndroid|TestHostMDMEndpointsMaskCrossFleetDenial|TestListAvailableTeamsForUser|TestListAPIEndpointsAuthz)$' -count=1`
 - MySQL/Redis integration: `TestIntegrationsMDM/TestAppleMDMActionsOnPersonalHost`,
   `TestIntegrationsEnterprise/TestAvailableTeams`, `TestIntegrationsEnterprise/TestListAPIEndpoints`.
+
+## M8 Platform SSO slice (Apple PSSO password sync and unlock key exchange)
+
+Branch: `m8/psso` (stacked on `m8/cleanup`).
+
+### Sources and specifications
+
+- Apple Platform SSO / Extensible Single Sign-On public protocol documentation:
+  device key registration, single-use nonces, Password and JWT-bearer login,
+  embedded encrypted login assertions, JWE ECDH-ES/A256GCM responses with Apple
+  party-info (`apu`/`apv`), id_token issuance, and offline user-unlock key request
+  and ECDH key exchange.
+- RFC 7515/7516/7517/7518 and RFC 7643-style OIDC claims for JOSE/JWT/JWK
+  handling; OAuth 2.0 Resource Owner Password Grant (RFC 6749 §4.3) for the
+  upstream IdP client.
+- Noosphere's public PSSO endpoint contract in `server/service/apple_psso.go`
+  and `pkg/mdm/mdmtest/psso.go`; asset bootstrap and profile variable delivery
+  already implemented in core.
+
+### Inventory
+
+| Area | Files | Public spec basis | Tests |
+| --- | --- | --- | --- |
+| OIDC ROPG IdP client and claim forwarding | `server/mdm/psso/idp_client.go` | RFC 6749 §4.3; OIDC id_token claims | `server/mdm/psso/idp_client_test.go` |
+| Nonce issuance, device key registration, JWKS/AASA publishing | `server/service/apple_psso_impl.go`, `server/service/service.go`, `server/service/extensions/extensions.go` | Apple PSSO registration and association document contract; `server/mdm/apple/psso/regtoken` | `server/service/integration_mdm_apple_psso_test.go` (`TestApplePlatformSSO`) |
+| Password/encrypted login, id_token signing, key request/exchange | `server/service/apple_psso_impl.go` | Apple PSSO token protocol; `server/mdm/apple/psso/pssocrypto` JOSE primitives | `TestApplePlatformSSO` (login, encrypted login, key request/exchange, replay, invalid IdP/key assertions) |
+
+### Verification
+
+- `go build ./...`; `go vet ./server/service ./server/mdm/psso`;
+  `go test ./server/service ./server/mdm/psso -count=1`.
+- MySQL/Redis integration: `TestIntegrationsMDM/TestApplePlatformSSO` passed.

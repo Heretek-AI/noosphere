@@ -127,6 +127,11 @@ type Service struct {
 	// WebSocket transport; nil when the transport is disabled.
 	agentNotifier fleet.AgentCheckInNotifier
 
+	// pssoNonceStore backs single-use nonces for Apple Platform SSO. Nil when
+	// Redis isn't configured; PSSO endpoints then fail rather than silently
+	// skipping replay protection.
+	pssoNonceStore fleet.PSSONonceStore
+
 	// packConfigCache caches marshaled pack config JSON per (teamID, queryReportsDisabled).
 	// Avoids redundant DB queries and JSON marshaling for identical pack configs.
 	// Nil when osquery.config_in_memory_cache is disabled.
@@ -324,6 +329,11 @@ func (svc *Service) SetAgentCheckInNotifier(notifier fleet.AgentCheckInNotifier)
 	svc.agentNotifier = notifier
 }
 
+// SetPSSONonceStore sets the single-use nonce store used by Apple Platform SSO.
+func (svc *Service) SetPSSONonceStore(store fleet.PSSONonceStore) {
+	svc.pssoNonceStore = store
+}
+
 type validationMiddleware struct {
 	fleet.Service
 	ds              fleet.Datastore
@@ -388,6 +398,10 @@ func (v validationMiddleware) SetGoogleCASService(s fleet.GoogleCASService) {
 
 func (svc *Service) SetGoogleCASService(s fleet.GoogleCASService) {
 	svc.googleCASService = s
+}
+
+func (v validationMiddleware) SetPSSONonceStore(store fleet.PSSONonceStore) {
+	v.Service.(*Service).SetPSSONonceStore(store)
 }
 
 func (v validationMiddleware) SetMicrosoftGraphClientFactory(factory msgraph.ClientFactory) {

@@ -90,6 +90,13 @@ func NewService(svc fleet.Service, args ...any) (fleet.Service, error) {
 				setter.SetMicrosoftGraphClientFactory(factory)
 			}
 		}
+		if store, ok := arg.(fleet.PSSONonceStore); ok && store != nil {
+			if setter, ok := svc.(interface {
+				SetPSSONonceStore(fleet.PSSONonceStore)
+			}); ok {
+				setter.SetPSSONonceStore(store)
+			}
+		}
 	}
 
 	applyHostNameTemplateChange := func(ctx context.Context, teamID *uint, teamName *string, nameTemplate string) error {
