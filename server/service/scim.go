@@ -18,7 +18,12 @@ func getScimDetailsEndpoint(ctx context.Context, _ interface{}, svc fleet.Servic
 }
 
 func (svc *Service) ScimDetails(ctx context.Context) (fleet.ScimDetails, error) {
-	// skipauth: No authorization check needed due to implementation returning only license error.
-	svc.authz.SkipAuthorization(ctx)
-	return fleet.ScimDetails{}, fleet.ErrMissingLicense
+	if err := svc.authz.Authorize(ctx, &fleet.ScimUser{}, fleet.ActionRead); err != nil {
+		return fleet.ScimDetails{}, err
+	}
+	lastRequest, err := svc.ds.ScimLastRequest(ctx)
+	if err != nil {
+		return fleet.ScimDetails{}, err
+	}
+	return fleet.ScimDetails{LastRequest: lastRequest}, nil
 }

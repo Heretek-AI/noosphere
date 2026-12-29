@@ -83,3 +83,50 @@ are carried forward explicitly rather than hidden:
   EJBCA and SCEP enrollment through caller-supplied CSRs are not yet wired.
 - Integration tests that depend on MySQL/Redis were not executed in this
   environment; the clean-room SCEP/EJBCA test helpers now back them.
+
+## M8 identity slice (SCIM 2.0 and Google Workspace)
+
+Branch: `m8/identity` (stacked on `m8/visibility`).
+
+### Sources and specifications
+
+- RFC 7643 (SCIM Core Schema) and RFC 7644 (SCIM Protocol): Users/Groups
+  resources, common attributes, filters, PATCH add/replace/remove semantics,
+  pagination, discovery endpoints, and SCIM error payloads.
+- Public Fleet REST API documentation (`docs/rest-api`, SCIM section):
+  resource IDs (`<number>` for Users, `group-<number>` for Groups), required
+  attributes (`userName`, `name.givenName`, `name.familyName`), enterprise
+  extension `department`, Entra email value-path filter syntax, group
+  `excludedAttributes=members`, and `scim/details` response shape.
+- Vendored `elimity-com/scim` library (`third_party/scim`, upstream commit
+  `172bf2aee9c861ef5471ba1918044d8d5f44397e`) for HTTP dispatch, schema
+  validation, PATCH parsing, and SCIM error marshaling.
+- Google Admin SDK Directory API public docs (`users.list`, `groups.list`,
+  `members.list`), service-account JWT + domain-wide delegation via
+  `golang.org/x/oauth2/google`, and public `tools/gw-directory-fake` QA fixture
+  documentation plus the 4.95.0 changelog for the outbound-client and
+  `FLEET_TEST_GOOGLE_WORKSPACE_ENDPOINT` test seam.
+- Public release notes/changelog entries for SCIM deprovisioning (Fleet-user
+  link and skipped audit activity), unknown group-member skipping, admin-only
+  access, SCIM last-request telemetry, and Google Workspace sync limits.
+
+### Inventory
+
+| Area | Files | Public spec basis | Tests |
+| --- | --- | --- | --- |
+| SCIM server, auth, discovery, telemetry | `server/scim/scim.go` | RFC 7643/7644; Fleet REST API SCIM docs; public release notes | `server/scim/scim_test.go` |
+| SCIM Users CRUD/PATCH/filter and Fleet-user deprovisioning | `server/scim/users.go`, `server/scim/fleet_users.go` | RFC 7643/7644 User schema/operations; Fleet API contract; deprovisioning changelog | `TestSCIMUsersCRUDAndFilters`, `TestSCIMUserValidationAndDeprovisioning` |
+| SCIM Groups CRUD/PATCH/filter/nested members | `server/scim/groups.go` | RFC 7643/7644 Group schema/operations; Fleet API contract | `TestSCIMGroupsCRUDAndPatch` |
+| SCIM last-request details service | `server/service/scim.go` | Fleet REST API `GET /fleet/scim/details`; SCIM admin authz policy | `server/service/scim_test.go` |
+| Google Workspace directory client | `server/googleworkspace/googleworkspace.go` | Google Admin SDK Directory API; oauth2 service-account JWT; public QA fixture/seam docs; 4.95.0 outbound-client changelog | `server/googleworkspace/googleworkspace_test.go` |
+
+### Known gaps carried forward
+
+- Remaining M8 identity items: SSO/PSSO/device SSO flows, Google Calendar
+  client/webhook, software title icons, Munki audit, and AI governance/
+  orchestration.
+- MySQL/Redis integration suites (including `integration_mdm_sso_test.go`
+  `TestSSOWithSCIM` and `server/datastore/mysql/scim_test.go`) were not run in
+  this environment because MySQL/Redis are not available; unit/HTTP tests use
+  mocks and `httptest` fake Admin SDK servers.
+- Verification: `go build ./...`; `go test ./server/scim ./server/googleworkspace ./server/cron ./server/service -count=1` (8334 passed); `bash scripts/ci/license-taint-gate.sh`; `bash scripts/ci/test-license-taint-gate.sh`.
