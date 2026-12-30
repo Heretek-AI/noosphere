@@ -37,6 +37,7 @@ import (
 
 	"github.com/Heretek-AI/noosphere/server/ptr"
 	"github.com/google/uuid"
+	"google.golang.org/api/androidmanagement/v1"
 )
 
 type uploadSoftwareInstallerRequest struct {
@@ -396,6 +397,7 @@ func updateSoftwareInstallerEndpoint(ctx context.Context, request interface{}, s
 
 func (svc *Service) UpdateSoftwareInstaller(ctx context.Context, payload *fleet.UpdateSoftwareInstallerPayload) (*fleet.SoftwareInstaller, error) {
 	if payload == nil {
+		svc.authz.SkipAuthorization(ctx) // so that the proper HTTP status code is returned
 		return nil, fleet.NewInvalidArgumentError("software", "installer payload is required").WithStatus(http.StatusBadRequest)
 	}
 	if err := svc.authz.Authorize(ctx, &fleet.SoftwareInstaller{TeamID: payload.TeamID}, fleet.ActionWrite); err != nil {
@@ -405,21 +407,59 @@ func (svc *Service) UpdateSoftwareInstaller(ctx context.Context, payload *fleet.
 		return nil, err
 	}
 	var existing *fleet.SoftwareInstaller
+	var inHouse *fleet.SoftwareInstaller
 	var err error
-	if payload.InstallerID != 0 {
+	if payload.InstallerIDInPath || payload.InstallerID != 0 {
 		existing, err = svc.ds.GetSoftwareInstallerMetadataByTeamTitleAndInstallerID(ctx, payload.TeamID, payload.TitleID, payload.InstallerID, true)
+		if err != nil {
+			ih, ihErr := svc.ds.GetInHouseAppMetadataByTeamAndTitleID(ctx, payload.TeamID, payload.TitleID)
+			switch {
+			case ihErr == nil:
+				if ih.InstallerID != payload.InstallerID {
+					return nil, ctxerr.Wrap(ctx, newNotFoundError(), "in-house app not found")
+				}
+				inHouse = ih
+			case fleet.IsNotFound(ihErr):
+				return nil, err
+			default:
+				return nil, ctxerr.Wrap(ctx, ihErr, "get in-house app metadata")
+			}
+		}
 	} else {
 		pkgs, pkgErr := svc.ds.GetSoftwarePackagesByTeamAndTitleID(ctx, payload.TeamID, payload.TitleID)
 		if pkgErr != nil {
 			return nil, ctxerr.Wrap(ctx, pkgErr, "get software packages")
 		}
-		if len(pkgs) == 0 {
-			return nil, ctxerr.Wrap(ctx, newNotFoundError(), "software installer not found")
-		}
 		if len(pkgs) > 1 {
 			return nil, fleet.NewInvalidArgumentError("installer_id", "installer_id is required for a title with multiple packages").WithStatus(http.StatusBadRequest)
 		}
-		existing = pkgs[0]
+		if len(pkgs) == 1 {
+			existing = pkgs[0]
+		} else {
+			ih, ihErr := svc.ds.GetInHouseAppMetadataByTeamAndTitleID(ctx, payload.TeamID, payload.TitleID)
+			switch {
+			case ihErr == nil:
+				inHouse = ih
+			case fleet.IsNotFound(ihErr):
+				if _, vppErr := svc.ds.GetVPPAppMetadataByTeamAndTitleID(ctx, payload.TeamID, payload.TitleID); vppErr == nil {
+					return nil, fleet.NewInvalidArgumentError("software", "Couldn't update. This software title doesn't have a package.").WithStatus(http.StatusBadRequest)
+				}
+				return nil, ctxerr.Wrap(ctx, newNotFoundError(), "software installer not found")
+			default:
+				return nil, ctxerr.Wrap(ctx, ihErr, "get in-house app metadata")
+			}
+		}
+	}
+	if payload.DisplayName != nil {
+		if len(*payload.DisplayName) > fleet.SoftwareTitleDisplayNameMaxLength {
+			return nil, &fleet.BadRequestError{Message: "The maximum display name length is 255 characters."}
+		}
+		if *payload.DisplayName != "" && strings.TrimSpace(*payload.DisplayName) == "" {
+			return nil, fleet.NewInvalidArgumentError("display_name", "Cannot have a display name that is all whitespace.").WithStatus(http.StatusUnprocessableEntity)
+		}
+	}
+	if inHouse != nil {
+		return svc.updateInHouseApp(ctx, payload, inHouse)
 	}
 	if err != nil {
 		return nil, err
@@ -427,6 +467,16 @@ func (svc *Service) UpdateSoftwareInstaller(ctx context.Context, payload *fleet.
 	user := userFromContext(ctx)
 	if user != nil && payload.UserID == 0 {
 		payload.UserID = user.ID
+	}
+
+	if payload.PinnedVersion != nil {
+		if hasNonVersionInstallerUpdates(payload) {
+			return nil, fleet.NewInvalidArgumentError("version", "The version can't be changed in the same request as other fields.").WithStatus(http.StatusBadRequest)
+		}
+		return svc.updateFleetMaintainedAppVersionPin(ctx, payload, existing)
+	}
+	if existing.FleetMaintainedAppID != nil && (payload.InstallerFile != nil || payload.StagedUploadID != "") {
+		return nil, fleet.NewInvalidArgumentError("software", "Couldn't update. The package can't be changed for Fleet-maintained apps.").WithStatus(http.StatusBadRequest)
 	}
 
 	installScriptProvided := payload.InstallScript != nil
@@ -443,7 +493,7 @@ func (svc *Service) UpdateSoftwareInstaller(ctx context.Context, payload *fleet.
 
 	if payload.StagedUploadID != "" {
 		if svc.stagedUploadStore == nil {
-			return nil, fleet.NewInvalidArgumentError("upload_id", "Staged uploads are not enabled").WithStatus(http.StatusBadRequest)
+			return nil, fleet.NewInvalidArgumentError("upload_id", "Direct upload isn't available").WithStatus(http.StatusBadRequest)
 		}
 		rc, _, err := svc.stagedUploadStore.Get(ctx, payload.StagedUploadID)
 		if err != nil {
@@ -509,6 +559,10 @@ func (svc *Service) UpdateSoftwareInstaller(ctx context.Context, payload *fleet.
 		packageChanged = true
 	}
 
+	if fleet.IsScriptPackage(existing.Extension) && payload.InstallerFile == nil {
+		payload.InstallScript = nil
+		installScriptProvided = false
+	}
 	installScript := existing.InstallScript
 	if payload.InstallScript != nil {
 		installScript = *payload.InstallScript
@@ -529,12 +583,28 @@ func (svc *Service) UpdateSoftwareInstaller(ctx context.Context, payload *fleet.
 	if payload.SelfService != nil {
 		selfService = *payload.SelfService
 	}
-	if err := svc.validateInstallerScripts(ctx, existing.Platform, installScript, uninstallScript, postInstallScript); err != nil {
+	if strings.EqualFold(existing.Extension, "exe") {
+		if installScript == "" {
+			return nil, fleet.NewInvalidArgumentError("software", "Couldn't edit. Install script is required for .exe packages.").WithStatus(http.StatusBadRequest)
+		}
+		if uninstallScript == "" {
+			return nil, fleet.NewInvalidArgumentError("software", "Couldn't edit. Uninstall script is required for .exe packages.").WithStatus(http.StatusBadRequest)
+		}
+	}
+	installScript = substituteInstallerIdentifiers(installScript, strings.ToLower(existing.Extension), packageIDs, upgradeCode)
+	uninstallScript = substituteInstallerIdentifiers(uninstallScript, strings.ToLower(existing.Extension), packageIDs, upgradeCode)
+	postInstallScript = substituteInstallerIdentifiers(postInstallScript, strings.ToLower(existing.Extension), packageIDs, upgradeCode)
+	if err := svc.validateInstallerScripts(ctx, existing.Platform, existing.Extension, installScript, uninstallScript, postInstallScript); err != nil {
 		return nil, err
 	}
 
 	labelsChanged := payload.LabelsIncludeAny != nil || payload.LabelsExcludeAny != nil || payload.LabelsIncludeAll != nil
+	var includedHostsBefore map[uint]struct{}
 	if labelsChanged {
+		includedHostsBefore, err = svc.ds.GetIncludedHostIDMapForSoftwareInstaller(ctx, existing.InstallerID)
+		if err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "get included hosts before software installer update")
+		}
 		scope, err := svc.labelsScopeForSoftware(ctx, payload.TeamID, payload.LabelsIncludeAny, payload.LabelsExcludeAny, payload.LabelsIncludeAll)
 		if err != nil {
 			return nil, err
@@ -564,6 +634,17 @@ func (svc *Service) UpdateSoftwareInstaller(ctx context.Context, payload *fleet.
 	if existing.TitleID != nil {
 		titleID = *existing.TitleID
 	}
+	if packageChanged && storageID != "" {
+		siblings, err := svc.ds.GetSoftwarePackagesByTeamAndTitleID(ctx, payload.TeamID, titleID)
+		if err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "get software packages")
+		}
+		for _, sibling := range siblings {
+			if sibling.InstallerID != existing.InstallerID && sibling.StorageID == storageID {
+				return nil, fleet.ConflictError{Message: fmt.Sprintf(fleet.SoftwarePackageHashConflictMessage, filename)}
+			}
+		}
+	}
 	payload.TitleID = titleID
 	payload.InstallerID = existing.InstallerID
 	payload.Filename = filename
@@ -579,11 +660,41 @@ func (svc *Service) UpdateSoftwareInstaller(ctx context.Context, payload *fleet.
 	payload.InstallScriptEdited = existing.InstallScriptEdited || (installScriptProvided && installScript != existing.InstallScript)
 	payload.UninstallScriptEdited = existing.UninstallScriptEdited || (uninstallScriptProvided && uninstallScript != existing.UninstallScript)
 
+	metadataChanged := packageChanged ||
+		installScript != existing.InstallScript ||
+		uninstallScript != existing.UninstallScript ||
+		postInstallScript != existing.PostInstallScript ||
+		preInstallQuery != existing.PreInstallQuery
 	if err := svc.ds.SaveInstallerUpdates(ctx, payload); err != nil {
 		return nil, err
 	}
-	if err := svc.ds.ProcessInstallerUpdateSideEffects(ctx, existing.InstallerID, true, packageChanged); err != nil {
+	if err := svc.ds.ProcessInstallerUpdateSideEffects(ctx, existing.InstallerID, metadataChanged || labelsChanged, packageChanged); err != nil {
 		return nil, ctxerr.Wrap(ctx, err, "process installer update side effects")
+	}
+	if labelsChanged {
+		includedHostsAfter, err := svc.ds.GetIncludedHostIDMapForSoftwareInstaller(ctx, existing.InstallerID)
+		if err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "get included hosts after software installer update")
+		}
+		var newlyIncluded []uint
+		for hostID := range includedHostsAfter {
+			if _, ok := includedHostsBefore[hostID]; !ok {
+				newlyIncluded = append(newlyIncluded, hostID)
+			}
+		}
+		if len(newlyIncluded) > 0 {
+			if err := svc.ds.ClearSoftwareInstallerAutoInstallPolicyStatusForHosts(ctx, existing.InstallerID, newlyIncluded); err != nil {
+				return nil, ctxerr.Wrap(ctx, err, "clear auto install policy status for newly in-scope hosts")
+			}
+		}
+	}
+	if svc.installAttemptCounter != nil {
+		if err := svc.installAttemptCounter.ResetInstallerAttempts(ctx, []uint{existing.InstallerID}); err != nil && svc.logger != nil {
+			svc.logger.WarnContext(ctx, "failed to reset software install attempts after edit", "err", err)
+		}
+	}
+	if err := svc.updateMaintainedAppPatchPolicy(ctx, payload, titleID, existing); err != nil {
+		return nil, err
 	}
 	refreshed, err := svc.ds.GetSoftwareInstallerMetadataByTeamTitleAndInstallerID(ctx, payload.TeamID, payload.TitleID, existing.InstallerID, true)
 	if err != nil {
@@ -595,6 +706,316 @@ func (svc *Service) UpdateSoftwareInstaller(ctx context.Context, payload *fleet.
 	if svc.activitySvc != nil {
 		act := svc.updateInstallerActivity(ctx, refreshed, payload.TitleID, payload.TeamID, payload.PinnedVersion)
 		if err := svc.NewActivity(ctx, user, act); err != nil {
+			return nil, err
+		}
+	}
+	return refreshed, nil
+}
+
+func (svc *Service) updateInHouseApp(ctx context.Context, payload *fleet.UpdateSoftwareInstallerPayload, existing *fleet.SoftwareInstaller) (*fleet.SoftwareInstaller, error) {
+	if existing.TitleID != nil {
+		payload.TitleID = *existing.TitleID
+	}
+	if payload.PinnedVersion != nil {
+		return nil, fleet.NewInvalidArgumentError("version", "The version can only be changed for Fleet-maintained apps.").WithStatus(http.StatusBadRequest)
+	}
+	filename := existing.Name
+	version := existing.Version
+	storageID := existing.StorageID
+	if payload.StagedUploadID != "" {
+		if svc.stagedUploadStore == nil {
+			return nil, fleet.NewInvalidArgumentError("upload_id", "Direct upload isn't available").WithStatus(http.StatusBadRequest)
+		}
+		rc, _, err := svc.stagedUploadStore.Get(ctx, payload.StagedUploadID)
+		if err != nil {
+			return nil, fleet.NewInvalidArgumentError("upload_id", "Upload not found").WithStatus(http.StatusBadRequest)
+		}
+		tfr, err := fleet.NewTempFileReader(rc, nil)
+		_ = rc.Close()
+		if err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "read staged upload")
+		}
+		defer tfr.Close()
+		payload.InstallerFile = tfr
+	}
+	if payload.InstallerFile != nil {
+		if payload.Filename == "" {
+			payload.Filename = existing.Name
+		}
+		tmp := &fleet.UploadSoftwareInstallerPayload{
+			Filename:      payload.Filename,
+			Title:         existing.SoftwareTitle,
+			Version:       existing.Version,
+			Platform:      existing.Platform,
+			InstallerFile: payload.InstallerFile,
+		}
+		meta, err := svc.extractInstallerMetadata(ctx, tmp, payload.InstallerFile)
+		if err != nil {
+			return nil, err
+		}
+		if err := applyExtractedInstallerMetadata(tmp, meta); err != nil {
+			return nil, err
+		}
+		compatible := len(meta.Platforms) == 0 && existing.Platform == ""
+		for _, platform := range meta.Platforms {
+			if string(platform) == existing.Platform {
+				compatible = true
+				break
+			}
+		}
+		if !compatible {
+			return nil, fleet.NewInvalidArgumentError("software", "The selected package is for a different platform.").WithStatus(http.StatusBadRequest)
+		}
+		filename = payload.Filename
+		if tmp.Version != "" {
+			version = tmp.Version
+		}
+		sha, err := file.SHA256FromTempFileReader(payload.InstallerFile)
+		if err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "hash installer")
+		}
+		storageID = sha
+		if svc.softwareInstallStore == nil {
+			return nil, ctxerr.New(ctx, "software installer store is not configured")
+		}
+		exists, err := svc.softwareInstallStore.Exists(ctx, sha)
+		if err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "check installer store")
+		}
+		if !exists {
+			if err := payload.InstallerFile.Rewind(); err != nil {
+				return nil, ctxerr.Wrap(ctx, err, "rewind installer")
+			}
+			if err := svc.softwareInstallStore.Put(ctx, sha, payload.InstallerFile); err != nil {
+				return nil, ctxerr.Wrap(ctx, err, "store installer")
+			}
+		}
+	}
+	if payload.SelfService != nil && *payload.SelfService && existing.Platform == string(fleet.TVOSPlatform) {
+		return nil, fleet.NewInvalidArgumentError("self_service", "Self-service isn't available for tvOS. Apple TVs have no end user interface to install from.").WithStatus(http.StatusUnprocessableEntity)
+	}
+	labelsChanged := payload.LabelsIncludeAny != nil || payload.LabelsExcludeAny != nil || payload.LabelsIncludeAll != nil
+	if labelsChanged {
+		scope, err := svc.labelsScopeForSoftware(ctx, payload.TeamID, payload.LabelsIncludeAny, payload.LabelsExcludeAny, payload.LabelsIncludeAll)
+		if err != nil {
+			return nil, err
+		}
+		payload.ValidatedLabels = scope
+	} else {
+		payload.ValidatedLabels = nil
+	}
+	if payload.Categories != nil {
+		ids, err := svc.vppCategoryIDs(ctx, payload.TeamID, payload.Categories)
+		if err != nil {
+			return nil, err
+		}
+		payload.CategoryIDs = ids
+	} else {
+		payload.CategoryIDs = nil
+	}
+	if len(payload.Configuration) > 0 {
+		if err := fleet.ValidateAppleAppConfiguration(payload.Configuration); err != nil {
+			return nil, err
+		}
+	}
+	payload.InstallerID = existing.InstallerID
+	payload.Filename = filename
+	payload.Version = version
+	payload.StorageID = storageID
+	if err := svc.ds.SaveInHouseAppUpdates(ctx, payload); err != nil {
+		return nil, err
+	}
+	refreshed, err := svc.ds.GetInHouseAppMetadataByTeamAndTitleID(ctx, payload.TeamID, payload.TitleID)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "get updated in-house app")
+	}
+	if err := wrapInstallerConfigurationForAPI(refreshed); err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "wrapping in-house app configuration for response")
+	}
+	if payload.StagedUploadID != "" && svc.stagedUploadStore != nil {
+		_ = svc.stagedUploadStore.Delete(ctx, payload.StagedUploadID)
+	}
+	if svc.activitySvc != nil {
+		act := svc.updateInstallerActivity(ctx, refreshed, payload.TitleID, payload.TeamID, nil)
+		if err := svc.NewActivity(ctx, userFromContext(ctx), act); err != nil {
+			return nil, err
+		}
+	}
+	return refreshed, nil
+}
+
+// wrapInstallerConfigurationForAPI turns the raw managed app configuration XML
+// stored on an in-house app into the JSON string API responses carry.
+func wrapInstallerConfigurationForAPI(installer *fleet.SoftwareInstaller) error {
+	if installer == nil || len(installer.Configuration) == 0 {
+		return nil
+	}
+	wrapped, err := json.Marshal(string(installer.Configuration))
+	if err != nil {
+		return err
+	}
+	installer.Configuration = wrapped
+	return nil
+}
+
+func (svc *Service) updateMaintainedAppPatchPolicy(ctx context.Context, payload *fleet.UpdateSoftwareInstallerPayload, titleID uint, existing *fleet.SoftwareInstaller) error {
+	if payload.Patch == nil && payload.PatchWhenClosed == nil && payload.NotifyBeforePatching == nil && payload.PatchDeadline == nil {
+		return nil
+	}
+	if existing.FleetMaintainedAppID == nil {
+		return fleet.NewInvalidArgumentError("patch", "Patch options are only supported for Fleet-maintained apps.").WithStatus(http.StatusBadRequest)
+	}
+	existingPolicy, err := svc.ds.GetPatchPolicy(ctx, payload.TeamID, titleID)
+	if err != nil && !fleet.IsNotFound(err) {
+		return ctxerr.Wrap(ctx, err, "get patch policy")
+	}
+	if payload.Patch != nil && !*payload.Patch {
+		if existingPolicy == nil {
+			return nil
+		}
+		if _, err := svc.DeletePolicies(ctx, []uint{existingPolicy.ID}); err != nil {
+			return ctxerr.Wrap(ctx, err, "delete patch policy")
+		}
+		return nil
+	}
+	if existingPolicy == nil && (payload.Patch == nil || !*payload.Patch) &&
+		!ptrBool(payload.PatchWhenClosed) && !ptrBool(payload.NotifyBeforePatching) && !ptrBool(payload.PatchDeadline) {
+		return nil
+	}
+	patchWhenClosed := ptrBool(payload.PatchWhenClosed)
+	notifyBeforePatching := ptrBool(payload.NotifyBeforePatching)
+	patchDeadline := ptrBool(payload.PatchDeadline)
+	if existingPolicy != nil {
+		patchWhenClosed = existingPolicy.PatchWhenClosed
+		notifyBeforePatching = existingPolicy.NotifyBeforePatching
+		patchDeadline = existingPolicy.PatchDeadline
+		if payload.PatchWhenClosed != nil {
+			patchWhenClosed = *payload.PatchWhenClosed
+		}
+		if payload.NotifyBeforePatching != nil {
+			notifyBeforePatching = *payload.NotifyBeforePatching
+		}
+		if payload.PatchDeadline != nil {
+			patchDeadline = *payload.PatchDeadline
+		}
+		if fleet.PatchOptionsConflict(patchWhenClosed, notifyBeforePatching, patchDeadline) {
+			return fleet.NewUserMessageError(fleet.ErrPolicyPatchOptionsMutuallyExclusive, http.StatusUnprocessableEntity)
+		}
+		modify := fleet.ModifyPolicyPayload{
+			PatchWhenClosed:      payload.PatchWhenClosed,
+			NotifyBeforePatching: payload.NotifyBeforePatching,
+			PatchDeadline:        payload.PatchDeadline,
+		}
+		if !patchWhenClosed && !notifyBeforePatching && !patchDeadline {
+			modify.ForcePatch = new(true)
+		}
+		if _, err := svc.ModifyPolicy(ctx, existingPolicy.ID, modify); err != nil {
+			return err
+		}
+		return nil
+	}
+	if fleet.PatchOptionsConflict(patchWhenClosed, notifyBeforePatching, patchDeadline) {
+		return fleet.NewUserMessageError(fleet.ErrPolicyPatchOptionsMutuallyExclusive, http.StatusUnprocessableEntity)
+	}
+	teamID := payload.TeamID
+	if teamID == nil {
+		teamID = new(uint)
+	}
+	req := fleet.CreatePolicyRequest{
+		TeamID:                       teamID,
+		Type:                         new(fleet.PolicyTypePatch),
+		SoftwareTitleID:              &titleID,
+		PatchWhenClosed:              patchWhenClosed,
+		NotifyBeforePatching:         notifyBeforePatching,
+		PatchDeadline:                patchDeadline,
+		ForcePatch:                   !patchWhenClosed && !notifyBeforePatching && !patchDeadline,
+		ContinuousAutomationsEnabled: patchWhenClosed || notifyBeforePatching || patchDeadline,
+	}
+	if _, err := svc.NewPolicy(ctx, req); err != nil {
+		return err
+	}
+	return nil
+}
+
+func ptrBool(v *bool) bool {
+	return v != nil && *v
+}
+
+// hasNonVersionInstallerUpdates reports whether the PATCH payload changes anything
+// besides pinning a Fleet-maintained app version.
+func hasNonVersionInstallerUpdates(payload *fleet.UpdateSoftwareInstallerPayload) bool {
+	return payload.InstallerFile != nil || payload.StagedUploadID != "" ||
+		payload.InstallScript != nil || payload.PreInstallQuery != nil || payload.PostInstallScript != nil ||
+		payload.UninstallScript != nil || payload.SelfService != nil ||
+		payload.LabelsIncludeAny != nil || payload.LabelsExcludeAny != nil || payload.LabelsIncludeAll != nil ||
+		payload.Categories != nil || payload.DisplayName != nil || len(payload.Configuration) > 0 ||
+		payload.Patch != nil || payload.PatchWhenClosed != nil || payload.NotifyBeforePatching != nil || payload.PatchDeadline != nil
+}
+
+func (svc *Service) updateFleetMaintainedAppVersionPin(ctx context.Context, payload *fleet.UpdateSoftwareInstallerPayload, existing *fleet.SoftwareInstaller) (*fleet.SoftwareInstaller, error) {
+	if existing.FleetMaintainedAppID == nil {
+		return nil, fleet.NewInvalidArgumentError("version", "The version can only be changed for Fleet-maintained apps.").WithStatus(http.StatusBadRequest)
+	}
+	if existing.TitleID == nil {
+		return nil, ctxerr.New(ctx, "software installer has no title")
+	}
+	titleID := *existing.TitleID
+	versions, err := svc.ds.GetFleetMaintainedVersionsByTitleID(ctx, payload.TeamID, titleID)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "list cached Fleet-maintained app versions")
+	}
+	pin := *payload.PinnedVersion
+	if strings.HasPrefix(pin, "^") && len(pin) == 1 {
+		pin = ""
+	}
+	var target *fleet.FleetMaintainedVersion
+	for i := range versions {
+		v := &versions[i]
+		if pin != "" && !fmaVersionMatchesPin(v.Version, pin) {
+			continue
+		}
+		if target != nil && !batchVersionGreater(v.Version, target.Version) {
+			continue
+		}
+		meta, err := svc.ds.GetSoftwareInstallerMetadataByTeamTitleAndInstallerID(ctx, payload.TeamID, titleID, v.ID, false)
+		if err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "get cached Fleet-maintained app version")
+		}
+		if meta.FleetMaintainedAppID == nil || *meta.FleetMaintainedAppID != *existing.FleetMaintainedAppID {
+			continue
+		}
+		target = v
+	}
+	if target == nil {
+		msg := fmt.Sprintf("Couldn't edit %q: specified version is not available. Available versions are listed in the Fleet UI under Actions > Versions.", existing.SoftwareTitle)
+		status := http.StatusBadRequest
+		if strings.HasPrefix(*payload.PinnedVersion, "^") {
+			msg = fmt.Sprintf("Couldn't edit %q: specified major version is not available.", existing.SoftwareTitle)
+			status = http.StatusNotFound
+		}
+		return nil, fleet.NewInvalidArgumentError("version", msg).WithStatus(status)
+	}
+	if err := svc.ds.SetFleetMaintainedAppActiveInstaller(ctx, &fleet.UpdateSoftwareInstallerPayload{
+		TitleID:       titleID,
+		TeamID:        payload.TeamID,
+		PinnedVersion: payload.PinnedVersion,
+	}, target.ID); err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "switch active Fleet-maintained app version")
+	}
+	refreshed, err := svc.ds.GetSoftwareInstallerMetadataByTeamTitleAndInstallerID(ctx, payload.TeamID, titleID, target.ID, true)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "get updated software installer")
+	}
+	if payload.StagedUploadID != "" && svc.stagedUploadStore != nil {
+		_ = svc.stagedUploadStore.Delete(ctx, payload.StagedUploadID)
+	}
+	if svc.activitySvc != nil {
+		activityPin := payload.PinnedVersion
+		if activityPin != nil && *activityPin == "" {
+			activityPin = nil
+		}
+		act := svc.updateInstallerActivity(ctx, refreshed, titleID, payload.TeamID, activityPin)
+		if err := svc.NewActivity(ctx, userFromContext(ctx), act); err != nil {
 			return nil, err
 		}
 	}
@@ -835,6 +1256,7 @@ func decodeStagedUploadFields(form *multipart.Form, fileField string) (uploadID,
 
 func (svc *Service) UploadSoftwareInstaller(ctx context.Context, payload *fleet.UploadSoftwareInstallerPayload) (*fleet.SoftwareInstaller, error) {
 	if payload == nil {
+		svc.authz.SkipAuthorization(ctx) // so that the proper HTTP status code is returned
 		return nil, fleet.NewInvalidArgumentError("software", "installer payload is required").WithStatus(http.StatusBadRequest)
 	}
 	if err := svc.authz.Authorize(ctx, &fleet.SoftwareInstaller{TeamID: payload.TeamID}, fleet.ActionWrite); err != nil {
@@ -934,25 +1356,55 @@ func (svc *Service) DeleteSoftwareInstaller(ctx context.Context, titleID uint, t
 	if err != nil {
 		return err
 	}
+	deleteInHouseApp := func(app *fleet.SoftwareInstaller) error {
+		if err := svc.ds.DeleteInHouseApp(ctx, app.InstallerID); err != nil {
+			return err
+		}
+		if svc.activitySvc != nil {
+			incAny, excAny, incAll := activityLabelsFromInstaller(app)
+			act := fleet.ActivityTypeDeletedSoftware{
+				SoftwareTitle:       app.SoftwareTitle,
+				SoftwarePackage:     app.Name,
+				TeamName:            teamName,
+				TeamID:              activityTeamID(teamID),
+				SelfService:         app.SelfService,
+				SoftwareIconURL:     app.IconUrl,
+				SoftwareDisplayName: app.DisplayName,
+				LabelsIncludeAny:    incAny,
+				LabelsExcludeAny:    excAny,
+				LabelsIncludeAll:    incAll,
+			}
+			if err := svc.NewActivity(ctx, userFromContext(ctx), act); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
 	deleteAppStoreVersion := func(version *fleet.VPPAppStoreApp) error {
 		if err := svc.ds.DeleteVPPAppFromTeam(ctx, teamID, fleet.VPPAppID{AdamID: version.AdamID, Platform: version.Platform}, &version.VPPAppsTeamsID); err != nil {
 			return err
 		}
 		if svc.activitySvc != nil {
 			incAny, excAny, incAll := activityLabelsFromVPP(version.LabelsIncludeAny, version.LabelsExcludeAny, version.LabelsIncludeAll)
+			cfg := version.Configuration
+			if len(cfg) > 0 && version.Platform.SupportsManagedAppConfiguration() {
+				if wrapped, err := json.Marshal(string(cfg)); err == nil {
+					cfg = wrapped
+				}
+			}
 			act := fleet.ActivityDeletedAppStoreApp{
 				SoftwareTitle:       version.Name,
 				SoftwareDisplayName: version.DisplayName,
 				AppStoreID:          version.AdamID,
 				TeamName:            teamName,
-				TeamID:              activityTeamID(teamID),
+				TeamID:              teamID,
 				Platform:            version.Platform,
 				SoftwareIconURL:     version.IconURL,
 				LabelsIncludeAny:    incAny,
 				LabelsExcludeAny:    excAny,
 				LabelsIncludeAll:    incAll,
 				VersionName:         version.VersionName,
-				Configuration:       version.Configuration,
+				Configuration:       cfg,
 			}
 			if err := svc.NewActivity(ctx, userFromContext(ctx), act); err != nil {
 				return err
@@ -975,6 +1427,13 @@ func (svc *Service) DeleteSoftwareInstaller(ctx context.Context, titleID uint, t
 	if installerID != nil {
 		existing, err := svc.ds.GetSoftwareInstallerMetadataByTeamTitleAndInstallerID(ctx, teamID, titleID, *installerID, false)
 		if err != nil {
+			inHouse, ihErr := svc.ds.GetInHouseAppMetadataByTeamAndTitleID(ctx, teamID, titleID)
+			if ihErr == nil {
+				if inHouse.InstallerID != *installerID {
+					return ctxerr.Wrap(ctx, newNotFoundError(), "in-house app not found")
+				}
+				return deleteInHouseApp(inHouse)
+			}
 			return err
 		}
 		if err := svc.ds.DeleteSoftwareInstaller(ctx, *installerID); err != nil {
@@ -1010,7 +1469,15 @@ func (svc *Service) DeleteSoftwareInstaller(ctx context.Context, titleID uint, t
 		return ctxerr.Wrap(ctx, versionErr, "get App Store app versions")
 	}
 	if len(pkgs) == 0 && len(versions) == 0 {
-		return ctxerr.Wrap(ctx, newNotFoundError(), "software title has no installer to delete")
+		inHouse, ihErr := svc.ds.GetInHouseAppMetadataByTeamAndTitleID(ctx, teamID, titleID)
+		switch {
+		case ihErr == nil:
+			return deleteInHouseApp(inHouse)
+		case fleet.IsNotFound(ihErr):
+			return ctxerr.Wrap(ctx, newNotFoundError(), "software title has no installer to delete")
+		default:
+			return ctxerr.Wrap(ctx, ihErr, "get in-house app metadata")
+		}
 	}
 	for _, pkg := range pkgs {
 		if err := svc.DeleteSoftwareInstaller(ctx, titleID, teamID, &pkg.InstallerID, nil); err != nil && !fleet.IsNotFound(err) {
@@ -1151,13 +1618,15 @@ func downloadSoftwareInstallerEndpoint(ctx context.Context, request interface{},
 
 func (svc *Service) GenerateSoftwareInstallerToken(ctx context.Context, alt string, titleID uint, teamID *uint, installerID *uint) (string, error) {
 	if alt != "" && alt != "media" {
+		svc.authz.SkipAuthorization(ctx)
 		return "", fleet.NewInvalidArgumentError("alt", "only alt=media is supported")
+	}
+	if teamID == nil {
+		svc.authz.SkipAuthorization(ctx)
+		return "", fleet.NewInvalidArgumentError("fleet_id", "fleet_id is required").WithStatus(http.StatusBadRequest)
 	}
 	if err := svc.authz.Authorize(ctx, &fleet.SoftwareInstaller{TeamID: teamID}, fleet.ActionRead); err != nil {
 		return "", err
-	}
-	if teamID == nil {
-		return "", fleet.NewInvalidArgumentError("fleet_id", "fleet_id is required").WithStatus(http.StatusBadRequest)
 	}
 	pkg, err := svc.findSoftwarePackage(ctx, teamID, titleID, installerID)
 	if err != nil {
@@ -1280,9 +1749,11 @@ func (svc *Service) DownloadSoftwareInstaller(ctx context.Context, skipAuthz boo
 	error,
 ) {
 	if alt != "media" {
+		svc.authz.SkipAuthorization(ctx)
 		return nil, fleet.NewInvalidArgumentError("alt", "only alt=media is supported")
 	}
 	if teamID == nil {
+		svc.authz.SkipAuthorization(ctx)
 		return nil, fleet.NewInvalidArgumentError("fleet_id", "fleet_id is required").WithStatus(http.StatusBadRequest)
 	}
 	if skipAuthz {
@@ -1323,12 +1794,20 @@ func (svc *Service) findSoftwarePackage(ctx context.Context, teamID *uint, title
 				return p, nil
 			}
 		}
-		return nil, ctxerr.Wrap(ctx, newNotFoundError(), "software installer not found")
+	} else if len(pkgs) > 0 {
+		return pkgs[0], nil
 	}
-	if len(pkgs) == 0 {
-		return nil, ctxerr.Wrap(ctx, newNotFoundError(), "software installer not found")
+	inHouse, err := svc.ds.GetInHouseAppMetadataByTeamAndTitleID(ctx, teamID, titleID)
+	if err != nil {
+		if fleet.IsNotFound(err) {
+			return nil, ctxerr.Wrap(ctx, newNotFoundError(), "software installer not found")
+		}
+		return nil, ctxerr.Wrap(ctx, err, "get in-house app metadata")
 	}
-	return pkgs[0], nil
+	if installerID == nil || inHouse.InstallerID == *installerID {
+		return inHouse, nil
+	}
+	return nil, ctxerr.Wrap(ctx, newNotFoundError(), "software installer not found")
 }
 
 /////////////////////////////////////////////////////////////////////////////////
@@ -1362,6 +1841,7 @@ func installSoftwareTitleEndpoint(ctx context.Context, request interface{}, svc 
 func (svc *Service) InstallSoftwareTitle(ctx context.Context, hostID uint, softwareTitleID uint) error {
 	host, err := svc.ds.Host(ctx, hostID)
 	if err != nil {
+		svc.authz.SkipAuthorization(ctx)
 		return err
 	}
 	if err := svc.authz.Authorize(ctx, &fleet.HostSoftwareInstallerResultAuthz{HostTeamID: host.TeamID}, fleet.ActionWrite); err != nil {
@@ -1376,8 +1856,19 @@ func (svc *Service) CheckCanInstallVPPApps(ctx context.Context, appleDevice bool
 		return fleet.NewInvalidArgumentError("host", "host is required").WithStatus(http.StatusBadRequest)
 	}
 	if appleDevice {
-		if host.MDM.EnrollmentStatus == nil || *host.MDM.EnrollmentStatus == fleet.MDMEnrollmentStatusOff || *host.MDM.EnrollmentStatus == fleet.MDMEnrollmentStatusPending {
-			return fleet.NewInvalidArgumentError("software", "Couldn't install. To install App Store app, turn on MDM for this host.").WithStatus(http.StatusBadRequest)
+		appConfig, err := svc.ds.AppConfig(ctx)
+		if err != nil {
+			return ctxerr.Wrap(ctx, err, "get app config")
+		}
+		if appConfig == nil || !appConfig.MDM.EnabledAndConfigured {
+			return fleet.NewInvalidArgumentError("software", "Couldn't install. MDM is turned off. Please make sure that MDM is turned on to install App Store apps.").WithStatus(http.StatusUnprocessableEntity)
+		}
+		connected, err := svc.ds.IsHostConnectedToFleetMDM(ctx, host)
+		if err != nil {
+			return ctxerr.Wrap(ctx, err, "check if host is connected to Fleet MDM")
+		}
+		if !connected {
+			return fleet.NewInvalidArgumentError("software", "Error: Couldn't install. To install App Store app, turn on MDM for this host.").WithStatus(http.StatusBadRequest)
 		}
 	}
 	return nil
@@ -1397,7 +1888,7 @@ func (svc *Service) InstallVPPAppPostValidation(ctx context.Context, host *fleet
 			return "", ctxerr.Wrap(ctx, err, "get VPP token for install")
 		}
 		if vppTokenExpired(tok) {
-			return "", fleet.NewInvalidArgumentError("software", fmt.Sprintf("Couldn't install. VPP token %q is expired. Please renew it and try again.", tok.Location)).WithStatus(http.StatusBadRequest)
+			return "", fleet.NewInvalidArgumentError("software", fmt.Sprintf("Couldn't install. VPP token %q is expired. Please renew it and try again.", tok.Location)).WithStatus(http.StatusUnprocessableEntity)
 		}
 		opts.VPPTokenID = tok.ID
 	}
@@ -1406,13 +1897,66 @@ func (svc *Service) InstallVPPAppPostValidation(ctx context.Context, host *fleet
 	// Microsoft Store apps on Windows are delivered by fleetd and have no
 	// Apple VPP license or managed app configuration.
 	if vppApp.Platform == fleet.WindowsPlatform {
+		if host.Platform != string(fleet.WindowsPlatform) {
+			return "", fleet.NewInvalidArgumentError("software", "Couldn't install. Microsoft Store apps can only be installed on Windows hosts.").WithStatus(http.StatusBadRequest)
+		}
+		if host.OrbitNodeKey == nil || *host.OrbitNodeKey == "" {
+			return "", fleet.NewInvalidArgumentError("software", "Couldn't install. This host doesn't have fleetd installed. Deploy fleetd to install Microsoft Store apps.").WithStatus(http.StatusUnprocessableEntity)
+		}
+		if vppApp.TitleID != 0 {
+			pending, err := svc.ds.MapStoreAppTitlesPending(ctx, host.ID)
+			if err != nil {
+				return "", ctxerr.Wrap(ctx, err, "check pending Microsoft Store app installs")
+			}
+			if _, ok := pending[vppApp.TitleID]; ok {
+				return "", fleet.NewInvalidArgumentError("software", "Couldn't install software. Host already has a pending install/uninstall for this software title.").WithStatus(http.StatusBadRequest)
+			}
+		}
+		if opts.PolicyID == nil && opts.WithRetries {
+			if err := svc.ds.ResetNonPolicyStoreAppInstallAttempts(ctx, host.ID, vppApp.AppTeamID); err != nil {
+				return "", ctxerr.Wrap(ctx, err, "reset non-policy Microsoft Store app install attempts")
+			}
+		}
 		return svc.ds.InsertMicrosoftStoreAppInstallRequest(ctx, host.ID, vppApp.AppTeamID, opts)
 	}
 
-	// Preflight managed app configuration substitution so unresolvable Fleet
-	// variables fail the install with a visible reason instead of reserving a
-	// license or queueing a command that can never succeed.
+	// Load the stored managed app configuration for this version; callers that
+	// fetch the app row via GetVPPAppByTeamAndTitleID don't get it populated.
+	if len(vppApp.Configuration) == 0 && vppApp.AppTeamID != 0 {
+		cfg, err := svc.ds.GetVPPAppConfiguration(ctx, vppApp.AppTeamID)
+		if err != nil && !fleet.IsNotFound(err) {
+			return "", ctxerr.Wrap(ctx, err, "get VPP app configuration")
+		}
+		if err == nil {
+			vppApp.Configuration = cfg
+		}
+	}
+
+	// Preflight managed app configuration validation and substitution so invalid
+	// configurations or unresolvable Fleet variables fail the install with a
+	// visible reason instead of reserving a license or queueing a command that
+	// can never succeed.
 	commandUUID := uuid.NewString()
+	failInstall := func(reason string) (string, error) {
+		user, act, recErr := svc.ds.RecordFailedVPPAppInstall(ctx, host.ID, vppApp.VPPAppID, commandUUID, reason, opts)
+		if recErr != nil {
+			return "", ctxerr.Wrap(ctx, recErr, "record failed VPP app install")
+		}
+		if act != nil {
+			if actErr := svc.NewActivity(ctx, user, act); actErr != nil {
+				return "", ctxerr.Wrap(ctx, actErr, "create failed VPP app install activity")
+			}
+		}
+		if opts.ForSetupExperience {
+			return "", &fleet.PreflightInstallFailedError{Reason: reason}
+		}
+		return "", nil
+	}
+	if len(vppApp.Configuration) > 0 && vppApp.Platform.SupportsManagedAppConfiguration() {
+		if err := fleet.ValidateAppleAppConfiguration(vppApp.Configuration); err != nil {
+			return failInstall("The app's configuration isn't valid XML.")
+		}
+	}
 	if len(vppApp.Configuration) > 0 {
 		if _, err := apple_mdm.SubstituteFleetVarsInAppConfig(ctx, svc.ds, vppApp.Configuration, apple_mdm.AppConfigSubstitutionHost{
 			HostID:         host.ID,
@@ -1422,20 +1966,7 @@ func (svc *Service) InstallVPPAppPostValidation(ctx context.Context, host *fleet
 		}); err != nil {
 			var unresolvable *apple_mdm.UnresolvableAppConfigVarError
 			if errors.As(err, &unresolvable) {
-				reason := unresolvable.Error()
-				user, act, recErr := svc.ds.RecordFailedVPPAppInstall(ctx, host.ID, vppApp.VPPAppID, commandUUID, reason, opts)
-				if recErr != nil {
-					return "", ctxerr.Wrap(ctx, recErr, "record failed VPP app install")
-				}
-				if act != nil {
-					if actErr := svc.NewActivity(ctx, user, act); actErr != nil {
-						return "", ctxerr.Wrap(ctx, actErr, "create failed VPP app install activity")
-					}
-				}
-				if opts.ForSetupExperience {
-					return "", &fleet.PreflightInstallFailedError{Reason: reason}
-				}
-				return "", nil
+				return failInstall(unresolvable.Error())
 			}
 			return "", ctxerr.Wrap(ctx, err, "preflight app configuration substitution")
 		}
@@ -1468,7 +1999,7 @@ func (svc *Service) associateVPPAppSeat(ctx context.Context, host *fleet.Host, v
 	}
 	opts.VPPTokenID = tok.ID
 	if vppTokenExpired(tok) {
-		return "", fleet.NewInvalidArgumentError("software", fmt.Sprintf("Couldn't install. VPP token %q is expired. Please renew it and try again.", tok.Location)).WithStatus(http.StatusBadRequest)
+		return "", fleet.NewInvalidArgumentError("software", fmt.Sprintf("Couldn't install. VPP token %q is expired. Please renew it and try again.", tok.Location)).WithStatus(http.StatusUnprocessableEntity)
 	}
 	assets, err := vpp.GetAssets(ctx, tok.Token, &vpp.AssetFilter{AdamID: vppApp.AdamID})
 	if err != nil {
@@ -1491,7 +2022,11 @@ func (svc *Service) associateVPPAppSeat(ctx context.Context, host *fleet.Host, v
 	if pricingParam == "" {
 		pricingParam = "STDQ"
 	}
-	req := &vpp.AssociateAssetsRequest{Assets: []vpp.Asset{{AdamID: vppApp.AdamID, PricingParam: pricingParam}}}
+	associateAsset := *asset
+	if associateAsset.PricingParam == "" {
+		associateAsset.PricingParam = pricingParam
+	}
+	req := &vpp.AssociateAssetsRequest{Assets: []vpp.Asset{associateAsset}}
 
 	nanoEnroll, err := svc.ds.GetNanoMDMEnrollment(ctx, host.UUID)
 	if err != nil {
@@ -1639,6 +2174,7 @@ func uninstallSoftwareTitleEndpoint(ctx context.Context, request interface{}, sv
 func (svc *Service) UninstallSoftwareTitle(ctx context.Context, hostID uint, softwareTitleID uint) error {
 	host, err := svc.ds.Host(ctx, hostID)
 	if err != nil {
+		svc.authz.SkipAuthorization(ctx)
 		return err
 	}
 	selfService := false
@@ -1648,23 +2184,72 @@ func (svc *Service) UninstallSoftwareTitle(ctx context.Context, hostID uint, sof
 	} else if err := svc.authz.Authorize(ctx, &fleet.HostSoftwareInstallerResultAuthz{HostTeamID: host.TeamID}, fleet.ActionWrite); err != nil {
 		return err
 	}
+	if host.Platform != "" && (host.OrbitNodeKey == nil || *host.OrbitNodeKey == "") {
+		return fleet.NewInvalidArgumentError("software", "Couldn't uninstall. This host doesn't have fleetd installed. Deploy fleetd to uninstall software.").WithStatus(http.StatusUnprocessableEntity)
+	}
 	pkgs, err := svc.ds.GetSoftwarePackagesByTeamAndTitleID(ctx, host.TeamID, softwareTitleID)
 	if err != nil {
 		return ctxerr.Wrap(ctx, err, "get software packages")
 	}
 	if len(pkgs) == 0 {
-		// VPP app uninstall is handled by the MDM/VPP service for Apple and
-		// Microsoft Store apps. Return a clear error for unsupported stores.
-		if _, err := svc.ds.GetVPPAppMetadataByTeamAndTitleID(ctx, host.TeamID, softwareTitleID); err == nil {
+		appMeta, metaErr := svc.ds.GetVPPAppMetadataByTeamAndTitleID(ctx, host.TeamID, softwareTitleID)
+		if metaErr != nil {
+			if fleet.IsNotFound(metaErr) {
+				return fleet.NewInvalidArgumentError("software", "Couldn't uninstall. Software title is not available for uninstall. Please add software package or App Store app to uninstall.").WithStatus(http.StatusBadRequest)
+			}
+			return ctxerr.Wrap(ctx, metaErr, "get App Store app title")
+		}
+		if appMeta.Platform != fleet.WindowsPlatform {
 			return fleet.NewInvalidArgumentError("software", "Couldn't uninstall. Uninstalling App Store apps from this fleet is not supported.").WithStatus(http.StatusBadRequest)
 		}
-		return ctxerr.Wrap(ctx, newNotFoundError(), "software installer not found")
+		if host.Platform != string(fleet.WindowsPlatform) {
+			return fleet.NewInvalidArgumentError("software", "Couldn't uninstall. Microsoft Store apps can only be uninstalled on Windows hosts.").WithStatus(http.StatusBadRequest)
+		}
+		if host.OrbitNodeKey == nil || *host.OrbitNodeKey == "" {
+			return fleet.NewInvalidArgumentError("software", "Couldn't uninstall. This host doesn't have fleetd installed. Deploy fleetd to uninstall Microsoft Store apps.").WithStatus(http.StatusUnprocessableEntity)
+		}
+		if selfService && !appMeta.SelfService {
+			return fleet.NewInvalidArgumentError("software", "Couldn't uninstall software. This software title is not available for self-service.").WithStatus(http.StatusBadRequest)
+		}
+		if len(appMeta.LabelsIncludeAny) > 0 || len(appMeta.LabelsExcludeAny) > 0 || len(appMeta.LabelsIncludeAll) > 0 {
+			included, err := svc.ds.GetIncludedHostIDMapForVPPApp(ctx, appMeta.VPPAppsTeamsID)
+			if err != nil {
+				return ctxerr.Wrap(ctx, err, "get included hosts for App Store app")
+			}
+			if _, ok := included[host.ID]; !ok {
+				return fleet.NewInvalidArgumentError("software", "Couldn't uninstall. Host isn't member of the labels defined for this software title.").WithStatus(http.StatusBadRequest)
+			}
+		}
+		pending, err := svc.ds.MapStoreAppTitlesPending(ctx, host.ID)
+		if err != nil {
+			return ctxerr.Wrap(ctx, err, "check pending Microsoft Store app activities")
+		}
+		if _, ok := pending[softwareTitleID]; ok {
+			return fleet.NewInvalidArgumentError("software", "Couldn't uninstall software. Host already has a pending install/uninstall for this software title.").WithStatus(http.StatusBadRequest)
+		}
+		execID := uuid.NewString()
+		if err := svc.ds.InsertMicrosoftStoreAppUninstallRequest(ctx, execID, host.ID, appMeta.VPPAppsTeamsID, selfService); err != nil {
+			return err
+		}
+		return nil
 	}
 	pkg := pkgs[0]
 	for _, p := range pkgs {
 		if p.SelfService == selfService {
 			pkg = p
 			break
+		}
+	}
+	if pkg.Platform != "" && host.Platform != "" && fleet.PlatformFromHost(host.Platform) != pkg.Platform {
+		return fleet.NewInvalidArgumentError("software", "Couldn't uninstall. This software isn't supported on this host's platform.").WithStatus(http.StatusBadRequest)
+	}
+	if host.Platform != "" {
+		pending, err := svc.hostHasPendingSoftwareActivity(ctx, host.ID, pkg.InstallerID, softwareTitleID)
+		if err != nil {
+			return err
+		}
+		if pending {
+			return fleet.NewInvalidArgumentError("software", "Couldn't uninstall software. Host already has a pending install/uninstall for this software title.").WithStatus(http.StatusBadRequest)
 		}
 	}
 	execID := uuid.NewString()
@@ -1728,8 +2313,10 @@ func getSoftwareInstallResultsEndpoint(ctx context.Context, request interface{},
 func (svc *Service) GetSoftwareInstallResults(ctx context.Context, resultUUID string) (*fleet.HostSoftwareInstallerResult, error) {
 	results, err := svc.ds.GetSoftwareInstallResults(ctx, resultUUID)
 	if err != nil {
+		svc.authz.SkipAuthorization(ctx) // so that the proper HTTP status code is returned
 		return nil, err
 	}
+	results.EnhanceOutputDetails()
 	if host, ok := hostctx.FromContext(ctx); ok {
 		if results.HostID != host.ID {
 			return nil, ctxerr.Wrap(ctx, newNotFoundError(), "software install result not found for host")
@@ -1777,7 +2364,14 @@ func (svc *Service) GetSelfServiceUninstallScriptResult(ctx context.Context, hos
 	if host == nil {
 		return nil, fleet.NewInvalidArgumentError("host", "host is required").WithStatus(http.StatusBadRequest)
 	}
-	return svc.ds.GetSelfServiceUninstallScriptExecutionResult(ctx, execID, host.ID)
+	result, err := svc.ds.GetSelfServiceUninstallScriptExecutionResult(ctx, execID, host.ID)
+	if err != nil {
+		return nil, err
+	}
+	if result != nil {
+		result.Hostname = host.DisplayName()
+	}
+	return result, nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -1805,166 +2399,6 @@ func batchSetSoftwareInstallersEndpoint(ctx context.Context, request interface{}
 		return batchSetSoftwareInstallersResponse{Err: err}, nil
 	}
 	return batchSetSoftwareInstallersResponse{RequestUUID: requestUUID}, nil
-}
-
-func (svc *Service) BatchSetSoftwareInstallers(ctx context.Context, tmName string, payloads []*fleet.SoftwareInstallerPayload, dryRun bool) (string, error) {
-	var teamID *uint
-	if tmName != "" {
-		tm, err := svc.ds.TeamByName(ctx, tmName)
-		if err != nil {
-			return "", ctxerr.Wrap(ctx, err, "get fleet for software batch")
-		}
-		id := tm.ID
-		teamID = &id
-	}
-	if err := svc.authz.Authorize(ctx, &fleet.SoftwareInstaller{TeamID: teamID}, fleet.ActionWrite); err != nil {
-		return "", err
-	}
-
-	requestUUID := uuid.NewString()
-	if svc.keyValueStore != nil {
-		if err := svc.keyValueStore.Set(ctx, requestUUID, fleet.BatchSetSoftwareInstallersStatusProcessing, time.Hour); err != nil {
-			return "", ctxerr.Wrap(ctx, err, "set batch status")
-		}
-	}
-
-	// Copy the payloads so the asynchronous worker does not depend on caller
-	// request buffers after the endpoint returns.
-	uploads := make([]*fleet.UploadSoftwareInstallerPayload, 0, len(payloads))
-	for _, p := range payloads {
-		if p == nil {
-			continue
-		}
-		uploads = append(uploads, &fleet.UploadSoftwareInstallerPayload{
-			TeamID:             teamID,
-			URL:                p.URL,
-			Filename:           p.Filename,
-			InstallScript:      p.InstallScript,
-			UninstallScript:    p.UninstallScript,
-			PostInstallScript:  p.PostInstallScript,
-			PreInstallQuery:    p.PreInstallQuery,
-			SelfService:        p.SelfService,
-			DisplayName:        p.DisplayName,
-			InstallDuringSetup: p.InstallDuringSetup,
-			LabelsIncludeAny:   p.LabelsIncludeAny,
-			LabelsExcludeAny:   p.LabelsExcludeAny,
-			LabelsIncludeAll:   p.LabelsIncludeAll,
-			ValidatedLabels:    p.ValidatedLabels,
-		})
-	}
-
-	workerCtx := context.WithoutCancel(ctx)
-	go svc.processSoftwareInstallersBatch(workerCtx, requestUUID, teamID, uploads, dryRun)
-	return requestUUID, nil
-}
-
-func (svc *Service) setBatchStatus(ctx context.Context, requestUUID, value string) {
-	if svc.keyValueStore != nil {
-		_ = svc.keyValueStore.Set(ctx, requestUUID, value, time.Hour)
-	}
-}
-
-func (svc *Service) setBatchProgress(ctx context.Context, requestUUID string, index int, status fleet.SoftwarePackageDownloadStatus) {
-	if svc.keyValueStore != nil {
-		_ = svc.keyValueStore.Set(ctx, requestUUID+":"+strconv.Itoa(index)+":"+string(status), "1", time.Hour)
-	}
-}
-
-func (svc *Service) processSoftwareInstallersBatch(
-	ctx context.Context,
-	requestUUID string,
-	teamID *uint,
-	uploads []*fleet.UploadSoftwareInstallerPayload,
-	dryRun bool,
-) {
-	if svc.softwareInstallStore == nil {
-		svc.setBatchStatus(ctx, requestUUID, fleet.BatchSetSoftwareInstallersStatusFailed+":software installer store is not configured")
-		return
-	}
-	for i, upload := range uploads {
-		if upload.URL == "" {
-			svc.setBatchProgress(ctx, requestUUID, i, fleet.SoftwarePackageDownloadSkipped)
-			continue
-		}
-		svc.setBatchProgress(ctx, requestUUID, i, fleet.SoftwarePackageDownloadStarted)
-		req, err := http.NewRequestWithContext(ctx, http.MethodGet, upload.URL, nil)
-		if err != nil {
-			svc.setBatchProgress(ctx, requestUUID, i, fleet.SoftwarePackageDownloadFailed)
-			svc.setBatchStatus(ctx, requestUUID, fleet.BatchSetSoftwareInstallersStatusFailed+":"+err.Error())
-			return
-		}
-		resp, err := http.DefaultClient.Do(req)
-		if err != nil {
-			svc.setBatchProgress(ctx, requestUUID, i, fleet.SoftwarePackageDownloadFailed)
-			svc.setBatchStatus(ctx, requestUUID, fleet.BatchSetSoftwareInstallersStatusFailed+":"+err.Error())
-			return
-		}
-		if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-			resp.Body.Close()
-			svc.setBatchProgress(ctx, requestUUID, i, fleet.SoftwarePackageDownloadFailed)
-			svc.setBatchStatus(ctx, requestUUID, fleet.BatchSetSoftwareInstallersStatusFailed+":download failed")
-			return
-		}
-		tfr, err := fleet.NewTempFileReader(resp.Body, nil)
-		resp.Body.Close()
-		if err != nil {
-			svc.setBatchProgress(ctx, requestUUID, i, fleet.SoftwarePackageDownloadFailed)
-			svc.setBatchStatus(ctx, requestUUID, fleet.BatchSetSoftwareInstallersStatusFailed+":"+err.Error())
-			return
-		}
-		sha, err := file.SHA256FromTempFileReader(tfr)
-		if err != nil {
-			tfr.Close()
-			svc.setBatchProgress(ctx, requestUUID, i, fleet.SoftwarePackageDownloadFailed)
-			svc.setBatchStatus(ctx, requestUUID, fleet.BatchSetSoftwareInstallersStatusFailed+":"+err.Error())
-			return
-		}
-		svc.setBatchProgress(ctx, requestUUID, i, fleet.SoftwarePackageDownloadFinished)
-
-		var putErr error
-		for attempt := 0; attempt < fleet.BatchUploadMaxRetries; attempt++ {
-			if err := tfr.Rewind(); err != nil {
-				putErr = err
-				break
-			}
-			putErr = svc.softwareInstallStore.Put(ctx, sha, tfr)
-			if putErr == nil {
-				break
-			}
-			if attempt < fleet.BatchUploadMaxRetries-1 {
-				time.Sleep(fleet.BatchSoftwareInstallerRetryInterval())
-			}
-		}
-		tfr.Close()
-		if putErr != nil {
-			svc.setBatchStatus(ctx, requestUUID, fleet.BatchSetSoftwareInstallersStatusFailed+":"+putErr.Error())
-			return
-		}
-		upload.StorageID = sha
-	}
-
-	if !dryRun {
-		if _, err := svc.ds.BatchSetSoftwareInstallers(ctx, teamID, uploads); err != nil {
-			svc.setBatchStatus(ctx, requestUUID, fleet.BatchSetSoftwareInstallersStatusFailed+":"+err.Error())
-			return
-		}
-	}
-
-	var teamIDValue uint
-	if teamID != nil {
-		teamIDValue = *teamID
-	}
-	var packages []fleet.SoftwarePackageResponse
-	if !dryRun {
-		if pkgs, err := svc.ds.GetSoftwareInstallers(ctx, teamIDValue); err == nil {
-			packages = pkgs
-		}
-	}
-	result := &fleet.BatchSetSoftwareInstallersResult{Status: fleet.BatchSetSoftwareInstallersStatusCompleted, Packages: packages}
-	if payload, err := json.Marshal(result); err == nil && svc.keyValueStore != nil {
-		_ = svc.keyValueStore.Set(ctx, requestUUID+":result", string(payload), time.Hour)
-	}
-	svc.setBatchStatus(ctx, requestUUID, fleet.BatchSetSoftwareInstallersStatusCompleted)
 }
 
 type batchSetSoftwareInstallersResultRequest struct {
@@ -2008,13 +2442,16 @@ func batchSetSoftwareInstallersResultEndpoint(ctx context.Context, request inter
 
 func (svc *Service) GetBatchSetSoftwareInstallersResult(ctx context.Context, tmName string, requestUUID string, dryRun bool) (*fleet.BatchSetSoftwareInstallersResult, error) {
 	if svc.keyValueStore == nil {
+		svc.authz.SkipAuthorization(ctx)
 		return nil, ctxerr.New(ctx, "batch progress store is not configured")
 	}
 	raw, err := svc.keyValueStore.Get(ctx, requestUUID)
 	if err != nil {
+		svc.authz.SkipAuthorization(ctx)
 		return nil, ctxerr.Wrap(ctx, err, "get batch status")
 	}
 	if raw == nil {
+		svc.authz.SkipAuthorization(ctx)
 		return nil, ctxerr.Wrap(ctx, newNotFoundError(), "batch request not found")
 	}
 	status := *raw
@@ -2028,15 +2465,18 @@ func (svc *Service) GetBatchSetSoftwareInstallersResult(ctx context.Context, tmN
 	if tmName != "" {
 		tm, err := svc.ds.TeamByName(ctx, tmName)
 		if err != nil {
+			svc.authz.SkipAuthorization(ctx) // so that the proper HTTP status code is returned
 			return nil, ctxerr.Wrap(ctx, err, "get fleet for software batch result")
 		}
 		id := tm.ID
 		teamID = &id
 	}
-	if status != fleet.BatchSetSoftwareInstallersStatusProcessing {
-		if err := svc.authz.Authorize(ctx, &fleet.SoftwareInstaller{TeamID: teamID}, fleet.ActionRead); err != nil {
-			return nil, err
-		}
+	// A running batch reports only progress, so any logged-in user can poll it.
+	// Completed/failed results require read access to the fleet's software.
+	if status == fleet.BatchSetSoftwareInstallersStatusProcessing {
+		svc.authz.SkipAuthorization(ctx)
+	} else if err := svc.authz.Authorize(ctx, &fleet.SoftwareInstaller{TeamID: teamID}, fleet.ActionRead); err != nil {
+		return nil, err
 	}
 
 	result := &fleet.BatchSetSoftwareInstallersResult{Status: status, Message: message}
@@ -2148,7 +2588,14 @@ func (svc *Service) SelfServiceInstallAllSoftwareTitles(ctx context.Context, hos
 	if categoryID != nil {
 		cat, err := svc.ds.SoftwareCategory(ctx, *categoryID)
 		if err != nil {
+			if fleet.IsNotFound(err) {
+				return fleet.NewInvalidArgumentError("category_id", fmt.Sprintf("Software category %d does not exist.", *categoryID)).WithStatus(http.StatusBadRequest)
+			}
 			return err
+		}
+		hostTeamID := ptr.ValOrZero(host.TeamID)
+		if cat.TeamID != hostTeamID {
+			return fleet.NewInvalidArgumentError("category_id", fmt.Sprintf("Software category %d does not exist for this host's fleet.", *categoryID)).WithStatus(http.StatusBadRequest)
 		}
 		categoryName = cat.Name
 	}
@@ -2302,13 +2749,26 @@ func batchAssociateAppStoreAppsEndpoint(ctx context.Context, request any, svc fl
 }
 
 func (svc *Service) BatchAssociateVPPApps(ctx context.Context, teamName string, payloads []fleet.VPPBatchPayload, dryRun bool) ([]fleet.VPPAppResponse, []string, error) {
-	if err := svc.requireAppleMDMForApps(ctx); err != nil {
-		return nil, nil, err
+	hasMSStore := false
+	for _, p := range payloads {
+		if isMicrosoftStorePayload(p) {
+			hasMSStore = true
+		}
+		if p.Platform != "" && p.Platform != fleet.WindowsPlatform && !isMicrosoftStorePayload(p) &&
+			softwareInstallerScriptFieldPresent(p.InstallScript, p.UninstallScript, p.PreInstallQuery, p.PostInstallScript) {
+			field := firstSoftwareInstallerScriptField(p.InstallScript, p.UninstallScript, p.PreInstallQuery, p.PostInstallScript)
+			svc.authz.SkipAuthorization(ctx)
+			return nil, nil, fleet.NewInvalidArgumentError("apps", fleet.GitOpsAppStoreAppError(p.AppStoreID, fleet.AppStoreAppScriptFieldUnsupportedMessage(field, p.Platform, true))).WithStatus(http.StatusBadRequest)
+		}
+	}
+	if hasMSStore {
+		return svc.batchAssociateMicrosoftStoreApps(ctx, teamName, payloads, dryRun)
 	}
 	var teamID *uint
 	if teamName != "" {
 		tm, err := svc.ds.TeamByName(ctx, teamName)
 		if err != nil {
+			svc.authz.SkipAuthorization(ctx) // so that the proper HTTP status code is returned
 			return nil, nil, err
 		}
 		id := tm.ID
@@ -2317,10 +2777,45 @@ func (svc *Service) BatchAssociateVPPApps(ctx context.Context, teamName string, 
 	if err := svc.authz.Authorize(ctx, &fleet.VPPApp{TeamID: teamID}, fleet.ActionWrite); err != nil {
 		return nil, nil, err
 	}
+	needsAppleMDM := false
+	needsAndroidMDM := false
+	for _, p := range payloads {
+		if p.Platform == fleet.AndroidPlatform {
+			needsAndroidMDM = true
+		} else if p.Platform != fleet.WindowsPlatform {
+			needsAppleMDM = true
+		}
+	}
+	if needsAndroidMDM {
+		androidNotConfigured := fleet.NewInvalidArgumentError("mdm",
+			"Android MDM is not enabled. For more information about setting up MDM, please visit https://heretek-ai.github.io/noosphere-site/learn-more-about/how-to-connect-android-enterprise").
+			WithStatus(http.StatusBadRequest)
+		if err := svc.VerifyMDMAndroidConfigured(ctx); err != nil {
+			return nil, nil, androidNotConfigured
+		}
+		if _, err := svc.ds.GetEnterprise(ctx); err != nil {
+			if fleet.IsNotFound(err) {
+				svc.authz.SkipAuthorization(ctx)
+				return nil, nil, androidNotConfigured
+			}
+			return nil, nil, ctxerr.Wrap(ctx, err, "get Android enterprise")
+		}
+	}
+	if needsAppleMDM {
+		if err := svc.requireAppleMDMForApps(ctx); err != nil {
+			return nil, nil, err
+		}
+	}
 	if len(payloads) == 0 {
 		if !dryRun {
-			if _, err := svc.ds.SetTeamVPPApps(ctx, teamID, []fleet.VPPAppTeam{}, nil); err != nil {
+			changed, err := svc.ds.SetTeamVPPApps(ctx, teamID, []fleet.VPPAppTeam{}, nil)
+			if err != nil {
 				return nil, nil, err
+			}
+			if changed {
+				if err := svc.recordBatchSetupExperienceActivities(ctx, teamName, teamID, payloads); err != nil {
+					return nil, nil, err
+				}
 			}
 		}
 		return []fleet.VPPAppResponse{}, nil, nil
@@ -2361,13 +2856,27 @@ func (svc *Service) BatchAssociateVPPApps(ctx context.Context, teamName string, 
 	}
 	fetches := map[uint]*tokenFetch{}
 	payloadToken := make([]*fleet.VPPTokenDB, len(payloads))
+	androidMetadata := map[string]*androidmanagement.Application{}
 	for i, p := range payloads {
 		if p.AppStoreID == "" {
 			return nil, nil, fleet.NewInvalidArgumentError("app_store_id", "app_store_id is required").WithStatus(http.StatusUnprocessableEntity)
 		}
 		var tok *fleet.VPPTokenDB
-		if p.Platform == fleet.AndroidPlatform || p.Platform == fleet.WindowsPlatform {
-			// Android and Windows apps are backed by their own stores, not Apple VPP.
+		if p.Platform == fleet.AndroidPlatform {
+			if err := svc.validateAndroidApplicationIDNotAgent(p.AppStoreID); err != nil {
+				return nil, nil, err
+			}
+			if _, ok := androidMetadata[p.AppStoreID]; !ok {
+				meta, err := svc.fetchAndroidAppMetadata(ctx, p.AppStoreID)
+				if err != nil {
+					return nil, nil, err
+				}
+				androidMetadata[p.AppStoreID] = meta
+			}
+			payloadToken[i] = nil
+			continue
+		}
+		if p.Platform == fleet.WindowsPlatform {
 			payloadToken[i] = nil
 			continue
 		}
@@ -2420,14 +2929,114 @@ func (svc *Service) BatchAssociateVPPApps(ctx context.Context, teamName string, 
 		results[id] = &tokenResult{owned: owned, metadata: byID, cfgChecked: true}
 	}
 
+	type batchVersionKey struct {
+		appID       fleet.VPPAppID
+		versionName string
+	}
+	type batchVersionInfo struct {
+		names    []string
+		hasEmpty bool
+		hasNamed bool
+	}
 	var incoming []fleet.VPPAppTeam
 	var vppApps []*fleet.VPPApp
 	var allCategories []string
 	seenCategory := map[string]struct{}{}
-	seenIncoming := map[fleet.VPPAppID]struct{}{}
+	seenIncoming := map[batchVersionKey]struct{}{}
+	versionsByApp := map[fleet.VPPAppID]*batchVersionInfo{}
+	recordVersion := func(appID fleet.VPPAppID, rawName, versionName string) {
+		info := versionsByApp[appID]
+		if info == nil {
+			info = &batchVersionInfo{}
+			versionsByApp[appID] = info
+		}
+		if rawName == "" {
+			info.hasEmpty = true
+		} else {
+			info.hasNamed = true
+		}
+		info.names = append(info.names, versionName)
+	}
 	for i, p := range payloads {
-		if p.Platform == fleet.AndroidPlatform || p.Platform == fleet.WindowsPlatform {
+		if p.Platform == fleet.WindowsPlatform {
 			return nil, nil, fleet.NewInvalidArgumentError("platform", fmt.Sprintf("Platform %s requires its store-specific app catalog and isn't available through VPP batch association.", p.Platform.DisplayName())).WithStatus(http.StatusUnprocessableEntity)
+		}
+		if p.Platform == fleet.AndroidPlatform {
+			meta := androidMetadata[p.AppStoreID]
+			appID := fleet.VPPAppID{AdamID: p.AppStoreID, Platform: fleet.AndroidPlatform}
+			versionName := vppVersionName(p.VersionName)
+			key := batchVersionKey{appID: appID, versionName: versionName}
+			if _, dup := seenIncoming[key]; dup {
+				continue
+			}
+			seenIncoming[key] = struct{}{}
+			recordVersion(appID, p.VersionName, versionName)
+			if err := svc.validateVPPConfigString(versionName); err != nil {
+				return nil, nil, err
+			}
+			labelsScope, err := svc.labelsScopeForSoftware(ctx, teamID, p.LabelsIncludeAny, p.LabelsExcludeAny, p.LabelsIncludeAll)
+			if err != nil {
+				return nil, nil, err
+			}
+			categories := translateSoftwareCategoryNames(p.Categories)
+			if categories == nil {
+				// GitOps batch association clears categories when none are listed.
+				categories = []string{}
+			}
+			categoryIDs, err := svc.vppCategoryIDs(ctx, teamID, categories)
+			if err != nil {
+				return nil, nil, err
+			}
+			for _, c := range categories {
+				if _, ok := seenCategory[c]; !ok {
+					seenCategory[c] = struct{}{}
+					allCategories = append(allCategories, c)
+				}
+			}
+			var cfg []byte
+			if len(p.Configuration) > 0 && string(p.Configuration) != "null" {
+				if isAndroidWebAppID(p.AppStoreID) {
+					return nil, nil, fleet.NewInvalidArgumentError("configuration", androidWebAppConfigurationReason).WithStatus(http.StatusUnprocessableEntity)
+				}
+				cfg, err = svc.validateAndroidAppConfiguration(ctx, p.Configuration)
+				if err != nil {
+					return nil, nil, err
+				}
+			}
+			autoUpdateEnabled, autoUpdateStart, autoUpdateEnd, err := normalizeVPPAutoUpdateConfig(
+				fleet.AndroidPlatform, p.AutoUpdateEnabled, p.AutoUpdateStartTime, p.AutoUpdateEndTime,
+			)
+			if err != nil {
+				return nil, nil, err
+			}
+			displayName := p.DisplayName
+			incoming = append(incoming, fleet.VPPAppTeam{
+				VPPAppID:            appID,
+				SelfService:         true,
+				VersionName:         versionName,
+				InstallDuringSetup:  p.InstallDuringSetup,
+				LabelsIncludeAny:    p.LabelsIncludeAny,
+				LabelsExcludeAny:    p.LabelsExcludeAny,
+				LabelsIncludeAll:    p.LabelsIncludeAll,
+				ValidatedLabels:     labelsScope,
+				Categories:          categories,
+				CategoryIDs:         categoryIDs,
+				DisplayName:         &displayName,
+				Configuration:       cfg,
+				AutoUpdateEnabled:   autoUpdateEnabled,
+				AutoUpdateStartTime: autoUpdateStart,
+				AutoUpdateEndTime:   autoUpdateEnd,
+			})
+			vppApps = append(vppApps, &fleet.VPPApp{
+				VPPAppTeam: fleet.VPPAppTeam{
+					VPPAppID:    appID,
+					VersionName: versionName,
+				},
+				Name:             meta.Title,
+				BundleIdentifier: p.AppStoreID,
+				IconURL:          meta.IconUrl,
+			})
+			continue
 		}
 		tok := payloadToken[i]
 		res := results[tok.ID]
@@ -2458,11 +3067,16 @@ func (svc *Service) BatchAssociateVPPApps(ctx context.Context, teamName string, 
 		if err != nil {
 			return nil, nil, err
 		}
-		categoryIDs, err := svc.vppCategoryIDs(ctx, teamID, p.Categories)
+		categories := translateSoftwareCategoryNames(p.Categories)
+		if categories == nil {
+			// GitOps batch association clears categories when none are listed.
+			categories = []string{}
+		}
+		categoryIDs, err := svc.vppCategoryIDs(ctx, teamID, categories)
 		if err != nil {
 			return nil, nil, err
 		}
-		for _, c := range p.Categories {
+		for _, c := range categories {
 			if _, ok := seenCategory[c]; !ok {
 				seenCategory[c] = struct{}{}
 				allCategories = append(allCategories, c)
@@ -2472,11 +3086,22 @@ func (svc *Service) BatchAssociateVPPApps(ctx context.Context, teamName string, 
 		for _, platform := range selectedPlatforms {
 			meta := platforms[platform]
 			appID := fleet.VPPAppID{AdamID: p.AppStoreID, Platform: platform}
-			if _, dup := seenIncoming[appID]; dup {
+			key := batchVersionKey{appID: appID, versionName: versionName}
+			if _, dup := seenIncoming[key]; dup {
 				continue
 			}
-			seenIncoming[appID] = struct{}{}
+			seenIncoming[key] = struct{}{}
+			recordVersion(appID, p.VersionName, versionName)
 			cfg, _, err := decodeVPPConfiguration(platform, p.Configuration)
+			if err != nil {
+				return nil, nil, err
+			}
+			if err := svc.validateVPPConfigVitalRefs(ctx, platform, cfg); err != nil {
+				return nil, nil, err
+			}
+			autoUpdateEnabled, autoUpdateStart, autoUpdateEnd, err := normalizeVPPAutoUpdateConfig(
+				platform, p.AutoUpdateEnabled, p.AutoUpdateStartTime, p.AutoUpdateEndTime,
+			)
 			if err != nil {
 				return nil, nil, err
 			}
@@ -2491,13 +3116,13 @@ func (svc *Service) BatchAssociateVPPApps(ctx context.Context, teamName string, 
 				LabelsExcludeAny:    p.LabelsExcludeAny,
 				LabelsIncludeAll:    p.LabelsIncludeAll,
 				ValidatedLabels:     labelsScope,
-				Categories:          p.Categories,
+				Categories:          categories,
 				CategoryIDs:         categoryIDs,
 				DisplayName:         &displayName,
 				Configuration:       cfg,
-				AutoUpdateEnabled:   p.AutoUpdateEnabled,
-				AutoUpdateStartTime: p.AutoUpdateStartTime,
-				AutoUpdateEndTime:   p.AutoUpdateEndTime,
+				AutoUpdateEnabled:   autoUpdateEnabled,
+				AutoUpdateStartTime: autoUpdateStart,
+				AutoUpdateEndTime:   autoUpdateEnd,
 				InstallScript:       p.InstallScript,
 				UninstallScript:     p.UninstallScript,
 				PreInstallQuery:     p.PreInstallQuery,
@@ -2517,6 +3142,28 @@ func (svc *Service) BatchAssociateVPPApps(ctx context.Context, teamName string, 
 			})
 		}
 	}
+	for appID, info := range versionsByApp {
+		if info.hasEmpty && info.hasNamed {
+			return nil, nil, fleet.NewInvalidArgumentError("apps", "The app has an entry without versions and an entry with versions.").WithStatus(http.StatusUnprocessableEntity)
+		}
+		if len(info.names) > fleet.MaxAppStoreAppVersions {
+			return nil, nil, fleet.NewInvalidArgumentError("apps", fmt.Sprintf("An app can have at most %d versions per fleet.", fleet.MaxAppStoreAppVersions)).WithStatus(http.StatusUnprocessableEntity)
+		}
+		if appID.Platform == fleet.MacOSPlatform && len(info.names) > 1 {
+			return nil, nil, fleet.NewInvalidArgumentError("apps", "macOS App Store apps can only have one version.").WithStatus(http.StatusUnprocessableEntity)
+		}
+		groups, err := svc.ds.GetDuplicateStringGroupsUnderCollation(ctx, info.names)
+		if err != nil {
+			return nil, nil, ctxerr.Wrap(ctx, err, "checking duplicate app version names")
+		}
+		for _, group := range groups {
+			if len(group.Indices) < 2 {
+				continue
+			}
+			name := info.names[group.Indices[len(group.Indices)-1]]
+			return nil, nil, fleet.NewInvalidArgumentError("apps", fmt.Sprintf("More than one version is named %q.", name)).WithStatus(http.StatusUnprocessableEntity)
+		}
+	}
 	if dryRun {
 		return []fleet.VPPAppResponse{}, allCategories, nil
 	}
@@ -2527,8 +3174,14 @@ func (svc *Service) BatchAssociateVPPApps(ctx context.Context, teamName string, 
 	for _, app := range vppApps {
 		titleIDs[app.VPPAppID.String()] = app.TitleID
 	}
-	if _, err := svc.ds.SetTeamVPPApps(ctx, teamID, incoming, titleIDs); err != nil {
+	changed, err := svc.ds.SetTeamVPPApps(ctx, teamID, incoming, titleIDs)
+	if err != nil {
 		return nil, nil, err
+	}
+	if changed {
+		if err := svc.recordBatchSetupExperienceActivities(ctx, teamName, teamID, payloads); err != nil {
+			return nil, nil, err
+		}
 	}
 	apps, err := svc.ds.GetVPPApps(ctx, teamID)
 	if err != nil {
@@ -2581,6 +3234,9 @@ func (svc *Service) GetInHouseAppManifest(ctx context.Context, titleID uint, tok
 	svc.authz.SkipAuthorization(ctx)
 	meta, err := svc.ds.GetInHouseAppInstallTokenMetadata(ctx, token)
 	if err != nil {
+		if fleet.IsNotFound(err) {
+			return nil, fleet.NewUserMessageError(errors.New("in-house app install token is invalid or expired"), http.StatusForbidden)
+		}
 		return nil, err
 	}
 	if meta == nil || meta.SoftwareTitleID != titleID {
@@ -2603,7 +3259,21 @@ func (svc *Service) GetInHouseAppManifest(ctx context.Context, titleID uint, tok
 	if err != nil {
 		return nil, ctxerr.Wrap(ctx, err, "get app config")
 	}
-	manifestURL := fmt.Sprintf("%s/api/latest/fleet/software/titles/%d/in_house_app/manifest/%s", appConfig.MDMUrl(), titleID, token)
+	manifestURL := fmt.Sprintf("%s/api/latest/fleet/software/titles/%d/in_house_app/%s", appConfig.MDMUrl(), titleID, token)
+	manifestEndpointURL := fmt.Sprintf("%s/api/latest/fleet/software/titles/%d/in_house_app/manifest/%s", appConfig.MDMUrl(), titleID, token)
+	if svc.softwareInstallStore != nil {
+		signedURL, signErr := svc.softwareInstallStore.Sign(ctx, app.StorageID, fleet.SoftwareInstallerSignedURLExpiry)
+		switch {
+		case signErr == nil && signedURL != "":
+			manifestURL = signedURL
+		case signErr == nil:
+			// Preserve the manifest URL when a store accepts Sign but has no
+			// signed URL to return.
+			manifestURL = manifestEndpointURL
+		}
+	} else {
+		manifestURL = manifestEndpointURL
+	}
 	manifest := appmanifest.NewFromSha(sha, manifestURL)
 	return manifest.Plist()
 }

@@ -6,14 +6,18 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"path"
 	"reflect"
 	"strings"
+	"time"
 
+	"github.com/Heretek-AI/noosphere/pkg/file"
 	"github.com/Heretek-AI/noosphere/pkg/fleethttp"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
+	"github.com/Heretek-AI/noosphere/server/dev_mode"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	maintained_apps "github.com/Heretek-AI/noosphere/server/mdm/maintainedapps"
 	"github.com/Heretek-AI/noosphere/server/platform/endpointer"
@@ -84,9 +88,19 @@ type addFleetMaintainedAppResponse struct {
 
 func (r addFleetMaintainedAppResponse) Error() error { return r.Err }
 
+func maintainedAppInstallTimeout() time.Duration {
+	timeout := maintained_apps.InstallerTimeout
+	if raw := dev_mode.Env("FLEET_DEV_MAINTAINED_APPS_INSTALLER_TIMEOUT"); raw != "" {
+		if d, err := time.ParseDuration(raw); err == nil && d > 0 {
+			timeout = d
+		}
+	}
+	return timeout
+}
+
 func addFleetMaintainedAppEndpoint(ctx context.Context, request interface{}, svc fleet.Service) (fleet.Errorer, error) {
 	req := request.(*addFleetMaintainedAppRequest)
-	ctx, cancel := context.WithTimeout(ctx, maintained_apps.InstallerTimeout)
+	ctx, cancel := context.WithTimeout(ctx, maintainedAppInstallTimeout())
 	defer cancel()
 	titleId, err := svc.AddFleetMaintainedApp(
 		ctx,
@@ -103,8 +117,9 @@ func addFleetMaintainedAppEndpoint(ctx context.Context, request interface{}, svc
 		req.LabelsIncludeAll,
 	)
 	if err != nil {
+		var netErr net.Error
 		switch {
-		case errors.Is(err, context.DeadlineExceeded):
+		case errors.Is(err, context.DeadlineExceeded) || (errors.As(err, &netErr) && netErr.Timeout()):
 			err = fleet.NewGatewayTimeoutError(fleet.AddMaintainedAppTimeoutErrMsg, err)
 		case errors.Is(err, context.Canceled):
 			err = fleet.NewGatewayTimeoutError(fleet.AddMaintainedAppCanceledErrMsg, err)
@@ -128,7 +143,11 @@ func (svc *Service) AddFleetMaintainedApp(
 	if err := svc.ensureTeamExists(ctx, teamID); err != nil {
 		return 0, err
 	}
-	app, err := svc.ds.GetMaintainedAppByID(ctx, appID, teamID)
+	lookupTeamID := teamID
+	if lookupTeamID == nil {
+		lookupTeamID = new(uint)
+	}
+	app, err := svc.ds.GetMaintainedAppByID(ctx, appID, lookupTeamID)
 	if err != nil {
 		return 0, err
 	}
@@ -136,12 +155,21 @@ func (svc *Service) AddFleetMaintainedApp(
 	if err != nil {
 		return 0, err
 	}
-	client := fleethttp.NewClient(fleethttp.WithTimeout(maintained_apps.InstallerTimeout))
+	client := fleethttp.NewClient(fleethttp.WithTimeout(maintainedAppInstallTimeout()))
 	tfr, filename, err := maintained_apps.DownloadInstaller(ctx, app.InstallerURL, client)
 	if err != nil {
 		return 0, err
 	}
 	defer tfr.Close()
+	if app.SHA256 != "" && app.SHA256 != "no_check" {
+		sha, err := file.SHA256FromTempFileReader(tfr)
+		if err != nil {
+			return 0, ctxerr.Wrap(ctx, err, "hashing maintained app installer")
+		}
+		if sha != app.SHA256 {
+			return 0, ctxerr.New(ctx, "mismatch in maintained app SHA256 hash")
+		}
+	}
 	if filename == "" {
 		filename = app.Name
 	}
@@ -158,32 +186,41 @@ func (svc *Service) AddFleetMaintainedApp(
 		preInstall = app.AutomaticInstallQuery
 	}
 	fmaID := app.ID
+	title := app.Name
+	if app.Platform == "windows" && app.UniqueIdentifier != "" {
+		title = app.UniqueIdentifier
+	}
+	bundleIdentifier, err := maintained_apps.InstallerBundleIdentifier(ctx, svc.ds, app, teamID, nil)
+	if err != nil {
+		return 0, ctxerr.Wrap(ctx, err, "resolve maintained app bundle identifier")
+	}
 	payload := &fleet.UploadSoftwareInstallerPayload{
-		TeamID:               teamID,
-		TitleID:              app.TitleID,
-		Title:                app.Name,
-		Version:              app.Version,
-		Source:               app.Source(),
-		Platform:             app.Platform,
-		Extension:            installerExtension(app.InstallerURL, filename),
-		BundleIdentifier:     app.BundleIdentifier(),
-		InstallScript:        script,
-		UninstallScript:      uninstall,
-		PreInstallQuery:      preInstall,
-		PostInstallScript:    postInstallScript,
-		InstallerFile:        tfr,
-		Filename:             filename,
-		SelfService:          selfService,
-		AutomaticInstall:     automaticInstall,
-		LabelsIncludeAny:     labelsIncludeAny,
-		LabelsExcludeAny:     labelsExcludeAny,
-		LabelsIncludeAll:     labelsIncludeAll,
-		Categories:           app.Categories,
-		UpgradeCode:          app.UpgradeCode,
-		PatchQuery:           app.PatchQuery,
-		AppOpenQuery:         app.AppOpenQuery,
-		FleetMaintainedAppID: &fmaID,
-		FMAName:              app.Name,
+		TeamID:                teamID,
+		TitleID:               app.TitleID,
+		Title:                 title,
+		Version:               app.Version,
+		Source:                app.Source(),
+		Platform:              app.Platform,
+		Extension:             installerExtension(app.InstallerURL, filename),
+		BundleIdentifier:      bundleIdentifier,
+		InstallScript:         script,
+		UninstallScript:       uninstall,
+		PreInstallQuery:       preInstall,
+		PostInstallScript:     postInstallScript,
+		InstallerFile:         tfr,
+		Filename:              filename,
+		SelfService:           selfService,
+		AutomaticInstall:      automaticInstall,
+		AutomaticInstallQuery: app.AutomaticInstallQuery,
+		LabelsIncludeAny:      labelsIncludeAny,
+		LabelsExcludeAny:      labelsExcludeAny,
+		LabelsIncludeAll:      labelsIncludeAll,
+		Categories:            app.Categories,
+		UpgradeCode:           app.UpgradeCode,
+		PatchQuery:            app.PatchQuery,
+		AppOpenQuery:          app.AppOpenQuery,
+		FleetMaintainedAppID:  &fmaID,
+		FMAName:               app.Name,
 	}
 	installer, err := svc.installerFromUploadPayload(ctx, payload)
 	if err != nil {
@@ -308,7 +345,7 @@ func (svc *Service) GetFleetMaintainedApp(ctx context.Context, appID uint, teamI
 }
 
 func installerExtension(installerURL, filename string) string {
-	for _, candidate := range []string{installerURL, filename} {
+	for _, candidate := range []string{filename, installerURL} {
 		if candidate == "" {
 			continue
 		}

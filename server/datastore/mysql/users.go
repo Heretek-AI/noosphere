@@ -83,8 +83,12 @@ func (ds *Datastore) newUser(ctx context.Context, user *fleet.User, isInitial bo
 		invite_id
       ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
       `
+		password := user.Password
+		if password == nil {
+			password = []byte{}
+		}
 		result, err := tx.ExecContext(ctx, sqlStatement,
-			user.Password,
+			password,
 			user.Salt,
 			user.Name,
 			user.Email,

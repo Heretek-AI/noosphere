@@ -3953,7 +3953,7 @@ func (r osVersionsResponse) Error() error { return r.Err }
 func osVersionsEndpoint(ctx context.Context, request interface{}, svc fleet.Service) (fleet.Errorer, error) {
 	req := request.(*osVersionsRequest)
 
-	osVersions, count, metadata, err := svc.OSVersions(ctx, req.TeamID, req.Platform, req.Name, req.Version, req.ListOptions, false, req.MaxVulnerabilities)
+	osVersions, count, metadata, err := svc.OSVersions(ctx, req.TeamID, req.Platform, req.Name, req.Version, req.ListOptions, true, req.MaxVulnerabilities)
 	if err != nil {
 		return &osVersionsResponse{Err: err}, nil
 	}
@@ -4317,7 +4317,7 @@ func (r getOSVersionResponse) Error() error { return r.Err }
 func getOSVersionEndpoint(ctx context.Context, request interface{}, svc fleet.Service) (fleet.Errorer, error) {
 	req := request.(*getOSVersionRequest)
 
-	osVersion, updateTime, err := svc.OSVersion(ctx, req.ID, req.TeamID, false, req.MaxVulnerabilities)
+	osVersion, updateTime, err := svc.OSVersion(ctx, req.ID, req.TeamID, true, req.MaxVulnerabilities)
 	if err != nil {
 		return getOSVersionResponse{Err: err}, nil
 	}
@@ -5339,7 +5339,7 @@ func (svc *Service) GetHostRecoveryLockPassword(ctx context.Context, hostID uint
 	if err := svc.authz.Authorize(ctx, &fleet.Host{}, fleet.ActionList); err != nil {
 		return nil, authz.GitOpsHostListError(ctx, err)
 	}
-	host, err := svc.ds.HostLite(ctx, hostID)
+	host, err := svc.ds.Host(ctx, hostID)
 	if err != nil {
 		return nil, ctxerr.Wrap(ctx, err, "getting host for recovery lock password")
 	}
@@ -5354,8 +5354,10 @@ func (svc *Service) GetHostRecoveryLockPassword(ctx context.Context, hostID uint
 	if err != nil {
 		return nil, ctxerr.Wrap(ctx, err, "getting host recovery lock password")
 	}
-	if password == nil || password.Password == nil {
-		return nil, ctxerr.Wrap(ctx, newNotFoundError(), "host recovery lock password is not available")
+	if password.Password == nil {
+		// A pending password set has a record but nothing to show yet; only a
+		// missing or removed record is a 404 for the caller.
+		return password, nil
 	}
 	autoRotateAt, err := svc.ds.MarkRecoveryLockPasswordViewed(ctx, host.UUID)
 	if err != nil {
@@ -5486,6 +5488,13 @@ func (svc *Service) RotateDiskEncryptionKey(ctx context.Context, hostID uint) er
 	if !connected {
 		return fleet.NewInvalidArgumentError("host_id", "Can't rotate the disk encryption key because the host doesn't have MDM turned on.").WithStatus(http.StatusBadRequest)
 	}
+	diskEncryption, err := svc.ds.GetConfigEnableDiskEncryption(ctx, host.TeamID)
+	if err != nil {
+		return ctxerr.Wrap(ctx, err, "get disk encryption config for key rotation")
+	}
+	if !diskEncryption.MacOSEscrowEnabled {
+		return fleet.NewInvalidArgumentError("host_id", "Couldn't rotate the disk encryption key. Key escrow is not enabled for this fleet.").WithStatus(http.StatusUnprocessableEntity)
+	}
 	key, err := svc.getHostDiskEncryptionKey(ctx, host, true)
 	if err != nil {
 		if fleet.IsNotFound(err) {
@@ -5495,6 +5504,13 @@ func (svc *Service) RotateDiskEncryptionKey(ctx context.Context, hostID uint) er
 	}
 	if key == nil || key.DecryptedValue == "" {
 		return fleet.NewInvalidArgumentError("host_id", "Couldn't rotate the disk encryption key. No usable disk encryption key is available for this host.").WithStatus(http.StatusUnprocessableEntity)
+	}
+	storedKey, err := svc.ds.GetHostDiskEncryptionKey(ctx, host.ID)
+	if err != nil && !fleet.IsNotFound(err) {
+		return ctxerr.Wrap(ctx, err, "get stored disk encryption key for rotation")
+	}
+	if err == nil && (storedKey.Decryptable == nil || !*storedKey.Decryptable) {
+		return fleet.NewInvalidArgumentError("host_id", "Couldn't rotate the disk encryption key. The host's stored disk encryption key is not verified.").WithStatus(http.StatusUnprocessableEntity)
 	}
 	if key.RotationCommandUUID != nil {
 		pending, err := svc.ds.IsHostDiskEncryptionKeyRotationInProgress(ctx, host.ID, host.UUID, *key.RotationCommandUUID,

@@ -851,6 +851,9 @@ type Datastore interface {
 	// InsertSoftwareUninstallRequest tracks a new request to uninstall the provided
 	// software installer on the host. executionID is the script execution ID corresponding to uninstall script
 	InsertSoftwareUninstallRequest(ctx context.Context, executionID string, hostID uint, softwareInstallerID uint, selfService bool) error
+	// HostHasPendingSoftwareActivity reports whether the host has a queued or active
+	// software install/uninstall for the given installer or title.
+	HostHasPendingSoftwareActivity(ctx context.Context, hostID, softwareInstallerID, titleID uint) (bool, error)
 	// InsertMicrosoftStoreAppInstallRequest queues an install of a Windows App Store app version and returns its install UUID.
 	InsertMicrosoftStoreAppInstallRequest(ctx context.Context, hostID, vppAppTeamID uint, opts HostSoftwareInstallOptions) (string, error)
 	// InsertMicrosoftStoreAppUninstallRequest queues an uninstall of a Windows App Store app version; executionID is the script's.

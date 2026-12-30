@@ -19,6 +19,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"reflect"
 	"regexp"
 	"slices"
 	"sort"
@@ -34,6 +35,7 @@ import (
 	platform_http "github.com/Heretek-AI/noosphere/server/platform/http"
 
 	fleetplist "github.com/Heretek-AI/noosphere/pkg/plist"
+	activity_api "github.com/Heretek-AI/noosphere/server/activity/api"
 	"github.com/Heretek-AI/noosphere/server/authz"
 	"github.com/Heretek-AI/noosphere/server/config"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxdb"
@@ -3114,7 +3116,24 @@ func (svc *Service) MDMListHostConfigurationProfiles(ctx context.Context, hostID
 		return nil, ctxerr.Wrap(ctx, err, "get host for configuration profiles")
 	}
 	if err := svc.authz.Authorize(ctx, host, fleet.ActionRead); err != nil {
-		return nil, err
+		// GitOps users can't read hosts in general, but can read a host's profiles
+		// by ID for the fleets they manage.
+		allowedGitOps := false
+		if user := authz.UserFromContext(ctx); user != nil {
+			if user.GlobalRole != nil && *user.GlobalRole == fleet.RoleGitOps {
+				allowedGitOps = true
+			} else if host.TeamID != nil {
+				for _, team := range user.Teams {
+					if team.ID == *host.TeamID && team.Role == fleet.RoleGitOps {
+						allowedGitOps = true
+						break
+					}
+				}
+			}
+		}
+		if !allowedGitOps {
+			return nil, err
+		}
 	}
 	profiles, err := svc.ds.ListMDMAppleConfigProfiles(ctx, host.TeamID)
 	if err != nil {
@@ -3335,7 +3354,7 @@ func (svc *Service) MDMAppleUploadBootstrapPackage(ctx context.Context, name str
 	)
 	if stagedUploadID != "" {
 		if svc.stagedUploadStore == nil {
-			return fleet.NewInvalidArgumentError("upload_id", "Staged uploads are not enabled").WithStatus(http.StatusBadRequest)
+			return fleet.NewInvalidArgumentError("upload_id", "Direct upload isn't available").WithStatus(http.StatusBadRequest)
 		}
 		rc, _, err := svc.stagedUploadStore.Get(ctx, stagedUploadID)
 		if err != nil {
@@ -3665,27 +3684,61 @@ func (svc *Service) SetOrUpdateMDMAppleSetupAssistant(ctx context.Context, asst 
 			return nil, ctxerr.Wrap(ctx, err, "get team for setup assistant")
 		}
 	}
-	var profile map[string]json.RawMessage
-	if err := json.Unmarshal(asst.Profile, &profile); err == nil {
-		if _, ok := profile["configuration_web_url"]; ok {
-			var euaEnabled bool
-			if team != nil {
-				euaEnabled = team.Config.MDM.MacOSSetup.EnableEndUserAuthentication
-			} else {
-				cfg, err := svc.ds.AppConfig(ctx)
-				if err != nil {
-					return nil, ctxerr.Wrap(ctx, err, "get app config for setup assistant")
-				}
-				euaEnabled = cfg.MDM.MacOSSetup.EnableEndUserAuthentication
+	var profile map[string]interface{}
+	if err := json.Unmarshal(asst.Profile, &profile); err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "unmarshal setup assistant profile")
+	}
+	if _, ok := profile["url"]; ok {
+		return nil, fleet.NewInvalidArgumentError("enrollment_profile", "The automatic enrollment profile can't include url.")
+	}
+	if _, ok := profile["await_device_configured"]; ok {
+		return nil, fleet.NewInvalidArgumentError("enrollment_profile", `The profile can't include "await_device_configured" option.`)
+	}
+	if _, ok := profile["configuration_web_url"]; ok {
+		var euaEnabled bool
+		if team != nil {
+			euaEnabled = team.Config.MDM.MacOSSetup.EnableEndUserAuthentication
+		} else {
+			cfg, err := svc.ds.AppConfig(ctx)
+			if err != nil {
+				return nil, ctxerr.Wrap(ctx, err, "get app config for setup assistant")
 			}
-			if euaEnabled {
-				return nil, fleet.NewInvalidArgumentError("configuration_web_url", fleet.EndUserAuthDEPWebURLConfiguredErrMsg)
-			}
+			euaEnabled = cfg.MDM.MacOSSetup.EnableEndUserAuthentication
+		}
+		if euaEnabled {
+			return nil, fleet.NewInvalidArgumentError("configuration_web_url", fleet.EndUserAuthDEPWebURLConfiguredErrMsg)
 		}
 	}
+
+	existing, err := svc.ds.GetMDMAppleSetupAssistant(ctx, asst.TeamID)
+	if err != nil && !fleet.IsNotFound(err) {
+		return nil, ctxerr.Wrap(ctx, err, "get existing setup assistant")
+	}
+	if existing != nil && existing.Name == asst.Name && setupAssistantProfilesEqual(existing.Profile, asst.Profile) {
+		return existing, nil
+	}
+
+	depSvc := apple_mdm.NewDEPService(svc.ds, svc.depStorage, svc.logger)
+	if err := depSvc.ValidateSetupAssistant(ctx, team, asst, ""); err != nil {
+		return nil, fleet.NewInvalidArgumentError("enrollment_profile", err.Error())
+	}
+
 	updated, err := svc.ds.SetOrUpdateMDMAppleSetupAssistant(ctx, asst)
 	if err != nil {
 		return nil, err
+	}
+	if svc.activitySvc != nil {
+		teamName, err := svc.softwareInstallerTeamName(ctx, asst.TeamID)
+		if err != nil {
+			return nil, err
+		}
+		if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), fleet.ActivityTypeChangedMacosSetupAssistant{
+			Name:     updated.Name,
+			TeamID:   activityTeamID(asst.TeamID),
+			TeamName: teamName,
+		}); err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "create activity for changed setup assistant")
+		}
 	}
 	if svc.EnterpriseOverrides != nil && svc.EnterpriseOverrides.MDMAppleSyncDEPProfiles != nil {
 		if err := svc.EnterpriseOverrides.MDMAppleSyncDEPProfiles(ctx); err != nil {
@@ -3826,7 +3879,7 @@ func (svc *Service) RotateMDMAppleAutomaticEnrollmentToken(ctx context.Context, 
 		))
 	}
 
-	newToken, err := server.GenerateRandomText(32)
+	newToken, err := server.GenerateRandomURLSafeText(27)
 	if err != nil {
 		return nil, ctxerr.Wrap(ctx, err, "generate automatic enrollment token")
 	}
@@ -3863,11 +3916,50 @@ func deleteMDMAppleSetupAssistantEndpoint(ctx context.Context, request interface
 	return deleteMDMAppleSetupAssistantResponse{}, nil
 }
 
+func setupAssistantProfilesEqual(a, b json.RawMessage) bool {
+	var av, bv any
+	if err := json.Unmarshal(a, &av); err != nil {
+		return false
+	}
+	if err := json.Unmarshal(b, &bv); err != nil {
+		return false
+	}
+	return reflect.DeepEqual(av, bv)
+}
+
 func (svc *Service) DeleteMDMAppleSetupAssistant(ctx context.Context, teamID *uint) error {
 	if err := svc.authz.Authorize(ctx, &fleet.MDMAppleSetupAssistant{TeamID: teamID}, fleet.ActionWrite); err != nil {
 		return ctxerr.Wrap(ctx, err)
 	}
-	return svc.ds.DeleteMDMAppleSetupAssistant(ctx, teamID)
+	existing, err := svc.ds.GetMDMAppleSetupAssistant(ctx, teamID)
+	if err != nil {
+		if fleet.IsNotFound(err) {
+			return nil
+		}
+		return ctxerr.Wrap(ctx, err, "get setup assistant for deletion")
+	}
+	if err := svc.ds.DeleteMDMAppleSetupAssistant(ctx, teamID); err != nil {
+		return err
+	}
+	if svc.activitySvc != nil {
+		teamName, err := svc.softwareInstallerTeamName(ctx, teamID)
+		if err != nil {
+			return err
+		}
+		if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), fleet.ActivityTypeDeletedMacosSetupAssistant{
+			Name:     existing.Name,
+			TeamID:   activityTeamID(teamID),
+			TeamName: teamName,
+		}); err != nil {
+			return ctxerr.Wrap(ctx, err, "create activity for deleted setup assistant")
+		}
+	}
+	if svc.EnterpriseOverrides != nil && svc.EnterpriseOverrides.MDMAppleSyncDEPProfiles != nil {
+		if err := svc.EnterpriseOverrides.MDMAppleSyncDEPProfiles(ctx); err != nil {
+			return ctxerr.Wrap(ctx, err, "sync DEP profiles after setup assistant deletion")
+		}
+	}
+	return nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -3941,6 +4033,10 @@ func (svc *Service) UpdateMDMAppleSetup(ctx context.Context, payload fleet.MDMAp
 		changed = true
 	}
 
+	oldEUA := macOSSetup.EnableEndUserAuthentication
+	oldMacManaged := macOSSetup.EnableManagedLocalAccount.Valid && macOSSetup.EnableManagedLocalAccount.Value
+	oldWinManaged := macOSSetup.EnableManagedLocalAccountWindows.Valid && macOSSetup.EnableManagedLocalAccountWindows.Value
+
 	applyBool(&macOSSetup.EnableEndUserAuthentication, payload.EnableEndUserAuthentication)
 	applyBool(&macOSSetup.RequireAllSoftware, payload.RequireAllSoftware)
 	applyBool(&macOSSetup.RequireAllSoftwareWindows, payload.RequireAllSoftwareWindows)
@@ -3974,6 +4070,38 @@ func (svc *Service) UpdateMDMAppleSetup(ctx context.Context, payload fleet.MDMAp
 	}
 	changed = changed || didUpdate
 
+	if payload.EnableEndUserAuthentication != nil && *payload.EnableEndUserAuthentication {
+		appCfg, err := svc.ds.AppConfig(ctx)
+		if err != nil {
+			return ctxerr.Wrap(ctx, err, "get app config for MDM Apple setup")
+		}
+		if appCfg.MDM.EndUserAuthentication.IsEmpty() {
+			return fleet.NewInvalidArgumentError("setup_experience.enable_end_user_authentication",
+				`Couldn't enable setup_experience.enable_end_user_authentication because no IdP is configured for MDM features.`)
+		}
+	}
+
+	newWinManaged := macOSSetup.EnableManagedLocalAccountWindows.Valid && macOSSetup.EnableManagedLocalAccountWindows.Value
+	if changed && payload.EnableManagedLocalAccountWindows != nil && newWinManaged && !oldWinManaged {
+		if err := svc.VerifyMDMWindowsConfigured(ctx); err != nil {
+			return ctxerr.Wrap(ctx, err, "verify Windows MDM configured for setup experience")
+		}
+	}
+
+	requiresMDM := payload.EnableReleaseDeviceManually != nil ||
+		payload.ManualAgentInstall != nil ||
+		payload.RequireAllSoftware != nil ||
+		payload.RequireAllSoftwareWindows != nil ||
+		payload.MacOSEnableBootstrapPackageDuringManualEnrollment != nil ||
+		payload.MacOSEnableBootstrapPackageDuringMigration != nil ||
+		payload.EnableManagedLocalAccount != nil ||
+		payload.EndUserLocalAccountType != nil
+	if changed && requiresMDM {
+		if err := svc.VerifyMDMAppleConfigured(ctx); err != nil {
+			return ctxerr.Wrap(ctx, err, "verify Apple MDM configured for setup experience")
+		}
+	}
+
 	if macOSSetup.LockEndUserInfo.Valid && macOSSetup.LockEndUserInfo.Value && !macOSSetup.EnableEndUserAuthentication {
 		return ctxerr.Wrap(ctx, fleet.NewInvalidArgumentError(
 			"lock_end_user_info",
@@ -3988,10 +4116,53 @@ func (svc *Service) UpdateMDMAppleSetup(ctx context.Context, payload fleet.MDMAp
 		if _, err := svc.ds.SaveTeam(ctx, team); err != nil {
 			return ctxerr.Wrap(ctx, err, "save team for mdm apple setup")
 		}
+	} else {
+		if err := svc.ds.SaveAppConfig(ctx, appConfig); err != nil {
+			return ctxerr.Wrap(ctx, err, "save app config for mdm apple setup")
+		}
+	}
+	if svc.activitySvc == nil {
 		return nil
 	}
-	if err := svc.ds.SaveAppConfig(ctx, appConfig); err != nil {
-		return ctxerr.Wrap(ctx, err, "save app config for mdm apple setup")
+	var teamID *uint
+	var teamName *string
+	if team != nil {
+		teamID = &team.ID
+		teamName = &team.Name
+	}
+	if oldEUA != macOSSetup.EnableEndUserAuthentication {
+		var act activity_api.ActivityDetails
+		if macOSSetup.EnableEndUserAuthentication {
+			act = fleet.ActivityTypeEnabledMacosSetupEndUserAuth{TeamID: teamID, TeamName: teamName}
+		} else {
+			act = fleet.ActivityTypeDisabledMacosSetupEndUserAuth{TeamID: teamID, TeamName: teamName}
+		}
+		if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), act); err != nil {
+			return ctxerr.Wrap(ctx, err, "create activity for setup experience end user authentication")
+		}
+	}
+	newMacManaged := macOSSetup.EnableManagedLocalAccount.Valid && macOSSetup.EnableManagedLocalAccount.Value
+	if oldMacManaged != newMacManaged {
+		var act activity_api.ActivityDetails
+		if newMacManaged {
+			act = fleet.ActivityTypeEnabledManagedLocalAccount{TeamID: teamID, TeamName: teamName, Platform: "darwin"}
+		} else {
+			act = fleet.ActivityTypeDisabledManagedLocalAccount{TeamID: teamID, TeamName: teamName, Platform: "darwin"}
+		}
+		if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), act); err != nil {
+			return ctxerr.Wrap(ctx, err, "create activity for setup experience managed local account")
+		}
+	}
+	if oldWinManaged != newWinManaged {
+		var act activity_api.ActivityDetails
+		if newWinManaged {
+			act = fleet.ActivityTypeEnabledManagedLocalAccount{TeamID: teamID, TeamName: teamName, Platform: "windows"}
+		} else {
+			act = fleet.ActivityTypeDisabledManagedLocalAccount{TeamID: teamID, TeamName: teamName, Platform: "windows"}
+		}
+		if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), act); err != nil {
+			return ctxerr.Wrap(ctx, err, "create activity for setup experience managed local account")
+		}
 	}
 	return nil
 }
@@ -4236,9 +4407,36 @@ func (svc *Service) GetMDMManualEnrollmentProfile(ctx context.Context, personal 
 	// Manual enrollment profile: signed configuration profile with the Fleet
 	// SCEP payload. The full clean-room profile generator lands with the Apple
 	// MDM milestone; the MIL-provided profile keeps the endpoint usable.
-	return []byte(`<?xml version="1.0" encoding="UTF-8"?>
+	appConfig, err := svc.ds.AppConfig(ctx)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "get app config for manual enrollment profile")
+	}
+	if appConfig.MDM.IsAppleMDMSCEPBlocked() {
+		return nil, &fleet.BadRequestError{Message: fleet.AdminOnlyEnrollmentForbiddenErrMsg}
+	}
+	scepURL, err := apple_mdm.ResolveAppleSCEPURL(appConfig.MDMUrl())
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "resolve Apple SCEP URL")
+	}
+	scepChallenge := ""
+	if assets, err := svc.ds.GetAllMDMConfigAssetsByName(ctx, []fleet.MDMAssetName{fleet.MDMAssetSCEPChallenge}, nil); err != nil {
+		if !fleet.IsNotFound(err) {
+			return nil, ctxerr.Wrap(ctx, err, "get SCEP challenge for manual enrollment profile")
+		}
+	} else if asset, ok := assets[fleet.MDMAssetSCEPChallenge]; ok {
+		scepChallenge = string(asset.Value)
+	}
+	escapedSCEPURL, err := mobileconfig.XMLEscapeString(scepURL)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "escape SCEP URL")
+	}
+	escapedChallenge, err := mobileconfig.XMLEscapeString(scepChallenge)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "escape SCEP challenge")
+	}
+	return []byte(fmt.Sprintf(`<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0"><dict><key>PayloadContent</key><array><dict><key>PayloadType</key><string>com.apple.security.scep</string><key>PayloadIdentifier</key><string>com.heretek.noosphere.mdm.scep</string><key>PayloadUUID</key><string>00000000-0000-0000-0000-000000000001</string><key>PayloadDisplayName</key><string>Noosphere MDM SCEP</string><key>PayloadVersion</key><integer>1</integer><key>PayloadContent</key><dict><key>URL</key><string>/mdm/scep</string></dict></dict></array><key>PayloadType</key><string>Configuration</string><key>PayloadIdentifier</key><string>com.heretek.noosphere.mdm.manual-enrollment</string><key>PayloadUUID</key><string>00000000-0000-0000-0000-000000000002</string><key>PayloadDisplayName</key><string>Noosphere Manual Enrollment</string><key>PayloadVersion</key><integer>1</integer></dict></plist>`), nil
+<plist version="1.0"><dict><key>PayloadContent</key><array><dict><key>PayloadType</key><string>com.apple.security.scep</string><key>PayloadIdentifier</key><string>com.heretek.noosphere.mdm.scep</string><key>PayloadUUID</key><string>00000000-0000-0000-0000-000000000001</string><key>PayloadDisplayName</key><string>Noosphere MDM SCEP</string><key>PayloadVersion</key><integer>1</integer><key>PayloadContent</key><dict><key>URL</key><string>%s</string><key>Challenge</key><string>%s</string></dict></dict></array><key>PayloadType</key><string>Configuration</string><key>PayloadIdentifier</key><string>com.heretek.noosphere.mdm.manual-enrollment</string><key>PayloadUUID</key><string>00000000-0000-0000-0000-000000000002</string><key>PayloadDisplayName</key><string>Noosphere Manual Enrollment</string><key>PayloadVersion</key><integer>1</integer></dict></plist>`, escapedSCEPURL, escapedChallenge)), nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////

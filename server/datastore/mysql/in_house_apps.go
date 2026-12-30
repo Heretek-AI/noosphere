@@ -360,6 +360,16 @@ func (ds *Datastore) SaveInHouseAppUpdates(ctx context.Context, payload *fleet.U
 
 func (ds *Datastore) DeleteInHouseApp(ctx context.Context, id uint) error {
 	err := ds.withTx(ctx, func(tx sqlx.ExtContext) error {
+		var scope struct {
+			TitleID        uint `db:"title_id"`
+			GlobalOrTeamID uint `db:"global_or_team_id"`
+		}
+		switch err := sqlx.GetContext(ctx, tx, &scope, `SELECT title_id, global_or_team_id FROM in_house_apps WHERE id = ?`, id); {
+		case errors.Is(err, sql.ErrNoRows):
+			return notFound("InHouseApp").WithID(id)
+		case err != nil:
+			return ctxerr.Wrap(ctx, err, "load in-house app scope for delete cleanup")
+		}
 		// Bail early when the app is selected for setup experience, before the
 		// cleanup below cancels pending installs in transactions of its own. A
 		// plain read keeps the row unlocked during that cascade; the guarded
@@ -403,6 +413,9 @@ func (ds *Datastore) DeleteInHouseApp(ctx context.Context, id uint) error {
 			default:
 				return errDeleteInstallerInstalledDuringSetup
 			}
+		}
+		if err := deleteUnusedSoftwareTitleIconDB(ctx, tx, scope.GlobalOrTeamID, scope.TitleID); err != nil {
+			return err
 		}
 		return nil
 	})

@@ -48,12 +48,20 @@ func parseVPPTokenFile(file io.ReadSeeker) (string, fleet.VPPTokenRaw, error) {
 	return tokenStr, raw, nil
 }
 
-// vppTokenDataFromFile parses the token file and asks Apple for its location
-// and storefront country, which also validates the token.
+// vppTokenDataFromFile asks Apple for the token's location and storefront
+// country, which also validates it, and verifies the uploaded file is a
+// base64-encoded Apple Business Manager token document.
 func (svc *Service) vppTokenDataFromFile(ctx context.Context, file io.ReadSeeker) (*fleet.VPPTokenData, error) {
-	tokenStr, _, err := parseVPPTokenFile(file)
+	if file == nil {
+		return nil, errVPPTokenInvalid
+	}
+	data, err := io.ReadAll(file)
 	if err != nil {
-		return nil, err
+		return nil, errVPPTokenInvalid
+	}
+	tokenStr := strings.TrimSpace(string(data))
+	if tokenStr == "" {
+		return nil, errVPPTokenInvalid
 	}
 	cfg, err := vpp.GetConfig(ctx, tokenStr)
 	if err != nil {
@@ -66,6 +74,14 @@ func (svc *Service) vppTokenDataFromFile(ctx context.Context, file io.ReadSeeker
 			return nil, appleErr
 		}
 		return nil, ctxerr.Wrap(ctx, err, "getting VPP token configuration from Apple")
+	}
+	decoded, err := base64.StdEncoding.DecodeString(tokenStr)
+	if err != nil {
+		return nil, errVPPTokenInvalid
+	}
+	var raw fleet.VPPTokenRaw
+	if err := json.Unmarshal(decoded, &raw); err != nil || raw.OrgName == "" || raw.Token == "" || raw.ExpDate == "" {
+		return nil, errVPPTokenInvalid
 	}
 	return &fleet.VPPTokenData{
 		Location:    cfg.LocationName,
@@ -118,7 +134,7 @@ func (svc *Service) selectVPPToken(ctx context.Context, teamID, tokenID *uint, a
 			return nil, ctxerr.Wrap(ctx, err, "getting VPP token")
 		}
 		if !tok.AvailableToTeam(ptr.ValOrZero(teamID)) {
-			return nil, fleet.NewInvalidArgumentError("vpp_token_id", fmt.Sprintf(`%s VPP token %q isn't assigned to this fleet.`, action, tok.OrgName)).WithStatus(http.StatusUnprocessableEntity)
+			return nil, fleet.NewInvalidArgumentError("vpp_token_id", fmt.Sprintf(`%s VPP token %q isn't assigned to this fleet.`, action, tok.Location)).WithStatus(http.StatusUnprocessableEntity)
 		}
 		return tok, nil
 	}
@@ -226,7 +242,7 @@ func (svc *Service) fetchVPPAppMetadata(ctx context.Context, token *fleet.VPPTok
 		}
 	}
 	if !found {
-		return nil, fleet.NewInvalidArgumentError("app_store_id", fmt.Sprintf("Couldn't find App Store app %q in the selected VPP token's assets.", adamID)).WithStatus(http.StatusUnprocessableEntity)
+		return nil, fleet.NewInvalidArgumentError("app_store_id", fmt.Sprintf("Couldn't add software. %q isn't available in Apple Business or Play Store. Please purchase a license in Apple Business or find the app in Play Store and try again.", adamID)).WithStatus(http.StatusUnprocessableEntity)
 	}
 	cfg, err := svc.vppMetadataConfig(ctx)
 	if err != nil {
@@ -243,6 +259,16 @@ func (svc *Service) fetchVPPAppMetadata(ctx context.Context, token *fleet.VPPTok
 	return apple_apps.ToVPPApps(m), nil
 }
 
+// translateSoftwareCategoryNames maps legacy category names (without emoji)
+// to their stored display names, preserving nil to keep PATCH clear-vs-keep
+// semantics intact.
+func translateSoftwareCategoryNames(names []string) []string {
+	if names == nil {
+		return nil
+	}
+	return fleet.TranslateLegacySoftwareCategoryNames(names)
+}
+
 func (svc *Service) vppCategoryIDs(ctx context.Context, teamID *uint, names []string) ([]uint, error) {
 	if names == nil {
 		return nil, nil
@@ -250,6 +276,7 @@ func (svc *Service) vppCategoryIDs(ctx context.Context, teamID *uint, names []st
 	if len(names) == 0 {
 		return []uint{}, nil
 	}
+	names = fleet.TranslateLegacySoftwareCategoryNames(names)
 	byName, err := svc.ds.GetSoftwareCategoryNameToIDMap(ctx, ptr.ValOrZero(teamID), names)
 	if err != nil {
 		return nil, ctxerr.Wrap(ctx, err, "get software category IDs")
@@ -300,6 +327,21 @@ func decodeVPPConfiguration(platform fleet.InstallableDevicePlatform, raw json.R
 		return nil, true, err
 	}
 	return cfg, true, nil
+}
+
+// validateVPPConfigVitalRefs verifies that $FLEET_HOST_VITAL_<id> references in
+// a decoded managed app configuration point to existing custom host vitals.
+func (svc *Service) validateVPPConfigVitalRefs(ctx context.Context, platform fleet.InstallableDevicePlatform, cfg []byte) error {
+	if len(cfg) == 0 || !platform.SupportsManagedAppConfiguration() {
+		return nil
+	}
+	if err := svc.ds.ValidateReferencedCustomHostVitals(ctx, []string{string(cfg)}); err != nil {
+		if fleet.IsInvalidReferencedCustomHostVitalsError(err) {
+			return fleet.NewInvalidArgumentError("configuration", err.Error())
+		}
+		return ctxerr.Wrap(ctx, err, "validating referenced custom host vitals")
+	}
+	return nil
 }
 
 func (svc *Service) vppTeamName(ctx context.Context, teamID *uint) (*string, error) {
@@ -355,7 +397,7 @@ func vppVersionName(name string) string {
 
 func (svc *Service) validateVPPConfigString(s string) error {
 	if len(s) > fleet.MaxAppStoreAppVersionNameLength {
-		return fleet.NewInvalidArgumentError("name", fmt.Sprintf("Version name must be %d characters or fewer.", fleet.MaxAppStoreAppVersionNameLength)).WithStatus(http.StatusUnprocessableEntity)
+		return fleet.NewInvalidArgumentError("name", fmt.Sprintf("Version name can't be longer than %d characters.", fleet.MaxAppStoreAppVersionNameLength)).WithStatus(http.StatusUnprocessableEntity)
 	}
 	return nil
 }

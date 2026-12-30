@@ -4,6 +4,7 @@ import (
 	"crypto/x509"
 	"encoding/base64"
 	"encoding/pem"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -72,6 +73,7 @@ func TestEJBCAServiceWithFake(t *testing.T) {
 	require.NotNil(t, key)
 	require.Equal(t, "host.example.com", cert.Subject.CommonName)
 	require.Equal(t, []string{"host@example.com"}, certissue.UPNs(cert))
+	require.Equal(t, fmt.Sprintf("%040s", cert.SerialNumber.Text(16)), issued.SerialNumber)
 	require.False(t, issued.NotValidAfter.IsZero())
 	_, enrolls := fake.Snapshot()
 	require.Len(t, enrolls, 1)

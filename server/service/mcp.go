@@ -271,6 +271,9 @@ func newMCPHandler(svc fleet.Service, logger *slog.Logger, conn *MCPConn, urlPre
 		if granted := grantedMCPRoutes(v.User); granted != nil {
 			ctx = fleetmcp.ContextWithRouteFilter(ctx, granted)
 		}
+		if r.Header.Get("Content-Type") == "" {
+			r.Header.Set("Content-Type", "application/json")
+		}
 		mcpHandler.ServeHTTP(w, r.WithContext(fleetmcp.ContextWithFleetToken(ctx, string(bearer))))
 	}), nil
 }

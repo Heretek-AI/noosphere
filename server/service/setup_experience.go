@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"fmt"
+	"github.com/Heretek-AI/noosphere/pkg/file"
 	"io"
 	"mime/multipart"
 	"net/http"
@@ -169,7 +170,7 @@ func (svc *Service) GetSetupExperienceScript(ctx context.Context, teamID *uint, 
 	if !withContent {
 		return script, nil, nil
 	}
-	contents, err := svc.ds.GetAnyScriptContents(ctx, script.ID)
+	contents, err := svc.ds.GetAnyScriptContents(ctx, script.ScriptContentID)
 	if err != nil {
 		return nil, nil, ctxerr.Wrap(ctx, err, "get setup experience script contents")
 	}
@@ -248,10 +249,33 @@ func (svc *Service) SetSetupExperienceScript(ctx context.Context, teamID *uint, 
 	script := &fleet.Script{
 		TeamID:         teamID,
 		Name:           name,
-		ScriptContents: string(contents),
+		ScriptContents: file.Dos2UnixNewlines(string(contents)),
 	}
-	if _, err := svc.ds.SetSetupExperienceScript(ctx, script); err != nil {
+	if err := fleet.ValidateEmbeddedSecretsAndCustomHostVitals(ctx, svc.ds, []string{script.ScriptContents}); err != nil {
+		return fleet.NewInvalidArgumentError("script", err.Error())
+	}
+	if err := fleet.ValidateFleetVariablesInScript(script.ScriptContents); err != nil {
+		return err
+	}
+	if err := script.ValidateNewScript(); err != nil {
+		return fleet.NewInvalidArgumentError("script", err.Error())
+	}
+	changed, err := svc.ds.SetSetupExperienceScript(ctx, script)
+	if err != nil {
 		return ctxerr.Wrap(ctx, err, "set setup experience script")
+	}
+	if changed && svc.activitySvc != nil {
+		teamName, err := svc.softwareInstallerTeamName(ctx, teamID)
+		if err != nil {
+			return err
+		}
+		if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), fleet.ActivityCreatedSetupExperienceScript{
+			FleetID:    activityTeamID(teamID),
+			FleetName:  teamName,
+			ScriptName: script.Name,
+		}); err != nil {
+			return ctxerr.Wrap(ctx, err, "create activity for created setup experience script")
+		}
 	}
 	return nil
 }
@@ -281,8 +305,28 @@ func (svc *Service) DeleteSetupExperienceScript(ctx context.Context, teamID *uin
 	if err := svc.authz.Authorize(ctx, &fleet.Script{TeamID: teamID}, fleet.ActionWrite); err != nil {
 		return err
 	}
+	existing, err := svc.ds.GetSetupExperienceScript(ctx, teamID)
+	if err != nil {
+		if fleet.IsNotFound(err) {
+			return nil
+		}
+		return ctxerr.Wrap(ctx, err, "get setup experience script")
+	}
 	if err := svc.ds.DeleteSetupExperienceScript(ctx, teamID); err != nil {
 		return ctxerr.Wrap(ctx, err, "delete setup experience script")
+	}
+	if svc.activitySvc != nil {
+		teamName, err := svc.softwareInstallerTeamName(ctx, teamID)
+		if err != nil {
+			return err
+		}
+		if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), fleet.ActivityDeletedSetupExperienceScript{
+			FleetID:    activityTeamID(teamID),
+			FleetName:  teamName,
+			ScriptName: existing.Name,
+		}); err != nil {
+			return ctxerr.Wrap(ctx, err, "create activity for deleted setup experience script")
+		}
 	}
 	return nil
 }
@@ -320,6 +364,28 @@ func (svc *Service) SetupExperienceNextStep(ctx context.Context, host *fleet.Hos
 			continue
 		}
 		if status.Status == fleet.SetupExperienceStatusRunning {
+			// A script result can be saved without its step status being updated (for
+			// example when the result request fails after persisting). Reconcile it on
+			// the next poll so the setup experience can advance.
+			if status.ScriptExecutionID != nil {
+				hsr, err := svc.ds.GetHostScriptExecutionResult(ctx, *status.ScriptExecutionID)
+				if err != nil && !fleet.IsNotFound(err) {
+					return false, ctxerr.Wrap(ctx, err, "get saved setup experience script result")
+				}
+				if err == nil && hsr != nil && hsr.ExitCode != nil {
+					updated, err := maybeUpdateSetupExperienceStatus(ctx, svc.ds, fleet.SetupExperienceScriptResult{
+						HostUUID:    hostUUID,
+						ExecutionID: *status.ScriptExecutionID,
+						ExitCode:    int(*hsr.ExitCode),
+					}, svc.NewActivity)
+					if err != nil {
+						return false, ctxerr.Wrap(ctx, err, "update saved setup experience script status")
+					}
+					if updated {
+						return false, nil
+					}
+				}
+			}
 			return false, nil
 		}
 
@@ -396,10 +462,9 @@ func (svc *Service) startSetupExperienceStep(
 		}
 		execID, err := svc.ds.InsertSoftwareInstallRequest(ctx, host.ID, *status.SoftwareInstallerID, fleet.HostSoftwareInstallOptions{
 			ForSetupExperience: true,
-			WithRetries:        true,
 		})
 		if err != nil {
-			if err := svc.markSetupExperienceStepFailed(ctx, status, err); err != nil {
+			if err := svc.markSetupExperienceStepFailed(ctx, host, status, err); err != nil {
 				return false, err
 			}
 			return true, nil
@@ -413,7 +478,7 @@ func (svc *Service) startSetupExperienceStep(
 
 	case status.VPPAppTeamID != nil:
 		if status.SoftwareTitleID == nil {
-			if err := svc.markSetupExperienceStepFailed(ctx, status, fmt.Errorf("missing software title ID for VPP app")); err != nil {
+			if err := svc.markSetupExperienceStepFailed(ctx, host, status, fmt.Errorf("missing software title ID for VPP app")); err != nil {
 				return false, err
 			}
 			return true, nil
@@ -421,12 +486,17 @@ func (svc *Service) startSetupExperienceStep(
 		// Windows Microsoft Store apps are delivered by fleetd using a host
 		// software install execution ID, not an MDM command.
 		if status.VPPAppPlatform != nil && *status.VPPAppPlatform == string(fleet.WindowsPlatform) {
+			if err := svc.ds.ResetNonPolicyStoreAppInstallAttempts(ctx, host.ID, *status.VPPAppTeamID); err != nil {
+				if markErr := svc.markSetupExperienceStepFailed(ctx, host, status, err); markErr != nil {
+					return false, markErr
+				}
+				return true, nil
+			}
 			execID, err := svc.ds.InsertMicrosoftStoreAppInstallRequest(ctx, host.ID, *status.VPPAppTeamID, fleet.HostSoftwareInstallOptions{
 				ForSetupExperience: true,
-				WithRetries:        true,
 			})
 			if err != nil {
-				if err := svc.markSetupExperienceStepFailed(ctx, status, err); err != nil {
+				if err := svc.markSetupExperienceStepFailed(ctx, host, status, err); err != nil {
 					return false, err
 				}
 				return true, nil
@@ -440,7 +510,7 @@ func (svc *Service) startSetupExperienceStep(
 		}
 		appID, err := status.VPPAppID()
 		if err != nil {
-			if err := svc.markSetupExperienceStepFailed(ctx, status, err); err != nil {
+			if err := svc.markSetupExperienceStepFailed(ctx, host, status, err); err != nil {
 				return false, err
 			}
 			return true, nil
@@ -458,10 +528,9 @@ func (svc *Service) startSetupExperienceStep(
 		vppApp.Platform = appID.Platform
 		commandUUID, err := svc.InstallVPPAppPostValidation(ctx, host, vppApp, fleet.HostSoftwareInstallOptions{
 			ForSetupExperience: true,
-			WithRetries:        true,
 		})
 		if err != nil {
-			if err := svc.markSetupExperienceStepFailed(ctx, status, err); err != nil {
+			if err := svc.markSetupExperienceStepFailed(ctx, host, status, err); err != nil {
 				return false, err
 			}
 			return true, nil
@@ -475,14 +544,14 @@ func (svc *Service) startSetupExperienceStep(
 
 	case status.InHouseAppID != nil:
 		if status.SoftwareTitleID == nil {
-			if err := svc.markSetupExperienceStepFailed(ctx, status, fmt.Errorf("missing software title ID for in-house app")); err != nil {
+			if err := svc.markSetupExperienceStepFailed(ctx, host, status, fmt.Errorf("missing software title ID for in-house app")); err != nil {
 				return false, err
 			}
 			return true, nil
 		}
 		commandUUID, err := svc.InstallInHouseAppForSetupExperience(ctx, host, *status.InHouseAppID, *status.SoftwareTitleID)
 		if err != nil {
-			if err := svc.markSetupExperienceStepFailed(ctx, status, err); err != nil {
+			if err := svc.markSetupExperienceStepFailed(ctx, host, status, err); err != nil {
 				return false, err
 			}
 			return true, nil
@@ -497,7 +566,7 @@ func (svc *Service) startSetupExperienceStep(
 	case status.SetupExperienceScriptID != nil:
 		script, err := svc.ds.GetSetupExperienceScriptByID(ctx, *status.SetupExperienceScriptID)
 		if err != nil {
-			if err := svc.markSetupExperienceStepFailed(ctx, status, err); err != nil {
+			if err := svc.markSetupExperienceStepFailed(ctx, host, status, err); err != nil {
 				return false, err
 			}
 			return true, nil
@@ -511,7 +580,7 @@ func (svc *Service) startSetupExperienceStep(
 			SetupExperienceScriptID: &scriptID,
 		})
 		if err != nil {
-			if err := svc.markSetupExperienceStepFailed(ctx, status, err); err != nil {
+			if err := svc.markSetupExperienceStepFailed(ctx, host, status, err); err != nil {
 				return false, err
 			}
 			return true, nil
@@ -527,7 +596,7 @@ func (svc *Service) startSetupExperienceStep(
 	return false, nil
 }
 
-func (svc *Service) markSetupExperienceStepFailed(ctx context.Context, status *fleet.SetupExperienceStatusResult, cause error) error {
+func (svc *Service) markSetupExperienceStepFailed(ctx context.Context, host *fleet.Host, status *fleet.SetupExperienceStatusResult, cause error) error {
 	msg := ""
 	if cause != nil {
 		msg = cause.Error()
@@ -539,6 +608,9 @@ func (svc *Service) markSetupExperienceStepFailed(ctx context.Context, status *f
 	status.Error = &msg
 	if err := svc.ds.UpdateSetupExperienceStatusResult(ctx, status); err != nil {
 		return ctxerr.Wrap(ctx, err, "mark setup experience step failed")
+	}
+	if err := maybeCancelPendingSetupExperienceSteps(ctx, svc.ds, host, svc.NewActivity); err != nil {
+		return ctxerr.Wrap(ctx, err, "handle required software failure")
 	}
 	return nil
 }

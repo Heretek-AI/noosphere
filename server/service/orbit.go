@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"log/slog"
 	"net/http"
 	"net/url"
@@ -2406,6 +2407,25 @@ func (svc *Service) GetSoftwareInstallDetails(ctx context.Context, installUUID s
 		return nil, ctxerr.Wrap(ctx, newNotFoundError(), "no installer found for this host")
 	}
 
+	if details.InstallerID != 0 && svc.softwareInstallStore != nil {
+		installer, err := svc.ds.GetSoftwareInstallerMetadataByID(ctx, details.InstallerID)
+		if err != nil {
+			if !fleet.IsNotFound(err) {
+				return nil, ctxerr.Wrap(ctx, err, "get software installer metadata for signed URL")
+			}
+		} else {
+			signedURL, err := svc.softwareInstallStore.Sign(ctx, installer.StorageID, fleet.SoftwareInstallerSignedURLExpiry)
+			if err != nil {
+				svc.logger.WarnContext(ctx, "failed to sign software installer URL", "installer_id", details.InstallerID, "err", err)
+			} else if signedURL != "" {
+				details.SoftwareInstallerURL = &fleet.SoftwareInstallerURL{
+					URL:      signedURL,
+					Filename: installer.Name,
+				}
+			}
+		}
+	}
+
 	var failures []string
 	scripts := []*string{&details.InstallScript, &details.PostInstallScript, &details.UninstallScript}
 	if details.VPPAppTeamID != nil {
@@ -2486,6 +2506,21 @@ func (svc *Service) OrbitDownloadSoftwareInstaller(ctx context.Context, installe
 	host, ok := hostctx.FromContext(ctx)
 	if !ok {
 		return nil, fleet.NewAuthRequiredError("internal error: missing host from request context")
+	}
+	if installerID == 0 {
+		active, err := svc.ds.HostHasActiveStoreAppInstall(ctx, host.ID)
+		if err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "check active Microsoft Store app install")
+		}
+		if !active {
+			return nil, fleet.NewUserMessageError(errors.New("Host doesn't have a pending install request for this software."), http.StatusForbidden)
+		}
+		const placeholder = "Fleet installs this app from the Microsoft Store.\n"
+		return &fleet.DownloadSoftwareInstallerPayload{
+			Filename:  "MicrosoftStoreApp.txt",
+			Installer: io.NopCloser(strings.NewReader(placeholder)),
+			Size:      int64(len(placeholder)),
+		}, nil
 	}
 	allowed, err := svc.ds.ValidateOrbitSoftwareInstallerAccess(ctx, host.ID, installerID)
 	if err != nil {

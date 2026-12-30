@@ -17,8 +17,10 @@ import (
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxdb"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
 	"github.com/Heretek-AI/noosphere/server/fleet"
+	apple_mdm "github.com/Heretek-AI/noosphere/server/mdm/apple"
 	microsoft_mdm "github.com/Heretek-AI/noosphere/server/mdm/microsoft"
 	common_mysql "github.com/Heretek-AI/noosphere/server/platform/mysql"
+	"github.com/google/uuid"
 )
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -736,6 +738,7 @@ func (svc *Service) BatchSetScripts(ctx context.Context, maybeTmID *uint, maybeT
 			// stays nil (Unassigned), which is fine: a dry run returns before
 			// anything fleet-specific is read or written.
 			if !dryRun || !fleet.IsNotFound(err) {
+				svc.authz.SkipAuthorization(ctx) // so that the proper HTTP status code is returned
 				return nil, err
 			}
 			newFleet = true
@@ -1262,45 +1265,169 @@ func (svc *Service) authorizeHostMDMCommand(ctx context.Context, hostID uint, ac
 	return host, nil
 }
 
+func hostLockWipeInvalidErr(msg string, status int) error {
+	return fleet.NewInvalidArgumentError("host_id", msg).WithStatus(status)
+}
+
+func (svc *Service) appleMDMHostInfo(ctx context.Context, host *fleet.Host) (*fleet.HostMDM, error) {
+	hostMDM, err := svc.ds.GetHostMDM(ctx, host.ID)
+	if err != nil {
+		if fleet.IsNotFound(err) {
+			return nil, nil
+		}
+		return nil, ctxerr.Wrap(ctx, err, "get host MDM info")
+	}
+	return hostMDM, nil
+}
+
+func (svc *Service) hostConnectedToFleetMDM(ctx context.Context, host *fleet.Host) (bool, error) {
+	connected, err := svc.ds.IsHostConnectedToFleetMDM(ctx, host)
+	if err != nil {
+		return false, ctxerr.Wrap(ctx, err, "checking if host is connected to Fleet MDM")
+	}
+	return connected, nil
+}
+
 func (svc *Service) LockHost(ctx context.Context, hostID uint, viewPIN bool) (string, error) {
 	host, err := svc.authorizeHostMDMCommand(ctx, hostID, "lock host")
 	if err != nil {
 		return "", err
 	}
-
-	// Personal (BYOD) Apple hosts must not be locked: locking would take over
-	// the user's own device. Android BYOD hosts can be locked because the
-	// command targets the work profile, so only non-Android hosts are checked.
-	if !fleet.IsAndroidPlatform(host.Platform) {
-		hostMDM, err := svc.ds.GetHostMDM(ctx, host.ID)
-		if err != nil {
-			return "", ctxerr.Wrap(ctx, err, "get host MDM info for lock host")
-		}
-		if hostMDM != nil && hostMDM.IsPersonalEnrollment {
-			return "", fleet.NewInvalidArgumentError("host_id", fleet.CantLockPersonalHostsMessage).WithStatus(http.StatusBadRequest)
+	platform := host.FleetPlatform()
+	if platform == "tvos" {
+		return "", hostLockWipeInvalidErr(fleet.CantLockTvOSHostsMessage, http.StatusUnprocessableEntity)
+	}
+	if platform == "windows" {
+		if err := svc.VerifyMDMWindowsConfigured(ctx); err != nil {
+			return "", err
 		}
 	}
+	if (platform == "windows" || platform == "linux") && host.ScriptsEnabled != nil && !*host.ScriptsEnabled {
+		return "", hostLockWipeInvalidErr("Couldn't lock host. To lock, deploy the fleetd agent with --enable-scripts", http.StatusUnprocessableEntity)
+	}
 
-	lockWipe, err := svc.ds.GetHostLockWipeStatus(ctx, host)
+	status, err := svc.ds.GetHostLockWipeStatus(ctx, host)
 	if err != nil {
 		return "", ctxerr.Wrap(ctx, err, "get host lock wipe status")
 	}
-	if lockWipe.IsLocked() || lockWipe.IsPendingLock() {
-		return "", ctxerr.Wrap(ctx, fleet.NewInvalidArgumentError("host_id", "Host is already locked or pending lock."))
+
+	checkCommonLockState := func() error {
+		if status.IsReset() {
+			if status.IsPendingWipe() {
+				return hostLockWipeInvalidErr("Host has pending reset request. Cannot process lock requests once host is reset.", http.StatusUnprocessableEntity)
+			}
+			return hostLockWipeInvalidErr("Host is reset. Cannot process lock requests once host is reset.", http.StatusUnprocessableEntity)
+		}
+		if status.IsPendingWipe() {
+			return hostLockWipeInvalidErr("Host has pending wipe request. Cannot process lock requests once host is wiped.", http.StatusUnprocessableEntity)
+		}
+		if status.IsWiped() {
+			return hostLockWipeInvalidErr("Cannot process lock requests once host is wiped.", http.StatusUnprocessableEntity)
+		}
+		if status.IsPendingLock() {
+			return hostLockWipeInvalidErr("Host has pending lock request. Host cannot be locked until lock is complete.", http.StatusUnprocessableEntity)
+		}
+		if status.IsLocked() {
+			return fleet.ConflictError{Message: "Host is already locked."}
+		}
+		return nil
 	}
 
-	var teamID uint
-	if host.TeamID != nil {
-		teamID = *host.TeamID
-	}
-	scriptReq := &fleet.HostScriptRequestPayload{
-		HostID:         host.ID,
-		TeamID:         teamID,
-		ScriptName:     "Lock host",
-		ScriptContents: "lock",
-	}
-	if err := svc.ds.LockHostViaScript(ctx, scriptReq, host.FleetPlatform()); err != nil {
-		return "", ctxerr.Wrap(ctx, err, "lock host")
+	var unlockPIN string
+	switch platform {
+	case "android":
+		if err := svc.VerifyMDMAndroidConfigured(ctx); err != nil {
+			return "", err
+		}
+		if status.IsPendingClearPasscode() {
+			return "", hostLockWipeInvalidErr("Host has pending clear passcode request. Host cannot be locked until clear passcode is complete.", http.StatusUnprocessableEntity)
+		}
+		if err := checkCommonLockState(); err != nil {
+			return "", err
+		}
+		if svc.androidSvc == nil {
+			return "", ctxerr.New(ctx, "Android MDM is not configured")
+		}
+		pin, err := svc.androidSvc.LockAndroidHost(ctx, host.ID)
+		if err != nil {
+			return "", err
+		}
+		unlockPIN = pin
+
+	case "darwin", "ios", "ipados":
+		if err := svc.VerifyMDMAppleConfigured(ctx); err != nil {
+			return "", hostLockWipeInvalidErr(fleet.AppleMDMNotConfiguredMessage, http.StatusBadRequest)
+		}
+		hostMDM, err := svc.appleMDMHostInfo(ctx, host)
+		if err != nil {
+			return "", err
+		}
+		if hostMDM != nil && hostMDM.IsPersonalEnrollment {
+			return "", hostLockWipeInvalidErr(fleet.CantLockPersonalHostsMessage, http.StatusBadRequest)
+		}
+		connected, err := svc.hostConnectedToFleetMDM(ctx, host)
+		if err != nil {
+			return "", err
+		}
+		if !connected {
+			return "", hostLockWipeInvalidErr("Can't lock the host because it doesn't have MDM turned on.", http.StatusUnprocessableEntity)
+		}
+		if platform == "ios" || platform == "ipados" {
+			if hostMDM == nil || !hostMDM.InstalledFromDep {
+				return "", hostLockWipeInvalidErr("Couldn't lock. This command isn't available for manually enrolled iOS/iPadOS hosts.", http.StatusBadRequest)
+			}
+		}
+		if err := checkCommonLockState(); err != nil {
+			return "", err
+		}
+		if svc.mdmAppleCommander != nil && svc.mdmStorage != nil {
+			cmdUUID := uuid.NewString()
+			if platform == "darwin" {
+				pin, err := svc.mdmAppleCommander.DeviceLock(ctx, host, cmdUUID)
+				if err != nil {
+					if notifErr, ok := errors.AsType[*apple_mdm.NotificationFailedError](err); ok {
+						svc.logger.WarnContext(ctx, "DeviceLock command enqueued but APNs push failed",
+							"host_uuid", host.UUID, "command_uuid", cmdUUID, "error", notifErr)
+					} else {
+						return "", ctxerr.Wrap(ctx, err, "enqueue DeviceLock command")
+					}
+				}
+				unlockPIN = pin
+			} else {
+				orgName := ""
+				if appCfg, cfgErr := svc.ds.AppConfig(ctx); cfgErr == nil {
+					orgName = appCfg.OrgInfo.OrgName
+				}
+				if err := svc.mdmAppleCommander.EnableLostMode(ctx, host, cmdUUID, orgName); err != nil {
+					if notifErr, ok := errors.AsType[*apple_mdm.NotificationFailedError](err); ok {
+						svc.logger.WarnContext(ctx, "EnableLostMode command enqueued but APNs push failed",
+							"host_uuid", host.UUID, "command_uuid", cmdUUID, "error", notifErr)
+					} else {
+						return "", ctxerr.Wrap(ctx, err, "enqueue EnableLostMode command")
+					}
+				}
+			}
+		}
+
+	case "windows", "linux":
+		if err := checkCommonLockState(); err != nil {
+			return "", err
+		}
+		var teamID uint
+		if host.TeamID != nil {
+			teamID = *host.TeamID
+		}
+		scriptReq := &fleet.HostScriptRequestPayload{
+			HostID:         host.ID,
+			TeamID:         teamID,
+			ScriptName:     "Lock host",
+			ScriptContents: "lock",
+		}
+		if err := svc.ds.LockHostViaScript(ctx, scriptReq, platform); err != nil {
+			return "", ctxerr.Wrap(ctx, err, "lock host")
+		}
+	default:
+		return "", hostLockWipeInvalidErr("Locking is not supported for this host's platform.", http.StatusUnprocessableEntity)
 	}
 
 	if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), fleet.ActivityTypeLockedHost{
@@ -1310,7 +1437,10 @@ func (svc *Service) LockHost(ctx context.Context, hostID uint, viewPIN bool) (st
 	}); err != nil {
 		return "", ctxerr.Wrap(ctx, err, "create activity for locking host")
 	}
-	return lockWipe.UnlockPIN, nil
+	if !viewPIN {
+		return "", nil
+	}
+	return unlockPIN, nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -1340,27 +1470,131 @@ func (svc *Service) UnlockHost(ctx context.Context, hostID uint) (*fleet.HostUnl
 	if err != nil {
 		return nil, err
 	}
-
-	lockWipe, err := svc.ds.GetHostLockWipeStatus(ctx, host)
+	platform := host.FleetPlatform()
+	if platform == "tvos" {
+		return nil, hostLockWipeInvalidErr(fleet.CantUnlockTvOSHostsMessage, http.StatusUnprocessableEntity)
+	}
+	if platform == "windows" {
+		if err := svc.VerifyMDMWindowsConfigured(ctx); err != nil {
+			return nil, err
+		}
+	}
+	if (platform == "windows" || platform == "linux") && host.ScriptsEnabled != nil && !*host.ScriptsEnabled {
+		return nil, hostLockWipeInvalidErr("Couldn't unlock host. To unlock, deploy the fleetd agent with --enable-scripts", http.StatusUnprocessableEntity)
+	}
+	status, err := svc.ds.GetHostLockWipeStatus(ctx, host)
 	if err != nil {
 		return nil, ctxerr.Wrap(ctx, err, "get host lock wipe status")
 	}
-	if err := svc.ds.UnlockHostManually(ctx, host.ID, host.FleetPlatform(), svc.clock.Now()); err != nil {
-		return nil, ctxerr.Wrap(ctx, err, "unlock host")
+
+	if platform == "android" {
+		if status.IsPendingLock() {
+			return nil, hostLockWipeInvalidErr("Host has pending lock request. Host cannot be unlocked until lock is complete.", http.StatusUnprocessableEntity)
+		}
+		if status.IsPendingWipe() {
+			return nil, hostLockWipeInvalidErr("Host has pending wipe request. Cannot process unlock requests once host is wiped.", http.StatusUnprocessableEntity)
+		}
+		if status.IsWiped() {
+			return nil, hostLockWipeInvalidErr("Host is wiped. Cannot process unlock requests once host is wiped.", http.StatusUnprocessableEntity)
+		}
+		if !status.IsAndroidUnlockPINAvailable() {
+			return nil, fleet.ConflictError{Message: "Host is already unlocked."}
+		}
+		if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), fleet.ActivityTypeViewedHostUnlockPIN{
+			HostID:          host.ID,
+			HostDisplayName: host.DisplayName(),
+			HostPlatform:    platform,
+		}); err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "create activity for viewing unlock PIN")
+		}
+		lockedAt := status.AndroidLockedAt()
+		return &fleet.HostUnlockResult{
+			UnlockPIN:     status.UnlockPIN,
+			LockedAt:      &lockedAt,
+			DeviceStatus:  fleet.DeviceStatusUnlocked,
+			PendingAction: fleet.PendingActionNone,
+		}, nil
+	}
+
+	if status.IsReset() {
+		if status.IsPendingWipe() {
+			return nil, hostLockWipeInvalidErr("Host has pending reset request. Cannot process unlock requests once host is reset.", http.StatusUnprocessableEntity)
+		}
+		return nil, hostLockWipeInvalidErr("Host is reset. Cannot process unlock requests once host is reset.", http.StatusUnprocessableEntity)
+	}
+	if status.IsPendingWipe() {
+		return nil, hostLockWipeInvalidErr("Host has pending wipe request. Cannot process unlock requests once host is wiped.", http.StatusUnprocessableEntity)
+	}
+	if status.IsWiped() {
+		return nil, hostLockWipeInvalidErr("Cannot process unlock requests once host is wiped.", http.StatusUnprocessableEntity)
+	}
+	if status.IsPendingLock() {
+		return nil, hostLockWipeInvalidErr("Host has pending lock request. Host cannot be unlocked until lock is complete.", http.StatusUnprocessableEntity)
+	}
+	if status.IsPendingUnlock() {
+		return nil, hostLockWipeInvalidErr("Host has pending unlock request.", http.StatusUnprocessableEntity)
+	}
+	if !status.IsLocked() {
+		return nil, fleet.ConflictError{Message: "Host is already unlocked."}
+	}
+
+	var result *fleet.HostUnlockResult
+	switch platform {
+	case "darwin":
+		if err := svc.ds.UnlockHostManually(ctx, host.ID, platform, svc.clock.Now().UTC()); err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "unlock host")
+		}
+		result = &fleet.HostUnlockResult{
+			UnlockPIN:     status.UnlockPIN,
+			DeviceStatus:  fleet.DeviceStatusLocked,
+			PendingAction: fleet.PendingActionUnlock,
+		}
+	case "ios", "ipados":
+		if svc.mdmAppleCommander != nil && svc.mdmStorage != nil {
+			cmdUUID := uuid.NewString()
+			if err := svc.mdmAppleCommander.DisableLostMode(ctx, host, cmdUUID); err != nil {
+				if notifErr, ok := errors.AsType[*apple_mdm.NotificationFailedError](err); ok {
+					svc.logger.WarnContext(ctx, "DisableLostMode command enqueued but APNs push failed",
+						"host_uuid", host.UUID, "command_uuid", cmdUUID, "error", notifErr)
+				} else {
+					return nil, ctxerr.Wrap(ctx, err, "enqueue DisableLostMode command")
+				}
+			}
+		}
+		result = &fleet.HostUnlockResult{
+			DeviceStatus:  fleet.DeviceStatusLocked,
+			PendingAction: fleet.PendingActionUnlock,
+		}
+	case "windows", "linux":
+		var teamID uint
+		if host.TeamID != nil {
+			teamID = *host.TeamID
+		}
+		scriptReq := &fleet.HostScriptRequestPayload{
+			HostID:         host.ID,
+			TeamID:         teamID,
+			ScriptName:     "Unlock host",
+			ScriptContents: "unlock",
+		}
+		if err := svc.ds.UnlockHostViaScript(ctx, scriptReq, platform); err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "unlock host")
+		}
+		result = &fleet.HostUnlockResult{
+			DeviceStatus:  fleet.DeviceStatusLocked,
+			PendingAction: fleet.PendingActionUnlock,
+		}
+	default:
+		return nil, hostLockWipeInvalidErr("Unlocking is not supported for this host's platform.", http.StatusUnprocessableEntity)
 	}
 
 	if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), fleet.ActivityTypeUnlockedHost{
 		HostID:          host.ID,
 		HostDisplayName: host.DisplayName(),
-		HostPlatform:    host.FleetPlatform(),
+		HostPlatform:    platform,
 	}); err != nil {
 		return nil, ctxerr.Wrap(ctx, err, "create activity for unlocking host")
 	}
-	return &fleet.HostUnlockResult{
-		UnlockPIN:     lockWipe.UnlockPIN,
-		DeviceStatus:  lockWipe.DeviceStatus(),
-		PendingAction: fleet.PendingActionUnlock,
-	}, nil
+	return result, nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -1382,55 +1616,93 @@ func (svc *Service) WipeHost(ctx context.Context, hostID uint) error {
 	if err != nil {
 		return err
 	}
-
-	// Personal (BYOD) Apple hosts must not be wiped: wiping would erase the
-	// user's own device. Android BYOD hosts can be wiped because the command
-	// removes the work profile only, so only non-Android hosts are checked.
-	if !fleet.IsAndroidPlatform(host.Platform) {
-		hostMDM, err := svc.ds.GetHostMDM(ctx, host.ID)
+	platform := host.FleetPlatform()
+	if platform == "windows" {
+		if err := svc.VerifyMDMWindowsConfigured(ctx); err != nil {
+			return err
+		}
+		connected, err := svc.hostConnectedToFleetMDM(ctx, host)
 		if err != nil {
-			return ctxerr.Wrap(ctx, err, "get host MDM info for wipe host")
+			return err
 		}
-		if hostMDM != nil && hostMDM.IsPersonalEnrollment {
-			return fleet.NewInvalidArgumentError("host_id", fleet.CantWipePersonalHostsMessage).WithStatus(http.StatusBadRequest)
-		}
-	}
-
-	if host.FleetPlatform() == "android" {
-		if err := fleet.ValidateAndroidWipeRequest(ctx, svc.ds, host); err != nil {
-			return ctxerr.Wrap(ctx, err, "validate android wipe request")
+		if !connected {
+			return fleet.NewInvalidArgumentError("host_id", "Can't wipe the host because it doesn't have MDM turned on.")
 		}
 	}
-
-	// the wipe command requires the host to be MDM-enrolled in Fleet
-	connected, err := svc.ds.IsHostConnectedToFleetMDM(ctx, host)
-	if err != nil {
-		return ctxerr.Wrap(ctx, err, "checking if host is connected to Fleet")
+	if platform == "linux" && host.ScriptsEnabled != nil && !*host.ScriptsEnabled {
+		return hostLockWipeInvalidErr("Couldn't wipe host. To wipe, deploy the fleetd agent with --enable-scripts", http.StatusUnprocessableEntity)
 	}
-	if !connected {
-		return ctxerr.Wrap(ctx, fleet.NewInvalidArgumentError("host_id", "Can't wipe the host because it doesn't have MDM turned on."))
-	}
-
-	// validations based on host's actions status (pending lock, unlock, wipe)
-	lockWipe, err := svc.ds.GetHostLockWipeStatus(ctx, host)
+	status, err := svc.ds.GetHostLockWipeStatus(ctx, host)
 	if err != nil {
 		return ctxerr.Wrap(ctx, err, "get host lock/wipe status")
 	}
-	if err := lockWipe.ValidateWipeRequest(); err != nil {
-		return ctxerr.Wrap(ctx, err)
-	}
 
-	switch host.FleetPlatform() {
+	switch platform {
 	case "android":
+		if err := fleet.ValidateAndroidWipeRequest(ctx, svc.ds, host); err != nil {
+			return ctxerr.Wrap(ctx, err, "validate android wipe request")
+		}
+		if err := status.ValidateWipeRequest(); err != nil {
+			return ctxerr.Wrap(ctx, err)
+		}
+		if svc.androidSvc == nil {
+			return ctxerr.New(ctx, "Android MDM is not configured")
+		}
 		if err := svc.androidSvc.WipeAndroidHost(ctx, host.ID); err != nil {
 			return ctxerr.Wrap(ctx, err, "enqueuing wipe request for android")
 		}
+
+	case "darwin", "ios", "ipados", "tvos":
+		if err := svc.VerifyMDMAppleConfigured(ctx); err != nil {
+			return hostLockWipeInvalidErr(fleet.AppleMDMNotConfiguredMessage, http.StatusBadRequest)
+		}
+		hostMDM, err := svc.appleMDMHostInfo(ctx, host)
+		if err != nil {
+			return err
+		}
+		if hostMDM != nil && hostMDM.IsPersonalEnrollment {
+			return hostLockWipeInvalidErr(fleet.CantWipePersonalHostsMessage, http.StatusBadRequest)
+		}
+		connected, err := svc.hostConnectedToFleetMDM(ctx, host)
+		if err != nil {
+			return err
+		}
+		if !connected {
+			return fleet.NewInvalidArgumentError("host_id", "Can't wipe the host because it doesn't have MDM turned on.")
+		}
+		if err := status.ValidateWipeRequest(); err != nil {
+			return ctxerr.Wrap(ctx, err)
+		}
+		if svc.mdmAppleCommander != nil && svc.mdmStorage != nil {
+			cmdUUID := uuid.NewString()
+			if err := svc.mdmAppleCommander.EraseDevice(ctx, host, cmdUUID); err != nil {
+				if notifErr, ok := errors.AsType[*apple_mdm.NotificationFailedError](err); ok {
+					svc.logger.WarnContext(ctx, "EraseDevice command enqueued but APNs push failed",
+						"host_uuid", host.UUID, "command_uuid", cmdUUID, "error", notifErr)
+				} else {
+					return ctxerr.Wrap(ctx, err, "enqueue EraseDevice command")
+				}
+			}
+		}
+
 	case "windows":
+		if status.WipeQueuedAfterReset {
+			return hostLockWipeInvalidErr("Host has pending wipe request. The host will be wiped if the reset doesn't complete.", http.StatusUnprocessableEntity)
+		}
+		if !status.IsReset() {
+			if err := status.ValidateWipeRequest(); err != nil {
+				return ctxerr.Wrap(ctx, err)
+			}
+		}
 		cmd := microsoft_mdm.RemoteWipeCmd(fleet.WindowsRemoteWipeProtected)
 		if err := svc.ds.WipeHostViaWindowsMDM(ctx, host, cmd); err != nil {
 			return ctxerr.Wrap(ctx, err, "enqueuing wipe request for windows")
 		}
+
 	case "linux":
+		if err := status.ValidateWipeRequest(); err != nil {
+			return ctxerr.Wrap(ctx, err)
+		}
 		var teamID uint
 		if host.TeamID != nil {
 			teamID = *host.TeamID
@@ -1441,9 +1713,12 @@ func (svc *Service) WipeHost(ctx context.Context, hostID uint) error {
 			ScriptName:     "Wipe host",
 			ScriptContents: "wipe",
 		}
-		if err := svc.ds.WipeHostViaScript(ctx, scriptReq, host.FleetPlatform()); err != nil {
+		if err := svc.ds.WipeHostViaScript(ctx, scriptReq, platform); err != nil {
 			return ctxerr.Wrap(ctx, err, "enqueuing wipe request for linux")
 		}
+
+	default:
+		return hostLockWipeInvalidErr("Wiping is not supported for this host's platform.", http.StatusUnprocessableEntity)
 	}
 
 	if err := svc.NewActivity(
@@ -1452,7 +1727,7 @@ func (svc *Service) WipeHost(ctx context.Context, hostID uint) error {
 		fleet.ActivityTypeWipedHost{
 			HostID:          host.ID,
 			HostDisplayName: host.DisplayName(),
-			HostPlatform:    host.FleetPlatform(),
+			HostPlatform:    platform,
 		},
 	); err != nil {
 		return ctxerr.Wrap(ctx, err, "create activity for wipe host request")
@@ -1479,24 +1754,34 @@ func (svc *Service) ResetHost(ctx context.Context, hostID uint) error {
 		return err
 	}
 	if host.FleetPlatform() != "windows" {
-		return ctxerr.Wrap(ctx, fleet.NewInvalidArgumentError("host_id", "Reset is only available for Windows hosts."))
+		return hostLockWipeInvalidErr("Reset is only available for Windows hosts.", http.StatusUnprocessableEntity)
 	}
-
-	connected, err := svc.ds.IsHostConnectedToFleetMDM(ctx, host)
+	if err := svc.VerifyMDMWindowsConfigured(ctx); err != nil {
+		return err
+	}
+	connected, err := svc.hostConnectedToFleetMDM(ctx, host)
 	if err != nil {
-		return ctxerr.Wrap(ctx, err, "checking if host is connected to Fleet")
+		return err
 	}
 	if !connected {
-		return ctxerr.Wrap(ctx, fleet.NewInvalidArgumentError("host_id", "Can't reset the host because it doesn't have MDM turned on."))
+		return hostLockWipeInvalidErr("Can't reset the host because it doesn't have MDM turned on.", http.StatusUnprocessableEntity)
 	}
-	lockWipe, err := svc.ds.GetHostLockWipeStatus(ctx, host)
+	status, err := svc.ds.GetHostLockWipeStatus(ctx, host)
 	if err != nil {
 		return ctxerr.Wrap(ctx, err, "get host lock/wipe status")
 	}
-	if err := lockWipe.ValidateWipeRequest(); err != nil {
+	if status.IsReset() {
+		if status.IsPendingWipe() {
+			return hostLockWipeInvalidErr("Host has pending reset request. The host will be reset when it comes online.", http.StatusUnprocessableEntity)
+		}
+		return fleet.ConflictError{Message: "Host is already reset."}
+	}
+	if status.IsPendingLock() {
+		return hostLockWipeInvalidErr("Host has pending lock request. Host cannot be reset until lock is complete.", http.StatusUnprocessableEntity)
+	}
+	if err := status.ValidateWipeRequest(); err != nil {
 		return ctxerr.Wrap(ctx, err)
 	}
-
 	cmd := microsoft_mdm.RemoteWipeCmd(fleet.WindowsRemoteWipePersistProvisionedData)
 	if err := svc.ds.WipeHostViaWindowsMDM(ctx, host, cmd); err != nil {
 		return ctxerr.Wrap(ctx, err, "enqueuing reset request for windows")

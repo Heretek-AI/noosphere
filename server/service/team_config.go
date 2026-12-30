@@ -668,6 +668,11 @@ func (svc *Service) applyTeamMDMPayload(
 		}
 		if p.LockEndUserInfo.Valid {
 			newSetup.LockEndUserInfo = p.LockEndUserInfo
+		} else if p.EnableEndUserAuthentication.Valid &&
+			p.EnableEndUserAuthentication.Value != oldSetup.EnableEndUserAuthentication {
+			// When EUA changes and LockEndUserInfo is not explicitly set, keep
+			// LockEndUserInfo in step with EUA.
+			newSetup.LockEndUserInfo = optjson.SetBool(p.EnableEndUserAuthentication.Value)
 		}
 		if p.EnableReleaseDeviceManually.Valid {
 			newSetup.EnableReleaseDeviceManually = p.EnableReleaseDeviceManually
@@ -735,7 +740,9 @@ func (svc *Service) applyTeamMDMPayload(
 			}
 		}
 		if newSetup.EnableEndUserAuthentication && !oldSetup.EnableEndUserAuthentication {
-			if appCfg.MDM.EndUserAuthentication.IsEmpty() {
+			if !appleEnabled {
+				invalid.Append("setup_experience.enable_end_user_authentication", setupExperienceNeedsMDMMessage)
+			} else if !specMode && appCfg.MDM.EndUserAuthentication.IsEmpty() {
 				invalid.Append("setup_experience.enable_end_user_authentication",
 					`Couldn't enable setup_experience.enable_end_user_authentication because no IdP is configured for MDM features.`)
 			} else if teamID != 0 {

@@ -160,6 +160,7 @@ func (svc *Service) ListSoftware(ctx context.Context, opt fleet.SoftwareListOpti
 		opt.ListOptions.OrderDirection = fleet.OrderDescending
 	}
 	opt.WithHostCounts = true
+	opt.IncludeCVEScores = true
 
 	softwares, meta, err := svc.ds.ListSoftware(ctx, opt)
 	if err != nil {

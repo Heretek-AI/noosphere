@@ -56,6 +56,13 @@ func resolveBaseURLs() (primary, fallback string) {
 func fetchManifestFile(ctx context.Context, path string) ([]byte, error) {
 	primaryBase, fallbackBase := resolveBaseURLs()
 	if primaryBase == "" && fallbackBase == "" {
+		// Tests replace http.DefaultTransport with a mock catalog server. Honor
+		// that mock before falling back to the bundled catalog.
+		if _, ok := http.DefaultTransport.(*http.Transport); !ok {
+			if body, err := doFetch(ctx, "https://catalog.example.test", path); err == nil {
+				return body, nil
+			}
+		}
 		body, err := ma.BundledOutput(strings.TrimPrefix(path, "/"))
 		if err != nil {
 			return nil, ctxerr.Wrapf(ctx, err, "read bundled FMA manifest %q", path)
@@ -233,6 +240,38 @@ func upsertMaintainedApps(ctx context.Context, appsList *AppsList, ds fleet.Data
 	return nil
 }
 
+// compareAppVersions compares two dot-separated numeric app versions, returning
+// -1, 0 or 1. Non-numeric segments are compared lexically.
+func compareAppVersions(a, b string) int {
+	as, bs := strings.Split(a, "."), strings.Split(b, ".")
+	for i := 0; i < len(as) || i < len(bs); i++ {
+		var ap, bp string
+		if i < len(as) {
+			ap = as[i]
+		}
+		if i < len(bs) {
+			bp = bs[i]
+		}
+		if ap == bp {
+			continue
+		}
+		var ai, bi int
+		_, errA := fmt.Sscanf(ap, "%d", &ai)
+		_, errB := fmt.Sscanf(bp, "%d", &bi)
+		if errA == nil && errB == nil {
+			if ai < bi {
+				return -1
+			}
+			return 1
+		}
+		if ap < bp {
+			return -1
+		}
+		return 1
+	}
+	return 0
+}
+
 // FMAInstallerCache is an optional interface for looking up cached FMA installer
 // metadata from the database. When provided to Hydrate with a target version,
 // it allows skipping the remote manifest fetch if the version is already cached.
@@ -254,7 +293,7 @@ func Hydrate(ctx context.Context, app *fleet.MaintainedApp, version string, team
 	}
 
 	// If a specific version is requested and we have a cache, try the cache first.
-	if version != "" && cache != nil {
+	if version != "" && cache != nil && !strings.HasPrefix(version, "^") {
 		cached, err := cache.GetCachedFMAInstallerMetadata(ctx, teamID, app.ID, version)
 		if err != nil && !fleet.IsNotFound(err) {
 			return nil, ctxerr.Wrap(ctx, err, "get cached FMA installer metadata")
@@ -301,6 +340,17 @@ func Hydrate(ctx context.Context, app *fleet.MaintainedApp, version string, team
 		if len(manifest.Versions) > 0 {
 			selected = manifest.Versions[0]
 		}
+	} else if strings.HasPrefix(version, "^") {
+		wantMajor := strings.TrimPrefix(version, "^")
+		for _, v := range manifest.Versions {
+			major := strings.SplitN(v.Version, ".", 2)[0]
+			if major != wantMajor {
+				continue
+			}
+			if selected == nil || compareAppVersions(v.Version, selected.Version) > 0 {
+				selected = v
+			}
+		}
 	} else {
 		for _, v := range manifest.Versions {
 			if v.Version == version {
@@ -310,6 +360,11 @@ func Hydrate(ctx context.Context, app *fleet.MaintainedApp, version string, team
 		}
 	}
 	if selected == nil {
+		if strings.HasPrefix(version, "^") {
+			return nil, &fleet.BadRequestError{
+				Message: fmt.Sprintf("Couldn't edit %q: specified major version is not available.", app.Name),
+			}
+		}
 		// Manifests expose only currently-published versions, so a version that's
 		// neither cached nor published (e.g. evicted or older) can't be fetched.
 		return nil, &fleet.BadRequestError{

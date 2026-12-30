@@ -360,10 +360,20 @@ func (svc *Service) BatchApplyCertificateAuthorities(ctx context.Context, incomi
 			return fleet.CertificateAuthorityChanges{}, fleet.NewInvalidArgumentError(field, fmt.Sprintf("%s: %s", field, reason))
 		}
 		lower := strings.ToLower(name)
-		if _, ok := seenNames[lower]; ok {
+		if previous, ok := seenNames[lower]; ok {
+			// Report the incoming CA that introduces the collision. When one
+			// of the two is an existing CA being kept (for example an EJBCA CA
+			// in the spec and a new custom SCEP CA sharing its name), name the
+			// new CA that is colliding with the stored one.
+			reportName := name
+			previousExisting := existingByKey[previous.ca.Type+"|"+lower] != nil
+			currentExisting := existingByKey[d.ca.Type+"|"+lower] != nil
+			if currentExisting && !previousExisting {
+				reportName = ptr.ValOrZero(previous.ca.Name)
+			}
 			field := fmt.Sprintf("certificate_authorities.%s", d.groupKey)
 			return fleet.CertificateAuthorityChanges{}, fleet.NewInvalidArgumentError(field,
-				fmt.Sprintf("%s: %q name is already used by another certificate authority. Please choose a different name and try again.", field, name))
+				fmt.Sprintf("%s: %q name is already used by another certificate authority. Please choose a different name and try again.", field, reportName))
 		}
 		seenNames[lower] = d
 	}

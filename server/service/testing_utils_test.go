@@ -144,6 +144,11 @@ func newTestServiceWithConfig(t *testing.T, ds fleet.Datastore, fleetConfig conf
 				return nil, nil
 			}
 		}
+		if mockDS.GetVPPAppMetadataByAdamIDPlatformTeamIDFunc == nil {
+			mockDS.GetVPPAppMetadataByAdamIDPlatformTeamIDFunc = func(ctx context.Context, adamID string, platform fleet.InstallableDevicePlatform, teamID *uint) (*fleet.VPPApp, error) {
+				return nil, newNotFoundError()
+			}
+		}
 		if mockDS.WebhooksAndTicketsByPolicyNameFunc == nil {
 			mockDS.WebhooksAndTicketsByPolicyNameFunc = func(ctx context.Context, teamID *uint, names []string) (map[string]bool, error) {
 				return nil, nil
@@ -1638,7 +1643,7 @@ func startFMAServers(t *testing.T, ds fleet.Datastore, states map[string]*fmaTes
 		t.Fatalf("could not locate myself to serve apps.json file")
 	}
 	repoRoot := filepath.Dir(filepath.Dir(filepath.Dir(thisFile)))
-	appsJSONPath := filepath.Join(repoRoot, "ee", "maintained-apps", "outputs", "apps.json")
+	appsJSONPath := filepath.Join(repoRoot, "pkg", "appcatalog", "outputs", "apps.json")
 
 	manifestServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/apps.json" {

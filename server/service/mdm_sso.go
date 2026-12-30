@@ -890,6 +890,9 @@ func (svc *Service) GetMDMAccountDrivenEnrollmentSSOURL(ctx context.Context, enr
 	if err != nil {
 		return "", ctxerr.Wrap(ctx, err, "get app config for account-driven enrollment SSO")
 	}
+	if appCfg.MDM.OnlyAllowAppleBusinessEnrollment {
+		return "", &fleet.ABOnlyEnrollmentForbiddenError{}
+	}
 	baseURL, err := url.Parse(appCfg.MDMUrl())
 	if err != nil {
 		return "", ctxerr.Wrap(ctx, err, "parse MDM URL for account-driven enrollment SSO")
@@ -911,6 +914,13 @@ func (svc *Service) GetMDMAppleAccountEnrollmentProfile(ctx context.Context, enr
 	if enrollRef == "" {
 		return nil, &fleet.BadRequestError{Message: "missing enrollment reference"}
 	}
+	appCfg, err := svc.ds.AppConfig(ctx)
+	if err != nil {
+		return nil, ctxerr.Wrap(ctx, err, "get app config for account-driven enrollment")
+	}
+	if appCfg.MDM.OnlyAllowAppleBusinessEnrollment {
+		return nil, &fleet.ABOnlyEnrollmentForbiddenError{}
+	}
 	challenge, err := svc.ds.ConsumeADUEEnrollmentChallenge(ctx, enrollRef)
 	if err != nil {
 		return nil, err
@@ -918,10 +928,6 @@ func (svc *Service) GetMDMAppleAccountEnrollmentProfile(ctx context.Context, enr
 	account, err := svc.ds.GetMDMIdPAccountByUUID(ctx, challenge.IdPAccountUUID)
 	if err != nil {
 		return nil, ctxerr.Wrap(ctx, err, "get IdP account for account-driven enrollment")
-	}
-	appCfg, err := svc.ds.AppConfig(ctx)
-	if err != nil {
-		return nil, ctxerr.Wrap(ctx, err, "get app config for account-driven enrollment")
 	}
 	topic, err := apple_mdm.MDMPushCertTopic(ctx, svc.ds)
 	if err != nil {

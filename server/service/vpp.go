@@ -13,6 +13,7 @@ import (
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
 	"github.com/Heretek-AI/noosphere/server/contexts/viewer"
 	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/mdm/msstore"
 	"github.com/Heretek-AI/noosphere/server/platform/endpointer"
 	platform_http "github.com/Heretek-AI/noosphere/server/platform/http"
 	"github.com/Heretek-AI/noosphere/server/ptr"
@@ -44,8 +45,35 @@ func getAppStoreAppsEndpoint(ctx context.Context, request interface{}, svc fleet
 	return &getAppStoreAppsResponse{AppStoreApps: apps}, nil
 }
 
+// vppAutoUpdateSupported reports whether App Store auto-update scheduling is
+// available for the platform. It is supported for iOS and iPadOS apps only.
+func vppAutoUpdateSupported(platform fleet.InstallableDevicePlatform) bool {
+	return platform == fleet.IOSPlatform || platform == fleet.IPadOSPlatform
+}
+
+func normalizeVPPAutoUpdateConfig(platform fleet.InstallableDevicePlatform, enabled *bool, start, end *string) (*bool, *string, *string, error) {
+	if !vppAutoUpdateSupported(platform) {
+		return nil, nil, nil, nil
+	}
+	if enabled == nil || !*enabled {
+		return enabled, start, end, nil
+	}
+	schedule := fleet.SoftwareAutoUpdateSchedule{
+		SoftwareAutoUpdateConfig: fleet.SoftwareAutoUpdateConfig{
+			AutoUpdateEnabled:   enabled,
+			AutoUpdateStartTime: start,
+			AutoUpdateEndTime:   end,
+		},
+	}
+	if err := schedule.WindowIsValid(); err != nil {
+		return nil, nil, nil, err
+	}
+	return enabled, start, end, nil
+}
+
 func (svc *Service) GetAppStoreApps(ctx context.Context, teamID *uint, vppTokenID *uint) ([]*fleet.VPPApp, error) {
 	if teamID == nil {
+		svc.authz.SkipAuthorization(ctx) // so that the proper HTTP status code is returned
 		return nil, fleet.NewInvalidArgumentError("fleet_id", "fleet_id is required")
 	}
 	if err := svc.authz.Authorize(ctx, &fleet.VPPApp{TeamID: teamID}, fleet.ActionRead); err != nil {
@@ -147,13 +175,54 @@ func (svc *Service) AddAppStoreApp(ctx context.Context, teamID *uint, team fleet
 	if err := svc.authz.Authorize(ctx, &fleet.VPPApp{TeamID: teamID}, fleet.ActionWrite); err != nil {
 		return nil, err
 	}
-	if err := svc.requireAppleMDMForApps(ctx); err != nil {
-		return nil, err
+	if team.Platform == "" && msstore.LooksLikeStoreID(team.AdamID) {
+		return nil, fleet.NewInvalidArgumentError("platform", fleet.MicrosoftStorePlatformRequiredMessage).WithStatus(http.StatusUnprocessableEntity)
+	}
+	if team.Platform != "" && team.Platform != fleet.WindowsPlatform &&
+		softwareInstallerScriptFieldPresent(team.InstallScript, team.UninstallScript, team.PreInstallQuery, team.PostInstallScript) {
+		field := firstSoftwareInstallerScriptField(team.InstallScript, team.UninstallScript, team.PreInstallQuery, team.PostInstallScript)
+		return nil, fleet.NewInvalidArgumentError(field, fleet.AppStoreAppScriptFieldUnsupportedMessage(field, team.Platform, false)).WithStatus(http.StatusBadRequest)
+	}
+	if team.Platform == fleet.WindowsPlatform {
+		return svc.addMicrosoftStoreApp(ctx, teamID, team)
+	}
+	if team.Platform == fleet.AndroidPlatform {
+		return svc.addAndroidApp(ctx, teamID, team)
+	}
+	if team.Platform.IsApplePlatform() {
+		if err := svc.requireAppleMDMForApps(ctx); err != nil {
+			return nil, err
+		}
 	}
 	if err := svc.ensureTeamExists(ctx, teamID); err != nil {
 		return nil, err
 	}
-	token, err := svc.selectVPPToken(ctx, teamID, team.VPPTokenID, "Couldn't add software.")
+	// When adding a new version of an app already present in the fleet, inherit
+	// the token bound to the existing version unless the caller explicitly
+	// selected one, and reject a conflicting explicit token before fetching
+	// metadata from the wrong token.
+	overrideTokenID := team.VPPTokenID
+	if team.Platform != "" {
+		existing, err := svc.ds.GetVPPAppMetadataByAdamIDPlatformTeamID(ctx, team.AdamID, team.Platform, teamID)
+		switch {
+		case err == nil:
+			if existing.VPPTokenID != nil {
+				if overrideTokenID != nil && *overrideTokenID != *existing.VPPTokenID {
+					existingTokenName := fmt.Sprintf("%d", *existing.VPPTokenID)
+					if tok, tokErr := svc.ds.GetVPPToken(ctx, *existing.VPPTokenID); tokErr == nil {
+						existingTokenName = tok.Location
+					}
+					return nil, fleet.ConflictError{Message: fmt.Sprintf("Couldn't add software. %s (%s) is already added to this fleet from the %q VPP token.", existing.Name, team.Platform.DisplayName(), existingTokenName)}
+				}
+				if overrideTokenID == nil {
+					overrideTokenID = existing.VPPTokenID
+				}
+			}
+		case !fleet.IsNotFound(err):
+			return nil, ctxerr.Wrap(ctx, err, "check existing App Store app token")
+		}
+	}
+	token, err := svc.selectVPPToken(ctx, teamID, overrideTokenID, "Couldn't add software.")
 	if err != nil {
 		return nil, err
 	}
@@ -163,11 +232,17 @@ func (svc *Service) AddAppStoreApp(ctx context.Context, teamID *uint, team fleet
 	}
 	platform := team.Platform
 	if platform == "" {
-		if len(metadata) != 1 {
-			return nil, fleet.NewInvalidArgumentError("platform", "platform is required for an app available on more than one platform").WithStatus(http.StatusUnprocessableEntity)
-		}
-		for p := range metadata {
-			platform = p
+		switch {
+		case len(metadata) == 1:
+			for p := range metadata {
+				platform = p
+			}
+		default:
+			if _, ok := metadata[fleet.MacOSPlatform]; ok {
+				platform = fleet.MacOSPlatform
+			} else {
+				return nil, fleet.NewInvalidArgumentError("platform", "platform is required for an app available on more than one platform").WithStatus(http.StatusUnprocessableEntity)
+			}
 		}
 	}
 	appMeta, ok := metadata[platform]
@@ -188,7 +263,7 @@ func (svc *Service) AddAppStoreApp(ctx context.Context, teamID *uint, team fleet
 		if existing.VPPTokenID != nil && *existing.VPPTokenID != token.ID {
 			existingTokenName := fmt.Sprintf("%d", *existing.VPPTokenID)
 			if tok, tokErr := svc.ds.GetVPPToken(ctx, *existing.VPPTokenID); tokErr == nil {
-				existingTokenName = tok.OrgName
+				existingTokenName = tok.Location
 			}
 			return nil, fleet.ConflictError{Message: fmt.Sprintf("Couldn't add software. %s (%s) is already added to this fleet from the %q VPP token.", appMeta.Name, platform.DisplayName(), existingTokenName)}
 		}
@@ -196,11 +271,19 @@ func (svc *Service) AddAppStoreApp(ctx context.Context, teamID *uint, team fleet
 		if err != nil {
 			return nil, ctxerr.Wrap(ctx, err, "check App Store app version count")
 		}
+		if platform == fleet.MacOSPlatform && count > 0 {
+			return nil, fleet.ConflictError{Message: "Couldn't add. macOS App Store apps can only have one version."}
+		}
 		if versionExists {
+			if versionName == fleet.DefaultAppStoreAppVersionName {
+				teamName, _ := svc.vppTeamName(ctx, teamID)
+				return nil, fleet.ConflictError{Message: fmt.Sprintf(fleet.AppStoreAppAlreadyAddedMessage, appMeta.Name,
+					"an App Store app", ptr.ValOrZero(teamName))}
+			}
 			return nil, fleet.ConflictError{Message: fmt.Sprintf("Couldn't add software. A version named %q already exists for this app in this fleet.", versionName)}
 		}
 		if count >= fleet.MaxAppStoreAppVersions {
-			return nil, fleet.NewInvalidArgumentError("name", fmt.Sprintf("App Store apps can have at most %d versions per fleet.", fleet.MaxAppStoreAppVersions)).WithStatus(http.StatusUnprocessableEntity)
+			return nil, fleet.NewInvalidArgumentError("name", fmt.Sprintf("App Store apps can have at most %d versions per fleet.", fleet.MaxAppStoreAppVersions)).WithStatus(http.StatusBadRequest)
 		}
 	} else if !fleet.IsNotFound(err) {
 		return nil, ctxerr.Wrap(ctx, err, "check existing App Store app")
@@ -209,11 +292,21 @@ func (svc *Service) AddAppStoreApp(ctx context.Context, teamID *uint, team fleet
 	if err != nil {
 		return nil, err
 	}
-	categoryIDs, err := svc.vppCategoryIDs(ctx, teamID, team.Categories)
+	categories := translateSoftwareCategoryNames(team.Categories)
+	categoryIDs, err := svc.vppCategoryIDs(ctx, teamID, categories)
 	if err != nil {
 		return nil, err
 	}
 	cfg, _, err := decodeVPPConfiguration(platform, json.RawMessage(team.Configuration))
+	if err != nil {
+		return nil, err
+	}
+	if err := svc.validateVPPConfigVitalRefs(ctx, platform, cfg); err != nil {
+		return nil, err
+	}
+	autoUpdateEnabled, autoUpdateStart, autoUpdateEnd, err := normalizeVPPAutoUpdateConfig(
+		platform, team.AutoUpdateEnabled, team.AutoUpdateStartTime, team.AutoUpdateEndTime,
+	)
 	if err != nil {
 		return nil, err
 	}
@@ -230,13 +323,13 @@ func (svc *Service) AddAppStoreApp(ctx context.Context, teamID *uint, team fleet
 			LabelsIncludeAll:     team.LabelsIncludeAll,
 			ValidatedLabels:      labelsScope,
 			AddAutoInstallPolicy: team.AddAutoInstallPolicy,
-			Categories:           team.Categories,
+			Categories:           categories,
 			CategoryIDs:          categoryIDs,
 			DisplayName:          team.DisplayName,
 			Configuration:        cfg,
-			AutoUpdateEnabled:    team.AutoUpdateEnabled,
-			AutoUpdateStartTime:  team.AutoUpdateStartTime,
-			AutoUpdateEndTime:    team.AutoUpdateEndTime,
+			AutoUpdateEnabled:    autoUpdateEnabled,
+			AutoUpdateStartTime:  autoUpdateStart,
+			AutoUpdateEndTime:    autoUpdateEnd,
 			InstallScript:        team.InstallScript,
 			UninstallScript:      team.UninstallScript,
 			PreInstallQuery:      team.PreInstallQuery,
@@ -281,6 +374,21 @@ func (svc *Service) AddAppStoreApp(ctx context.Context, teamID *uint, team fleet
 		}
 		if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), act); err != nil {
 			return nil, err
+		}
+		if policy := added.AddedAutomaticInstallPolicy; policy != nil {
+			teamIDValue := int64(ptr.ValOrZero(teamID))
+			var policyTeamName *string
+			if teamIDValue != 0 {
+				policyTeamName = teamName
+			}
+			if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), fleet.ActivityTypeCreatedPolicy{
+				ID:       policy.ID,
+				Name:     policy.Name,
+				TeamID:   &teamIDValue,
+				TeamName: policyTeamName,
+			}); err != nil {
+				return nil, err
+			}
 		}
 	}
 	return added, nil
@@ -370,16 +478,11 @@ func (svc *Service) UpdateAppStoreApp(ctx context.Context, titleID uint, teamID 
 	if err := svc.authz.Authorize(ctx, &fleet.VPPApp{TeamID: teamID}, fleet.ActionWrite); err != nil {
 		return nil, nil, err
 	}
-	if teamID == nil {
-		return nil, nil, fleet.NewInvalidArgumentError("fleet_id", "fleet_id is required")
-	}
-	if err := svc.requireAppleMDMForApps(ctx); err != nil {
-		return nil, nil, err
-	}
 	if err := svc.ensureTeamExists(ctx, teamID); err != nil {
 		return nil, nil, err
 	}
-	versions, err := svc.ds.GetAppStoreAppVersionsByTeamAndTitleID(ctx, *teamID, titleID)
+	teamIDValue := ptr.ValOrZero(teamID)
+	versions, err := svc.ds.GetAppStoreAppVersionsByTeamAndTitleID(ctx, teamIDValue, titleID)
 	if err != nil {
 		if !fleet.IsNotFound(err) {
 			return nil, nil, ctxerr.Wrap(ctx, err, "get App Store app versions")
@@ -404,6 +507,10 @@ func (svc *Service) UpdateAppStoreApp(ctx context.Context, titleID uint, teamID 
 	} else {
 		return nil, nil, ctxerr.Wrap(ctx, newNotFoundError(), "App Store app not found")
 	}
+	if softwareInstallerScriptFieldPresent(payload.InstallScript, payload.UninstallScript, payload.PreInstallQuery, payload.PostInstallScript) && selected.Platform != fleet.WindowsPlatform {
+		field := firstSoftwareInstallerScriptField(payload.InstallScript, payload.UninstallScript, payload.PreInstallQuery, payload.PostInstallScript)
+		return nil, nil, fleet.NewInvalidArgumentError(field, fleet.AppStoreAppScriptFieldUnsupportedMessage(field, selected.Platform, false)).WithStatus(http.StatusBadRequest)
+	}
 	existing, err := svc.ds.GetVPPAppByTeamAndTitleID(ctx, teamID, titleID, selected.VPPAppsTeamsID)
 	if err != nil {
 		return nil, nil, ctxerr.Wrap(ctx, err, "get App Store app")
@@ -416,6 +523,13 @@ func (svc *Service) UpdateAppStoreApp(ctx context.Context, titleID uint, teamID 
 	}
 	updated.VPPAppTeam.AppTeamID = selected.VPPAppsTeamsID
 	updated.TitleID = titleID
+	updated.InstallScript = selected.InstallScript
+	updated.UninstallScript = selected.UninstallScript
+	updated.PreInstallQuery = selected.PreInstallQuery
+	updated.PostInstallScript = selected.PostInstallScript
+	if err := svc.applyUpdateAppStoreScriptFields(ctx, selected.Platform, &updated, payload); err != nil {
+		return nil, nil, err
+	}
 	if payload.VersionName != nil {
 		name := vppVersionName(*payload.VersionName)
 		if strings.TrimSpace(*payload.VersionName) == "" {
@@ -428,15 +542,24 @@ func (svc *Service) UpdateAppStoreApp(ctx context.Context, titleID uint, teamID 
 	} else if updated.VersionName == "" {
 		updated.VersionName = vppVersionName(selected.VersionName)
 	}
-	if payload.SelfService != nil {
+	if selected.Platform == fleet.AndroidPlatform {
+		updated.SelfService = true
+	} else if payload.SelfService != nil {
 		updated.SelfService = *payload.SelfService
 	}
 	if payload.DisplayName != nil {
+		if len(*payload.DisplayName) > fleet.SoftwareTitleDisplayNameMaxLength {
+			return nil, nil, &fleet.BadRequestError{Message: "The maximum display name length is 255 characters."}
+		}
+		if *payload.DisplayName != "" && strings.TrimSpace(*payload.DisplayName) == "" {
+			return nil, nil, fleet.NewInvalidArgumentError("display_name", "Cannot have a display name that is all whitespace.").WithStatus(http.StatusUnprocessableEntity)
+		}
 		updated.DisplayName = payload.DisplayName
 	} else if selected.DisplayName != "" {
 		updated.DisplayName = &selected.DisplayName
 	}
 	labelsChanged := payload.LabelsIncludeAny != nil || payload.LabelsExcludeAny != nil || payload.LabelsIncludeAll != nil
+	var includedHostsBefore map[uint]struct{}
 	if labelsChanged {
 		labelsScope, err := svc.labelsScopeForSoftware(ctx, teamID, payload.LabelsIncludeAny, payload.LabelsExcludeAny, payload.LabelsIncludeAll)
 		if err != nil {
@@ -446,27 +569,50 @@ func (svc *Service) UpdateAppStoreApp(ctx context.Context, titleID uint, teamID 
 		updated.LabelsExcludeAny = payload.LabelsExcludeAny
 		updated.LabelsIncludeAll = payload.LabelsIncludeAll
 		updated.ValidatedLabels = labelsScope
+		includedHostsBefore, err = svc.ds.GetIncludedHostIDMapForVPPApp(ctx, selected.VPPAppsTeamsID)
+		if err != nil {
+			return nil, nil, ctxerr.Wrap(ctx, err, "get included hosts before VPP app label update")
+		}
 	} else {
 		updated.ValidatedLabels = nil
 	}
 	if payload.Categories != nil {
-		ids, err := svc.vppCategoryIDs(ctx, teamID, payload.Categories)
+		categories := translateSoftwareCategoryNames(payload.Categories)
+		ids, err := svc.vppCategoryIDs(ctx, teamID, categories)
 		if err != nil {
 			return nil, nil, err
 		}
-		updated.Categories = payload.Categories
+		updated.Categories = categories
 		updated.CategoryIDs = ids
 	} else {
 		updated.CategoryIDs = nil
 	}
-	cfg, cfgProvided, err := decodeVPPConfiguration(selected.Platform, json.RawMessage(payload.Configuration))
-	if err != nil {
-		return nil, nil, err
-	}
-	if cfgProvided {
-		updated.Configuration = cfg
+	if selected.Platform == fleet.AndroidPlatform {
+		if len(payload.Configuration) > 0 && string(payload.Configuration) != "null" {
+			if isAndroidWebAppID(selected.AdamID) {
+				return nil, nil, fleet.NewInvalidArgumentError("configuration", androidWebAppConfigurationReason).WithStatus(http.StatusUnprocessableEntity)
+			}
+			cfg, err := svc.validateAndroidAppConfiguration(ctx, payload.Configuration)
+			if err != nil {
+				return nil, nil, err
+			}
+			updated.Configuration = cfg
+		} else {
+			updated.Configuration = nil
+		}
 	} else {
-		updated.Configuration = nil
+		cfg, cfgProvided, err := decodeVPPConfiguration(selected.Platform, json.RawMessage(payload.Configuration))
+		if err != nil {
+			return nil, nil, err
+		}
+		if cfgProvided {
+			if err := svc.validateVPPConfigVitalRefs(ctx, selected.Platform, cfg); err != nil {
+				return nil, nil, err
+			}
+			updated.Configuration = cfg
+		} else {
+			updated.Configuration = nil
+		}
 	}
 	if payload.AutoUpdateEnabled != nil {
 		updated.AutoUpdateEnabled = payload.AutoUpdateEnabled
@@ -483,12 +629,38 @@ func (svc *Service) UpdateAppStoreApp(ctx context.Context, titleID uint, teamID 
 	} else {
 		updated.AutoUpdateEndTime = selected.AutoUpdateEndTime
 	}
+	autoUpdateEnabled, autoUpdateStart, autoUpdateEnd, err := normalizeVPPAutoUpdateConfig(
+		updated.Platform, updated.AutoUpdateEnabled, updated.AutoUpdateStartTime, updated.AutoUpdateEndTime,
+	)
+	if err != nil {
+		return nil, nil, err
+	}
+	updated.AutoUpdateEnabled = autoUpdateEnabled
+	updated.AutoUpdateStartTime = autoUpdateStart
+	updated.AutoUpdateEndTime = autoUpdateEnd
 	res, err := svc.ds.InsertVPPAppWithTeam(ctx, &updated, teamID, &selected.VPPAppsTeamsID)
 	if err != nil {
 		return nil, nil, err
 	}
+	if labelsChanged {
+		includedHostsAfter, err := svc.ds.GetIncludedHostIDMapForVPPApp(ctx, selected.VPPAppsTeamsID)
+		if err != nil {
+			return nil, nil, ctxerr.Wrap(ctx, err, "get included hosts after VPP app label update")
+		}
+		var newlyIncluded []uint
+		for hostID := range includedHostsAfter {
+			if _, ok := includedHostsBefore[hostID]; !ok {
+				newlyIncluded = append(newlyIncluded, hostID)
+			}
+		}
+		if len(newlyIncluded) > 0 {
+			if err := svc.ds.ClearVPPAppAutoInstallPolicyStatusForHosts(ctx, selected.VPPAppsTeamsID, newlyIncluded); err != nil {
+				return nil, nil, ctxerr.Wrap(ctx, err, "clear auto install policy status for newly in-scope hosts")
+			}
+		}
+	}
 	var refreshed *fleet.VPPAppStoreApp
-	if versionsAfter, err := svc.ds.GetAppStoreAppVersionsByTeamAndTitleID(ctx, *teamID, titleID); err == nil {
+	if versionsAfter, err := svc.ds.GetAppStoreAppVersionsByTeamAndTitleID(ctx, teamIDValue, titleID); err == nil {
 		for _, v := range versionsAfter {
 			if v.VPPAppsTeamsID == selected.VPPAppsTeamsID {
 				refreshed = v
@@ -515,14 +687,34 @@ func (svc *Service) UpdateAppStoreApp(ctx context.Context, titleID uint, teamID 
 			refreshed.Configuration = res.Configuration
 		}
 	}
+	if refreshed != nil && len(refreshed.Configuration) > 0 && refreshed.Platform.SupportsManagedAppConfiguration() {
+		wrapped, err := json.Marshal(string(refreshed.Configuration))
+		if err != nil {
+			return nil, nil, ctxerr.Wrap(ctx, err, "wrapping VPP configuration for response")
+		}
+		refreshed.Configuration = wrapped
+	}
 	teamName, err := svc.vppTeamName(ctx, teamID)
 	if err != nil {
 		return nil, nil, err
 	}
-	token, _ := svc.ds.GetVPPToken(ctx, *res.VPPTokenID)
+	if selected.Platform == fleet.AndroidPlatform && teamName == nil {
+		teamName = ptr.String("")
+	}
+	var token *fleet.VPPTokenDB
+	if res.VPPTokenID != nil {
+		token, _ = svc.ds.GetVPPToken(ctx, *res.VPPTokenID)
+	}
 	incAny, excAny, incAll := activityLabelsFromScope(updated.ValidatedLabels)
+	if refreshed != nil && (len(refreshed.LabelsIncludeAny) > 0 || len(refreshed.LabelsExcludeAny) > 0 || len(refreshed.LabelsIncludeAll) > 0) {
+		incAny, excAny, incAll = activityLabelsFromVPP(refreshed.LabelsIncludeAny, refreshed.LabelsExcludeAny, refreshed.LabelsIncludeAll)
+	}
 	if refreshed.VPPToken == nil && token != nil {
 		refreshed.VPPToken = &fleet.VPPTokenSummary{ID: token.ID, OrgName: token.OrgName, Location: token.Location, CountryCode: token.CountryCode}
+	}
+	var iconURL *string
+	if res.IconURL != "" {
+		iconURL = &res.IconURL
 	}
 	act := &fleet.ActivityEditedAppStoreApp{
 		SoftwareTitle:       res.Name,
@@ -532,15 +724,18 @@ func (svc *Service) UpdateAppStoreApp(ctx context.Context, titleID uint, teamID 
 		TeamID:              teamID,
 		Platform:            res.Platform,
 		SelfService:         res.SelfService,
+		SoftwareIconURL:     iconURL,
 		LabelsIncludeAny:    incAny,
 		LabelsExcludeAny:    excAny,
 		LabelsIncludeAll:    incAll,
 		SoftwareDisplayName: ptr.ValOrZero(res.DisplayName),
 		AutoUpdateEnabled:   res.AutoUpdateEnabled,
-		AutoUpdateStartTime: res.AutoUpdateStartTime,
-		AutoUpdateEndTime:   res.AutoUpdateEndTime,
 		VersionName:         res.VersionName,
 		VPPToken:            activityTokenFromDatabase(token),
+	}
+	if ptr.ValOrZero(res.AutoUpdateEnabled) {
+		act.AutoUpdateStartTime = res.AutoUpdateStartTime
+		act.AutoUpdateEndTime = res.AutoUpdateEndTime
 	}
 	if len(payload.Configuration) > 0 {
 		act.Configuration = json.RawMessage(payload.Configuration)
@@ -923,5 +1118,5 @@ func (svc *Service) CreateAndroidWebApp(ctx context.Context, title, startURL str
 	if err := svc.authz.Authorize(ctx, &fleet.VPPApp{TeamID: svc.firstTeamForVPPAuth(ctx)}, fleet.ActionWrite); err != nil {
 		return "", err
 	}
-	return "", ctxerr.New(ctx, "Android web apps are unavailable")
+	return svc.createAndroidWebApp(ctx, title, startURL, icon)
 }

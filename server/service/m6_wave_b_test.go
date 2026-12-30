@@ -470,7 +470,7 @@ func TestAddFleetMaintainedAppDownloadsAndRegisters(t *testing.T) {
 				"versions": [{
 					"version": "1.2.3",
 					"installer_url": "` + srvURL + `/Slack.dmg",
-					"sha256": "abc123",
+					"sha256": "8f4b3431acf48b356456aa33a431d392583b31974864ac3cdd711edecfff076d",
 					"install_script_ref": "install",
 					"uninstall_script_ref": "uninstall",
 					"queries": {"exists": "SELECT 1 FROM apps WHERE bundle_identifier = 'com.tinyspeck.slackmacgap';"}
@@ -713,6 +713,9 @@ func TestBatchAssociateVPPAppsUsesDirectAppleMetadata(t *testing.T) {
 	}
 	ds.ListVPPTokensFunc = func(ctx context.Context) ([]*fleet.VPPTokenDB, error) {
 		return []*fleet.VPPTokenDB{token}, nil
+	}
+	ds.GetDuplicateStringGroupsUnderCollationFunc = func(ctx context.Context, values []string) ([]fleet.DuplicateStringGroup, error) {
+		return nil, nil
 	}
 	var insertedApps []*fleet.VPPApp
 	ds.BatchInsertVPPAppsFunc = func(ctx context.Context, apps []*fleet.VPPApp) error {

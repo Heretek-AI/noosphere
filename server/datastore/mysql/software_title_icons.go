@@ -113,6 +113,32 @@ func (ds *Datastore) DeleteSoftwareTitleIcon(ctx context.Context, teamID, titleI
 	return nil
 }
 
+// deleteUnusedSoftwareTitleIconDB deletes the icon for a title/team once no
+// software installer, in-house app, or VPP app still references the title in
+// that team. It is called from within delete transactions.
+func deleteUnusedSoftwareTitleIconDB(ctx context.Context, tx sqlx.ExtContext, teamID, titleID uint) error {
+	_, err := tx.ExecContext(ctx, `
+		DELETE sti FROM software_title_icons sti
+		WHERE sti.team_id = ? AND sti.software_title_id = ?
+		AND NOT EXISTS (
+			SELECT 1 FROM software_installers si
+			WHERE si.global_or_team_id = sti.team_id AND si.title_id = sti.software_title_id
+		)
+		AND NOT EXISTS (
+			SELECT 1 FROM in_house_apps iha
+			WHERE iha.global_or_team_id = sti.team_id AND iha.title_id = sti.software_title_id
+		)
+		AND NOT EXISTS (
+			SELECT 1 FROM vpp_apps va
+			JOIN vpp_apps_teams vat ON vat.adam_id = va.adam_id AND vat.platform = va.platform
+			WHERE vat.global_or_team_id = sti.team_id AND va.title_id = sti.software_title_id
+		)`, teamID, titleID)
+	if err != nil {
+		return ctxerr.Wrap(ctx, err, "deleting unused software title icon")
+	}
+	return nil
+}
+
 func (ds *Datastore) DeleteIconsAssociatedWithTitlesWithoutInstallers(ctx context.Context, teamID uint) error {
 	_, err := ds.writer(ctx).ExecContext(ctx, `DELETE FROM software_title_icons WHERE team_id = ?
 		AND software_title_id NOT IN (SELECT title_id FROM vpp_apps va JOIN vpp_apps_teams vat

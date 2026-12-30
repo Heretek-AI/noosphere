@@ -239,6 +239,15 @@ func (svc *Service) MDMCreateEULA(ctx context.Context, platform fleet.MDMEULAPla
 	if err != nil {
 		return ctxerr.Wrap(ctx, err, "read eula file")
 	}
+	name = fleet.SanitizeEULAFileName(name)
+	if platform == fleet.MDMEULAPlatformDarwin {
+		if name == "" {
+			name = fleet.MDMEULADefaultDarwinFileName
+		}
+		if !strings.EqualFold(filepath.Ext(name), ".pdf") || len(content) == 0 || !bytes.HasPrefix(content, []byte("%PDF-")) {
+			return fleet.NewInvalidArgumentError("eula", "The file must be a PDF (.pdf).").WithStatus(http.StatusBadRequest)
+		}
+	}
 	if dryRun {
 		return nil
 	}
@@ -257,7 +266,17 @@ func (svc *Service) MDMCreateEULA(ctx context.Context, platform fleet.MDMEULAPla
 		Platform:  platform,
 		CreatedAt: time.Now(),
 	}
-	return svc.ds.MDMInsertEULA(ctx, eula)
+	if err := svc.ds.MDMInsertEULA(ctx, eula); err != nil {
+		return err
+	}
+	if svc.activitySvc != nil {
+		if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), fleet.ActivityTypeAddedEndUserAgreement{
+			Platform: platform,
+		}); err != nil {
+			return ctxerr.Wrap(ctx, err, "create activity for added end user agreement")
+		}
+	}
+	return nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -392,7 +411,17 @@ func (svc *Service) MDMDeleteEULA(ctx context.Context, token string, dryRun bool
 	if err != nil {
 		return ctxerr.Wrap(ctx, err, "get eula platform")
 	}
-	return svc.ds.MDMDeleteEULA(ctx, platform, token)
+	if err := svc.ds.MDMDeleteEULA(ctx, platform, token); err != nil {
+		return err
+	}
+	if svc.activitySvc != nil {
+		if err := svc.NewActivity(ctx, authz.UserFromContext(ctx), fleet.ActivityTypeDeletedEndUserAgreement{
+			Platform: platform,
+		}); err != nil {
+			return ctxerr.Wrap(ctx, err, "create activity for deleted end user agreement")
+		}
+	}
+	return nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -1340,9 +1369,16 @@ func (svc *Service) GetMDMDiskEncryptionSummary(ctx context.Context, teamID *uin
 	if err != nil {
 		return nil, ctxerr.Wrap(ctx, err, "get windows bitlocker summary")
 	}
-	linux, err := svc.ds.GetLinuxDiskEncryptionSummary(ctx, teamID)
+	var linux fleet.MDMLinuxDiskEncryptionSummary
+	diskEncryptionCfg, err := svc.ds.GetConfigEnableDiskEncryption(ctx, teamID)
 	if err != nil {
-		return nil, ctxerr.Wrap(ctx, err, "get linux disk encryption summary")
+		return nil, ctxerr.Wrap(ctx, err, "get disk encryption config")
+	}
+	if diskEncryptionCfg.LinuxEscrowEnabled {
+		linux, err = svc.ds.GetLinuxDiskEncryptionSummary(ctx, teamID)
+		if err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "get linux disk encryption summary")
+		}
 	}
 
 	return &fleet.MDMDiskEncryptionSummary{
@@ -3405,6 +3441,7 @@ func (svc *Service) authorizeBatchProfiles(ctx context.Context, tmID *uint, tmNa
 			tm, err = svc.ds.TeamWithExtras(ctx, *tmID)
 		}
 		if err != nil {
+			svc.authz.SkipAuthorization(ctx) // so that the proper HTTP status code is returned
 			return nil, nil, err
 		}
 		if tmID == nil {
@@ -4424,7 +4461,7 @@ func (svc *Service) GetMDMAppleCSR(ctx context.Context) ([]byte, error) {
 			return nil, ctxerr.Wrap(
 				ctx,
 				fleet.NewUserMessageError(
-					fmt.Errorf("APNs CSR signing request failed: %w", err),
+					fmt.Errorf("FleetDM CSR request failed: %w", err),
 					http.StatusBadGateway,
 				),
 			)
@@ -5050,6 +5087,22 @@ func (svc *Service) ClearPasscode(ctx context.Context, hostID uint) (*fleet.Comm
 		return nil, err
 	}
 	if fleet.IsAndroidPlatform(host.Platform) {
+		if err := svc.VerifyMDMAndroidConfigured(ctx); err != nil {
+			return nil, err
+		}
+		status, err := svc.ds.GetHostLockWipeStatus(ctx, host)
+		if err != nil {
+			return nil, ctxerr.Wrap(ctx, err, "get host lock/wipe status for clear passcode")
+		}
+		if status.IsPendingWipe() {
+			return nil, hostLockWipeInvalidErr("Host has pending wipe request. Cannot process clear passcode requests once host is wiped.", http.StatusUnprocessableEntity)
+		}
+		if status.IsWiped() {
+			return nil, hostLockWipeInvalidErr("Host is wiped. Cannot process clear passcode requests once host is wiped.", http.StatusUnprocessableEntity)
+		}
+		if status.IsPendingLock() {
+			return nil, hostLockWipeInvalidErr("Host has pending lock request. Passcode cannot be cleared until lock is complete.", http.StatusUnprocessableEntity)
+		}
 		if svc.androidSvc == nil {
 			return nil, ctxerr.New(ctx, "Android MDM is not configured")
 		}

@@ -227,32 +227,37 @@ func (s *integrationTestSuite) TestCreateAPIOnlyUser() {
 			wantStatus: http.StatusUnprocessableEntity,
 		},
 		{
-			name: "fleets without premium",
+			name: "invalid fleet id",
 			body: map[string]any{
 				"name":   "Jane Doe",
 				"fleets": []map[string]any{{"id": 9999, "role": "observer"}},
 			},
-			wantStatus: http.StatusPaymentRequired,
+			wantStatus: http.StatusUnprocessableEntity,
 		},
 		{
-			name: "api_endpoints without premium",
+			name: "api_endpoints",
 			body: map[string]any{
-				"name":        "Jane Doe",
+				"name":        "API Endpoints User",
 				"global_role": "observer",
 				"api_endpoints": []map[string]any{
 					{"method": "GET", "path": "/api/v1/fleet/hosts/:id"},
 				},
 			},
-			wantStatus: http.StatusPaymentRequired,
+			wantStatus: http.StatusOK,
+			verify: func(t *testing.T, resp createAPIOnlyUserResponse) {
+				require.NotEmpty(t, resp.Token)
+				require.NotZero(t, resp.User.ID)
+				require.True(t, resp.User.APIOnly)
+			},
 		},
 		{
-			name: "both global_role and fleets without premium",
+			name: "both global_role and fleets",
 			body: map[string]any{
 				"name":        "Jane Doe",
 				"global_role": "observer",
 				"fleets":      []map[string]any{{"id": 9999, "role": "observer"}},
 			},
-			wantStatus: http.StatusPaymentRequired,
+			wantStatus: http.StatusUnprocessableEntity,
 		},
 		{
 			name: "successful creation with global_role only",
@@ -412,11 +417,18 @@ func (s *integrationTestSuite) TestModifyAPIOnlyUser() {
 	}, http.StatusUnprocessableEntity)
 	s.token = s.getTestAdminToken()
 
-	s.Do("PATCH", fmt.Sprintf("/api/latest/fleet/users/api_only/%d", apiUserID), map[string]any{
+	var modifyResp struct {
+		User struct {
+			APIEndpoints []fleet.APIEndpointRef `json:"api_endpoints"`
+		} `json:"user"`
+	}
+	s.DoJSON("PATCH", fmt.Sprintf("/api/latest/fleet/users/api_only/%d", apiUserID), map[string]any{
 		"api_endpoints": []map[string]any{
 			{"method": "GET", "path": "/api/v1/fleet/config"},
 		},
-	}, http.StatusPaymentRequired)
+	}, http.StatusOK, &modifyResp)
+	require.Len(t, modifyResp.User.APIEndpoints, 1)
+	assert.Equal(t, "GET", modifyResp.User.APIEndpoints[0].Method)
 }
 
 func (s *integrationTestSuite) TestCreatingAPIOnlyUserReturnsAPIToken() {
@@ -531,18 +543,24 @@ func (s *integrationTestSuite) TestPremiumOnlyRoles() {
 				s.DoJSON("POST", "/api/latest/fleet/login", fleet.LoginRequest{
 					Email:    fmt.Sprintf("%s@example.com", role),
 					Password: test.GoodPassword,
-				}, http.StatusPaymentRequired, &loginResp)
+				}, http.StatusOK, &loginResp)
+				require.NotNil(t, loginResp.User)
+				require.NotNil(t, loginResp.User.GlobalRole)
+				assert.Equal(t, role, *loginResp.User.GlobalRole)
 			})
 
 			t.Run("create", func(t *testing.T) {
 				var createResp createUserResponse
 				params := fleet.UserPayload{
 					Name:       new(role),
-					Email:      new(fmt.Sprintf("%s@example.com", role)),
+					Email:      new(fmt.Sprintf("%s-create@example.com", role)),
 					Password:   new(test.GoodPassword),
 					GlobalRole: new(role),
 				}
-				s.DoJSON("POST", "/api/latest/fleet/users/admin", params, http.StatusPaymentRequired, &createResp)
+				s.DoJSON("POST", "/api/latest/fleet/users/admin", params, http.StatusOK, &createResp)
+				require.NotNil(t, createResp.User)
+				require.NotNil(t, createResp.User.GlobalRole)
+				assert.Equal(t, role, *createResp.User.GlobalRole)
 			})
 		})
 	}
@@ -575,11 +593,28 @@ func (s *integrationTestSuite) TestGitOpsRoleOnFree() {
 	}, http.StatusOK)
 	s.token = s.getTestAdminToken()
 
-	// Fleet-level GitOps role still requires Premium.
-	s.Do("POST", "/api/latest/fleet/users/api_only", map[string]any{
+	// Fleet-level GitOps role is available without a premium license.
+	team, err := s.ds.NewTeam(t.Context(), &fleet.Team{Name: t.Name() + " gitops"})
+	require.NoError(t, err)
+	var fleetGitOpsResp struct {
+		User struct {
+			ID    uint `json:"id"`
+			Teams []struct {
+				ID   uint   `json:"id"`
+				Role string `json:"role"`
+			} `json:"fleets"`
+		} `json:"user"`
+		Token string `json:"token"`
+	}
+	s.DoJSON("POST", "/api/latest/fleet/users/api_only", map[string]any{
 		"name":   "gitops-free-fleet",
-		"fleets": []map[string]any{{"id": 9999, "role": fleet.RoleGitOps}},
-	}, http.StatusPaymentRequired)
+		"fleets": []map[string]any{{"id": team.ID, "role": fleet.RoleGitOps}},
+	}, http.StatusOK, &fleetGitOpsResp)
+	require.NotZero(t, fleetGitOpsResp.User.ID)
+	require.NotEmpty(t, fleetGitOpsResp.Token)
+	require.Len(t, fleetGitOpsResp.User.Teams, 1)
+	assert.Equal(t, team.ID, fleetGitOpsResp.User.Teams[0].ID)
+	assert.Equal(t, fleet.RoleGitOps, fleetGitOpsResp.User.Teams[0].Role)
 
 	// GitOps is still API-only.
 	s.Do("POST", "/api/latest/fleet/users/admin", fleet.UserPayload{
@@ -752,11 +787,11 @@ func (s *integrationTestSuite) TestInvites() {
 	updateInviteResp := updateInviteResponse{}
 	s.DoJSON("PATCH", fmt.Sprintf("/api/latest/fleet/invites/%d", validInvite.ID+1), updateInviteReq, http.StatusNotFound, &updateInviteResp)
 
-	// update the valid invite created earlier, make it an observer of a team
+	// update the valid invite created earlier, make it an observer of a team with MFA
 	updateInviteResp = updateInviteResponse{}
-	s.DoJSON("PATCH", fmt.Sprintf("/api/latest/fleet/invites/%d", validInvite.ID), updateInviteReq, http.StatusPaymentRequired, &updateInviteResp)
-	updateInviteReq.MFAEnabled = nil
 	s.DoJSON("PATCH", fmt.Sprintf("/api/latest/fleet/invites/%d", validInvite.ID), updateInviteReq, http.StatusOK, &updateInviteResp)
+	require.NotNil(t, updateInviteResp.Invite)
+	assert.True(t, updateInviteResp.Invite.MFAEnabled)
 
 	// update the valid invite: set an email that already exists for a user
 	updateInviteReq = updateInviteRequest{
@@ -1301,8 +1336,9 @@ func (s *integrationTestSuite) TestUsers() {
 	s.DoJSON("PATCH", fmt.Sprintf("/api/latest/fleet/users/%d", u.ID), fleet.UserPayload{MFAEnabled: new(false)}, http.StatusOK, &modResp)
 	require.False(t, modResp.User.MFAEnabled)
 
-	// can't turn MFA back on
-	s.DoJSON("PATCH", fmt.Sprintf("/api/latest/fleet/users/%d", u.ID), fleet.UserPayload{MFAEnabled: new(true)}, http.StatusPaymentRequired, &modResp)
+	// can't turn MFA back on without an SMTP server configured
+	badReqRes := s.Do("PATCH", fmt.Sprintf("/api/latest/fleet/users/%d", u.ID), fleet.UserPayload{MFAEnabled: new(true)}, http.StatusBadRequest)
+	require.Contains(t, extractServerErrorText(badReqRes.Body), "Email must be set up to enable Fleet MFA")
 
 	// login as that user and check that teams info is empty
 	s.DoJSON("POST", "/api/latest/fleet/login", params, http.StatusOK, &loginResp)
@@ -1343,9 +1379,9 @@ func (s *integrationTestSuite) TestUsers() {
 		MFAEnabled: new(true),
 	}}
 	createInviteResp := createInviteResponse{}
-	s.DoJSON("POST", "/api/latest/fleet/invites", createInviteReq, http.StatusPaymentRequired, &createInviteResp)
-	createInviteReq.MFAEnabled = nil
 	s.DoJSON("POST", "/api/latest/fleet/invites", createInviteReq, http.StatusOK, &createInviteResp)
+	require.NotNil(t, createInviteResp.Invite)
+	assert.True(t, createInviteResp.Invite.MFAEnabled)
 	params = fleet.UserPayload{
 		Email: new("colliding@email.com"),
 	}

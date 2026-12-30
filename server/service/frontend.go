@@ -14,6 +14,7 @@ import (
 	"regexp"
 	"strings"
 
+	frontendassets "github.com/Heretek-AI/noosphere/frontend"
 	shared_mdm "github.com/Heretek-AI/noosphere/pkg/mdm"
 	"github.com/Heretek-AI/noosphere/server/bindata"
 	"github.com/Heretek-AI/noosphere/server/fleet"
@@ -250,16 +251,7 @@ type enrollPageData struct {
 }
 
 func executeEnrollTemplate(w io.Writer, pageData enrollPageData) error {
-	fs := newBinaryFileSystem("/frontend")
-	file, err := fs.Open("templates/enroll-ota.html")
-	if err != nil {
-		return fmt.Errorf("load enroll ota template: %w", err)
-	}
-
-	data, err := io.ReadAll(file)
-	if err != nil {
-		return fmt.Errorf("read bindata file: %w", err)
-	}
+	data := frontendassets.EnrollOTATemplate
 
 	t, err := template.New("enroll-ota").Parse(string(data))
 	if err != nil {

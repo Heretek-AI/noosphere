@@ -34,6 +34,7 @@ func getPatchDeadlineSettingsEndpoint(ctx context.Context, request any, svc flee
 
 func (svc *Service) GetPatchDeadlineSettings(ctx context.Context, fleetID *uint) (*fleet.PatchDeadlineSettings, error) {
 	if fleetID == nil {
+		svc.authz.SkipAuthorization(ctx) // so that the proper HTTP status code is returned
 		return nil, fleet.NewInvalidArgumentError("fleet_id", "fleet_id is required.")
 	}
 	teamID := *fleetID
@@ -69,6 +70,7 @@ func updatePatchDeadlineSettingsEndpoint(ctx context.Context, request any, svc f
 
 func (svc *Service) UpdatePatchDeadlineSettings(ctx context.Context, fleetID *uint, days, tm any) (*fleet.PatchDeadlineSettings, error) {
 	if fleetID == nil {
+		svc.authz.SkipAuthorization(ctx) // so that the proper HTTP status code is returned
 		return nil, fleet.NewInvalidArgumentError("fleet_id", "fleet_id is required.")
 	}
 	teamID := *fleetID

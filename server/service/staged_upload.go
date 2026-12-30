@@ -61,7 +61,7 @@ func (svc *Service) CreateStagedUpload(ctx context.Context, target fleet.StagedU
 		return nil, fleet.NewInvalidArgumentError("size", fmt.Sprintf("The maximum file size is %s.", installersize.Human(max))).WithStatus(http.StatusBadRequest)
 	}
 	if svc.stagedUploadStore == nil || !svc.config.StagedUploadAvailable() {
-		return nil, fleet.NewInvalidArgumentError("staged_upload", "Staged uploads are not available.").WithStatus(http.StatusBadRequest)
+		return nil, fleet.NewInvalidArgumentError("staged_upload", "Direct upload isn't available").WithStatus(http.StatusBadRequest)
 	}
 	uploadID := uuid.NewString()
 	url, err := svc.stagedUploadStore.PresignPut(ctx, uploadID, size, fleet.StagedUploadURLExpiry)

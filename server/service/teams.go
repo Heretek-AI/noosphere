@@ -17,6 +17,7 @@ import (
 
 	"github.com/Heretek-AI/noosphere/server"
 	"github.com/Heretek-AI/noosphere/server/authz"
+	authz_ctx "github.com/Heretek-AI/noosphere/server/contexts/authz"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 )
@@ -115,8 +116,14 @@ func getTeamEndpoint(ctx context.Context, request interface{}, svc fleet.Service
 }
 
 func (svc *Service) GetTeam(ctx context.Context, tid uint) (*fleet.Team, error) {
-	if err := svc.authz.Authorize(ctx, &fleet.Team{ID: tid}, fleet.ActionRead); err != nil {
-		return nil, err
+	// Device-authenticated endpoints read the host's team configuration for
+	// software inventory, disk encryption and conditional access settings.
+	alreadyAuthd := svc.authz.IsAuthenticatedWith(ctx, authz_ctx.AuthnDeviceToken) ||
+		svc.authz.IsAuthenticatedWith(ctx, authz_ctx.AuthnDeviceURL)
+	if !alreadyAuthd {
+		if err := svc.authz.Authorize(ctx, &fleet.Team{ID: tid}, fleet.ActionRead); err != nil {
+			return nil, err
+		}
 	}
 	if tid == 0 {
 		cfg, err := svc.ds.DefaultTeamConfig(ctx)
@@ -1024,6 +1031,9 @@ func (svc *Service) AddTeamUsers(ctx context.Context, teamID uint, users []fleet
 			return nil, fleet.NewInvalidArgumentError("role", fmt.Sprintf("invalid role %q", u.Role))
 		}
 	}
+	if err := svc.authorizeTeamUserTargets(ctx, users); err != nil {
+		return nil, err
+	}
 	previous, err := svc.ds.UpdateTeamUsers(ctx, teamID, users, nil)
 	if err != nil {
 		return nil, err
@@ -1058,6 +1068,30 @@ func (svc *Service) AddTeamUsers(ctx context.Context, teamID uint, users []fleet
 	return svc.ds.TeamWithExtras(ctx, teamID)
 }
 
+// authorizeTeamUserTargets prevents a team-scoped caller from adding, changing,
+// or removing users who hold a global role (including global admins). Global
+// admins may manage any user.
+func (svc *Service) authorizeTeamUserTargets(ctx context.Context, users []fleet.TeamUser) error {
+	requester := authz.UserFromContext(ctx)
+	callerGlobalAdmin := requester != nil && requester.GlobalRole != nil && *requester.GlobalRole == fleet.RoleAdmin
+	if callerGlobalAdmin {
+		return nil
+	}
+	for _, u := range users {
+		target, err := svc.ds.UserByID(ctx, u.ID)
+		if err != nil {
+			if fleet.IsNotFound(err) {
+				continue
+			}
+			return err
+		}
+		if target.HasAnyGlobalRole() {
+			return authz.ForbiddenWithInternal("cannot modify global user roles as a fleet member", requester, target, fleet.ActionWriteRole)
+		}
+	}
+	return nil
+}
+
 func deleteTeamUsersEndpoint(ctx context.Context, request interface{}, svc fleet.Service) (fleet.Errorer, error) {
 	req := request.(*modifyTeamUsersRequest)
 	team, err := svc.DeleteTeamUsers(ctx, req.TeamID, req.Users)
@@ -1078,6 +1112,9 @@ func (svc *Service) DeleteTeamUsers(ctx context.Context, teamID uint, users []fl
 	removeIDs := make([]uint, 0, len(users))
 	for _, u := range users {
 		removeIDs = append(removeIDs, u.ID)
+	}
+	if err := svc.authorizeTeamUserTargets(ctx, users); err != nil {
+		return nil, err
 	}
 	previous, err := svc.ds.UpdateTeamUsers(ctx, teamID, nil, removeIDs)
 	if err != nil {

@@ -53,12 +53,15 @@ func (s *integrationTestSuite) TestPolicyDeletionLogsActivity() {
 		policyIDs = append(policyIDs, resp.Policy.PolicyData.ID)
 	}
 
-	// critical is premium only.
+	// critical policies are available without a premium license.
+	var criticalResp fleet.CreatePolicyResponse
 	s.DoJSON("POST", "/api/latest/fleet/policies", fleet.PolicyPayload{
 		Name:     "policy3",
 		Query:    "select * from time;",
 		Critical: true,
-	}, http.StatusBadRequest, new(struct{}))
+	}, http.StatusOK, &criticalResp)
+	require.NotNil(t, criticalResp.Policy)
+	assert.True(t, criticalResp.Policy.Critical)
 
 	prevActivities := listActivitiesResponse{}
 	s.DoJSON("GET", "/api/latest/fleet/activities", nil, http.StatusOK, &prevActivities)
@@ -833,52 +836,74 @@ func (s *integrationTestSuite) TestTeamPolicyResendConfigProfileRequiresPremium(
 	team, err := s.ds.NewTeam(ctx, &fleet.Team{Name: t.Name()})
 	require.NoError(t, err)
 
-	profileUUID := fleet.MDMAppleProfileUUIDPrefix + uuid.NewString()
+	profile, err := s.ds.NewMDMAppleConfigProfile(ctx, fleet.MDMAppleConfigProfile{
+		Name:         "resend-policy-" + t.Name(),
+		Identifier:   "com.example.resend." + uuid.NewString(),
+		Mobileconfig: []byte("<plist></plist>"),
+		TeamID:       &team.ID,
+	}, nil)
+	require.NoError(t, err)
 
-	// Create: rejected at decode, before the profile is ever looked up.
-	res := s.Do("POST", "/api/latest/fleet/policies",
-		&fleet.CreatePolicyRequest{
-			TeamID:         &team.ID,
-			Name:           "premium resend",
-			Query:          "SELECT 1;",
-			Platform:       "darwin",
-			ProfileUUID:    new(profileUUID),
-			AutomationType: new(fleet.PolicyAutomationConfigurationProfile),
-		}, http.StatusBadRequest)
-	require.Contains(t, extractServerErrorText(res.Body), "requires a premium license")
+	// Create: resending a configuration profile is unlocked without a premium license.
+	var createResp fleet.CreatePolicyResponse
+	s.DoJSON("POST", "/api/latest/fleet/policies", &fleet.CreatePolicyRequest{
+		TeamID:         &team.ID,
+		Name:           "resend allowed",
+		Query:          "SELECT 1;",
+		Platform:       "darwin",
+		ProfileUUID:    new(profile.ProfileUUID),
+		AutomationType: new(fleet.PolicyAutomationConfigurationProfile),
+	}, http.StatusOK, &createResp)
+	require.NotNil(t, createResp.Policy)
+	require.NotNil(t, createResp.Policy.ResendConfigurationProfile)
+	assert.Equal(t, profile.ProfileUUID, createResp.Policy.ResendConfigurationProfile.UUID)
+	assert.Equal(t, profile.Name, createResp.Policy.ResendConfigurationProfile.Name)
 
-	// Modify: same decode-time gate.
+	// Modify: the same fields are accepted on PATCH.
 	pol, err := s.ds.NewTeamPolicy(ctx, team.ID, nil, fleet.PolicyPayload{
-		Name:  "premium resend patch",
+		Name:  "resend patch allowed",
 		Query: "SELECT 1;",
 	})
 	require.NoError(t, err)
 
-	res = s.Do("PATCH", fmt.Sprintf("/api/latest/fleet/policies/%d", pol.ID),
-		json.RawMessage(fmt.Sprintf(`{"automation_type": "configuration_profile", "profile_uuid": %q}`, profileUUID)), http.StatusBadRequest)
-	require.Contains(t, extractServerErrorText(res.Body), "requires a premium license")
+	var modResp fleet.ModifyPolicyResponse
+	s.DoJSON("PATCH", fmt.Sprintf("/api/latest/fleet/policies/%d", pol.ID),
+		json.RawMessage(fmt.Sprintf(`{"automation_type": "configuration_profile", "profile_uuid": %q}`, profile.ProfileUUID)), http.StatusOK, &modResp)
+	require.NotNil(t, modResp.Policy)
+	require.NotNil(t, modResp.Policy.ResendConfigurationProfile)
+	assert.Equal(t, profile.ProfileUUID, modResp.Policy.ResendConfigurationProfile.UUID)
 
-	// GitOps spec apply: explicit license check, so this one is a 402.
-	res = s.Do("POST", "/api/latest/fleet/spec/policies", fleet.ApplyPolicySpecsRequest{
+	// GitOps spec apply: profile_uuid is applied without a license gate.
+	specName := "resend spec " + t.Name()
+	s.DoJSON("POST", "/api/latest/fleet/spec/policies", fleet.ApplyPolicySpecsRequest{
 		Specs: []*fleet.PolicySpec{{
-			Name:        "premium resend spec",
+			Name:        specName,
 			Query:       "SELECT 1;",
 			Platform:    "darwin",
 			Team:        team.Name,
-			ProfileUUID: new(profileUUID),
+			ProfileUUID: new(profile.ProfileUUID),
 		}},
-	}, http.StatusPaymentRequired)
-	require.Contains(t, extractServerErrorText(res.Body), "Requires Fleet Premium license")
+	}, http.StatusOK, &fleet.ApplyPolicySpecsResponse{})
 
-	// Without profile_uuid the same spec applies cleanly on a free license.
-	s.Do("POST", "/api/latest/fleet/spec/policies", fleet.ApplyPolicySpecsRequest{
+	listResp := fleet.ListPoliciesResponse{}
+	s.DoJSON("GET", "/api/latest/fleet/policies", nil, http.StatusOK, &listResp, "fleet_id", fmt.Sprint(team.ID), "query", specName)
+	require.Len(t, listResp.Policies, 1)
+	require.NotNil(t, listResp.Policies[0].ResendConfigurationProfile)
+	assert.Equal(t, profile.ProfileUUID, listResp.Policies[0].ResendConfigurationProfile.UUID)
+
+	// A later spec without profile_uuid clears the resend profile.
+	s.DoJSON("POST", "/api/latest/fleet/spec/policies", fleet.ApplyPolicySpecsRequest{
 		Specs: []*fleet.PolicySpec{{
-			Name:     "premium resend spec",
+			Name:     specName,
 			Query:    "SELECT 1;",
 			Platform: "darwin",
 			Team:     team.Name,
 		}},
-	}, http.StatusOK)
+	}, http.StatusOK, &fleet.ApplyPolicySpecsResponse{})
+	listResp = fleet.ListPoliciesResponse{}
+	s.DoJSON("GET", "/api/latest/fleet/policies", nil, http.StatusOK, &listResp, "fleet_id", fmt.Sprint(team.ID), "query", specName)
+	require.Len(t, listResp.Policies, 1)
+	assert.Nil(t, listResp.Policies[0].ResendConfigurationProfile)
 }
 
 func (s *integrationTestSuite) TestTeamPolicyHiddenRequiresPremium() {
@@ -888,34 +913,59 @@ func (s *integrationTestSuite) TestTeamPolicyHiddenRequiresPremium() {
 	team, err := s.ds.NewTeam(ctx, &fleet.Team{Name: t.Name()})
 	require.NoError(t, err)
 
-	res := s.Do("POST", "/api/latest/fleet/policies",
-		&fleet.CreatePolicyRequest{TeamID: &team.ID, Name: "premium hidden", Query: "SELECT 1;", Hidden: true}, http.StatusBadRequest)
-	require.Contains(t, extractServerErrorText(res.Body), "requires a premium license")
+	// Hiding a policy is unlocked without a premium license.
+	var createResp fleet.CreatePolicyResponse
+	s.DoJSON("POST", "/api/latest/fleet/policies",
+		&fleet.CreatePolicyRequest{TeamID: &team.ID, Name: "hidden allowed", Query: "SELECT 1;", Hidden: true}, http.StatusOK, &createResp)
+	require.NotNil(t, createResp.Policy)
+	assert.True(t, createResp.Policy.Hidden)
 
-	pol, err := s.ds.NewTeamPolicy(ctx, team.ID, nil, fleet.PolicyPayload{Name: "premium hidden patch", Query: "SELECT 1;"})
+	pol, err := s.ds.NewTeamPolicy(ctx, team.ID, nil, fleet.PolicyPayload{Name: "hidden patch allowed", Query: "SELECT 1;"})
 	require.NoError(t, err)
-	res = s.Do("PATCH", fmt.Sprintf("/api/latest/fleet/policies/%d", pol.ID),
-		json.RawMessage(`{"hidden": true}`), http.StatusBadRequest)
-	require.Contains(t, extractServerErrorText(res.Body), "requires a premium license")
+	var modResp fleet.ModifyPolicyResponse
+	s.DoJSON("PATCH", fmt.Sprintf("/api/latest/fleet/policies/%d", pol.ID),
+		json.RawMessage(`{"hidden": true}`), http.StatusOK, &modResp)
+	require.NotNil(t, modResp.Policy)
+	assert.True(t, modResp.Policy.Hidden)
 
-	// Specs ignore hidden on Free, like critical, so a GitOps run doesn't fail partway.
-	s.Do("POST", "/api/latest/fleet/spec/policies", fleet.ApplyPolicySpecsRequest{
-		Specs: []*fleet.PolicySpec{{Name: "premium hidden spec", Query: "SELECT 1;", Team: team.Name, Hidden: true}},
-	}, http.StatusOK)
+	// Specs persist hidden state.
+	specName := "hidden spec " + t.Name()
+	s.DoJSON("POST", "/api/latest/fleet/spec/policies", fleet.ApplyPolicySpecsRequest{
+		Specs: []*fleet.PolicySpec{{Name: specName, Query: "SELECT 1;", Team: team.Name, Hidden: true}},
+	}, http.StatusOK, &fleet.ApplyPolicySpecsResponse{})
 	teamPolicies, _, err := s.ds.ListTeamPolicies(ctx, team.ID, fleet.ListOptions{}, fleet.ListOptions{}, "", "")
 	require.NoError(t, err)
-	specIdx := slices.IndexFunc(teamPolicies, func(p *fleet.Policy) bool { return p.Name == "premium hidden spec" })
+	specIdx := slices.IndexFunc(teamPolicies, func(p *fleet.Policy) bool { return p.Name == specName })
 	require.NotEqual(t, -1, specIdx)
-	require.False(t, teamPolicies[specIdx].Hidden)
+	require.True(t, teamPolicies[specIdx].Hidden)
 
+	// Device endpoints accept include_hidden_policies and list hidden policies when requested.
 	token := "hidden-policies-token"
-	createHostAndDeviceToken(t, s.ds, token)
-	res = s.DoRawNoAuth("GET", "/api/latest/fleet/device/"+token+"?include_hidden_policies=true", nil, http.StatusBadRequest)
-	require.Contains(t, extractServerErrorText(res.Body), "option include_hidden_policies requires a premium license")
-	res = s.DoRawNoAuth("GET", "/api/latest/fleet/device/"+token+"/policies?include_hidden_policies=true", nil, http.StatusBadRequest)
-	require.Contains(t, extractServerErrorText(res.Body), "option include_hidden_policies requires a premium license")
+	host := createHostAndDeviceToken(t, s.ds, token)
+	require.NoError(t, s.ds.AddHostsToTeam(ctx, fleet.NewAddHostsToTeamParams(&team.ID, []uint{host.ID})))
 
-	res = s.DoRawNoAuth("GET", "/api/latest/fleet/device/"+token, nil, http.StatusOK)
+	getDevicePolicies := func(query string) listDevicePoliciesResponse {
+		t.Helper()
+		res := s.DoRawNoAuth("GET", "/api/latest/fleet/device/"+token+"/policies"+query, nil, http.StatusOK)
+		var resp listDevicePoliciesResponse
+		require.NoError(t, json.NewDecoder(res.Body).Decode(&resp))
+		require.NoError(t, res.Body.Close())
+		return resp
+	}
+
+	defaultPolicies := getDevicePolicies("")
+	assert.Empty(t, defaultPolicies.Policies, "hidden policies must be excluded by default")
+
+	includedPolicies := getDevicePolicies("?include_hidden_policies=true")
+	names := make([]string, 0, len(includedPolicies.Policies))
+	for _, p := range includedPolicies.Policies {
+		names = append(names, p.Name)
+	}
+	assert.Contains(t, names, specName)
+	assert.Contains(t, names, "hidden allowed")
+	assert.Contains(t, names, "hidden patch allowed")
+
+	res := s.DoRawNoAuth("GET", "/api/latest/fleet/device/"+token+"?include_hidden_policies=true", nil, http.StatusOK)
 	var raw struct {
 		Host struct {
 			Issues map[string]any `json:"issues"`
@@ -924,14 +974,14 @@ func (s *integrationTestSuite) TestTeamPolicyHiddenRequiresPremium() {
 	require.NoError(t, json.NewDecoder(res.Body).Decode(&raw))
 	require.NoError(t, res.Body.Close())
 	require.Contains(t, raw.Host.Issues, "failing_policies_count")
-	require.NotContains(t, raw.Host.Issues, "failing_unhidden_policies_count")
-	require.NotContains(t, raw.Host.Issues, "hidden_policies_count")
+	require.Contains(t, raw.Host.Issues, "failing_unhidden_policies_count")
+	require.Contains(t, raw.Host.Issues, "hidden_policies_count")
 }
 
 func (s *integrationTestSuite) TestGlobalPolicyAutomationTypeFree() {
 	t := s.T()
 
-	// Fleet Free keeps webhook or ticket on "All fleets" policies.
+	// Webhook or ticket automation stays available on "All fleets" policies.
 	var resp fleet.CreatePolicyResponse
 	s.DoJSON("POST", "/api/latest/fleet/policies",
 		json.RawMessage(fmt.Sprintf(`{"name": %q, "query": "SELECT 1", "automation_type": "webhook_or_ticket"}`, t.Name())), http.StatusOK, &resp)
@@ -950,11 +1000,12 @@ func (s *integrationTestSuite) TestGlobalPolicyAutomationTypeFree() {
 		http.StatusOK, &modResp)
 	require.Equal(t, fleet.PolicyAutomationWebhookOrTicket, *modResp.Policy.AutomationType)
 
-	// Other automation types are Premium, checked before the "All fleets" rule (covered in the Premium tests).
-	s.Do("PATCH", fmt.Sprintf("/api/latest/fleet/policies/%d", resp.Policy.ID), json.RawMessage(`{"automation_type": "script"}`),
-		http.StatusPaymentRequired)
-	// On "Unassigned" policies, the other automation types are Premium, as are the fields they stand for. Creating
-	// one with fleet_id is Premium on its own, so the policy is created in the datastore.
+	// Other automation types on "All fleets" policies are rejected by the scope rule, not by a license gate.
+	res := s.Do("PATCH", fmt.Sprintf("/api/latest/fleet/policies/%d", resp.Policy.ID), json.RawMessage(`{"automation_type": "script"}`),
+		http.StatusBadRequest)
+	assert.Contains(t, extractServerErrorText(res.Body), `"All fleets" policies can only have automation_type "webhook_or_ticket"`)
+
+	// On "Unassigned" policies, conditional access automation is unlocked without a premium license.
 	unassigned, err := s.ds.NewTeamPolicy(context.Background(), 0, nil, fleet.PolicyPayload{
 		Name: t.Name() + " unassigned", Query: "SELECT 1", Platform: "darwin",
 	})
@@ -963,15 +1014,33 @@ func (s *integrationTestSuite) TestGlobalPolicyAutomationTypeFree() {
 		_, err := s.ds.DeleteTeamPolicies(context.Background(), 0, []uint{unassigned.ID})
 		require.NoError(t, err)
 	})
-	s.Do("POST", "/api/latest/fleet/policies", json.RawMessage(fmt.Sprintf(
+	var caResp fleet.CreatePolicyResponse
+	s.DoJSON("POST", "/api/latest/fleet/policies", json.RawMessage(fmt.Sprintf(
 		`{"name": %q, "query": "SELECT 1", "platform": "darwin", "fleet_id": 0, "automation_type": "conditional_access"}`, t.Name()+" ca")),
-		http.StatusPaymentRequired)
-	s.Do("PATCH", fmt.Sprintf("/api/latest/fleet/policies/%d", unassigned.ID),
-		json.RawMessage(`{"automation_type": "conditional_access"}`), http.StatusPaymentRequired)
+		http.StatusOK, &caResp)
+	require.NotNil(t, caResp.Policy)
+	require.NotNil(t, caResp.Policy.AutomationType)
+	assert.Equal(t, fleet.PolicyAutomationConditionalAccess, *caResp.Policy.AutomationType)
+	storedCA, err := s.ds.Policy(context.Background(), caResp.Policy.ID)
+	require.NoError(t, err)
+	assert.True(t, storedCA.ConditionalAccessEnabled)
+
+	var modCA fleet.ModifyPolicyResponse
+	s.DoJSON("PATCH", fmt.Sprintf("/api/latest/fleet/policies/%d", unassigned.ID),
+		json.RawMessage(`{"automation_type": "conditional_access"}`), http.StatusOK, &modCA)
+	require.NotNil(t, modCA.Policy)
+	require.NotNil(t, modCA.Policy.AutomationType)
+	assert.Equal(t, fleet.PolicyAutomationConditionalAccess, *modCA.Policy.AutomationType)
+	storedCA, err = s.ds.Policy(context.Background(), unassigned.ID)
+	require.NoError(t, err)
+	assert.True(t, storedCA.ConditionalAccessEnabled)
+
 	var modTeamResp fleet.ModifyPolicyResponse
 	s.DoJSON("PATCH", fmt.Sprintf("/api/latest/fleet/policies/%d", unassigned.ID),
 		json.RawMessage(`{"automation_type": "webhook_or_ticket"}`), http.StatusOK, &modTeamResp)
-	require.Equal(t, fleet.PolicyAutomationWebhookOrTicket, *modTeamResp.Policy.AutomationType)
+	require.NotNil(t, modTeamResp.Policy)
+	require.NotNil(t, modTeamResp.Policy.AutomationType)
+	assert.Equal(t, fleet.PolicyAutomationWebhookOrTicket, *modTeamResp.Policy.AutomationType)
 	p, err := s.ds.Policy(context.Background(), unassigned.ID)
 	require.NoError(t, err)
 	require.False(t, p.ConditionalAccessEnabled)
@@ -980,7 +1049,7 @@ func (s *integrationTestSuite) TestGlobalPolicyAutomationTypeFree() {
 func (s *integrationTestSuite) TestCombinedPolicyEndpointsFree() {
 	t := s.T()
 
-	// Without fleet_id, the endpoints serve "All fleets" policies on Fleet Free, on every API version.
+	// Without fleet_id, the endpoints serve "All fleets" policies on every API version.
 	var created fleet.CreatePolicyResponse
 	s.DoJSON("POST", "/api/v1/fleet/policies", json.RawMessage(fmt.Sprintf(`{"name": %q, "query": "SELECT 1"}`, t.Name())), http.StatusOK, &created)
 	t.Cleanup(func() {
@@ -997,11 +1066,33 @@ func (s *integrationTestSuite) TestCombinedPolicyEndpointsFree() {
 	s.DoJSON("GET", fmt.Sprintf("/api/v1/fleet/policies/%d", created.Policy.ID), nil, http.StatusOK, &getResp)
 	s.Do("PATCH", fmt.Sprintf("/api/v1/fleet/policies/%d", created.Policy.ID), json.RawMessage(`{"description": "x"}`), http.StatusOK)
 
-	// fleet_id is Premium.
-	s.Do("GET", "/api/latest/fleet/policies", nil, http.StatusPaymentRequired, "fleet_id", "0")
-	s.Do("GET", "/api/latest/fleet/policies/count", nil, http.StatusPaymentRequired, "fleet_id", "0")
-	s.Do("POST", "/api/latest/fleet/policies", json.RawMessage(fmt.Sprintf(`{"name": %q, "query": "SELECT 1", "fleet_id": 0}`, t.Name()+" x")),
-		http.StatusPaymentRequired)
+	// fleet_id is available without a premium license, including the Unassigned scope.
+	var beforeCount fleet.CountPoliciesResponse
+	s.DoJSON("GET", "/api/latest/fleet/policies/count", nil, http.StatusOK, &beforeCount, "fleet_id", "0")
+	var beforeList fleet.ListPoliciesResponse
+	s.DoJSON("GET", "/api/latest/fleet/policies", nil, http.StatusOK, &beforeList, "fleet_id", "0")
+
+	var unassigned fleet.CreatePolicyResponse
+	s.DoJSON("POST", "/api/latest/fleet/policies", json.RawMessage(fmt.Sprintf(`{"name": %q, "query": "SELECT 1", "fleet_id": 0}`, t.Name()+" x")),
+		http.StatusOK, &unassigned)
+	require.NotNil(t, unassigned.Policy)
+	require.NotNil(t, unassigned.Policy.TeamID)
+	assert.Equal(t, uint(0), *unassigned.Policy.TeamID)
+
+	getResp = fleet.GetPolicyByIDResponse{}
+	s.DoJSON("GET", fmt.Sprintf("/api/latest/fleet/policies/%d", unassigned.Policy.ID), nil, http.StatusOK, &getResp)
+	require.NotNil(t, getResp.Policy)
+	assert.Equal(t, unassigned.Policy.ID, getResp.Policy.ID)
+
+	listResp = fleet.ListPoliciesResponse{}
+	s.DoJSON("GET", "/api/latest/fleet/policies", nil, http.StatusOK, &listResp, "fleet_id", "0")
+	assert.Len(t, listResp.Policies, len(beforeList.Policies)+1)
+	findIdx := slices.IndexFunc(listResp.Policies, func(p *fleet.Policy) bool { return p.ID == unassigned.Policy.ID })
+	assert.NotEqual(t, -1, findIdx)
+
+	var afterCount fleet.CountPoliciesResponse
+	s.DoJSON("GET", "/api/latest/fleet/policies/count", nil, http.StatusOK, &afterCount, "fleet_id", "0")
+	assert.Equal(t, beforeCount.Count+1, afterCount.Count)
 }
 
 func (s *integrationTestSuite) TestTeamPolicyForcePatchRequiresPremium() {
@@ -1011,16 +1102,27 @@ func (s *integrationTestSuite) TestTeamPolicyForcePatchRequiresPremium() {
 	team, err := s.ds.NewTeam(ctx, &fleet.Team{Name: t.Name()})
 	require.NoError(t, err)
 
-	// create a policy with force_patch on Fleet Free, the request should fail with the premium error
+	// force_patch is no longer blocked by a license gate; on a dynamic policy it fails only the patch-policy rule.
 	res := s.Do("POST", "/api/latest/fleet/policies",
-		json.RawMessage(fmt.Sprintf(`{"fleet_id": %d, "name": "premium force patch", "query": "SELECT 1;", "force_patch": true}`, team.ID)),
+		json.RawMessage(fmt.Sprintf(`{"fleet_id": %d, "name": "force patch dynamic", "query": "SELECT 1;", "force_patch": true}`, team.ID)),
 		http.StatusBadRequest)
-	require.Contains(t, extractServerErrorText(res.Body), "option force_patch requires a premium license")
+	msg := extractServerErrorText(res.Body)
+	assert.Contains(t, msg, "force_patch")
+	assert.NotContains(t, msg, "premium license")
 
-	// update a policy with force_patch false on Fleet Free, the request should fail with the premium error
-	pol, err := s.ds.NewTeamPolicy(ctx, team.ID, nil, fleet.PolicyPayload{Name: "premium force patch update", Query: "SELECT 1;"})
+	// Updating force_patch false on a dynamic policy succeeds without a premium license.
+	pol, err := s.ds.NewTeamPolicy(ctx, team.ID, nil, fleet.PolicyPayload{Name: "force patch update", Query: "SELECT 1;"})
 	require.NoError(t, err)
+	var modResp fleet.ModifyPolicyResponse
+	s.DoJSON("PATCH", fmt.Sprintf("/api/latest/fleet/policies/%d", pol.ID),
+		json.RawMessage(`{"force_patch": false}`), http.StatusOK, &modResp)
+	require.NotNil(t, modResp.Policy)
+	assert.False(t, modResp.Policy.ForcePatch)
+
+	// Setting force_patch true on a dynamic policy is rejected by the patch-policy rule, not the license gate.
 	res = s.Do("PATCH", fmt.Sprintf("/api/latest/fleet/policies/%d", pol.ID),
-		json.RawMessage(`{"force_patch": false}`), http.StatusBadRequest)
-	require.Contains(t, extractServerErrorText(res.Body), "option force_patch requires a premium license")
+		json.RawMessage(`{"force_patch": true}`), http.StatusBadRequest)
+	msg = extractServerErrorText(res.Body)
+	assert.Contains(t, msg, "force_patch")
+	assert.NotContains(t, msg, "premium license")
 }

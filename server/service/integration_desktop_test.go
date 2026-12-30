@@ -85,7 +85,8 @@ func (s *integrationTestSuite) TestDeviceAuthenticatedEndpoints() {
 	require.False(t, getHostResp.Host.RefetchRequested)
 	require.Equal(t, "http://example.com/logo", getHostResp.OrgLogoURLDarkMode)
 	require.Equal(t, "http://example.com/contact", getHostResp.OrgContactURL)
-	require.Nil(t, getHostResp.Host.Policies)
+	require.NotNil(t, getHostResp.Host.Policies)
+	require.Empty(t, *getHostResp.Host.Policies)
 	require.NotNil(t, getHostResp.Host.Batteries)
 	require.Equal(t, &fleet.HostBattery{CycleCount: 1, Health: "Normal"}, (*getHostResp.Host.Batteries)[0])
 	require.True(t, getHostResp.GlobalConfig.MDM.EnabledAndConfigured)
@@ -99,6 +100,7 @@ func (s *integrationTestSuite) TestDeviceAuthenticatedEndpoints() {
 	getHostResp = getDeviceHostResponse{}
 	s.DoJSON("GET", fmt.Sprintf("/api/latest/fleet/hosts/%d", hosts[0].ID), nil, http.StatusOK, &getHostResp)
 	getHostResp.Host.Policies = nil
+	hostDevResp.Policies = nil
 	getHostResp.Host.DEPAssignedToFleet = ptr.Bool(false)
 	require.Equal(t, hostDevResp, getHostResp.Host)
 
@@ -166,25 +168,24 @@ func (s *integrationTestSuite) TestDeviceAuthenticatedEndpoints() {
 	require.NotNil(t, getHostResp.License)
 	require.Equal(t, getHostResp.License.Tier, "free")
 
-	// device policies are not accessible for free endpoints
+	// device policies are available without a premium license
 	listPoliciesResp := listDevicePoliciesResponse{}
-	res = s.DoRawNoAuth("GET", "/api/latest/fleet/device/"+token+"/policies", nil, http.StatusPaymentRequired)
-	require.NoError(t, json.NewDecoder(res.Body).Decode(&getHostResp))
+	res = s.DoRawNoAuth("GET", "/api/latest/fleet/device/"+token+"/policies", nil, http.StatusOK)
+	require.NoError(t, json.NewDecoder(res.Body).Decode(&listPoliciesResp))
 	require.NoError(t, res.Body.Close())
-	require.Nil(t, listPoliciesResp.Policies)
+	require.Empty(t, listPoliciesResp.Policies)
 
-	// /device/desktop is not accessible for free endpoints
+	// /device/desktop is available without a premium license
 	getDesktopResp := fleetDesktopResponse{}
-	res = s.DoRawNoAuth("GET", "/api/latest/fleet/device/"+token+"/desktop", nil, http.StatusPaymentRequired)
+	res = s.DoRawNoAuth("GET", "/api/latest/fleet/device/"+token+"/desktop", nil, http.StatusOK)
 	require.NoError(t, json.NewDecoder(res.Body).Decode(&getDesktopResp))
 	require.NoError(t, res.Body.Close())
-	require.Nil(t, getDesktopResp.FailingPolicies)
+	require.NotNil(t, getDesktopResp.FailingPolicies)
+	require.Zero(t, *getDesktopResp.FailingPolicies)
 
-	// vulnerability severity filters (CVSS score, known exploit) are premium-only and must be
-	// rejected with a missing-license error on the free-tier device software endpoint, rather
-	// than being silently served.
+	// vulnerability severity filters (CVSS score, known exploit) are available without a license
 	for _, premiumFilter := range []string{"min_cvss_score=1", "max_cvss_score=10", "exploit=true"} {
-		res = s.DoRawNoAuth("GET", "/api/latest/fleet/device/"+token+"/software?vulnerable=true&"+premiumFilter, nil, http.StatusPaymentRequired)
+		res = s.DoRawNoAuth("GET", "/api/latest/fleet/device/"+token+"/software?vulnerable=true&"+premiumFilter, nil, http.StatusOK)
 		require.NoError(t, res.Body.Close())
 	}
 
@@ -203,7 +204,7 @@ func (s *integrationTestSuite) TestDeviceAuthenticatedEndpoints() {
 		res = s.DoRawNoAuth("GET", "/api/latest/fleet/device/"+token+"/software", nil, http.StatusUnprocessableEntity, c.params...)
 		require.Contains(t, extractServerErrorText(res.Body), c.reason)
 	}
-	res = s.DoRawNoAuth("GET", "/api/latest/fleet/device/"+token+"/software", nil, http.StatusPaymentRequired, "ai_tool", "true")
+	res = s.DoRawNoAuth("GET", "/api/latest/fleet/device/"+token+"/software", nil, http.StatusOK, "ai_tool", "true")
 	require.NoError(t, res.Body.Close())
 	res = s.DoRawNoAuth("GET", "/api/latest/fleet/device/"+token+"/software", nil, http.StatusOK, "source", "mcp_servers")
 	require.NoError(t, res.Body.Close())

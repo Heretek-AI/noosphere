@@ -65,35 +65,70 @@ func (s *integrationTestSuite) TestQueryCreationLogsActivity() {
 }
 
 func (s *integrationTestSuite) TestQueryLabelsIncludeAnyRequiresPremium() {
-	// POST /api/v1/fleet/reports with labels_include_any should fail with 402 on free tier
+	t := s.T()
+
+	var lblResp fleet.CreateLabelResponse
+	s.DoJSON("POST", "/api/latest/fleet/labels", fleet.LabelPayload{
+		Name:  "query-scope-label-" + uuid.NewString(),
+		Query: "SELECT 1",
+	}, http.StatusOK, &lblResp)
+	require.NotNil(t, lblResp.Label)
+	labelName := lblResp.Label.Name
+
+	// POST /api/v1/fleet/reports with labels_include_any succeeds without a premium license.
 	var createResp fleet.CreateQueryResponse
 	s.DoJSON("POST", "/api/latest/fleet/reports", fleet.QueryPayload{
-		Name:             new("test-labels-query"),
+		Name:             new("test-labels-query-" + uuid.NewString()),
 		Query:            new("SELECT 1"),
-		LabelsIncludeAny: []string{"some-label"},
-	}, http.StatusPaymentRequired, &createResp)
+		LabelsIncludeAny: []string{labelName},
+	}, http.StatusOK, &createResp)
+	require.NotNil(t, createResp.Report)
+	require.Len(t, createResp.Report.LabelsIncludeAny, 1)
+	assert.Equal(t, lblResp.Label.ID, createResp.Report.LabelsIncludeAny[0].LabelID)
+	assert.Equal(t, labelName, createResp.Report.LabelsIncludeAny[0].LabelName)
 
-	// Create a query without labels_include_any to use for the PATCH test
+	// Create a query without labels_include_any to use for the PATCH test.
 	var createOKResp fleet.CreateQueryResponse
 	s.DoJSON("POST", "/api/latest/fleet/reports", fleet.QueryPayload{
-		Name:  new("test-labels-query-for-patch"),
+		Name:  new("test-labels-query-for-patch-" + uuid.NewString()),
 		Query: new("SELECT 1"),
 	}, http.StatusOK, &createOKResp)
 	defer s.cleanupQuery(createOKResp.Report.ID)
 
-	// PATCH with labels_include_any should also fail with 402 on free tier
+	// PATCH with labels_include_any also succeeds and stores the label.
 	var modifyResp fleet.ModifyQueryResponse
 	s.DoJSON("PATCH", fmt.Sprintf("/api/latest/fleet/reports/%d", createOKResp.Report.ID), fleet.QueryPayload{
-		LabelsIncludeAny: []string{"some-label"},
-	}, http.StatusPaymentRequired, &modifyResp)
+		LabelsIncludeAny: []string{labelName},
+	}, http.StatusOK, &modifyResp)
+	require.NotNil(t, modifyResp.Report)
+	require.Len(t, modifyResp.Report.LabelsIncludeAny, 1)
+	assert.Equal(t, lblResp.Label.ID, modifyResp.Report.LabelsIncludeAny[0].LabelID)
+	assert.Equal(t, labelName, modifyResp.Report.LabelsIncludeAny[0].LabelName)
 
-	// POST /api/latest/fleet/spec/reports with labels_include_any should fail with 402 on free tier
+	// POST /api/latest/fleet/spec/reports with labels_include_any applies too.
+	specName := "test-labels-spec-query-" + uuid.NewString()
 	var applyResp fleet.ApplyQuerySpecsResponse
 	s.DoJSON("POST", "/api/latest/fleet/spec/reports", fleet.ApplyQuerySpecsRequest{
 		Specs: []*fleet.QuerySpec{
-			{Name: "test-labels-spec-query", Query: "SELECT 1", LabelsIncludeAny: []string{"some-label"}},
+			{Name: specName, Query: "SELECT 1", LabelsIncludeAny: []string{labelName}},
 		},
-	}, http.StatusPaymentRequired, &applyResp)
+	}, http.StatusOK, &applyResp)
+
+	var listResp fleet.ListQueriesResponse
+	s.DoJSON("GET", "/api/latest/fleet/reports", nil, http.StatusOK, &listResp, "query", specName)
+	var applied fleet.Query
+	found := false
+	for _, q := range listResp.Queries {
+		if q.Name == specName {
+			applied = q
+			found = true
+			break
+		}
+	}
+	require.True(t, found)
+	require.Len(t, applied.LabelsIncludeAny, 1)
+	assert.Equal(t, lblResp.Label.ID, applied.LabelsIncludeAny[0].LabelID)
+	assert.Equal(t, labelName, applied.LabelsIncludeAny[0].LabelName)
 }
 
 func (s *integrationTestSuite) TestQueriesCRUD() {
