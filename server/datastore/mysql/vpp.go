@@ -1366,6 +1366,16 @@ func (ds *Datastore) DeleteVPPAppFromTeam(ctx context.Context, teamID *uint, app
 		if err != nil {
 			return ctxerr.Wrap(ctx, err, "delete software title display name")
 		}
+		var titleIDs []uint
+		if err := sqlx.SelectContext(ctx, tx, &titleIDs,
+			`SELECT title_id FROM vpp_apps WHERE adam_id = ? AND platform = ?`, appID.AdamID, appID.Platform); err != nil {
+			return ctxerr.Wrap(ctx, err, "load title IDs for deleted VPP app")
+		}
+		for _, titleID := range titleIDs {
+			if err := deleteUnusedSoftwareTitleIconDB(ctx, tx, globalOrTeamID, titleID); err != nil {
+				return err
+			}
+		}
 		return nil
 	})
 	if err != nil {

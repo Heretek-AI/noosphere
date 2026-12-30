@@ -243,6 +243,19 @@ func (ds *Datastore) DeleteTeam(ctx context.Context, tid uint) error {
 			}
 		}
 
+		// The team's certificate templates are removed with it. Never-installed
+		// host certificate template rows are deleted, while installed ones are
+		// marked for removal so the fleet can uninstall them.
+		var certificateTemplateIDs []uint
+		if err := sqlx.SelectContext(ctx, tx, &certificateTemplateIDs, `SELECT id FROM certificate_templates WHERE team_id = ? FOR UPDATE`, tid); err != nil {
+			return ctxerr.Wrapf(ctx, err, "loading certificate templates for team %d", tid)
+		}
+		if len(certificateTemplateIDs) > 0 {
+			if err := setHostCertificateTemplatesToPendingRemoveDB(ctx, tx, certificateTemplateIDs); err != nil {
+				return ctxerr.Wrapf(ctx, err, "preparing certificate templates for removal for team %d", tid)
+			}
+		}
+
 		// Delete related records from teamRefs tables before deleting the team itself
 		// to avoid foreign key constraint violations
 		for _, table := range teamRefs {

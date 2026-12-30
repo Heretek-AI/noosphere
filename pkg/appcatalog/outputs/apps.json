@@ -8,6 +8,12 @@
       "unique_identifier": "com.1password.1password"
     },
     {
+      "name": "1Password",
+      "slug": "1password/windows",
+      "platform": "windows",
+      "unique_identifier": "1Password"
+    },
+    {
       "name": "Adobe Acrobat Reader",
       "slug": "adobe-acrobat-reader/darwin",
       "platform": "darwin",
@@ -20,16 +26,40 @@
       "unique_identifier": "com.box.desktop"
     },
     {
+      "name": "Box Drive",
+      "slug": "box-drive/windows",
+      "platform": "windows",
+      "unique_identifier": "Box Drive"
+    },
+    {
       "name": "Brave",
       "slug": "brave-browser/darwin",
       "platform": "darwin",
       "unique_identifier": "com.brave.Browser"
     },
     {
+      "name": "ChatGPT Desktop",
+      "slug": "chatgpt/darwin",
+      "platform": "darwin",
+      "unique_identifier": "com.openai.chat"
+    },
+    {
       "name": "Cloudflare WARP",
       "slug": "cloudflare-warp/darwin",
       "platform": "darwin",
       "unique_identifier": "com.cloudflare.1dot1dot1dot1.macos"
+    },
+    {
+      "name": "Cloudflare One",
+      "slug": "cloudflare-warp/windows",
+      "platform": "windows",
+      "unique_identifier": "Cloudflare One Client"
+    },
+    {
+      "name": "Codex",
+      "slug": "codex-app/darwin",
+      "platform": "darwin",
+      "unique_identifier": "com.openai.codex"
     },
     {
       "name": "Docker Desktop",
@@ -54,6 +84,12 @@
       "slug": "google-chrome/darwin",
       "platform": "darwin",
       "unique_identifier": "com.google.Chrome"
+    },
+    {
+      "name": "Google Chrome",
+      "slug": "google-chrome/windows",
+      "platform": "windows",
+      "unique_identifier": "Google Chrome"
     },
     {
       "name": "Microsoft Edge",
@@ -84,6 +120,12 @@
       "slug": "notion/darwin",
       "platform": "darwin",
       "unique_identifier": "notion.id"
+    },
+    {
+      "name": "Notion",
+      "slug": "notion/windows",
+      "platform": "windows",
+      "unique_identifier": "Notion"
     },
     {
       "name": "Postman",
@@ -120,6 +162,12 @@
       "slug": "zoom-for-it-admins/darwin",
       "platform": "darwin",
       "unique_identifier": "us.zoom.xos"
+    },
+    {
+      "name": "Zoom Workplace",
+      "slug": "zoom/windows",
+      "platform": "windows",
+      "unique_identifier": "Zoom Workplace (X64)"
     }
   ]
 }

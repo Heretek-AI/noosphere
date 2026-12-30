@@ -66,6 +66,7 @@ func (svc *Service) categoryTeamName(ctx context.Context, teamID uint) (*string,
 
 func (svc *Service) ListSoftwareCategories(ctx context.Context, teamID *uint) ([]fleet.SoftwareCategory, error) {
 	if teamID == nil {
+		svc.authz.SkipAuthorization(ctx) // so that the proper HTTP status code is returned
 		return nil, ctxerr.Wrap(ctx, fleet.NewInvalidArgumentError("fleet_id", "fleet_id is required"))
 	}
 	if err := svc.authz.Authorize(ctx, &fleet.SoftwareCategory{TeamID: *teamID}, fleet.ActionRead); err != nil {
@@ -160,6 +161,7 @@ func addSelfServiceCategoriesEndpoint(ctx context.Context, request any, svc flee
 
 func (svc *Service) NewSoftwareCategory(ctx context.Context, teamID *uint, name string) (*fleet.SoftwareCategory, error) {
 	if teamID == nil {
+		svc.authz.SkipAuthorization(ctx) // so that the proper HTTP status code is returned
 		return nil, ctxerr.Wrap(ctx, fleet.NewInvalidArgumentError("fleet_id", "fleet_id is required"))
 	}
 	if err := svc.authz.Authorize(ctx, &fleet.SoftwareCategory{TeamID: *teamID}, fleet.ActionWrite); err != nil {
@@ -218,6 +220,7 @@ func patchSelfServiceCategoriesEndpoint(ctx context.Context, request any, svc fl
 func (svc *Service) UpdateSoftwareCategory(ctx context.Context, id uint, name string) (*fleet.SoftwareCategory, error) {
 	current, err := svc.ds.SoftwareCategory(ctx, id)
 	if err != nil {
+		svc.authz.SkipAuthorization(ctx) // so that the proper HTTP status code is returned
 		return nil, err
 	}
 	if err := svc.authz.Authorize(ctx, current, fleet.ActionWrite); err != nil {
@@ -275,6 +278,7 @@ func deleteSelfServiceCategoriesEndpoint(ctx context.Context, request any, svc f
 func (svc *Service) DeleteSoftwareCategory(ctx context.Context, id uint) error {
 	current, err := svc.ds.SoftwareCategory(ctx, id)
 	if err != nil {
+		svc.authz.SkipAuthorization(ctx) // so that the proper HTTP status code is returned
 		return err
 	}
 	if err := svc.authz.Authorize(ctx, current, fleet.ActionWrite); err != nil {

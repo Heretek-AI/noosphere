@@ -1307,7 +1307,7 @@ func (ds *Datastore) HostIDBySetupExperienceUUID(ctx context.Context, hostUUID s
 func (ds *Datastore) CancelPendingSetupExperienceSteps(ctx context.Context, hostUUID string) error {
 	cancelStmt := "UPDATE setup_experience_status_results SET status = ? WHERE host_uuid = ? AND status NOT IN (?, ?)"
 	err := ds.withRetryTxx(ctx, func(tx sqlx.ExtContext) error {
-		_, err := tx.ExecContext(ctx, cancelStmt, fleet.SetupExperienceStatusCancelled, hostUUID, fleet.SetupExperienceStatusSuccess, fleet.SetupExperienceStatusFailure)
+		_, err := tx.ExecContext(ctx, cancelStmt, fleet.SetupExperienceStatusFailure, hostUUID, fleet.SetupExperienceStatusSuccess, fleet.SetupExperienceStatusFailure)
 		return err
 	})
 	if err != nil {

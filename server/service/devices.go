@@ -305,7 +305,7 @@ func getDeviceHostEndpoint(ctx context.Context, request interface{}, svc fleet.S
 	// must still load the full host details, as it returns more information
 	opts := fleet.HostDetailOptions{
 		IncludeCVEScores:      false,
-		IncludePolicies:       false,
+		IncludePolicies:       true,
 		ExcludeSoftware:       req.ExcludeSoftware,
 		ExcludeHiddenPolicies: !req.IncludeHiddenPolicies,
 	}
@@ -694,8 +694,12 @@ func bypassConditionalAccessEndpoint(ctx context.Context, request any, svc fleet
 
 func (svc *Service) BypassConditionalAccess(ctx context.Context, host *fleet.Host) error {
 	// this is a device-token-authenticated endpoint; the host is resolved by
-	// the device authentication middleware.
+	// the device authentication middleware. iOS/iPadOS URL authentication does
+	// not grant access here.
 	svc.authz.SkipAuthorization(ctx)
+	if svc.authz.IsAuthenticatedWith(ctx, authz.AuthnDeviceURL) {
+		return fleet.NewPermissionError("forbidden: only device-authenticated hosts can access this endpoint")
+	}
 
 	appConfig, err := svc.ds.AppConfig(ctx)
 	if err != nil {
@@ -1297,8 +1301,12 @@ func (svc *Service) TriggerLinuxDiskEncryptionEscrow(ctx context.Context, host *
 		return err
 	}
 
+	badRequest := func(msg string) error {
+		return reportErr(&fleet.BadRequestError{Message: msg})
+	}
+
 	if !host.IsLUKSSupported() {
-		return reportErr(ctxerr.New(ctx, "Fleet does not yet support creating LUKS disk encryption keys on this platform."))
+		return badRequest("Fleet does not yet support creating LUKS disk encryption keys on this platform.")
 	}
 
 	if host.TeamID != nil {
@@ -1307,7 +1315,7 @@ func (svc *Service) TriggerLinuxDiskEncryptionEscrow(ctx context.Context, host *
 			return ctxerr.Wrap(ctx, err, "get team mdm config")
 		}
 		if teamMDM == nil || !teamMDM.DiskEncryptionConfig().LinuxEscrowEnabled {
-			return reportErr(ctxerr.New(ctx, "Disk encryption is not enabled for this host's fleet."))
+			return badRequest("Disk encryption is not enabled for this host's fleet.")
 		}
 	} else {
 		appConfig, err := svc.ds.AppConfig(ctx)
@@ -1315,12 +1323,12 @@ func (svc *Service) TriggerLinuxDiskEncryptionEscrow(ctx context.Context, host *
 			return ctxerr.Wrap(ctx, err, "get app config")
 		}
 		if appConfig == nil || !appConfig.MDM.DiskEncryptionConfig().LinuxEscrowEnabled {
-			return reportErr(ctxerr.New(ctx, "Disk encryption is not enabled for hosts not assigned to a fleet."))
+			return badRequest("Disk encryption is not enabled for hosts not assigned to a fleet.")
 		}
 	}
 
 	if host.DiskEncryptionEnabled == nil || !*host.DiskEncryptionEnabled {
-		return reportErr(ctxerr.New(ctx, "Host's disk is not encrypted. Please encrypt your disk first."))
+		return badRequest("Host's disk is not encrypted. Please encrypt your disk first.")
 	}
 
 	orbitInfo, err := svc.ds.GetHostOrbitInfo(ctx, host.ID)
@@ -1337,7 +1345,7 @@ func (svc *Service) TriggerLinuxDiskEncryptionEscrow(ctx context.Context, host *
 	}
 	orbitSemver, versionErr := fleet.VersionToSemverVersion(orbitInfo.Version)
 	if versionErr != nil || orbitSemver.LessThan(minSemver) {
-		return reportErr(ctxerr.New(ctx, "Your version of fleetd does not support creating disk encryption keys on Linux. Please upgrade fleetd, then click Refetch, then try again."))
+		return badRequest("Your version of fleetd does not support creating disk encryption keys on Linux. Please upgrade fleetd, then click Refetch, then try again.")
 	}
 
 	return svc.ds.QueueEscrow(ctx, host.ID)

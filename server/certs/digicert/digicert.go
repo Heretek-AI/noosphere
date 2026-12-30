@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"encoding/base64"
+	"github.com/Heretek-AI/noosphere/server/certs/certissue"
 	"github.com/Heretek-AI/noosphere/server/fleet"
 	"software.sslmate.com/src/go-pkcs12"
 )
@@ -179,15 +180,11 @@ func (s *Service) GetCertificate(ctx context.Context, config fleet.DigiCertCA) (
 	if err != nil {
 		return nil, fmt.Errorf("encoding DigiCert PKCS#12: %w", err)
 	}
-	serial := resp.SerialNumber
-	if serial == "" {
-		serial = cert.SerialNumber.String()
-	}
 	return &fleet.DigiCertCertificate{
 		PfxData:        pfx,
 		Password:       password,
 		NotValidBefore: cert.NotBefore,
 		NotValidAfter:  cert.NotAfter,
-		SerialNumber:   serial,
+		SerialNumber:   certissue.SerialNumber(cert),
 	}, nil
 }

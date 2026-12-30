@@ -441,3 +441,55 @@ Branch: `m7/csr-issuance` (stacked on `m7/scep-proxy`).
 
 - `go test ./server/certs/... ./server/service -run 'TestRequestCertificate|TestParseRequestCertificate|TestUPNMatches|TestValidateGoogleCASCSR|TestEnrollmentClient' -count=1` passed (59 tests).
 - MySQL/Redis integration `TestIntegrationsMDM/TestRequestCertificateNDES` passed; existing CA integration tests passed (17 tests).
+
+## M7 integration sweep slice
+
+Branch: `m7/integration-sweep` (stacked on `m7/csr-issuance`).
+
+### Sources and specifications
+
+- Public Noosphere conditional-access contract: `GET /api/v1/fleet/conditional_access/idp/{signing_cert,apple/profile,windows/profiles}`, the Okta certificate CN/OU (`fleet-<profile_uuid>`) and URI SAN (`urn:device:fleet:uuid:<host_uuid>` / `urn:device:apple:uuid:<host_uuid>`), host-bound one-time SCEP challenges, and the `conditional_access_scep_serials`, `conditional_access_scep_certificates`, and `mdm_config_assets` schema.
+- Public datastore/service contracts exercised by the existing test suite: team deletion, managed certificate profile serial normalization (40-character lowercase zero-padded hex), certificate-authority duplicate-name validation, device-token versus device-URL authentication semantics, and certificate-template cleanup.
+- RFC 8894 SCEP and the public REST API `request_certificate` contract (NDES enrollment client).
+
+### Inventory
+
+| Area | Files | Public spec basis | Tests |
+| --- | --- | --- | --- |
+| Conditional-access SCEP depot and SCEP endpoint | `server/certs/condaccess/depot/depot.go`, `server/certs/condaccess/condaccess.go` | Conditional-access SCEP challenge, CA asset, and certificate schema contracts; Okta certificate CN/OU/URI SAN rules | `TestWindowsConditionalAccessRenderedProfiles`, `TestConditionalAccessAppleProfileOneTimeChallenge` |
+| Device-authenticated team reads and token-only bypass gating | `server/service/teams.go`, `server/service/devices.go` | Device-token/device-URL authentication contracts; token-only device routes | `TestDeviceHostConditionalAccessFeatures`, `TestDeviceAuthenticationMethods`, `TestBypassConditionalAccess` |
+| Managed certificate serial normalization and CA duplicate attribution | `server/certs/certissue/certissue.go`, `server/certs/ejbca/ejbca.go`, `server/certs/digicert/digicert.go`, `server/service/certificate_authorities.go` | Managed certificate serial storage format; batch CA duplicate-name contract | `TestSerialNumber`, `TestEJBCAIntegration`, `TestDigiCertIntegration`, `TestBatchApplyCertificateAuthorities` |
+| Team deletion certificate-template cleanup | `server/datastore/mysql/teams.go` | Team deletion and host certificate-template removal contracts | `TestDeleteTeamCertificateTemplates` |
+| Integration regression fixes | `server/service/appconfig_test.go` | MDM OS-update declaration reconciliation contract | `TestMDMConfig`, certificate/SCEP/CA integration suites |
+
+### Verification
+
+- `go test ./server/certs/... ./server/service/extensions ./server/service/svctest ./server/mdm/scep/enrollment -count=1` passed (31 tests).
+- `go test ./server/service -count=1` passed (8321 tests).
+- MySQL/Redis integration certificate/SCEP/CA suite passed (177 tests); enterprise certificate/team-specs group passed (11 tests); device/conditional-access group passed (17 tests); conditional-access/EJBCA/NDES group passed (9 tests).
+- `go build ./...`; `go vet ./server/certs/... ./server/service ./server/datastore/mysql`; `bash scripts/ci/license-taint-gate.sh`; `bash scripts/ci/test-license-taint-gate.sh`.
+
+## M7 integration sweep — unlocked integration alignment
+
+Branch: `m7/integration-sweep` (stacked on `m7/csr-issuance`).
+
+### Sources and specifications
+
+- `docs/NOTES.md` M5/M8 and repository history establishing that Noosphere intentionally removes license tier gates and runs features unlocked.
+- Public REST API and domain contracts exercised by the existing integration/unit suites (`server/service/integration_core_*_test.go`, `integration_desktop_test.go`, `integration_mdm_autofill_profiles_test.go`), including fleet/team roles, policy/query label scopes, MDM setup experience and DDM declarations, App Store/Microsoft Store software flows, device authentication endpoints, and software batch status polling.
+- Test fixture SHA-256 computed locally from the existing `"fake slack installer"` test bytes; no proprietary tree or implementation was inspected.
+
+### Inventory
+
+| Area | Files | Public spec basis | Tests |
+| --- | --- | --- | --- |
+| Unlocked core integration expectations | `server/service/integration_core_{software,hosts,hosts_reports,users,policies,labels,queries,misc,appconfig,microsoft_store,microsoft_store_gitops}_test.go`, `integration_desktop_test.go` | M5 unlocked feature contract; public API schemas and status/error semantics | `TestIntegrations` full suite |
+| Unlocked MDM autofill fleet validation | `server/service/integration_mdm_autofill_profiles_test.go` | Public autofill configuration-profile API contract | `TestIntegrationsMDM/TestAutofillConfigProfiles` |
+| Service fixes surfaced by sweep | `server/service/appconfig.go`, `server/service/mcp.go`, `server/service/devices.go`, `server/service/teams.go`, `server/service/software_installers.go`, `server/service/software_installers_batch.go` | Public AppConfig PATCH merge rules, MCP JSON content-type handling, device-token/device-URL endpoint contracts, team-user authorization invariants, software batch polling authorization and result semantics | `TestAppConfig`, `TestEmbeddedMCPAvailableWithoutPremium`, `TestDeviceAuthenticatedEndpoints`, `TestHostDeviceMappingIDP`, `TestGetBatchSetSoftwareInstallersResultAuth`, enterprise software batch suites |
+| Unit test harness compatibility | `server/service/testing_utils_test.go`, `server/service/m6_wave_b_test.go` | Existing mock datastore behavior for new dependency lookups; real SHA-256 check for maintained-app fixture | `TestVPPAuth`, `TestBatchAssociateVPPAppsUsesDirectAppleMetadata`, `TestAddFleetMaintainedAppDownloadsAndRegisters` |
+
+### Verification
+
+- `go test ./server/service -count=1` passed (74.7s).
+- `go build ./...`; `go vet ./server/service ./server/certs/... ./server/datastore/mysql`; `bash scripts/ci/license-taint-gate.sh`; `bash scripts/ci/test-license-taint-gate.sh` all passed.
+- MySQL/Redis integration suites passed: `TestIntegrations` (76.4s), `TestIntegrationsMDM` (248.5s), `TestIntegrationsEnterprise` (282.8s), `TestIntegrationsInstall` (2.1s).

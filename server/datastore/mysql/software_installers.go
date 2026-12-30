@@ -1419,6 +1419,24 @@ func (ds *Datastore) ResetNonPolicyInstallAttempts(ctx context.Context, hostID, 
 	})
 }
 
+func (ds *Datastore) HostHasPendingSoftwareActivity(ctx context.Context, hostID, softwareInstallerID, titleID uint) (bool, error) {
+	var ok bool
+	err := sqlx.GetContext(ctx, ds.reader(ctx), &ok, `
+SELECT EXISTS (
+	SELECT 1
+	FROM upcoming_activities ua
+	JOIN software_install_upcoming_activities siua ON siua.upcoming_activity_id = ua.id
+	WHERE ua.host_id = ?
+		AND ua.activity_type IN ('software_install', 'software_uninstall')
+		AND siua.software_installer_id IS NOT NULL
+		AND (siua.software_installer_id = ? OR siua.software_title_id = ?)
+)`, hostID, softwareInstallerID, titleID)
+	if err != nil {
+		return false, ctxerr.Wrap(ctx, err, "check pending software activity")
+	}
+	return ok, nil
+}
+
 func (ds *Datastore) ValidateOrbitSoftwareInstallerAccess(ctx context.Context, hostID uint, installerID uint) (bool, error) {
 	// NOTE: this is ok to only look in host_software_installs (and ignore
 	// upcoming_activities), because orbit should not be able to get the
@@ -1917,6 +1935,16 @@ func (ds *Datastore) DeleteSoftwareInstaller(ctx context.Context, id uint) error
 			}
 		}
 
+		var deleteScope struct {
+			TitleID              *uint `db:"title_id"`
+			GlobalOrTeamID       uint  `db:"global_or_team_id"`
+			FleetMaintainedAppID *uint `db:"fleet_maintained_app_id"`
+		}
+		if err := sqlx.GetContext(ctx, tx, &deleteScope,
+			`SELECT title_id, global_or_team_id, fleet_maintained_app_id FROM software_installers WHERE id = ?`, id); err != nil && !errors.Is(err, sql.ErrNoRows) {
+			return ctxerr.Wrap(ctx, err, "load installer scope for delete cleanup")
+		}
+
 		// allow delete only if not selected for setup experience (natively or cross-platform)
 		res, err := tx.ExecContext(ctx, `
 DELETE FROM software_installers WHERE id = ?
@@ -1938,6 +1966,29 @@ AND NOT EXISTS (SELECT 1 FROM setup_experience_software_installers WHERE softwar
 		}
 
 		rows, _ := res.RowsAffected()
+		if rows > 0 && deleteScope.FleetMaintainedAppID != nil && deleteScope.TitleID != nil {
+			// A Fleet-maintained app's cached versions are internal to one logical
+			// software title; deleting the title removes every cached version, not
+			// just the active one.
+			var otherIDs []uint
+			if err := sqlx.SelectContext(ctx, tx, &otherIDs, `
+				SELECT id FROM software_installers
+				WHERE global_or_team_id = ? AND title_id = ? AND fleet_maintained_app_id IS NOT NULL AND id != ?
+			`, deleteScope.GlobalOrTeamID, *deleteScope.TitleID, id); err != nil {
+				return ctxerr.Wrap(ctx, err, "find other cached Fleet-maintained app versions")
+			}
+			for _, otherID := range otherIDs {
+				if _, err := ds.runInstallerUpdateSideEffectsInTransaction(ctx, tx, otherID, true, true, false); err != nil {
+					return ctxerr.Wrapf(ctx, err, "side effects for cached Fleet-maintained app version %d", otherID)
+				}
+				if _, err := tx.ExecContext(ctx, `DELETE FROM software_installers WHERE id = ?`, otherID); err != nil {
+					return ctxerr.Wrapf(ctx, err, "delete cached Fleet-maintained app version %d", otherID)
+				}
+			}
+			if err := deletePinnedVersionDB(ctx, tx, deleteScope.GlobalOrTeamID, *deleteScope.TitleID); err != nil {
+				return ctxerr.Wrap(ctx, err, "clearing Fleet-maintained app pin on delete")
+			}
+		}
 		if rows == 0 {
 			// could be that the software installer does not exist, or it is
 			// selected for setup experience (natively or cross-platform).
@@ -1958,6 +2009,11 @@ AND NOT EXISTS (SELECT 1 FROM setup_experience_software_installers WHERE softwar
 				return errDeleteInstallerInstalledDuringSetup
 			}
 			return notFound("SoftwareInstaller").WithID(id)
+		}
+		if deleteScope.TitleID != nil {
+			if err := deleteUnusedSoftwareTitleIconDB(ctx, tx, deleteScope.GlobalOrTeamID, *deleteScope.TitleID); err != nil {
+				return err
+			}
 		}
 
 		return nil

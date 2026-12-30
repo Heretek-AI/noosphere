@@ -3,11 +3,13 @@ package service
 import (
 	"context"
 	"fmt"
+	"net/http"
 
 	"github.com/Heretek-AI/noosphere/server/authz"
 	authz_ctx "github.com/Heretek-AI/noosphere/server/contexts/authz"
 	"github.com/Heretek-AI/noosphere/server/contexts/ctxerr"
 	"github.com/Heretek-AI/noosphere/server/fleet"
+	"github.com/Heretek-AI/noosphere/server/ptr"
 )
 
 func (svc *Service) validateSoftwareLabelPayload(
@@ -35,7 +37,7 @@ func (svc *Service) validateSoftwareLabelPayload(
 		nonEmpty++
 	}
 	if nonEmpty > 1 {
-		return nil, ctxerr.New(ctx, `Only one of "labels_include_all", "labels_include_any" or "labels_exclude_any" can be included.`)
+		return nil, fleet.NewInvalidArgumentError("labels", `Only one of "labels_include_all", "labels_include_any" or "labels_exclude_any" can be included.`).WithStatus(http.StatusBadRequest)
 	}
 	if nonEmpty == 0 {
 		return &fleet.LabelIdentsWithScope{}, nil
@@ -67,16 +69,17 @@ func (svc *Service) validateSoftwareLabelPayload(
 		uniqueNames = append(uniqueNames, name)
 	}
 
-	ids, err := svc.ds.LabelIDsByName(ctx, uniqueNames, fleet.TeamFilter{User: user, TeamID: teamID})
+	labelTeamID := ptr.ValOrZero(teamID)
+	ids, err := svc.ds.LabelIDsByName(ctx, uniqueNames, fleet.TeamFilter{User: user, TeamID: &labelTeamID})
 	if err != nil {
 		return nil, ctxerr.Wrap(ctx, err, "getting label IDs by name")
 	}
 	for _, name := range uniqueNames {
 		if _, ok := ids[name]; !ok {
-			return nil, ctxerr.New(ctx, fmt.Sprintf(
+			return nil, fleet.NewInvalidArgumentError("labels", fmt.Sprintf(
 				`Couldn't update. Label %q doesn't exist. Please remove the label from the software.`,
 				name,
-			))
+			)).WithStatus(http.StatusBadRequest)
 		}
 	}
 	byName := make(map[string]fleet.LabelIdent, len(uniqueNames))

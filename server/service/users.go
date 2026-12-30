@@ -1687,7 +1687,7 @@ func (svc *Service) ListAvailableTeamsForUser(ctx context.Context, user *fleet.U
 	if user == nil {
 		return []*fleet.TeamSummary{}, nil
 	}
-	if user.GlobalRole == nil {
+	if !user.HasAnyGlobalRole() {
 		available := make([]*fleet.TeamSummary, 0, len(user.Teams))
 		for _, team := range user.Teams {
 			available = append(available, &fleet.TeamSummary{

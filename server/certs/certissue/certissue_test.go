@@ -14,6 +14,12 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func TestSerialNumber(t *testing.T) {
+	cert := &x509.Certificate{SerialNumber: big.NewInt(0x30f58cf7f7e868da)}
+	require.Equal(t, "00000000000000000000000030f58cf7f7e868da", SerialNumber(cert))
+	require.Empty(t, SerialNumber(nil))
+}
+
 func TestUPNs(t *testing.T) {
 	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	require.NoError(t, err)

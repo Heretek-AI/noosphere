@@ -863,6 +863,17 @@ func (svc *Service) ModifyAppConfig(ctx context.Context, p []byte, applyOpts fle
 		err = fleet.NewUserMessageError(err, http.StatusBadRequest)
 		return nil, ctxerr.Wrap(ctx, err)
 	}
+	// PATCH requests built from a full fleet.AppConfig struct serialize empty
+	// required string fields. Keep the stored required values rather than
+	// rejecting an otherwise valid partial update.
+	if !applyOpts.Overwrite {
+		if appConfig.OrgInfo.OrgName == "" {
+			appConfig.OrgInfo.OrgName = oldAppConfig.OrgInfo.OrgName
+		}
+		if appConfig.ServerSettings.ServerURL == "" {
+			appConfig.ServerSettings.ServerURL = oldAppConfig.ServerSettings.ServerURL
+		}
+	}
 
 	gcaRequested := mergeGoogleConditionalAccessSettings(appConfig, oldGoogleConditionalAccess,
 		newAppConfig.Integrations.GoogleConditionalAccess, applyOpts.Overwrite, p)
@@ -2616,14 +2627,16 @@ func (svc *Service) validateMDM(
 			invalid.Append("end_user_authentication",
 				`End user authentication is enabled. Please disable end user authentication in Controls > Setup experience and try again`)
 		}
-	} else if mdm.MacOSSetup.EnableEndUserAuthentication && mdm.EndUserAuthentication.IsEmpty() {
+	} else if mdm.MacOSSetup.EnableEndUserAuthentication && !oldMdm.MacOSSetup.EnableEndUserAuthentication && mdm.EndUserAuthentication.IsEmpty() {
 		// TODO: update this error message to include steps to resolve the issue once docs for IdP
 		// config are available
 		invalid.Append("setup_experience.enable_end_user_authentication",
 			`Couldn't enable setup_experience.enable_end_user_authentication because no IdP is configured for MDM features.`)
 	}
 
-	if mdm.MacOSSetup.LockEndUserInfo.Value && !mdm.MacOSSetup.EnableEndUserAuthentication {
+	if (mdm.MacOSSetup.LockEndUserInfo != oldMdm.MacOSSetup.LockEndUserInfo ||
+		mdm.MacOSSetup.EnableEndUserAuthentication != oldMdm.MacOSSetup.EnableEndUserAuthentication) &&
+		mdm.MacOSSetup.LockEndUserInfo.Value && !mdm.MacOSSetup.EnableEndUserAuthentication {
 		invalid.Append("setup_experience.lock_end_user_info",
 			`"enable_end_user_authentication" must be set to "true" in order to enable "lock_end_user_info".`)
 	}

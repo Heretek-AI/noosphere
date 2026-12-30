@@ -4,6 +4,7 @@ import (
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/x509"
+	"embed"
 	"encoding/base64"
 	"encoding/pem"
 	"errors"
@@ -15,6 +16,19 @@ import (
 	"github.com/Heretek-AI/noosphere/server/bindata"
 	platformhttp "github.com/Heretek-AI/noosphere/server/platform/http"
 )
+
+//go:embed mail/templates/*.html
+var bundledEmailTemplates embed.FS
+
+func readBundledAsset(name string) (data []byte, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			data = nil
+			err = fmt.Errorf("asset %s unavailable: %v", name, r)
+		}
+	}()
+	return bindata.Asset(name)
+}
 
 // GenerateRandomEmail generates a random email using baseEmail as the base.
 // For example: GenerateRandomEmail('email@example.com') -> 'email+somerandomtext@example.com'
@@ -109,9 +123,13 @@ func DecodePrivateKeyPEM(encoded []byte) (*rsa.PrivateKey, error) {
 // include the template file in the build binary. It then returns a pointer to
 // the template.
 func GetTemplate(templatePath string, templateName string) (*template.Template, error) {
-	templateData, err := bindata.Asset(templatePath)
+	templateData, err := readBundledAsset(templatePath)
 	if err != nil {
-		return nil, err
+		relPath := strings.TrimPrefix(templatePath, "server/")
+		templateData, err = bundledEmailTemplates.ReadFile(relPath)
+		if err != nil {
+			return nil, err
+		}
 	}
 
 	t, err := template.New(templateName).Parse(string(templateData))

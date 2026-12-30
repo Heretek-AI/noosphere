@@ -766,14 +766,14 @@ func (ds *Datastore) GetRecoveryLockRotationStatus(ctx context.Context, hostUUID
 // auto_rotate_at to 1 hour from now on the host's install-state recovery lock
 // row, overwriting any prior deadline. Returns the scheduled rotation time.
 //
-// If the row is missing or not in install state (e.g.,
+// If the row is missing, not in install state (e.g.,
 // ClaimHostsForRecoveryLockClear has flipped it to operation_type='remove'
-// because the host's current team has the feature disabled), returns a zero
-// time and no error: the password is still readable until the device confirms
-// ClearRecoveryLock, but auto-rotation does not apply and would be undone by
-// the clear anyway. Callers should treat zero as "no rotation scheduled" and
-// omit auto_rotate_at from the response rather than reporting a deadline the
-// auto-rotation cron (filtered on operation_type='install') will never honor.
+// because the host's current team has the feature disabled), or not in a
+// state where the shown password can be rotated (pending replacement or
+// failed verification), returns a zero time and no error: the password may
+// still be readable, but auto-rotation either does not apply or would be a
+// promise the auto-rotation cron never keeps. Callers should treat zero as
+// "no rotation scheduled" and omit auto_rotate_at from the response.
 func (ds *Datastore) MarkRecoveryLockPasswordViewed(ctx context.Context, hostUUID string) (time.Time, error) {
 	rotateAt := time.Now().Add(1 * time.Hour)
 
@@ -783,7 +783,8 @@ func (ds *Datastore) MarkRecoveryLockPasswordViewed(ctx context.Context, hostUUI
 		WHERE host_uuid = ?
 		  AND deleted = 0
 		  AND operation_type = '%s'
-	`, fleet.MDMOperationTypeInstall)
+		  AND status IN ('%s', '%s')
+	`, fleet.MDMOperationTypeInstall, fleet.MDMDeliveryVerifying, fleet.MDMDeliveryVerified)
 
 	result, err := ds.writer(ctx).ExecContext(ctx, stmt, rotateAt, hostUUID)
 	if err != nil {

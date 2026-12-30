@@ -2582,14 +2582,10 @@ func (s *integrationTestSuite) TestListHostReports() {
 			return false
 		}
 
-		// Free tier must hide include_all queries entirely from /hosts/:id/reports —
-		// labels_include_all is premium-only and pre-existing rows (e.g., from a
-		// tier downgrade) must not surface in the reports list, regardless of
-		// label membership. Premium-tier behavior is exercised in the
-		// enterprise integration test.
-		assert.False(t, hasIncludeAllReport(hostNone.ID), "free tier must not surface include_all queries (no labels)")
-		assert.False(t, hasIncludeAllReport(hostOnlyA.ID), "free tier must not surface include_all queries (subset of labels)")
-		assert.False(t, hasIncludeAllReport(hostBoth.ID), "free tier must not surface include_all queries (all labels)")
+		// include_all queries follow label membership on every tier.
+		assert.False(t, hasIncludeAllReport(hostNone.ID), "include_all query must not surface with no labels")
+		assert.False(t, hasIncludeAllReport(hostOnlyA.ID), "include_all query must not surface with a subset of labels")
+		assert.True(t, hasIncludeAllReport(hostBoth.ID), "include_all query must surface when the host has all labels")
 	})
 }
 
@@ -2713,12 +2709,10 @@ func (s *integrationTestSuite) TestHostAISessionsRequirePremium() {
 	t := s.T()
 	host := s.createHosts(t, "darwin")[0]
 
-	for _, path := range []string{
-		fmt.Sprintf("/api/latest/fleet/hosts/%d/ai_sessions", host.ID),
-		fmt.Sprintf("/api/latest/fleet/hosts/%d/ai_sessions/1", host.ID),
-		fmt.Sprintf("/api/latest/fleet/hosts/%d/ai_sessions/1/events", host.ID),
-	} {
-		res := s.Do("GET", path, nil, http.StatusPaymentRequired)
-		require.Contains(t, extractServerErrorText(res.Body), fleet.ErrMissingLicense.Error())
-	}
+	// Host AI sessions are available without a premium license.
+	var listResp listHostAISessionsResponse
+	s.DoJSON("GET", fmt.Sprintf("/api/latest/fleet/hosts/%d/ai_sessions", host.ID), nil, http.StatusOK, &listResp)
+	require.Empty(t, listResp.AISessions)
+	s.Do("GET", fmt.Sprintf("/api/latest/fleet/hosts/%d/ai_sessions/1", host.ID), nil, http.StatusNotFound)
+	s.Do("GET", fmt.Sprintf("/api/latest/fleet/hosts/%d/ai_sessions/1/events", host.ID), nil, http.StatusNotFound)
 }

@@ -2430,8 +2430,11 @@ func (ds *Datastore) WipeHostViaScript(ctx context.Context, request *fleet.HostS
 		if err != nil {
 			return ctxerr.Wrap(ctx, err, "wipe host via script update mdm actions")
 		}
+		if _, err := ds.activateNextUpcomingActivity(ctx, tx, request.HostID, ""); err != nil {
+			return ctxerr.Wrap(ctx, err, "activate wipe script")
+		}
 
-		return err
+		return nil
 	})
 }
 

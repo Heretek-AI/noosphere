@@ -646,23 +646,39 @@ func (s *integrationMDMTestSuite) TestAutofillConfigProfiles() {
 		assert.Equal(t, activitiesBefore, activitiesAfter)
 	})
 
-	t.Run("fleet_id requires premium license", func(t *testing.T) {
+	t.Run("fleet_id is accepted without a premium license", func(t *testing.T) {
 		_, freeServer := RunServerForTestsWithDS(t, s.ds, &TestServerOpts{
 			License:             &fleet.LicenseInfo{Tier: fleet.TierFree},
 			FleetConfig:         &s.fleetCfg,
 			SkipCreateTestUsers: true,
 		})
+		generate("mobileconfig", mobileconfigWithNestedName)
 		before := registrationCount()
-		reqBody, err := json.Marshal(map[string]any{"natural_language_instructions": "Turn off AirDrop", "platform": "apple", "fleet_id": 1})
+		reqBody, err := json.Marshal(map[string]any{"natural_language_instructions": "Turn off AirDrop", "platform": "apple", "fleet_id": team.ID})
 		require.NoError(t, err)
 		req, err := http.NewRequestWithContext(ctx, http.MethodPost, freeServer.URL+"/api/latest/fleet/autofill/configuration_profile/content", bytes.NewReader(reqBody))
 		require.NoError(t, err)
+		req.Header.Set("Authorization", "Bearer "+s.token)
 		resp, err := http.DefaultClient.Do(req)
 		require.NoError(t, err)
 		defer resp.Body.Close()
-		require.Equal(t, http.StatusBadRequest, resp.StatusCode)
-		errText := extractServerErrorText(resp.Body)
-		require.Contains(t, errText, "fleet_id requires a premium license")
+		require.Equal(t, http.StatusOK, resp.StatusCode)
+		var body fleet.AutofilledConfigProfile
+		require.NoError(t, json.NewDecoder(resp.Body).Decode(&body))
+		assert.Equal(t, fleet.AutofillConfigProfileTypeMobileconfig, body.Type)
+		assert.Contains(t, body.Content, "allowAirDrop")
+		assert.NotNil(t, body.Name)
 		assert.Equal(t, before, registrationCount())
+
+		// A nonexistent fleet is still rejected by the normal fleet lookup.
+		reqBody, err = json.Marshal(map[string]any{"natural_language_instructions": "Turn off AirDrop", "platform": "apple", "fleet_id": 999999})
+		require.NoError(t, err)
+		req, err = http.NewRequestWithContext(ctx, http.MethodPost, freeServer.URL+"/api/latest/fleet/autofill/configuration_profile/content", bytes.NewReader(reqBody))
+		require.NoError(t, err)
+		req.Header.Set("Authorization", "Bearer "+s.token)
+		resp2, err := http.DefaultClient.Do(req)
+		require.NoError(t, err)
+		defer resp2.Body.Close()
+		assert.Equal(t, http.StatusNotFound, resp2.StatusCode)
 	})
 }

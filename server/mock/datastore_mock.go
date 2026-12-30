@@ -556,6 +556,8 @@ type InsertSoftwareInstallRequestFunc func(ctx context.Context, hostID uint, sof
 
 type InsertSoftwareUninstallRequestFunc func(ctx context.Context, executionID string, hostID uint, softwareInstallerID uint, selfService bool) error
 
+type HostHasPendingSoftwareActivityFunc func(ctx context.Context, hostID, softwareInstallerID, titleID uint) (bool, error)
+
 type InsertMicrosoftStoreAppInstallRequestFunc func(ctx context.Context, hostID uint, vppAppTeamID uint, opts fleet.HostSoftwareInstallOptions) (string, error)
 
 type InsertMicrosoftStoreAppUninstallRequestFunc func(ctx context.Context, executionID string, hostID uint, vppAppTeamID uint, selfService bool) error
@@ -3520,6 +3522,9 @@ type DataStore struct {
 
 	InsertSoftwareUninstallRequestFunc        InsertSoftwareUninstallRequestFunc
 	InsertSoftwareUninstallRequestFuncInvoked bool
+
+	HostHasPendingSoftwareActivityFunc        HostHasPendingSoftwareActivityFunc
+	HostHasPendingSoftwareActivityFuncInvoked bool
 
 	InsertMicrosoftStoreAppInstallRequestFunc        InsertMicrosoftStoreAppInstallRequestFunc
 	InsertMicrosoftStoreAppInstallRequestFuncInvoked bool
@@ -8633,6 +8638,13 @@ func (s *DataStore) InsertSoftwareUninstallRequest(ctx context.Context, executio
 	s.InsertSoftwareUninstallRequestFuncInvoked = true
 	s.mu.Unlock()
 	return s.InsertSoftwareUninstallRequestFunc(ctx, executionID, hostID, softwareInstallerID, selfService)
+}
+
+func (s *DataStore) HostHasPendingSoftwareActivity(ctx context.Context, hostID, softwareInstallerID, titleID uint) (bool, error) {
+	s.mu.Lock()
+	s.HostHasPendingSoftwareActivityFuncInvoked = true
+	s.mu.Unlock()
+	return s.HostHasPendingSoftwareActivityFunc(ctx, hostID, softwareInstallerID, titleID)
 }
 
 func (s *DataStore) InsertMicrosoftStoreAppInstallRequest(ctx context.Context, hostID uint, vppAppTeamID uint, opts fleet.HostSoftwareInstallOptions) (string, error) {

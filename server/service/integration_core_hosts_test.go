@@ -192,14 +192,16 @@ func (s *integrationTestSuite) TestBulkDeleteHostsErrors() {
 	s.DoJSON("POST", "/api/latest/fleet/hosts/delete", req, http.StatusBadRequest, &resp)
 }
 
-func (s *integrationTestSuite) TestTechnicianCannotDeleteHostsOnFree() {
+func (s *integrationTestSuite) TestTechnicianCanDeleteAuthorizedHosts() {
 	t := s.T()
 	ctx := t.Context()
 
-	hosts := s.createHosts(t)
+	hosts := s.createHosts(t, "debian", "rhel", "linux", "windows", "darwin")
 	team, err := s.ds.NewTeam(ctx, &fleet.Team{Name: t.Name()})
 	require.NoError(t, err)
-	require.NoError(t, s.ds.AddHostsToTeam(ctx, fleet.NewAddHostsToTeamParams(&team.ID, []uint{hosts[1].ID})))
+	require.NoError(t, s.ds.AddHostsToTeam(ctx, fleet.NewAddHostsToTeamParams(
+		&team.ID, []uint{hosts[1].ID, hosts[2].ID, hosts[3].ID, hosts[4].ID},
+	)))
 
 	newTechnicianSession := func(email string, globalRole *string, teams []fleet.UserTeam) string {
 		u := &fleet.User{Name: email, Email: email, GlobalRole: globalRole, Teams: teams}
@@ -215,20 +217,27 @@ func (s *integrationTestSuite) TestTechnicianCannotDeleteHostsOnFree() {
 
 	teamFilter := &map[string]any{"fleet_id": float64(team.ID)}
 
+	s.token = teamTechnician
+	// A team technician cannot delete hosts outside of their fleet, individually or in bulk.
+	s.Do("DELETE", fmt.Sprintf("/api/latest/fleet/hosts/%d", hosts[0].ID), nil, http.StatusNotFound)
+	s.Do("POST", "/api/latest/fleet/hosts/delete", deleteHostsRequest{IDs: []uint{hosts[0].ID}}, http.StatusNotFound)
+	// A team technician can delete hosts in their fleet.
+	s.Do("DELETE", fmt.Sprintf("/api/latest/fleet/hosts/%d", hosts[1].ID), nil, http.StatusOK)
+	s.Do("POST", "/api/latest/fleet/hosts/delete", deleteHostsRequest{IDs: []uint{hosts[3].ID}}, http.StatusOK)
+
 	s.token = globalTechnician
-	s.Do("DELETE", fmt.Sprintf("/api/latest/fleet/hosts/%d", hosts[0].ID), nil, http.StatusPaymentRequired)
-	s.Do("POST", "/api/latest/fleet/hosts/delete", deleteHostsRequest{IDs: []uint{hosts[0].ID}}, http.StatusPaymentRequired)
-	s.Do("POST", "/api/latest/fleet/hosts/delete", deleteHostsRequest{Filters: teamFilter}, http.StatusPaymentRequired)
+	// A global technician can delete hosts in any fleet.
+	s.Do("DELETE", fmt.Sprintf("/api/latest/fleet/hosts/%d", hosts[0].ID), nil, http.StatusOK)
+	s.Do("POST", "/api/latest/fleet/hosts/delete", deleteHostsRequest{IDs: []uint{hosts[2].ID}}, http.StatusOK)
 
 	s.token = teamTechnician
-	s.Do("DELETE", fmt.Sprintf("/api/latest/fleet/hosts/%d", hosts[1].ID), nil, http.StatusPaymentRequired)
-	s.Do("POST", "/api/latest/fleet/hosts/delete", deleteHostsRequest{IDs: []uint{hosts[1].ID}}, http.StatusPaymentRequired)
-	s.Do("POST", "/api/latest/fleet/hosts/delete", deleteHostsRequest{Filters: teamFilter}, http.StatusPaymentRequired)
-	s.Do("DELETE", fmt.Sprintf("/api/latest/fleet/hosts/%d", hosts[0].ID), nil, http.StatusNotFound)
+	// A team technician can bulk-delete the remaining hosts in their fleet.
+	s.Do("POST", "/api/latest/fleet/hosts/delete", deleteHostsRequest{Filters: teamFilter}, http.StatusOK)
 
 	for _, h := range hosts {
 		_, err := s.ds.HostLite(ctx, h.ID)
-		require.NoError(t, err)
+		require.Error(t, err)
+		assert.True(t, fleet.IsNotFound(err), "expected deleted host %d to be not found, got %v", h.ID, err)
 	}
 }
 
@@ -331,9 +340,9 @@ func (s *integrationTestSuite) TestHostsCount() {
 	)
 	assert.Equal(t, 0, resp.Count)
 
-	// filter by low_disk_space criteria is ignored (premium-only filter)
+	// filter by low_disk_space criteria is applied without a premium license
 	s.DoJSON("GET", "/api/latest/fleet/hosts/count", nil, http.StatusOK, &resp, "low_disk_space", "32")
-	require.Equal(t, len(hosts), resp.Count)
+	require.Equal(t, 1, resp.Count)
 	// but it is still validated for a correct value when provided (as that happens in a middleware before the handler)
 	s.DoJSON("GET", "/api/latest/fleet/hosts/count", nil, http.StatusBadRequest, &resp, "low_disk_space", "123456")
 
@@ -416,10 +425,11 @@ func (s *integrationTestSuite) TestListHosts() {
 		assert.Equal(t, h.SoftwareUpdatedAt, h.CreatedAt)
 	}
 
-	// setting the low_disk_space criteria is ignored (premium-only)
+	// setting the low_disk_space criteria is applied without a premium license
 	resp = listHostsResponse{}
 	s.DoJSON("GET", "/api/latest/fleet/hosts", nil, http.StatusOK, &resp, "low_disk_space", "32")
-	require.Len(t, resp.Hosts, len(hosts))
+	require.Len(t, resp.Hosts, 1)
+	require.Equal(t, hosts[0].ID, resp.Hosts[0].ID)
 
 	resp = listHostsResponse{}
 	s.DoJSON("GET", "/api/latest/fleet/hosts", nil, http.StatusOK, &resp, "per_page", "1")
@@ -614,7 +624,8 @@ func (s *integrationTestSuite) TestListHosts() {
 	require.Len(t, resp.Hosts, 1)
 	assert.Equal(t, uint64(1), resp.Hosts[0].HostIssues.FailingPoliciesCount)
 	assert.Equal(t, uint64(1), resp.Hosts[0].HostIssues.TotalIssuesCount)
-	assert.Nil(t, resp.Hosts[0].HostIssues.CriticalVulnerabilitiesCount)
+	require.NotNil(t, resp.Hosts[0].HostIssues.CriticalVulnerabilitiesCount)
+	assert.Zero(t, *resp.Hosts[0].HostIssues.CriticalVulnerabilitiesCount)
 
 	resp = listHostsResponse{}
 	// disable_failing_policies has been deprecated and is no longer documented; it is an alias for disable_issues
@@ -622,7 +633,8 @@ func (s *integrationTestSuite) TestListHosts() {
 	require.Len(t, resp.Hosts, 1)
 	assert.Zero(t, resp.Hosts[0].HostIssues.FailingPoliciesCount)
 	assert.Zero(t, resp.Hosts[0].HostIssues.TotalIssuesCount)
-	assert.Nil(t, resp.Hosts[0].HostIssues.CriticalVulnerabilitiesCount)
+	require.NotNil(t, resp.Hosts[0].HostIssues.CriticalVulnerabilitiesCount)
+	assert.Zero(t, *resp.Hosts[0].HostIssues.CriticalVulnerabilitiesCount)
 
 	resp = listHostsResponse{}
 	s.DoJSON(
@@ -631,7 +643,8 @@ func (s *integrationTestSuite) TestListHosts() {
 	require.Len(t, resp.Hosts, 1)
 	assert.Zero(t, resp.Hosts[0].HostIssues.FailingPoliciesCount)
 	assert.Zero(t, resp.Hosts[0].HostIssues.TotalIssuesCount)
-	assert.Nil(t, resp.Hosts[0].HostIssues.CriticalVulnerabilitiesCount)
+	require.NotNil(t, resp.Hosts[0].HostIssues.CriticalVulnerabilitiesCount)
+	assert.Zero(t, *resp.Hosts[0].HostIssues.CriticalVulnerabilitiesCount)
 
 	// filter by MDM criteria without any host having such information
 	resp = listHostsResponse{}
@@ -837,12 +850,21 @@ func (s *integrationTestSuite) TestListHosts() {
 			require.Len(t, h.Software, 1)
 			require.NotEmpty(t, h.Software[0].Vulnerabilities)
 
-			// all these should be nil because this isn't Premium
-			require.Nil(t, h.Software[0].Vulnerabilities[0].CVSSScore)
-			require.Nil(t, h.Software[0].Vulnerabilities[0].EPSSProbability)
-			require.Nil(t, h.Software[0].Vulnerabilities[0].CISAKnownExploit)
-			require.Nil(t, h.Software[0].Vulnerabilities[0].CVEPublished)
-			require.Nil(t, h.Software[0].Vulnerabilities[0].Description)
+			// vulnerability details are available without a premium license
+			require.NotNil(t, h.Software[0].Vulnerabilities[0].CVSSScore)
+			require.NotNil(t, *h.Software[0].Vulnerabilities[0].CVSSScore)
+			require.Equal(t, 5.4, **h.Software[0].Vulnerabilities[0].CVSSScore)
+			require.NotNil(t, h.Software[0].Vulnerabilities[0].EPSSProbability)
+			require.NotNil(t, *h.Software[0].Vulnerabilities[0].EPSSProbability)
+			require.Equal(t, 0.5, **h.Software[0].Vulnerabilities[0].EPSSProbability)
+			require.NotNil(t, h.Software[0].Vulnerabilities[0].CISAKnownExploit)
+			require.NotNil(t, *h.Software[0].Vulnerabilities[0].CISAKnownExploit)
+			require.True(t, **h.Software[0].Vulnerabilities[0].CISAKnownExploit)
+			require.NotNil(t, h.Software[0].Vulnerabilities[0].CVEPublished)
+			require.NotNil(t, *h.Software[0].Vulnerabilities[0].CVEPublished)
+			require.NotNil(t, h.Software[0].Vulnerabilities[0].Description)
+			require.NotNil(t, *h.Software[0].Vulnerabilities[0].Description)
+			require.Equal(t, "a long description of the cve", **h.Software[0].Vulnerabilities[0].Description)
 			require.Nil(t, h.Software[0].Vulnerabilities[0].ResolvedInVersion)
 		}
 		assert.Nil(t, h.Policies)
@@ -1248,10 +1270,11 @@ func (s *integrationTestSuite) TestGetHostSummary() {
 	require.Empty(t, resp.Platforms)
 	require.Equal(t, team2.ID, *resp.TeamID)
 
-	// team filter, one host, low_disk_count is ignored as not premium
+	// team filter, one host, low_disk_count is computed without a premium license
 	s.DoJSON("GET", "/api/latest/fleet/host_summary", nil, http.StatusOK, &resp, "fleet_id", fmt.Sprint(team1.ID), "low_disk_space", "2")
 	require.Equal(t, uint(1), resp.TotalsHostsCount)
-	require.Nil(t, resp.LowDiskSpaceCount)
+	require.NotNil(t, resp.LowDiskSpaceCount)
+	require.Equal(t, uint(1), *resp.LowDiskSpaceCount)
 	require.Len(t, resp.Platforms, 1)
 	require.Equal(t, "debian", resp.Platforms[0].Platform)
 	require.Equal(t, uint(1), resp.Platforms[0].HostsCount)
@@ -1677,18 +1700,18 @@ func (s *integrationTestSuite) TestHostEndpointsAcceptIdentifiers() {
 		{path: "/api/latest/fleet/hosts/%s/macadmins", wantStatus: http.StatusOK},
 		{path: "/api/latest/fleet/hosts/%s/software", wantStatus: http.StatusOK},
 		{path: "/api/latest/fleet/hosts/%s/encryption_key", wantStatus: http.StatusBadRequest},
-		{path: "/api/latest/fleet/hosts/%s/recovery_lock_password", wantStatus: http.StatusPaymentRequired},
+		{path: "/api/latest/fleet/hosts/%s/recovery_lock_password", wantStatus: http.StatusUnprocessableEntity},
 		{path: "/api/latest/fleet/hosts/%s/certificates", wantStatus: http.StatusOK},
 		{path: "/api/latest/fleet/hosts/%s/configuration_profiles", wantStatus: http.StatusBadRequest, unknownHostStatus: http.StatusBadRequest},
 		{path: "/api/latest/fleet/hosts/%s/activities", wantStatus: http.StatusOK},
 		{path: "/api/latest/fleet/hosts/%s/activities/upcoming", wantStatus: http.StatusOK},
-		{path: "/api/latest/fleet/hosts/%s/managed_account_password", wantStatus: http.StatusPaymentRequired},
+		{path: "/api/latest/fleet/hosts/%s/managed_account_password", wantStatus: http.StatusBadRequest},
 		{path: "/api/latest/fleet/hosts/%s/reports", wantStatus: http.StatusOK},
 		{path: "/api/latest/fleet/hosts/%s/reports/" + fmt.Sprint(report.ID), wantStatus: http.StatusOK},
 		{path: "/api/latest/fleet/hosts/%s/scripts", wantStatus: http.StatusOK},
-		{path: "/api/latest/fleet/hosts/%s/ai_sessions", wantStatus: http.StatusPaymentRequired},
-		{path: "/api/latest/fleet/hosts/%s/ai_sessions/1", wantStatus: http.StatusPaymentRequired},
-		{path: "/api/latest/fleet/hosts/%s/ai_sessions/1/events", wantStatus: http.StatusPaymentRequired},
+		{path: "/api/latest/fleet/hosts/%s/ai_sessions", wantStatus: http.StatusOK},
+		{path: "/api/latest/fleet/hosts/%s/ai_sessions/1", wantStatus: http.StatusNotFound},
+		{path: "/api/latest/fleet/hosts/%s/ai_sessions/1/events", wantStatus: http.StatusNotFound},
 	}
 	identifiers := map[string]string{"serial": target.HardwareSerial, "uuid": target.UUID, "hostname": target.Hostname}
 	for _, endpoint := range endpoints {
@@ -1991,17 +2014,23 @@ func (s *integrationTestSuite) TestHostDeviceMappingIDP() {
 	}
 	assert.Equal(t, foundMappings, foundMappingsById, "Host details should be consistent between identifier and ID endpoints")
 
-	// Test 5: IDP source validation (requires Fleet Premium)
-	// This test verifies that the endpoint rejects IDP requests appropriately on free tier
+	// Test 5: IDP source works without a premium license
 	s.DoJSON("PUT", fmt.Sprintf("/api/latest/fleet/hosts/%d/device_mapping", host.ID),
 		putHostDeviceMappingRequest{Email: "idp.user1@example.com", Source: "idp"},
-		http.StatusPaymentRequired, &putResp)
+		http.StatusOK, &putResp)
+	var foundIDP bool
+	for _, mapping := range putResp.DeviceMapping {
+		if mapping.Email == "idp.user1@example.com" && mapping.Source == fleet.DeviceMappingMDMIdpAccounts {
+			foundIDP = true
+			break
+		}
+	}
+	assert.True(t, foundIDP, "Should find the IDP device mapping")
 
-	// Test 6: Delete IDP endpoint rejects request on Fleet Free
-	var delResp deleteHostIDPResponse
-	s.DoJSON("DELETE", fmt.Sprintf("/api/latest/fleet/hosts/%d/device_mapping/idp", host.ID),
+	// Test 6: Delete IDP endpoint works without a premium license
+	s.Do("DELETE", fmt.Sprintf("/api/latest/fleet/hosts/%d/device_mapping/idp", host.ID),
 		deleteHostIDPRequest{},
-		http.StatusPaymentRequired, &delResp)
+		http.StatusNoContent)
 }
 
 func (s *integrationTestSuite) TestListHostsDeviceMappingSize() {
@@ -2414,7 +2443,7 @@ func (s *integrationTestSuite) TestHostSoftwareWithTeamIdentifier() {
 		res := s.Do("GET", fmt.Sprintf("/api/latest/fleet/hosts/%d/software", host.ID), nil, http.StatusUnprocessableEntity, c.params...)
 		require.Contains(t, extractServerErrorText(res.Body), c.reason)
 	}
-	res := s.Do("GET", fmt.Sprintf("/api/latest/fleet/hosts/%d/software", host.ID), nil, http.StatusPaymentRequired, "ai_tool", "true")
+	res := s.Do("GET", fmt.Sprintf("/api/latest/fleet/hosts/%d/software", host.ID), nil, http.StatusOK, "ai_tool", "true")
 	require.NoError(t, res.Body.Close())
 	res = s.Do("GET", fmt.Sprintf("/api/latest/fleet/hosts/%d/software", host.ID), nil, http.StatusOK, "source", "mcp_servers")
 	require.NoError(t, res.Body.Close())

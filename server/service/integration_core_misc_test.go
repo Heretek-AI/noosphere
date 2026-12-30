@@ -183,217 +183,220 @@ func (s *integrationTestSuite) TestCrossOriginJSONSecurity() {
 
 func (s *integrationTestSuite) TestPremiumEndpointsWithoutLicense() {
 	t := s.T()
+	ctx := t.Context()
 
-	// list teams, none
-	var listResp listTeamsResponse
-	s.DoJSON("GET", "/api/latest/fleet/fleets", nil, http.StatusPaymentRequired, &listResp)
-	assert.Empty(t, listResp.Teams)
-
-	// get team
-	var getResp getTeamResponse
-	s.DoJSON("GET", "/api/latest/fleet/fleets/123", nil, http.StatusPaymentRequired, &getResp)
-	assert.Nil(t, getResp.Team)
-
-	// create team
+	// Create, list, get, modify, and configure a fleet without a premium license.
 	var tmResp teamResponse
-	s.DoJSON("POST", "/api/latest/fleet/fleets", &createTeamRequest{}, http.StatusPaymentRequired, &tmResp)
-	assert.Nil(t, tmResp.Team)
+	s.DoJSON("POST", "/api/latest/fleet/fleets", &createTeamRequest{TeamPayload: fleet.TeamPayload{Name: new("misc-team-" + t.Name())}}, http.StatusOK, &tmResp)
+	require.NotNil(t, tmResp.Team)
+	teamID := tmResp.Team.ID
+	require.NotZero(t, teamID)
+	assert.Equal(t, "misc-team-"+t.Name(), tmResp.Team.Name)
 
-	// modify team
-	s.DoJSON("PATCH", "/api/latest/fleet/fleets/123", fleet.TeamPayload{}, http.StatusPaymentRequired, &tmResp)
-	assert.Nil(t, tmResp.Team)
+	var listResp listTeamsResponse
+	s.DoJSON("GET", "/api/latest/fleet/fleets", nil, http.StatusOK, &listResp)
+	found := false
+	for _, tm := range listResp.Teams {
+		if tm.ID == teamID {
+			found = true
+			break
+		}
+	}
+	assert.True(t, found, "created fleet should be listed")
 
-	// delete team
-	var delResp deleteTeamResponse
-	s.DoJSON("DELETE", "/api/latest/fleet/fleets/123", nil, http.StatusPaymentRequired, &delResp)
+	var getResp getTeamResponse
+	s.DoJSON("GET", fmt.Sprintf("/api/latest/fleet/fleets/%d", teamID), nil, http.StatusOK, &getResp)
+	require.NotNil(t, getResp.Team)
+	assert.Equal(t, teamID, getResp.Team.ID)
 
-	// apply team specs
+	renamed := "misc-team-renamed-" + t.Name()
+	s.DoJSON("PATCH", fmt.Sprintf("/api/latest/fleet/fleets/%d", teamID), fleet.TeamPayload{Name: &renamed}, http.StatusOK, &tmResp)
+	require.NotNil(t, tmResp.Team)
+	assert.Equal(t, renamed, tmResp.Team.Name)
+
+	// Applying team specs creates and returns the fleet id.
+	specName := "misc-spec-team-" + t.Name()
 	var specResp applyTeamSpecsResponse
-	teamSpecs := applyTeamSpecsRequest{Specs: []*fleet.TeamSpec{{Name: "newteam", Secrets: &[]fleet.EnrollSecret{{Secret: "ABC"}}}}}
-	s.DoJSON("POST", "/api/latest/fleet/spec/fleets", teamSpecs, http.StatusPaymentRequired, &specResp)
+	s.DoJSON("POST", "/api/latest/fleet/spec/fleets", applyTeamSpecsRequest{
+		Specs: []*fleet.TeamSpec{{Name: specName}},
+	}, http.StatusOK, &specResp)
+	specID, ok := specResp.TeamIDsByName[specName]
+	require.True(t, ok, "applied spec should be in fleet_ids_by_name")
+	require.NotZero(t, specID)
 
-	// modify team agent options
-	s.DoJSON("POST", "/api/latest/fleet/fleets/123/agent_options", nil, http.StatusPaymentRequired, &tmResp)
-	assert.Nil(t, tmResp.Team)
+	// Modifying agent options is available without a premium license.
+	s.DoJSON("POST", fmt.Sprintf("/api/latest/fleet/fleets/%d/agent_options", teamID), json.RawMessage(`{}`), http.StatusOK, &tmResp)
+	require.NotNil(t, tmResp.Team)
 
-	// list team users
+	// Team users can be listed, added/updated, and removed.
+	member := &fleet.User{
+		Name:       "Misc Team Member",
+		Email:      "misc-team-member@example.com",
+		GlobalRole: new(fleet.RoleObserver),
+	}
+	member, err := s.ds.NewUser(ctx, member)
+	require.NoError(t, err)
+
 	var usersResp listUsersResponse
-	s.DoJSON("GET", "/api/latest/fleet/fleets/123/users", nil, http.StatusPaymentRequired, &usersResp, "page", "1")
+	s.DoJSON("GET", fmt.Sprintf("/api/latest/fleet/fleets/%d/users", teamID), nil, http.StatusOK, &usersResp)
 	assert.Empty(t, usersResp.Users)
 
-	// add team users
-	s.DoJSON("PATCH", "/api/latest/fleet/fleets/123/users", modifyTeamUsersRequest{Users: []fleet.TeamUser{{ID: 1}}}, http.StatusPaymentRequired, &tmResp)
-	assert.Nil(t, tmResp.Team)
+	s.DoJSON("PATCH", fmt.Sprintf("/api/latest/fleet/fleets/%d/users", teamID),
+		modifyTeamUsersRequest{Users: []fleet.TeamUser{{ID: member.ID, Role: fleet.RoleObserver}}},
+		http.StatusOK, &tmResp)
+	require.NotNil(t, tmResp.Team)
+	require.Len(t, tmResp.Team.Users, 1)
+	assert.Equal(t, member.ID, tmResp.Team.Users[0].ID)
 
-	// delete team users
-	s.DoJSON("DELETE", "/api/latest/fleet/fleets/123/users", modifyTeamUsersRequest{Users: []fleet.TeamUser{{ID: 1}}}, http.StatusPaymentRequired, &tmResp)
-	assert.Nil(t, tmResp.Team)
+	s.DoJSON("PATCH", fmt.Sprintf("/api/latest/fleet/fleets/%d/users", teamID),
+		modifyTeamUsersRequest{Users: []fleet.TeamUser{{ID: member.ID, Role: fleet.RoleMaintainer}}},
+		http.StatusOK, &tmResp)
+	usersResp = listUsersResponse{}
+	s.DoJSON("GET", fmt.Sprintf("/api/latest/fleet/fleets/%d/users", teamID), nil, http.StatusOK, &usersResp)
+	require.Len(t, usersResp.Users, 1)
+	require.Len(t, usersResp.Users[0].Teams, 1)
+	assert.Equal(t, fleet.RoleMaintainer, usersResp.Users[0].Teams[0].Role)
 
-	// get team enroll secrets
+	s.DoJSON("DELETE", fmt.Sprintf("/api/latest/fleet/fleets/%d/users", teamID),
+		modifyTeamUsersRequest{Users: []fleet.TeamUser{{ID: member.ID}}},
+		http.StatusOK, &tmResp)
+	usersResp = listUsersResponse{}
+	s.DoJSON("GET", fmt.Sprintf("/api/latest/fleet/fleets/%d/users", teamID), nil, http.StatusOK, &usersResp)
+	assert.Empty(t, usersResp.Users)
+
+	// Team enroll secrets can be read and replaced.
 	var secResp teamEnrollSecretsResponse
-	s.DoJSON("GET", "/api/latest/fleet/fleets/123/secrets", nil, http.StatusPaymentRequired, &secResp)
-	assert.Empty(t, secResp.Secrets)
+	s.DoJSON("GET", fmt.Sprintf("/api/latest/fleet/fleets/%d/secrets", teamID), nil, http.StatusOK, &secResp)
+	require.NotEmpty(t, secResp.Secrets)
+	s.DoJSON("PATCH", fmt.Sprintf("/api/latest/fleet/fleets/%d/secrets", teamID),
+		modifyTeamEnrollSecretsRequest{Secrets: []fleet.EnrollSecret{{Secret: "DEF"}}}, http.StatusOK, &secResp)
+	require.Len(t, secResp.Secrets, 1)
+	assert.Equal(t, "DEF", secResp.Secrets[0].Secret)
 
-	// modify team enroll secrets
-	s.DoJSON("PATCH", "/api/latest/fleet/fleets/123/secrets", modifyTeamEnrollSecretsRequest{Secrets: []fleet.EnrollSecret{{Secret: "DEF"}}}, http.StatusPaymentRequired, &secResp)
-	assert.Empty(t, secResp.Secrets)
-
-	// batch-apply an empty set of MDM profiles succeeds even though MDM is not
-	// enabled, because it wouldn't change anything (and it needs to support the
-	// case where `fleetctl get config`'s output is used as input to `fleetctl
-	// apply`).
+	// Batch-apply an empty set of MDM profiles succeeds, a non-empty set requires MDM configured.
 	s.Do("POST", "/api/latest/fleet/mdm/profiles/batch", appleProfilesBatchRequest(nil), http.StatusNoContent)
-
-	// batch-apply a non-empty set of MDM profiles fails
 	res := s.Do("POST", "/api/latest/fleet/mdm/profiles/batch",
 		appleProfilesBatchRequest([][]byte{mobileconfigForTest("N1", "I1")}), http.StatusUnprocessableEntity)
 	errMsg := extractServerErrorText(res.Body)
 	require.Contains(t, errMsg, fleet.AppleMDMNotConfiguredMessage)
 
-	// update MDM disk encryption
-	_ = s.Do("POST", "/api/latest/fleet/disk_encryption", fleet.MDMAppleSettingsPayload{}, http.StatusPaymentRequired)
+	// Disk encryption and host name template endpoints are available without a premium license.
+	s.Do("POST", "/api/latest/fleet/disk_encryption", fleet.MDMAppleSettingsPayload{}, http.StatusNoContent)
+	s.Do("POST", "/api/latest/fleet/host_name_template", updateHostNameTemplateRequest{}, http.StatusNoContent)
 
-	// update MDM host name template
-	_ = s.Do("POST", "/api/latest/fleet/host_name_template", updateHostNameTemplateRequest{}, http.StatusPaymentRequired)
-
-	// Turn on MDM.
-	ctx := t.Context()
+	// Turn on MDM for the remaining endpoint checks.
 	appCfg, err := s.ds.AppConfig(ctx)
 	require.NoError(t, err)
-	origEnabledAndConfigured := appCfg.MDM.EnabledAndConfigured
+	origMDM := appCfg.MDM
 	appCfg.MDM.EnabledAndConfigured = true
-	err = s.ds.SaveAppConfig(ctx, appCfg)
-	require.NoError(t, err)
+	require.NoError(t, s.ds.SaveAppConfig(ctx, appCfg))
 	defer func() {
-		appCfg.MDM.EnabledAndConfigured = origEnabledAndConfigured
-		err = s.ds.SaveAppConfig(ctx, appCfg)
+		appCfg, err := s.ds.AppConfig(ctx)
 		require.NoError(t, err)
+		appCfg.MDM = origMDM
+		require.NoError(t, s.ds.SaveAppConfig(ctx, appCfg))
 	}()
 
-	// device migrate mdm endpoint returns an error if not premium
+	// The device migration endpoint is reachable and reports the migration is not configured.
 	createHostAndDeviceToken(t, s.ds, "some-token")
-	s.Do("POST", fmt.Sprintf("/api/v1/fleet/device/%s/migrate_mdm", "some-token"), nil, http.StatusPaymentRequired)
+	res = s.Do("POST", fmt.Sprintf("/api/v1/fleet/device/%s/migrate_mdm", "some-token"), nil, http.StatusBadRequest)
+	assert.Contains(t, extractServerErrorText(res.Body), "macOS MDM migration is not configured.")
 
-	// uploading a DDM declaration with a Fleet variable returns a license error
-	// (single profile upload endpoint)
+	// Apple DDM declarations with Fleet variables upload and apply without a premium license.
 	ddmWithFleetVar := []byte(`{
 		"Type": "com.apple.configuration.management.test",
 		"Identifier": "com.example.fleetvar-test",
 		"Payload": {"Value": "$FLEET_VAR_HOST_HARDWARE_SERIAL"}
 	}`)
 	body, headers := generateNewProfileMultipartRequest(t, "fleetvar-test.json", ddmWithFleetVar, s.token, nil)
-	res = s.DoRawWithHeaders("POST", "/api/latest/fleet/configuration_profiles", body.Bytes(), http.StatusPaymentRequired, headers)
-	errMsg = extractServerErrorText(res.Body)
-	require.Contains(t, errMsg, "Requires Fleet Premium license")
+	res = s.DoRawWithHeaders("POST", "/api/latest/fleet/configuration_profiles", body.Bytes(), http.StatusOK, headers)
+	var uploadResp struct {
+		ProfileUUID string `json:"profile_uuid"`
+	}
+	require.NoError(t, json.NewDecoder(res.Body).Decode(&uploadResp))
+	require.NotEmpty(t, uploadResp.ProfileUUID)
+	require.NoError(t, res.Body.Close())
 
-	// uploading a DDM declaration with a Fleet variable returns a license error
-	// (batch profiles endpoint)
-	res = s.Do("POST", "/api/latest/fleet/mdm/profiles/batch", batchSetMDMProfilesRequest{Profiles: []fleet.MDMProfileBatchPayload{
-		{Name: "N1", Contents: ddmWithFleetVar},
-	}}, http.StatusPaymentRequired)
-	errMsg = extractServerErrorText(res.Body)
-	require.Contains(t, errMsg, "Requires Fleet Premium license")
+	batchDDM := []byte(`{
+		"Type": "com.apple.configuration.management.test",
+		"Identifier": "com.example.fleetvar-batch-test",
+		"Payload": {"Value": "$FLEET_VAR_HOST_HARDWARE_SERIAL"}
+	}`)
+	s.Do("POST", "/api/latest/fleet/mdm/profiles/batch", batchSetMDMProfilesRequest{Profiles: []fleet.MDMProfileBatchPayload{
+		{Name: "N-batch-fleetvar", Contents: batchDDM},
+	}}, http.StatusNoContent)
+	t.Cleanup(func() {
+		_ = s.ds.DeleteMDMAppleDeclaration(context.Background(), uploadResp.ProfileUUID)
+		_ = s.ds.DeleteMDMAppleDeclarationByName(context.Background(), nil, "N-batch-fleetvar")
+	})
 
-	// software titles
-	// a normal request works fine
-	var resp listSoftwareTitlesResponse
-	s.DoJSON("GET", "/api/latest/fleet/software/titles", listSoftwareTitlesRequest{}, http.StatusOK, &resp)
-	// TODO: there's a race condition that makes this number change from
-	// 0-3, commenting for now since it's not really relevant for this
-	// test (we only care about the response status)
-	// require.NotEmpty(t, 0, resp.Count)
-	// require.Nil(t, resp.SoftwareTitles)
+	// Software title and version filters are available without a premium license.
+	var titlesResp listSoftwareTitlesResponse
+	s.DoJSON("GET", "/api/latest/fleet/software/titles", listSoftwareTitlesRequest{}, http.StatusOK, &titlesResp)
+	titlesResp = listSoftwareTitlesResponse{}
+	s.DoJSON("GET", "/api/latest/fleet/software/titles", listSoftwareTitlesRequest{}, http.StatusOK, &titlesResp, "fleet_id", fmt.Sprint(teamID))
+	for _, opts := range []fleet.SoftwareTitleListOptions{
+		{VulnerableOnly: true, MinimumCVSS: 7.5},
+		{VulnerableOnly: true, MaximumCVSS: 7.5},
+		{VulnerableOnly: true, KnownExploit: true},
+	} {
+		var resp listSoftwareTitlesResponse
+		s.DoJSON("GET", "/api/latest/fleet/software/titles", listSoftwareTitlesRequest{opts}, http.StatusOK, &resp)
+	}
+	for _, opts := range []fleet.SoftwareListOptions{
+		{VulnerableOnly: true, MinimumCVSS: 7.5},
+		{VulnerableOnly: true, MaximumCVSS: 7.5},
+		{VulnerableOnly: true, KnownExploit: true},
+	} {
+		var resp listSoftwareVersionsResponse
+		s.DoJSON("GET", "/api/latest/fleet/software/versions", listSoftwareRequest{opts}, http.StatusOK, &resp)
+	}
 
-	// a request with a team_id parameter returns a license error
-	resp = listSoftwareTitlesResponse{}
-	s.DoJSON(
-		"GET", "/api/latest/fleet/software/titles",
-		listSoftwareTitlesRequest{}, http.StatusPaymentRequired, &resp,
-		"fleet_id", "1",
-	)
-
-	// a request with a premium vulnerability filter returns a license error
-	resp = listSoftwareTitlesResponse{}
-	s.DoJSON(
-		"GET", "/api/latest/fleet/software/titles",
-		listSoftwareTitlesRequest{fleet.SoftwareTitleListOptions{VulnerableOnly: true, MinimumCVSS: 7.5}}, http.StatusPaymentRequired, &resp,
-	)
-	verResp := listSoftwareVersionsResponse{}
-	s.DoJSON(
-		"GET", "/api/latest/fleet/software/versions",
-		listSoftwareRequest{fleet.SoftwareListOptions{VulnerableOnly: true, MinimumCVSS: 7.5}}, http.StatusPaymentRequired, &verResp,
-	)
-
-	resp = listSoftwareTitlesResponse{}
-	s.DoJSON(
-		"GET", "/api/latest/fleet/software/titles",
-		listSoftwareTitlesRequest{fleet.SoftwareTitleListOptions{VulnerableOnly: true, MaximumCVSS: 7.5}}, http.StatusPaymentRequired, &resp,
-	)
-	verResp = listSoftwareVersionsResponse{}
-	s.DoJSON(
-		"GET", "/api/latest/fleet/software/versions",
-		listSoftwareRequest{fleet.SoftwareListOptions{VulnerableOnly: true, MaximumCVSS: 7.5}}, http.StatusPaymentRequired, &verResp,
-	)
-
-	resp = listSoftwareTitlesResponse{}
-	s.DoJSON(
-		"GET", "/api/latest/fleet/software/titles",
-		listSoftwareTitlesRequest{fleet.SoftwareTitleListOptions{VulnerableOnly: true, KnownExploit: true}}, http.StatusPaymentRequired, &resp,
-	)
-	verResp = listSoftwareVersionsResponse{}
-	s.DoJSON(
-		"GET", "/api/latest/fleet/software/versions",
-		listSoftwareRequest{fleet.SoftwareListOptions{VulnerableOnly: true, KnownExploit: true}}, http.StatusPaymentRequired, &verResp,
-	)
-
-	// lock/unlock/wipe a host. Wipe is Premium-only only for non-Android platforms (Android COBO wipe is available on Fleet Free).
+	// Host management endpoints are reachable; nonexistent hosts return 404 and an unenrolled host returns validation errors.
 	wipeHost := s.createHosts(t, "darwin")[0]
-	s.Do("POST", "/api/v1/fleet/hosts/123/lock", nil, http.StatusPaymentRequired)
-	s.Do("POST", "/api/v1/fleet/hosts/123/unlock", nil, http.StatusPaymentRequired)
-	s.Do("POST", fmt.Sprintf("/api/v1/fleet/hosts/%d/wipe", wipeHost.ID), nil, http.StatusPaymentRequired)
-	s.Do("POST", "/api/v1/fleet/hosts/123/reset", nil, http.StatusPaymentRequired)
+	s.Do("POST", "/api/v1/fleet/hosts/123/lock", nil, http.StatusNotFound)
+	s.Do("POST", "/api/v1/fleet/hosts/123/unlock", nil, http.StatusNotFound)
+	res = s.Do("POST", fmt.Sprintf("/api/v1/fleet/hosts/%d/wipe", wipeHost.ID), nil, http.StatusUnprocessableEntity)
+	assert.Contains(t, extractServerErrorText(res.Body), "doesn't have MDM turned on")
+	s.Do("POST", "/api/v1/fleet/hosts/123/reset", nil, http.StatusNotFound)
 
-	// try to update the apple_enable_release_device_manually setting, requires premium.
-	s.Do("PATCH", "/api/v1/fleet/setup_experience", fleet.MDMAppleSetupPayload{EnableReleaseDeviceManually: new(true)}, http.StatusPaymentRequired)
+	// Setup experience updates are available without a premium license.
+	s.Do("PATCH", "/api/v1/fleet/setup_experience", fleet.MDMAppleSetupPayload{EnableReleaseDeviceManually: new(true)}, http.StatusNoContent)
 
-	res = s.Do("PATCH", "/api/v1/fleet/config", json.RawMessage(`{
+	s.Do("PATCH", "/api/v1/fleet/config", json.RawMessage(`{
 		"mdm": { "setup_experience": { "apple_enable_release_device_manually": true } }
-	}`), http.StatusOK)
-	res.Body.Close()
+	}`), http.StatusOK).Body.Close()
 
-	res = s.Do("PATCH", "/api/v1/fleet/config", json.RawMessage(`{
+	s.Do("PATCH", "/api/v1/fleet/config", json.RawMessage(`{
 		"mdm": { "apple_require_hardware_attestation": true }
-	}`), http.StatusOK)
-	res.Body.Close()
+	}`), http.StatusOK).Body.Close()
 
 	res = s.Do("PATCH", "/api/v1/fleet/config", json.RawMessage(`{
 		"mdm": { "windows_mdm_migration_enabled": true }
 	}`), http.StatusUnprocessableEntity)
-	// the Windows MDM page shows the reason only for an error under this name
-	licenseErrName, licenseErrReason := extractServerErrorNameReason(res.Body)
-	require.Equal(t, "mdm.windows_mdm_migration_enabled", licenseErrName)
-	require.Contains(t, licenseErrReason, "Windows MDM is not enabled")
+	errName, errReason := extractServerErrorNameReason(res.Body)
+	require.Equal(t, "mdm.windows_mdm_migration_enabled", errName)
+	require.Contains(t, errReason, "Windows MDM is not enabled")
 
-	// list API endpoints requires premium license
+	// List API endpoints works without a premium license.
 	var listAPIEndpointsResp listAPIEndpointsResponse
-	s.DoJSON("GET", "/api/latest/fleet/rest_api", nil, http.StatusPaymentRequired, &listAPIEndpointsResp)
+	s.DoJSON("GET", "/api/latest/fleet/rest_api", nil, http.StatusOK, &listAPIEndpointsResp)
+	assert.NotEmpty(t, listAPIEndpointsResp.APIEndpoints)
 
-	// add, edit, and delete an App Store app version, each requires premium license
-	s.DoJSON("POST", "/api/latest/fleet/software/app_store_apps",
-		&addAppStoreAppRequest{AppStoreID: "123", Platform: fleet.IOSPlatform, Name: "Test"},
-		http.StatusPaymentRequired, &addAppStoreAppResponse{})
-	s.DoJSON("PATCH", "/api/latest/fleet/software/titles/123/app_store_app",
-		&updateAppStoreAppRequest{VersionID: new(uint(1)), Name: new("Test")},
-		http.StatusPaymentRequired, &updateAppStoreAppResponse{})
-	s.Do("DELETE", "/api/latest/fleet/software/titles/123/available_for_install", nil, http.StatusPaymentRequired,
+	// App Store app mutation endpoints are reached and report their normal validation/not-found errors.
+	res = s.Do("POST", "/api/latest/fleet/software/app_store_apps",
+		&addAppStoreAppRequest{AppStoreID: "123", Platform: fleet.IOSPlatform, Name: "Test"}, http.StatusUnprocessableEntity)
+	assert.Contains(t, extractServerErrorText(res.Body), "No VPP token is configured")
+	s.Do("PATCH", "/api/latest/fleet/software/titles/123/app_store_app",
+		&updateAppStoreAppRequest{VersionID: new(uint(1)), Name: new("Test")}, http.StatusNotFound)
+	s.Do("DELETE", "/api/latest/fleet/software/titles/123/available_for_install", nil, http.StatusNotFound,
 		"fleet_id", "0", "version_id", "1")
 
-	// per-item package and App Store app URLs, and the old package PATCH, each require premium license
 	for _, id := range []string{"1", "0"} {
-		s.DoJSON("PATCH", "/api/latest/fleet/software/titles/123/app_store_apps/"+id,
-			&updateAppStoreAppRequest{Name: new("Test")}, http.StatusPaymentRequired, &updateAppStoreAppResponse{})
-		s.Do("DELETE", "/api/latest/fleet/software/titles/123/app_store_apps/"+id, nil, http.StatusPaymentRequired, "fleet_id", "0")
-		s.Do("DELETE", "/api/latest/fleet/software/titles/123/packages/"+id, nil, http.StatusPaymentRequired, "fleet_id", "0")
+		s.Do("PATCH", "/api/latest/fleet/software/titles/123/app_store_apps/"+id,
+			&updateAppStoreAppRequest{Name: new("Test")}, http.StatusNotFound)
+		s.Do("DELETE", "/api/latest/fleet/software/titles/123/app_store_apps/"+id, nil, http.StatusNotFound, "fleet_id", "0")
+		s.Do("DELETE", "/api/latest/fleet/software/titles/123/packages/"+id, nil, http.StatusNotFound, "fleet_id", "0")
 	}
 	for _, path := range []string{
 		"/api/latest/fleet/software/titles/123/packages/1",
@@ -401,31 +404,42 @@ func (s *integrationTestSuite) TestPremiumEndpointsWithoutLicense() {
 		"/api/latest/fleet/software/titles/123/package",
 	} {
 		body, headers := generateMultipartRequest(t, "", "", nil, s.token, map[string][]string{"fleet_id": {"0"}})
-		s.DoRawWithHeaders("PATCH", path, body.Bytes(), http.StatusPaymentRequired, headers)
+		s.DoRawWithHeaders("PATCH", path, body.Bytes(), http.StatusNotFound, headers)
 	}
 
-	// per-package download URLs require premium license
-	s.Do("GET", "/api/latest/fleet/software/titles/123/packages/1", nil, http.StatusPaymentRequired, "fleet_id", "0", "alt", "media")
-	s.Do("POST", "/api/latest/fleet/software/titles/123/packages/1/token", nil, http.StatusPaymentRequired, "fleet_id", "0", "alt", "media")
+	s.Do("GET", "/api/latest/fleet/software/titles/123/packages/1", nil, http.StatusNotFound, "fleet_id", "0", "alt", "media")
+	s.Do("POST", "/api/latest/fleet/software/titles/123/packages/1/token", nil, http.StatusNotFound, "fleet_id", "0", "alt", "media")
 
-	// get and edit patch deadline settings
-	s.Do("GET", "/api/latest/fleet/software/patch_deadline_settings", nil, http.StatusPaymentRequired, "fleet_id", "0")
-	s.Do("PATCH", "/api/latest/fleet/software/patch_deadline_settings",
-		map[string]any{"fleet_id": 0, "days": []string{"monday"}, "time": "09:00"}, http.StatusPaymentRequired)
+	// Patch deadline settings can be read and updated without a premium license.
+	var deadlineResp patchDeadlineSettingsResponse
+	s.DoJSON("GET", "/api/latest/fleet/software/patch_deadline_settings", nil, http.StatusOK, &deadlineResp, "fleet_id", "0")
+	require.NotNil(t, deadlineResp.PatchDeadlineSettings)
+	var patchDeadlineResp patchDeadlineSettingsResponse
+	s.DoJSON("PATCH", "/api/latest/fleet/software/patch_deadline_settings",
+		map[string]any{"fleet_id": 0, "days": []string{"monday"}, "time": "09:00"}, http.StatusOK, &patchDeadlineResp)
+	require.NotNil(t, patchDeadlineResp.PatchDeadlineSettings)
+	assert.Equal(t, []string{"monday"}, patchDeadlineResp.PatchDeadlineSettings.Days)
+	assert.Equal(t, "09:00", patchDeadlineResp.PatchDeadlineSettings.Time)
+
+	// Deleting a fleet is available without a premium license.
+	var delResp deleteTeamResponse
+	s.DoJSON("DELETE", fmt.Sprintf("/api/latest/fleet/fleets/%d", teamID), nil, http.StatusOK, &delResp)
+	s.Do("GET", fmt.Sprintf("/api/latest/fleet/fleets/%d", teamID), nil, http.StatusNotFound)
 }
 
 func (s *integrationTestSuite) TestScriptsEndpointsWithoutLicense() {
 	t := s.T()
 
-	// this is just checking that the endpoints do not fail with "no license", the actual tests
-	// for scripts endpoints are in the enterprise integrations tests.
+	// This checks that the endpoints are reachable without a license; detailed script
+	// behavior is covered by the enterprise integration tests.
+	host := s.createHosts(t, "linux")[0]
 
 	// run a script
 	var runResp fleet.RunScriptResponse
-	s.DoJSON("POST", "/api/latest/fleet/scripts/run", fleet.HostScriptRequestPayload{HostID: 1, ScriptContents: "echo foo"}, http.StatusNotFound, &runResp)
+	s.DoJSON("POST", "/api/latest/fleet/scripts/run", fleet.HostScriptRequestPayload{HostID: host.ID + 100000, ScriptContents: "echo foo"}, http.StatusNotFound, &runResp)
 
 	// run a script sync
-	s.DoJSON("POST", "/api/latest/fleet/scripts/run/sync", fleet.HostScriptRequestPayload{HostID: 1, ScriptContents: "echo foo"}, http.StatusNotFound, &runResp)
+	s.DoJSON("POST", "/api/latest/fleet/scripts/run/sync", fleet.HostScriptRequestPayload{HostID: host.ID + 100000, ScriptContents: "echo foo"}, http.StatusNotFound, &runResp)
 
 	// get script result
 	var scriptResultResp fleet.GetScriptResultResponse
@@ -436,32 +450,35 @@ func (s *integrationTestSuite) TestScriptsEndpointsWithoutLicense() {
 		"myscript.sh", []byte(`echo "hello"`), s.token, nil)
 	s.DoRawWithHeaders("POST", "/api/latest/fleet/scripts", body.Bytes(), http.StatusOK, headers)
 
-	// run a saved script by name without team id (should fail host not found)
-	res := s.Do("POST", "/api/latest/fleet/scripts/run/sync", fleet.RunScriptSyncRequest{ScriptName: "myscript.sh"}, http.StatusNotFound)
+	// run a saved script by name without team id (host not found)
+	res := s.Do("POST", "/api/latest/fleet/scripts/run/sync", fleet.RunScriptSyncRequest{ScriptName: "myscript.sh", HostID: host.ID + 100000}, http.StatusNotFound)
 	errMsg := extractServerErrorText(res.Body)
-	require.Contains(t, errMsg, "Host was not found in the datastore")
+	require.Contains(t, errMsg, "was not found in the datastore")
 
-	// run a saved script by name with team id (should fail with license error)
-	res = s.Do("POST", "/api/latest/fleet/scripts/run/sync", fleet.RunScriptSyncRequest{ScriptName: "myscript.sh", TeamID: 1}, http.StatusPaymentRequired)
+	// run a saved script by name with team id (script isn't available to that fleet)
+	res = s.Do("POST", "/api/latest/fleet/scripts/run/sync", fleet.RunScriptSyncRequest{ScriptName: "myscript.sh", TeamID: 1}, http.StatusUnprocessableEntity)
 	errMsg = extractServerErrorText(res.Body)
-	require.Contains(t, errMsg, "Requires Fleet Premium license")
+	require.Contains(t, errMsg, "Script 'myscript.sh'")
 
-	// scripts containing Fleet variables require a premium license
-	res = s.Do("POST", "/api/latest/fleet/scripts/run", fleet.HostScriptRequestPayload{HostID: 1, ScriptContents: "echo $FLEET_VAR_HOST_UUID"}, http.StatusPaymentRequired)
+	// scripts containing Fleet variables are validated without a license error
+	res = s.Do("POST", "/api/latest/fleet/scripts/run", fleet.HostScriptRequestPayload{HostID: host.ID, ScriptContents: "echo $FLEET_VAR_HOST_UUID"}, http.StatusUnprocessableEntity)
 	errMsg = extractServerErrorText(res.Body)
-	require.Contains(t, errMsg, "Requires Fleet Premium license")
+	require.Contains(t, errMsg, "Scripts are disabled for this host")
 
 	body, headers = generateNewScriptMultipartRequest(t,
 		"varscript.sh", []byte("echo $FLEET_VAR_HOST_UUID"), s.token, nil)
-	res = s.DoRawWithHeaders("POST", "/api/latest/fleet/scripts", body.Bytes(), http.StatusPaymentRequired, headers)
-	errMsg = extractServerErrorText(res.Body)
-	require.Contains(t, errMsg, "Requires Fleet Premium license")
+	res = s.DoRawWithHeaders("POST", "/api/latest/fleet/scripts", body.Bytes(), http.StatusOK, headers)
+	var createVarResp fleet.CreateScriptResponse
+	require.NoError(t, json.NewDecoder(res.Body).Decode(&createVarResp))
+	require.NoError(t, createVarResp.Error())
+	assert.NotZero(t, createVarResp.ScriptID)
 
-	res = s.Do("POST", "/api/v1/fleet/scripts/batch", fleet.BatchSetScriptsRequest{Scripts: []fleet.ScriptPayload{
+	var batchResp fleet.BatchSetScriptsResponse
+	s.DoJSON("POST", "/api/v1/fleet/scripts/batch", fleet.BatchSetScriptsRequest{Scripts: []fleet.ScriptPayload{
 		{Name: "vars.sh", ScriptContents: []byte("echo $FLEET_VAR_HOST_UUID")},
-	}}, http.StatusPaymentRequired)
-	errMsg = extractServerErrorText(res.Body)
-	require.Contains(t, errMsg, "Requires Fleet Premium license")
+	}}, http.StatusOK, &batchResp)
+	require.Len(t, batchResp.Scripts, 1)
+	assert.Equal(t, "vars.sh", batchResp.Scripts[0].Name)
 
 	// delete a saved script
 	var delScriptResp fleet.DeleteScriptResponse
@@ -513,17 +530,15 @@ func (s *integrationTestSuite) TestInitiateDeviceSSOFreeTier() {
 
 	createHostAndDeviceToken(t, s.ds, "device-sso-token")
 
-	// free tier: no InitiateDeviceSSO implementation beyond the license error,
-	// same shape as every other premium-only device endpoint.
-	res := s.DoRawNoAuth("POST", "/api/latest/fleet/device/device-sso-token/sso", nil, http.StatusPaymentRequired)
-	errMsg := extractServerErrorText(res.Body)
-	assert.Contains(t, errMsg, fleet.ErrMissingLicense.Error())
+	// Valid device token reaches the unlocked endpoint and reports SSO is not enabled.
+	res := s.DoRawNoAuth("POST", "/api/latest/fleet/device/device-sso-token/sso", nil, http.StatusBadRequest)
+	assert.Contains(t, extractServerErrorText(res.Body), "Fleet Desktop single sign-on is not enabled")
 
 	// invalid device token behaves like every other device-authenticated route
 	s.DoRawNoAuth("POST", "/api/latest/fleet/device/bozo-token/sso", nil, http.StatusUnauthorized)
 
-	res = s.DoRawNoAuth("POST", "/api/latest/fleet/device/device-sso-token/sso/exchange", []byte(`{"code":"abc"}`), http.StatusPaymentRequired)
-	assert.Contains(t, extractServerErrorText(res.Body), fleet.ErrMissingLicense.Error())
+	res = s.DoRawNoAuth("POST", "/api/latest/fleet/device/device-sso-token/sso/exchange", []byte(`{"code":"abc"}`), http.StatusBadRequest)
+	assert.Contains(t, extractServerErrorText(res.Body), "invalid or expired device SSO code")
 	s.DoRawNoAuth("POST", "/api/latest/fleet/device/bozo-token/sso/exchange", []byte(`{"code":"abc"}`), http.StatusUnauthorized)
 }
 
@@ -579,8 +594,11 @@ func (s *integrationTestSuite) TestMDMNotConfiguredEndpoints() {
 			})
 
 		case route.method == "PATCH" && route.path == "/api/latest/fleet/setup_experience":
-			// These routes don't require MDM because they can be used to change end-user auth, but they do require a license.
-			expectedErr = fleet.ErrMissingLicense
+			// This route doesn't require MDM because it can be used to change end-user auth,
+			// and it is available without a premium license.
+			res := s.Do(route.method, path, params, http.StatusNoContent)
+			res.Body.Close()
+			continue
 		}
 
 		var res *http.Response
@@ -636,29 +654,33 @@ func (s *integrationTestSuite) TestDebugDB() {
 }
 
 func (s *integrationTestSuite) TestConditionalAccessRequiresPremium() {
-	// Microsoft compliance partner APIs should fail on Fleet Free (this suite
-	// runs without a premium license).
+	// Conditional access endpoints are reachable without a premium license and
+	// perform their normal validation/auth checks.
 	var r conditionalAccessMicrosoftCreateResponse
 	s.DoJSON("POST", "/api/latest/fleet/conditional-access/microsoft", conditionalAccessMicrosoftCreateRequest{
 		MicrosoftTenantID: "foobar",
-	}, http.StatusPaymentRequired, &r)
+	}, http.StatusUnprocessableEntity, &r)
+
 	var c conditionalAccessMicrosoftConfirmResponse
 	s.DoJSON("POST", "/api/latest/fleet/conditional-access/microsoft/confirm", conditionalAccessMicrosoftConfirmRequest{},
-		http.StatusPaymentRequired, &c)
+		http.StatusNotFound, &c)
+
 	var d conditionalAccessMicrosoftDeleteResponse
 	s.DoJSON("DELETE", "/api/latest/fleet/conditional-access/microsoft", nil,
-		http.StatusPaymentRequired, &d)
+		http.StatusBadRequest, &d)
 
+	// The core suite does not configure a Google conditional access client, so the
+	// unlocked endpoints reach the client check rather than returning a license error.
 	var g googleConditionalAccessResponse
 	s.DoJSON("POST", "/api/latest/fleet/conditional_access/google", connectGoogleConditionalAccessRequest{
 		CustomerID:        "C02cajzvg",
 		AdminEmail:        "admin@example.com",
 		ServiceAccountKey: json.RawMessage(`{"client_email":"sa@example.com","private_key":"k"}`),
-	}, http.StatusPaymentRequired, &g)
+	}, http.StatusInternalServerError, &g)
 	s.DoJSON("PATCH", "/api/latest/fleet/conditional_access/google", json.RawMessage(`{"admin_email": "admin@example.com"}`),
-		http.StatusPaymentRequired, &g)
+		http.StatusInternalServerError, &g)
 	var gd deleteGoogleConditionalAccessResponse
-	s.DoJSON("DELETE", "/api/latest/fleet/conditional_access/google", nil, http.StatusPaymentRequired, &gd)
+	s.DoJSON("DELETE", "/api/latest/fleet/conditional_access/google", nil, http.StatusBadRequest, &gd)
 
 	t := s.T()
 	host := createOrbitEnrolledHost(t, "ios", "google", s.ds)
@@ -672,7 +694,6 @@ func (s *integrationTestSuite) TestConditionalAccessRequiresPremium() {
 
 	res = s.Do("PATCH", "/api/latest/fleet/config", json.RawMessage(`{
 		"integrations": {"google_conditional_access": {"customer_id": "C02cajzvg", "admin_email": "admin@example.com"}}
-	}`), http.StatusUnprocessableEntity)
-	name, _ := extractServerErrorNameReason(res.Body)
-	s.Require().Equal("integrations.google_conditional_access", name)
+	}`), http.StatusInternalServerError)
+	require.Contains(t, extractServerErrorText(res.Body), "google conditional access client is not configured")
 }

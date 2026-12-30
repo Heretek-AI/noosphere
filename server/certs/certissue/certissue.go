@@ -5,6 +5,7 @@ import (
 	"crypto/x509"
 	"crypto/x509/pkix"
 	"encoding/asn1"
+	"fmt"
 )
 
 var (
@@ -20,6 +21,15 @@ func UPNs(cert *x509.Certificate) []string {
 		return nil
 	}
 	return UPNsFromExtensions(cert.Extensions)
+}
+
+// SerialNumber formats a certificate's serial number as the 40-character
+// zero-padded lowercase hex string Fleet stores for managed certificates.
+func SerialNumber(cert *x509.Certificate) string {
+	if cert == nil || cert.SerialNumber == nil {
+		return ""
+	}
+	return fmt.Sprintf("%040s", cert.SerialNumber.Text(16))
 }
 
 // CSRUPNs returns the requested user principal names in a certificate request's

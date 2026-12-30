@@ -816,6 +816,13 @@ WHERE host_id = ? AND request_uuid = ? AND status = ?
 		if affected == 0 {
 			return ctxerr.Wrap(ctx, notFound("BitLockerPINRequest").WithID(host.ID))
 		}
+		if outcome == fleet.BitLockerPINRequestSet {
+			// The PIN was applied successfully; reflect it immediately so the end
+			// user's action-required banner clears before the next detail refetch.
+			if _, err := tx.ExecContext(ctx, `UPDATE host_disks SET tpm_pin_set = 1 WHERE host_id = ?`, host.ID); err != nil {
+				return ctxerr.Wrap(ctx, err, "record bitlocker tpm pin set")
+			}
+		}
 		// Both outcomes are terminal, so there is nothing left for the agent to collect.
 		return setBitLockerPINPendingFlag(ctx, tx, host.UUID, false)
 	})

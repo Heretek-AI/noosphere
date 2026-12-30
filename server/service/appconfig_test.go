@@ -2070,6 +2070,13 @@ func TestMDMConfig(t *testing.T) {
 			ds.HasAppleUpdateConfigProfileConfiguredFunc = func(context.Context, uint) (bool, error) {
 				return false, nil
 			}
+			// OS update changes reconcile the reserved declarations/profiles.
+			ds.SetOrUpdateMDMAppleDeclarationFunc = func(_ context.Context, d *fleet.MDMAppleDeclaration, _ []fleet.FleetVarName, _ fleet.MDMAppleActivationAction) (*fleet.MDMAppleDeclaration, error) {
+				return d, nil
+			}
+			ds.DeleteMDMAppleDeclarationByNameFunc = func(context.Context, *uint, string) error {
+				return nil
+			}
 			ds.TeamByNameFunc = func(ctx context.Context, name string) (*fleet.Team, error) {
 				if tt.findTeam {
 					return &fleet.Team{}, nil

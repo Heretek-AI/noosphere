@@ -1765,70 +1765,167 @@ func (s *integrationTestSuite) TestManualLabelMembershipNotRemovableByHost() {
 func (s *integrationTestSuite) TestLabelScopePremiumGate() {
 	t := s.T()
 
-	// One label suffices to exercise the gate.
 	var lblResp fleet.CreateLabelResponse
-	s.DoJSON("POST", "/api/latest/fleet/labels", fleet.LabelPayload{Name: uuid.NewString(), Query: "SELECT 1"}, http.StatusOK, &lblResp)
+	s.DoJSON("POST", "/api/latest/fleet/labels", fleet.LabelPayload{Name: "scope-label-" + uuid.NewString(), Query: "SELECT 1"}, http.StatusOK, &lblResp)
+	require.NotNil(t, lblResp.Label)
 	lbl := lblResp.Label
 
-	// All policy label scope fields on CreatePolicyRequest are tagged
-	// `premium:"true"`, so the endpoint decoder rejects with 400 before reaching
-	// the service handler.
-	for _, req := range []fleet.CreatePolicyRequest{
-		{Name: "premium-include-all-" + t.Name(), Query: "SELECT 1", LabelsIncludeAll: []string{lbl.Name}},
-		{Name: "premium-include-any-" + t.Name(), Query: "SELECT 1", LabelsIncludeAny: []string{lbl.Name}},
-		{Name: "premium-exclude-all-" + t.Name(), Query: "SELECT 1", LabelsExcludeAll: []string{lbl.Name}},
-		{Name: "premium-exclude-any-" + t.Name(), Query: "SELECT 1", LabelsExcludeAny: []string{lbl.Name}},
-	} {
-		s.DoJSON("POST", "/api/latest/fleet/policies", req, http.StatusBadRequest, &fleet.CreatePolicyResponse{})
+	getPolicyByName := func(name string) *fleet.Policy {
+		t.Helper()
+		var lp fleet.ListPoliciesResponse
+		s.DoJSON("GET", "/api/latest/fleet/policies", nil, http.StatusOK, &lp, "query", name)
+		for _, p := range lp.Policies {
+			if p.Name == name {
+				return p
+			}
+		}
+		t.Fatalf("policy %q not found", name)
+		return nil
 	}
 
-	// A policy without any label scope can still be created on free-tier.
+	checkPolicyScope := func(t *testing.T, p *fleet.Policy, scope string, expectIDs bool) {
+		t.Helper()
+		require.NotNil(t, p)
+		checkIdent := func(ident fleet.LabelIdent) {
+			t.Helper()
+			assert.Equal(t, lbl.Name, ident.LabelName)
+			if expectIDs {
+				assert.Equal(t, lbl.ID, ident.LabelID)
+			}
+		}
+		switch scope {
+		case "include_any":
+			require.Len(t, p.LabelsIncludeAny, 1)
+			checkIdent(p.LabelsIncludeAny[0])
+			assert.Empty(t, p.LabelsIncludeAll)
+			assert.Empty(t, p.LabelsExcludeAny)
+			assert.Empty(t, p.LabelsExcludeAll)
+		case "include_all":
+			require.Len(t, p.LabelsIncludeAll, 1)
+			checkIdent(p.LabelsIncludeAll[0])
+			assert.Empty(t, p.LabelsIncludeAny)
+			assert.Empty(t, p.LabelsExcludeAny)
+			assert.Empty(t, p.LabelsExcludeAll)
+		case "exclude_any":
+			require.Len(t, p.LabelsExcludeAny, 1)
+			checkIdent(p.LabelsExcludeAny[0])
+			assert.Empty(t, p.LabelsIncludeAny)
+			assert.Empty(t, p.LabelsIncludeAll)
+			assert.Empty(t, p.LabelsExcludeAll)
+		case "exclude_all":
+			require.Len(t, p.LabelsExcludeAll, 1)
+			checkIdent(p.LabelsExcludeAll[0])
+			assert.Empty(t, p.LabelsIncludeAny)
+			assert.Empty(t, p.LabelsIncludeAll)
+			assert.Empty(t, p.LabelsExcludeAny)
+		}
+	}
+
+	// Policy label scopes are accepted on create without a premium license.
+	for i, tc := range []struct {
+		scope string
+		req   fleet.CreatePolicyRequest
+	}{
+		{"include_all", fleet.CreatePolicyRequest{Name: "scope-include-all-" + t.Name(), Query: "SELECT 1", LabelsIncludeAll: []string{lbl.Name}}},
+		{"include_any", fleet.CreatePolicyRequest{Name: "scope-include-any-" + t.Name(), Query: "SELECT 1", LabelsIncludeAny: []string{lbl.Name}}},
+		{"exclude_all", fleet.CreatePolicyRequest{Name: "scope-exclude-all-" + t.Name(), Query: "SELECT 1", LabelsExcludeAll: []string{lbl.Name}}},
+		{"exclude_any", fleet.CreatePolicyRequest{Name: "scope-exclude-any-" + t.Name(), Query: "SELECT 1", LabelsExcludeAny: []string{lbl.Name}}},
+	} {
+		var resp fleet.CreatePolicyResponse
+		s.DoJSON("POST", "/api/latest/fleet/policies", tc.req, http.StatusOK, &resp)
+		require.NotNil(t, resp.Policy)
+		checkPolicyScope(t, resp.Policy, tc.scope, true)
+		checkPolicyScope(t, getPolicyByName(tc.req.Name), tc.scope, true)
+		_ = i
+	}
+
+	// A policy without any label scope can still be created, then PATCHed to add each scope.
 	var freeOK fleet.CreatePolicyResponse
 	s.DoJSON("POST", "/api/latest/fleet/policies", fleet.CreatePolicyRequest{
-		Name:  "free-no-labels-" + t.Name(),
+		Name:  "no-labels-" + t.Name(),
 		Query: "SELECT 1",
 	}, http.StatusOK, &freeOK)
 	require.NotNil(t, freeOK.Policy)
 
-	// Free-tier should reject PATCHing a policy to add any label scope (middleware → 400).
-	for _, payload := range []fleet.ModifyPolicyPayload{
-		{LabelsIncludeAll: []string{lbl.Name}},
-		{LabelsIncludeAny: []string{lbl.Name}},
-		{LabelsExcludeAll: []string{lbl.Name}},
-		{LabelsExcludeAny: []string{lbl.Name}},
+	for _, tc := range []struct {
+		scope   string
+		payload fleet.ModifyPolicyPayload
+	}{
+		{"include_all", fleet.ModifyPolicyPayload{LabelsIncludeAll: []string{lbl.Name}}},
+		{"include_any", fleet.ModifyPolicyPayload{LabelsIncludeAny: []string{lbl.Name}}},
+		{"exclude_all", fleet.ModifyPolicyPayload{LabelsExcludeAll: []string{lbl.Name}}},
+		{"exclude_any", fleet.ModifyPolicyPayload{LabelsExcludeAny: []string{lbl.Name}}},
 	} {
+		var modResp fleet.ModifyPolicyResponse
 		s.DoJSON("PATCH", fmt.Sprintf("/api/latest/fleet/policies/%d", freeOK.Policy.ID), fleet.ModifyPolicyRequest{
-			ModifyPolicyPayload: payload,
-		}, http.StatusBadRequest, &fleet.ModifyPolicyResponse{})
+			ModifyPolicyPayload: tc.payload,
+		}, http.StatusOK, &modResp)
+		require.NotNil(t, modResp.Policy)
+		checkPolicyScope(t, modResp.Policy, tc.scope, false)
+		checkPolicyScope(t, getPolicyByName(freeOK.Policy.Name), tc.scope, true)
 	}
 
-	for _, payload := range []fleet.QueryPayload{
-		{Name: new("q-any-" + t.Name()), Query: new("SELECT 1"), Logging: new(fleet.LoggingSnapshot), LabelsIncludeAny: []string{lbl.Name}},
-		{Name: new("q-all-" + t.Name()), Query: new("SELECT 1"), Logging: new(fleet.LoggingSnapshot), LabelsIncludeAll: []string{lbl.Name}},
+	// Query reports accept label scopes on create.
+	for _, tc := range []struct {
+		scope   string
+		payload fleet.QueryPayload
+	}{
+		{"include_any", fleet.QueryPayload{Name: new("q-any-" + t.Name()), Query: new("SELECT 1"), Logging: new(fleet.LoggingSnapshot), LabelsIncludeAny: []string{lbl.Name}}},
+		{"include_all", fleet.QueryPayload{Name: new("q-all-" + t.Name()), Query: new("SELECT 1"), Logging: new(fleet.LoggingSnapshot), LabelsIncludeAll: []string{lbl.Name}}},
 	} {
-		s.DoJSON("POST", "/api/latest/fleet/reports", payload, http.StatusPaymentRequired, &fleet.CreateQueryResponse{})
+		var resp fleet.CreateQueryResponse
+		s.DoJSON("POST", "/api/latest/fleet/reports", tc.payload, http.StatusOK, &resp)
+		require.NotNil(t, resp.Report)
+		if tc.scope == "include_any" {
+			require.Len(t, resp.Report.LabelsIncludeAny, 1)
+			assert.Equal(t, lbl.ID, resp.Report.LabelsIncludeAny[0].LabelID)
+			assert.Equal(t, lbl.Name, resp.Report.LabelsIncludeAny[0].LabelName)
+		} else {
+			require.Len(t, resp.Report.LabelsIncludeAll, 1)
+			assert.Equal(t, lbl.ID, resp.Report.LabelsIncludeAll[0].LabelID)
+			assert.Equal(t, lbl.Name, resp.Report.LabelsIncludeAll[0].LabelName)
+		}
 	}
 
-	// PolicySpec label fields don't carry the `premium:"true"` middleware tag,
-	// so the gate fires at the service layer and returns 402 (PaymentRequired).
-	for _, spec := range []*fleet.PolicySpec{
-		{Name: "spec-include-all-" + t.Name(), Query: "SELECT 1", LabelsIncludeAll: []string{lbl.Name}},
-		{Name: "spec-include-any-" + t.Name(), Query: "SELECT 1", LabelsIncludeAny: []string{lbl.Name}},
-		{Name: "spec-exclude-all-" + t.Name(), Query: "SELECT 1", LabelsExcludeAll: []string{lbl.Name}},
-		{Name: "spec-exclude-any-" + t.Name(), Query: "SELECT 1", LabelsExcludeAny: []string{lbl.Name}},
+	// Policy specs apply with label scopes and persist them.
+	for _, tc := range []struct {
+		scope string
+		spec  *fleet.PolicySpec
+	}{
+		{"include_all", &fleet.PolicySpec{Name: "spec-include-all-" + t.Name(), Query: "SELECT 1", LabelsIncludeAll: []string{lbl.Name}}},
+		{"include_any", &fleet.PolicySpec{Name: "spec-include-any-" + t.Name(), Query: "SELECT 1", LabelsIncludeAny: []string{lbl.Name}}},
+		{"exclude_all", &fleet.PolicySpec{Name: "spec-exclude-all-" + t.Name(), Query: "SELECT 1", LabelsExcludeAll: []string{lbl.Name}}},
+		{"exclude_any", &fleet.PolicySpec{Name: "spec-exclude-any-" + t.Name(), Query: "SELECT 1", LabelsExcludeAny: []string{lbl.Name}}},
 	} {
 		s.DoJSON("POST", "/api/latest/fleet/spec/policies", fleet.ApplyPolicySpecsRequest{
-			Specs: []*fleet.PolicySpec{spec},
-		}, http.StatusPaymentRequired, &fleet.ApplyPolicySpecsResponse{})
+			Specs: []*fleet.PolicySpec{tc.spec},
+		}, http.StatusOK, &fleet.ApplyPolicySpecsResponse{})
+		checkPolicyScope(t, getPolicyByName(tc.spec.Name), tc.scope, true)
 	}
 
-	// Same for QuerySpec.
+	// Query specs apply with label scopes and persist them.
+	specName := "qspec-scope-" + t.Name()
 	s.DoJSON("POST", "/api/latest/fleet/spec/reports", fleet.ApplyQuerySpecsRequest{
 		Specs: []*fleet.QuerySpec{{
-			Name:             "qspec-premium-gate-" + t.Name(),
+			Name:             specName,
 			Query:            "SELECT 1",
 			Logging:          fleet.LoggingSnapshot,
 			LabelsIncludeAll: []string{lbl.Name},
 		}},
-	}, http.StatusPaymentRequired, &fleet.ApplyQuerySpecsResponse{})
+	}, http.StatusOK, &fleet.ApplyQuerySpecsResponse{})
+	var listResp fleet.ListQueriesResponse
+	s.DoJSON("GET", "/api/latest/fleet/reports", nil, http.StatusOK, &listResp, "query", specName)
+	var applied fleet.Query
+	found := false
+	for _, q := range listResp.Queries {
+		if q.Name == specName {
+			applied = q
+			found = true
+			break
+		}
+	}
+	require.True(t, found)
+	require.Len(t, applied.LabelsIncludeAll, 1)
+	assert.Equal(t, lbl.ID, applied.LabelsIncludeAll[0].LabelID)
+	assert.Equal(t, lbl.Name, applied.LabelsIncludeAll[0].LabelName)
 }

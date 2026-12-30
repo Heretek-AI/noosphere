@@ -522,9 +522,9 @@ func (s *integrationTestSuite) TestListSoftwareAndSoftwareDetails() {
 		res := s.Do("GET", "/api/latest/fleet/software/versions", nil, http.StatusUnprocessableEntity, c.params...)
 		require.Contains(t, extractServerErrorText(res.Body), c.reason)
 	}
-	// The ai_tool filter is Premium. Free never ingests AI tools, so their sources aren't gated.
+	// AI tool filtering is available without a premium license.
 	for _, path := range []string{"/api/latest/fleet/software/versions"} {
-		res := s.Do("GET", path, nil, http.StatusPaymentRequired, "ai_tool", "true")
+		res := s.Do("GET", path, nil, http.StatusOK, "ai_tool", "true")
 		require.NoError(t, res.Body.Close())
 		res = s.Do("GET", path, nil, http.StatusOK, "source", "mcp_servers")
 		require.NoError(t, res.Body.Close())
@@ -542,7 +542,7 @@ func (s *integrationTestSuite) TestListSoftwareAndSoftwareDetails() {
 		res := s.Do("GET", "/api/latest/fleet/software/titles", nil, http.StatusUnprocessableEntity, c.params...)
 		require.Contains(t, extractServerErrorText(res.Body), c.reason)
 	}
-	res := s.Do("GET", "/api/latest/fleet/software/titles", nil, http.StatusPaymentRequired, "ai_tool", "true")
+	res := s.Do("GET", "/api/latest/fleet/software/titles", nil, http.StatusOK, "ai_tool", "true")
 	require.NoError(t, res.Body.Close())
 	res = s.Do("GET", "/api/latest/fleet/software/titles", nil, http.StatusOK, "source", "mcp_servers")
 	require.NoError(t, res.Body.Close())
@@ -1297,7 +1297,7 @@ func (s *integrationTestSuite) TestAIToolFieldOmittedOnFree() {
 	ctx := t.Context()
 
 	host := s.createHosts(t, "darwin")[0]
-	// A flag set while the server was on Premium stays in the database after a downgrade.
+	// AI tool inventory is unlocked without a premium license.
 	_, err := s.ds.UpdateHostSoftware(ctx, host.ID, []fleet.Software{
 		{Name: "AIToolFreeClaude", Version: "1.0", Source: "apps", BundleIdentifier: "com.example.aitoolfreeclaude", AITool: new(true)},
 		{Name: "AIToolFreeSlack", Version: "1.0", Source: "apps", BundleIdentifier: "com.example.aitoolfreeslack"},
@@ -1308,7 +1308,7 @@ func (s *integrationTestSuite) TestAIToolFieldOmittedOnFree() {
 	token := "ai_tool_free_token"
 	createDeviceTokenForHost(t, s.ds, host.ID, token)
 
-	want := map[string]*bool{"AIToolFreeClaude": nil, "AIToolFreeSlack": nil}
+	want := map[string]*bool{"AIToolFreeClaude": new(true), "AIToolFreeSlack": new(false)}
 	get := func(path string, params ...string) *http.Response {
 		return s.Do("GET", path, nil, http.StatusOK, params...)
 	}
@@ -1329,14 +1329,14 @@ func (s *integrationTestSuite) TestAIToolFieldOmittedOnFree() {
 	s.DoJSON("GET", "/api/latest/fleet/software/titles", nil, http.StatusOK, &titlesResp, "query", "aitoolfree")
 	require.Len(t, titlesResp.SoftwareTitles, 2)
 	for _, title := range titlesResp.SoftwareTitles {
-		require.Equal(t, map[string]*bool{title.Name: nil},
+		require.Equal(t, map[string]*bool{title.Name: want[title.Name]},
 			aiToolByName(t, get(fmt.Sprintf("/api/latest/fleet/software/titles/%d", title.ID)), "software_title"))
 	}
 	var versionsResp listSoftwareVersionsResponse
 	s.DoJSON("GET", "/api/latest/fleet/software/versions", nil, http.StatusOK, &versionsResp, "query", "aitoolfree")
 	require.Len(t, versionsResp.Software, 2)
 	for _, sw := range versionsResp.Software {
-		require.Equal(t, map[string]*bool{sw.Name: nil},
+		require.Equal(t, map[string]*bool{sw.Name: want[sw.Name]},
 			aiToolByName(t, get(fmt.Sprintf("/api/latest/fleet/software/versions/%d", sw.ID)), "software"))
 	}
 
@@ -1347,7 +1347,7 @@ func (s *integrationTestSuite) TestAIToolFieldOmittedOnFree() {
 	require.NoError(t, json.NewDecoder(res.Body).Decode(&hostsBody))
 	require.NoError(t, res.Body.Close())
 	require.Len(t, hostsBody.Hosts, 1)
-	require.NotContains(t, string(hostsBody.Hosts[0]), `"ai_tool"`)
+	require.Contains(t, string(hostsBody.Hosts[0]), `"ai_tool"`)
 }
 
 func (s *integrationTestSuite) TestHostSoftwareLastInstalledAt() {
